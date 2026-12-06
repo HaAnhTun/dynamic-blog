@@ -52,7 +52,7 @@ services:
     <<: *hardened
     # Tag plus digest: the tag says which version it is, the digest makes the pull reproducible. The Dependabot docker-compose entry
     # proposes new pairs; the major version (18) changes only with a migration of the data directory (docs/UPGRADING.md).
-    image: postgres:18@sha256:edb0c08dc33befd0262ab3b5cf1c4f3f8cfd8b09e88c05b45adee29d6761ddb6
+    image: postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
     restart: unless-stopped
     logging: *logging
     cap_add:
