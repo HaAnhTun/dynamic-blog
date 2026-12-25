@@ -15,7 +15,7 @@ import {
 } from '@/lib/admin-api'
 import type { ApiError } from '@/lib/api'
 import type { Translator } from '@/i18n/translator'
-import { LOCALES } from '@/i18n/config'
+import { cleanTranslations } from '@/lib/taxonomy-translations'
 import type { Category, LocalizedText, Tag } from '@/lib/types'
 
 /*
@@ -60,25 +60,6 @@ function descriptionOf(raw: string | null): string | null {
   return description === '' ? null : description
 }
 
-/**
- * The per-language texts to send, or undefined when none were given (the backend then keeps what it has). Only enabled locales
- * and trimmed text pass: an action is an endpoint anyone can POST to, and the backend answers an unknown locale with a 400
- * that names no field.
- */
-function translationsOf(raw: Record<string, LocalizedText> | undefined): Record<string, LocalizedText> | undefined {
-  if (raw === undefined || raw === null || typeof raw !== 'object') return undefined
-  const result: Record<string, LocalizedText> = {}
-  for (const locale of LOCALES) {
-    const entry = raw[locale]
-    const name = typeof entry?.name === 'string' ? entry.name.trim() : ''
-    const description = typeof entry?.description === 'string' ? entry.description.trim() : ''
-    if (name !== '' || description !== '') {
-      result[locale] = { name: name === '' ? null : name, description: description === '' ? null : description }
-    }
-  }
-  return result
-}
-
 function fromCategory(category: Category): TopicRecord {
   return {
     id: category.id,
@@ -115,7 +96,7 @@ export async function saveCategory(
     updateCategory(id, {
       name: clean,
       description: descriptionOf(description),
-      translations: translationsOf(translations),
+      translations: cleanTranslations(translations),
     }),
   )
   if ('error' in result) return result
@@ -149,7 +130,7 @@ export async function saveTag(
 ): Promise<TopicOutcome> {
   const clean = nameOf(name)
   if (clean === null) return { error: (await getTranslations('Admin.topics'))('nameRequired') }
-  const result = await runAdminAction(() => renameTag(id, clean, translationsOf(translations)))
+  const result = await runAdminAction(() => renameTag(id, clean, cleanTranslations(translations)))
   if ('error' in result) return result
   invalidate('tags')
   return fromTag(result)

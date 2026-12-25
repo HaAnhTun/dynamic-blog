@@ -7,6 +7,8 @@ import type { SeriesFormOutcome } from '@/components/admin/SeriesForm'
 import type { PartsOutcome } from '@/components/admin/SeriesPartsManager'
 import { reorderErrorMessage, runAdminAction } from '@/lib/admin-action'
 import { createSeries, deleteSeries, setSeriesPosts, updateSeries, type SeriesInput } from '@/lib/admin-api'
+import { cleanTranslations } from '@/lib/taxonomy-translations'
+import type { LocalizedText } from '@/lib/types'
 import { toPart } from './series'
 
 /*
@@ -54,13 +56,17 @@ export async function addSeries(form: FormData): Promise<{ error: string }> {
 }
 
 /** Returns the values the backend SAVED (normalised slug, blank description as null) so the form shows them exactly. */
-export async function saveSeries(id: string, form: FormData): Promise<SeriesFormOutcome> {
+export async function saveSeries(
+  id: string,
+  form: FormData,
+  translations?: Record<string, LocalizedText>,
+): Promise<SeriesFormOutcome> {
   const input = await inputFrom(form)
   if ('error' in input) return input
-  const result = await runAdminAction(() => updateSeries(id, input))
+  const result = await runAdminAction(() => updateSeries(id, { ...input, translations: cleanTranslations(translations) }))
   if ('error' in result) return result
   invalidate()
-  return { title: result.title, slug: result.slug, description: result.description }
+  return { title: result.title, slug: result.slug, description: result.description, translations: result.translations }
 }
 
 /**

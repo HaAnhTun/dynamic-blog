@@ -13,6 +13,7 @@ vi.mock('@/lib/prepare-upload', async (importOriginal) => ({
 import { UploadRejectedError } from '@/lib/prepare-upload'
 import CoverPanel, { type CoverOutcome } from './CoverPanel'
 import { COVER_MIN_WIDTH, COVER_RECOMMENDED_WIDTH } from '@/lib/image-quality'
+import { dropFocus } from '@/test/drop-focus'
 import { msg } from '@/test/render-intl'
 
 /** A case-insensitive regex matching a catalog message literally. */
@@ -324,5 +325,111 @@ describe('CoverPanel', () => {
     expect(
       screen.getByText(msg('Admin.editor.cover.fileHint', { min: COVER_MIN_WIDTH, recommended: COVER_RECOMMENDED_WIDTH })),
     ).toBeInTheDocument()
+  })
+})
+
+describe('CoverPanel: keyboard focus', () => {
+  // Every control is disabled while an action runs, so a browser drops the focus to <body>; a keyboard user would have to
+  // Tab again from the top of the page.
+  const button = (key: 'upload' | 'saveAlt' | 'remove') =>
+    screen.getByRole('button', { name: literal(msg(`Admin.editor.cover.${key}`)) })
+  const fileBox = () => screen.getByLabelText(msg('Admin.editor.cover.chooseLabel'))
+  const altBox = () => screen.getByLabelText(msg('Admin.editor.cover.altLabel'))
+
+  /** An action that stays pending until the returned function is called. */
+  function held(action: typeof onUpload | typeof onRemove | typeof onSaveAlt) {
+    let finish!: (outcome: CoverOutcome) => void
+    action.mockReturnValue(new Promise((resolve) => (finish = resolve)))
+    return (outcome: CoverOutcome) => act(async () => finish(outcome))
+  }
+
+  /** Focuses the control and presses it, then lets the focus fall off as the browser does. */
+  async function press(control: HTMLElement) {
+    control.focus()
+    await act(async () => {
+      fireEvent.click(control)
+    })
+    dropFocus()
+  }
+
+  it('after an upload: the file box, because the upload button stays disabled until a new file is chosen', async () => {
+    prepareUpload.mockImplementation(async (file: File) => file)
+    const finish = held(onUpload)
+    renderPanel(published())
+    await choose(photo())
+
+    await press(button('upload'))
+    expect(document.body).toHaveFocus()
+    await finish({ cover: NEW_COVER })
+
+    expect(fileBox()).toHaveFocus()
+  })
+
+  it('after a removal: the file box, because the remove button left the page', async () => {
+    const finish = held(onRemove)
+    renderPanel(published(COVER))
+
+    await press(button('remove'))
+    await finish({ cover: null })
+
+    expect(fileBox()).toHaveFocus()
+  })
+
+  it('after saving the description: the same button', async () => {
+    const finish = held(onSaveAlt)
+    renderPanel(published(COVER))
+
+    await press(button('saveAlt'))
+    await finish({ cover: COVER })
+
+    expect(button('saveAlt')).toHaveFocus()
+  })
+
+  it('after a failed upload: the upload button again, ready for a retry', async () => {
+    prepareUpload.mockImplementation(async (file: File) => file)
+    const finish = held(onUpload)
+    renderPanel(published())
+    await choose(photo())
+
+    await press(button('upload'))
+    await finish({ error: msg('Errors.admin.codes.MEDIA_QUOTA_EXCEEDED') })
+
+    expect(button('upload')).toHaveFocus()
+  })
+
+  it('after Ctrl+S in the description box: back in the box', async () => {
+    const finish = held(onSaveAlt)
+    renderPanel(published(COVER))
+    altBox().focus()
+
+    await act(async () => {
+      fireEvent.keyDown(altBox(), { key: 's', ctrlKey: true })
+    })
+    dropFocus()
+    await finish({ cover: COVER })
+
+    expect(altBox()).toHaveFocus()
+  })
+
+  it('someone who moved to another control while waiting is left there', async () => {
+    const finish = held(onRemove)
+    renderPanel(published(COVER))
+    const elsewhere = document.body.appendChild(document.createElement('button'))
+
+    await press(button('remove'))
+    elsewhere.focus()
+    await finish({ cover: null })
+
+    expect(elsewhere).toHaveFocus()
+    elsewhere.remove()
+  })
+
+  it('a click that focused nothing (some browsers, with a pointer) moves no focus', async () => {
+    onRemove.mockResolvedValue({ cover: null })
+    renderPanel(published(COVER))
+
+    await click(literal(msg('Admin.editor.cover.remove')))
+
+    expect(document.body).toHaveFocus()
   })
 })

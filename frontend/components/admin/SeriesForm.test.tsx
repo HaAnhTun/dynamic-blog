@@ -1,15 +1,20 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import SeriesForm, { type SeriesFields, type SeriesFormOutcome } from './SeriesForm'
+import SeriesForm, { type SeriesFields, type SeriesFormOutcome, type SeriesFormProps } from './SeriesForm'
+import { LANGUAGE_NAMES } from '@/components/site/language-names'
 import { msg } from '@/test/render-intl'
 
-const onSubmit = vi.fn<(form: FormData) => Promise<SeriesFormOutcome>>()
+const onSubmit = vi.fn<SeriesFormProps['onSubmit']>()
 
 const SAVED: SeriesFields = {
   title: 'A sample series',
   slug: 'a-sample-series',
   description: 'A few intro lines.',
 }
+
+/** The boxes of the one language the base text of the test locale is not in. */
+const englishName = () => msg('Admin.topics.manager.translatedNameLabel', { language: LANGUAGE_NAMES.en })
+const englishDescription = () => msg('Admin.topics.manager.translatedDescriptionLabel', { language: LANGUAGE_NAMES.en })
 
 function type(label: string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
@@ -40,6 +45,8 @@ describe('SeriesForm: create', () => {
     expect(screen.getByLabelText(msg('Site.breadcrumb.label'))).not.toBeRequired()
     expect(screen.getByLabelText(msg('Admin.topics.manager.descriptionLabel'))).not.toBeRequired()
     expect(screen.getByRole('button', { name: msg('Admin.series.create') })).toBeEnabled()
+    // Translations are added on the edit page the create form leads to, as on the Topics page.
+    expect(screen.queryByLabelText(englishName())).toBeNull()
   })
 
   it('sends exactly what was typed, under the field names the action reads', async () => {
@@ -146,5 +153,41 @@ describe('SeriesForm: edit', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent(msg('Errors.admin.codes.SERIES_ALREADY_EXISTS'))
     expect(screen.getByRole('status')).not.toHaveTextContent(msg('Admin.series.form.saved'))
+  })
+
+  it('saves a translated name and description from the form, keeping the stored language that has no box', async () => {
+    onSubmit.mockResolvedValue(SAVED)
+    render(
+      <SeriesForm
+        series={{
+          ...SAVED,
+          translations: { en: { name: 'Old name', description: 'Old text' }, vi: { name: 'Stored default name' } },
+        }}
+        onSubmit={onSubmit}
+      />,
+    )
+
+    expect(screen.getByLabelText(englishName())).toHaveValue('Old name')
+    expect(screen.getByLabelText(englishDescription())).toHaveValue('Old text')
+    type(englishName(), '  A translated name  ')
+    type(englishDescription(), '')
+    await submit(msg('Admin.series.form.saveInfo'))
+
+    expect(onSubmit.mock.calls[0]![1]).toEqual({
+      en: { name: 'A translated name', description: null },
+      vi: { name: 'Stored default name' },
+    })
+  })
+
+  it('after saving: the translation boxes show what the backend stored', async () => {
+    onSubmit.mockResolvedValue({ ...SAVED, translations: { en: { name: 'Stored name', description: null } } })
+    render(<SeriesForm series={SAVED} onSubmit={onSubmit} />)
+
+    type(englishName(), '  Stored name ')
+    type(englishDescription(), '   ')
+    await submit(msg('Admin.series.form.saveInfo'))
+
+    expect(screen.getByLabelText(englishName())).toHaveValue('Stored name')
+    expect(screen.getByLabelText(englishDescription())).toHaveValue('')
   })
 })

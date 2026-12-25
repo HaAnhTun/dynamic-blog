@@ -5,11 +5,12 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState } from 'react'
 import { PlusIcon, Trash2Icon } from '@/components/icons'
 import { LANGUAGE_NAMES } from '@/components/site/language-names'
-import { DEFAULT_LOCALE, LOCALES } from '@/i18n/config'
 import { asLocale, collator } from '@/lib/format'
+import { TRANSLATED_LOCALES, draftOf, mergedTranslations } from '@/lib/taxonomy-translations'
 import type { LocalizedText } from '@/lib/types'
 import { EmptyState, ErrorAlert } from './primitives'
 import { isRedirectError } from './PostEditor'
+import TranslationFields from './TranslationFields'
 import { button, H2, HINT, INPUT, LABEL, LIST, META, SECTION_DESC, STATUS_TEXT } from './ui'
 
 /** One category or tag on screen, with the number of posts using it (counted on the page, over every post). */
@@ -25,32 +26,6 @@ export type TopicItem = {
   published: number
   /** The raw per-language texts (locale to name and description); absent means none. A tag has no description. */
   translations?: Record<string, LocalizedText>
-}
-
-/** The languages the base text is NOT in: each gets its own name (and description) fields next to the base ones. */
-const TRANSLATED_LOCALES = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE)
-
-type TranslationDraft = Record<string, { name: string; description: string }>
-
-function draftOf(item: TopicItem): TranslationDraft {
-  return Object.fromEntries(
-    TRANSLATED_LOCALES.map((locale) => [
-      locale,
-      { name: item.translations?.[locale]?.name ?? '', description: item.translations?.[locale]?.description ?? '' },
-    ]),
-  )
-}
-
-/** What is sent: the stored map with the edited languages replaced; a blank entry is dropped (the backend does too). */
-function translationsOf(item: TopicItem, draft: TranslationDraft, withDescription: boolean): Record<string, LocalizedText> {
-  const result: Record<string, LocalizedText> = { ...item.translations }
-  for (const locale of TRANSLATED_LOCALES) {
-    const name = draft[locale].name.trim()
-    const description = withDescription ? draft[locale].description.trim() : ''
-    if (name === '' && description === '') delete result[locale]
-    else result[locale] = { name: name === '' ? null : name, description: description === '' ? null : description }
-  }
-  return result
 }
 
 /** What the action returns after saving: the category/tag as the backend wrote it, without the post count yet. */
@@ -260,7 +235,7 @@ function TopicRow({
   const [mode, setMode] = useState<'view' | 'edit' | 'confirm' | 'merge'>('view')
   const [name, setName] = useState(item.name)
   const [description, setDescription] = useState(item.description ?? '')
-  const [translated, setTranslated] = useState(() => draftOf(item))
+  const [translated, setTranslated] = useState(() => draftOf(item.translations))
   const [targetId, setTargetId] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -364,7 +339,7 @@ function TopicRow({
               onClick={() => {
                 setName(item.name)
                 setDescription(item.description ?? '')
-                setTranslated(draftOf(item))
+                setTranslated(draftOf(item.translations))
                 setMode('edit')
               }}
               className={button('ghost', 'sm')}
@@ -520,7 +495,12 @@ function TopicRow({
             event.preventDefault()
             if (pending) return
             void run(
-              () => onSave(name, kind === 'category' ? description : null, translationsOf(item, translated, kind === 'category')),
+              () =>
+                onSave(
+                  name,
+                  kind === 'category' ? description : null,
+                  mergedTranslations(item.translations, translated, kind === 'category'),
+                ),
               () => close('edit'),
             )
           }}
@@ -563,50 +543,14 @@ function TopicRow({
               />
             </div>
           )}
-          {TRANSLATED_LOCALES.map((locale) => (
-            <fieldset key={locale} className="space-y-3">
-              <legend className={LABEL}>{t('translationLegend', { language: LANGUAGE_NAMES[locale] })}</legend>
-              <div>
-                <label htmlFor={`${nameId}-${locale}`} className="sr-only">
-                  {t('translatedNameLabel', { language: LANGUAGE_NAMES[locale] })}
-                </label>
-                <input
-                  id={`${nameId}-${locale}`}
-                  lang={locale}
-                  value={translated[locale].name}
-                  maxLength={words.maxName}
-                  disabled={pending}
-                  placeholder={t('translatedNamePlaceholder')}
-                  onChange={(event) =>
-                    setTranslated((current) => ({ ...current, [locale]: { ...current[locale], name: event.target.value } }))
-                  }
-                  className={INPUT}
-                />
-              </div>
-              {kind === 'category' && (
-                <div>
-                  <label htmlFor={`${descriptionId}-${locale}`} className="sr-only">
-                    {t('translatedDescriptionLabel', { language: LANGUAGE_NAMES[locale] })}
-                  </label>
-                  <textarea
-                    id={`${descriptionId}-${locale}`}
-                    lang={locale}
-                    rows={2}
-                    value={translated[locale].description}
-                    maxLength={1000}
-                    disabled={pending}
-                    onChange={(event) =>
-                      setTranslated((current) => ({
-                        ...current,
-                        [locale]: { ...current[locale], description: event.target.value },
-                      }))
-                    }
-                    className={INPUT}
-                  />
-                </div>
-              )}
-            </fieldset>
-          ))}
+          <TranslationFields
+            id={id}
+            draft={translated}
+            onChange={setTranslated}
+            maxName={words.maxName}
+            maxDescription={kind === 'category' ? 1000 : undefined}
+            disabled={pending}
+          />
           {error !== null && <ErrorAlert>{error}</ErrorAlert>}
           <div className="flex flex-wrap gap-2">
             <button type="submit" disabled={pending} className={button('primary', 'sm')}>
