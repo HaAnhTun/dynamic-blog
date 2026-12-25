@@ -200,8 +200,10 @@ Javadoc rules.
 - **Package and format.** `com.blog.postimport`: `format` holds the pure, Spring-free post file code (`PostFile` decoding, `PostMarkdownParser`,
   `PostMarkdownWriter`, `PostNormalForm`, `PostTemplateGenerator`), `service` the preview and apply, `repository` the import log.
   The keys are the enum `PostKey`; `docs/post-file-format.md` lists them and the limits, and `PostFileFormatDocTest` fails when the
-  document and the parser differ. A new key means a new `PostKey` value, a row in the document, the template notes and the writer (the three series keys are
-  the exception: a download carries none, so that an unedited download leaves the series as it is).
+  document and the parser differ. A new key means a new `PostKey` value, a row in the document, the template notes and, when a
+  download carries it, the writers. The two downloads differ: the ZIP package (`PostMarkdownWriter`) writes the series keys only
+  for a post in a series at a declared part, so an unedited download leaves the series as it is; the older `.md` download
+  (`?format=md`, `post-markdown.ts`) writes no series and no cover keys.
 - **Reuse, do not copy.** The strict decoding is `ProfileFile` (the profile import); the editor's rules for a new post are
   `PostService.create`. The frontend writer `frontend/lib/post-markdown.ts` and `PostMarkdownWriter` share one dialect and one normal
   form (`PostNormalForm`): change them together.
@@ -219,7 +221,7 @@ Javadoc rules.
 - **No content in answers, logs or the import log.** A problem names a file by position, a key by its name in the format and a place by
   a line number, never a value. Unknown keys are echoed only when they are plain words. `post_import_log` holds ids, hashes and counts.
   Any new message or log line must keep to that, and a test captures the log to prove it.
-- **Rate limit.** Previews, applies and undos count against one bucket, `post-import-write` (`app.rate-limit.post-import-write.per-ten-minutes`,
+- **Rate limit.** Previews and applies count against one bucket, `post-import-write` (`app.rate-limit.post-import-write.per-ten-minutes`,
   default 60), apart from the site content writes. The article preview of the import page (one call per importable file) has its own
   bucket, `article-preview` (`app.rate-limit.article-preview.per-ten-minutes`, default 300), so that checking many files never uses
   up the previews and applies. The bucket list in `RateLimiter` is positional: `RateLimitConfigTest` and

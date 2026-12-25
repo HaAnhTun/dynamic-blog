@@ -72,7 +72,7 @@ public record PostFileValues(
                 content);
     }
 
-    /** A file without series keys, which is what the writer writes. */
+    /** A file without series and cover keys. */
     public PostFileValues(
             String title,
             String slug,

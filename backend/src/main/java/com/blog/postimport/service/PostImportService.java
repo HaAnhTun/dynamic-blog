@@ -172,7 +172,7 @@ public class PostImportService {
 
     /**
      * What importing the files would do. Writes nothing; problems of a file are part of the answer, not an error. Counts as one
-     * use of the post import bucket, like an apply or an undo.
+     * use of the post import bucket, like an apply.
      *
      * @param admin whether the caller is an admin (any post may be managed) or an author (own posts only)
      */
