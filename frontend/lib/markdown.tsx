@@ -33,6 +33,7 @@ import { gaveUp, readingOf, type Reading } from '@/lib/blocks/reading'
 import { remarkBlocks } from '@/lib/blocks/remark-blocks'
 import { BLOCK_PROP_NAMES, parseHighlightValue } from '@/lib/blocks/registry'
 import type { Problem } from '@/lib/blocks/types'
+import { CODE_COLOR_REPLACEMENTS } from '@/lib/code-colors'
 import { RESERVED_PAGE_IDS } from '@/lib/page-ids'
 import { imageFor, type PreviewImages } from '@/lib/preview-images'
 import type { Translator } from '@/i18n/translator'
@@ -51,7 +52,7 @@ type Grammar = Exclude<Parameters<HighlighterCore['loadLanguage']>[number], stri
  * from a variable: a template-literal dynamic import defeats static analysis, so the bundler could not see which grammars to include.
  * The type makes a language without an import, and an import for a language that is not listed, a compile error.
  */
-const LANGUAGE_LOADERS: Record<CodeLanguage, () => Grammar> = {
+export const LANGUAGE_LOADERS: Record<CodeLanguage, () => Grammar> = {
   java: () => import('@shikijs/langs/java'),
   typescript: () => import('@shikijs/langs/typescript'),
   tsx: () => import('@shikijs/langs/tsx'),
@@ -751,6 +752,8 @@ async function renderWith(markdown: string, options: RenderOptions, reading: Rea
       boundHighlighter(highlighter) as Parameters<typeof rehypeShikiFromHighlighter>[0],
       {
         themes: { light: 'github-light', dark: 'github-dark' },
+        // The theme colours that are hard to read on a code background (lib/code-colors.ts).
+        colorReplacements: CODE_COLOR_REPLACEMENTS,
         // Without this, one code fence in an unlisted language throws and takes the
         // whole page with it.
         fallbackLanguage: 'text',
