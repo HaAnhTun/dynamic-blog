@@ -816,10 +816,10 @@ with `-XX:+ExitOnOutOfMemoryError`, to end the process again and again. Behind t
 
 A list of posts (the public lists, popular, featured, series, bookmarks, the admin list and the PostgreSQL search) reads the posts
 **without their body** (`PostCard`) and shows the reading time that is stored with the post, so its memory and time do not grow with
-the size of the posts it shows. The request for one post reads its body, and the feeds make that request for each item. The one
-list that reads bodies is the search result page of **Meilisearch**: the backend checks every hit again on PostgreSQL and loads each
-of those posts whole, to compare the indexed snippet with the current text (`SearchVisibility`): at most 50 posts in a request,
-behind the search limits.
+the size of the posts it shows. The request for one post reads its body, and a feed makes that request for each of its items
+(at most 20) that the frontend has not already rendered. The one list that reads bodies is the search result page of
+**Meilisearch**: the backend checks every hit again on PostgreSQL and loads each of those posts whole, to compare the indexed
+snippet with the current text (`SearchVisibility`): at most 50 posts in a request, behind the search limits.
 
 **What an upload reaches.** An image sent by an author is parsed by native code in the backend process, which holds the database
 credentials and the signing key: the JDK's Little CMS for a colour profile, libjpeg and the TwelveMonkeys decoders for JPEG and

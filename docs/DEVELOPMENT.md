@@ -289,9 +289,9 @@ Both scripts use Node's built-in modules only. Change an article or an image in 
 
 ## CI
 
-`.github/workflows/ci.yml` (GitHub Actions) runs on every push to `master` or `feat/**` and on every pull request, as parallel jobs
-(a newer push to the same ref cancels the older run). Every action is pinned to a commit SHA and every CI image to a digest
-([CONVENTIONS.md](CONVENTIONS.md), section 9):
+`.github/workflows/ci.yml` (GitHub Actions) runs on every push to `master`, `main` or `feat/**` and on every pull request into
+`master` or `main`, as parallel jobs (a newer push to the same ref cancels the older run). Every action is pinned to a commit SHA
+and every CI image to a digest ([CONVENTIONS.md](CONVENTIONS.md), section 9):
 
 - **frontend**: Node 22, `npm ci --ignore-scripts` and `npm audit signatures` (the registry signatures and provenance of every
   installed package), then `format:check`, `lint`, `typecheck`, `test`, `build`. No backend is needed. Every install of CI and of the

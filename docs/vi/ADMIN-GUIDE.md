@@ -158,9 +158,10 @@ Cần biết:
   Khôi phục.
 - **Xuất và nhập (JSON).** "Tải bản <ngôn ngữ> (JSON)" xuất các mục đã lưu của một ngôn ngữ. Nhập nhận một tệp do chức năng xuất
   tạo ra (tối đa 512 KiB; ngôn ngữ được đọc từ trong tệp); mọi mục được kiểm tra trước và nếu có chỗ nào sai thì không nhập gì cả.
-- **Máy chủ kiểm tra mọi thứ.** Văn bản là văn bản thuần và được hiển thị đã thoát ký tự; liên kết phải là `https://` hoặc
-  `mailto:`; không trường nào mang được vai trò hay quyền. Lưu, khôi phục và nhập đều bị giới hạn tần suất (60 lần mỗi 10 phút cho
-  mỗi quản trị viên).
+- **Máy chủ kiểm tra mọi thứ.** Văn bản là văn bản thuần và được hiển thị đã thoát ký tự, còn ô liên kết nhận `https://` hoặc
+  `mailto:`; ngoại lệ duy nhất là **Phần thân trang** của trang Giới thiệu ([bên dưới](#nhập-từ-tệp-markdown)), được viết bằng
+  Markdown như bài viết. Không trường nào mang được vai trò hay quyền. Lưu, khôi phục và nhập đều bị giới hạn tần suất (60 lần
+  mỗi 10 phút cho mỗi quản trị viên).
 - **Lưu xong hiện ngay** trên các trang công khai. Điều này giả định một backend và một tiến trình Next, đúng như compose chạy.
 - **Ngôn ngữ hiện ở chế độ chỉ đọc** ở đầu trang ("Ngôn ngữ mặc định ... Ngôn ngữ đang bật ..."): chúng là thiết lập triển khai
   ([CONTENT-AND-I18N.md](../CONTENT-AND-I18N.md)).
@@ -474,8 +475,10 @@ có một liên kết **Tải gói ZIP**.
   xoá, hoặc gộp hai chủ đề. Xoá một thẻ gỡ nó khỏi mọi bài. Các trang chuyên mục và thẻ công khai chỉ tồn tại khi còn một bài đã
   đăng.
 - **Series** (`/admin/series`): một series gom các bài theo thứ tự đọc ("Phần n trên m"). Tạo nó, gán bài và sắp thứ tự các phần.
-  Tên và mô tả có thể dịch. Bài của mọi ngôn ngữ có thể nằm trong một series. Một lần nhập cũng có thể tạo series và đưa bài vào đúng
-  phần nó khai; khi bạn lưu thứ tự ở đây, mọi bài còn lại trong series vẫn giữ phần đã khai.
+  Một series có thể giữ tên và mô tả đã dịch, nhưng màn hình này chưa có ô nhập cho chúng (API nhận được, xem
+  [CONTENT-AND-I18N.md](../CONTENT-AND-I18N.md#topics-series-and-site-content), tiếng Anh). Bài của mọi ngôn ngữ có thể nằm trong
+  một series. Một lần nhập cũng có thể tạo series và đưa bài vào đúng phần nó khai; khi bạn lưu thứ tự ở đây, mọi bài còn lại
+  trong series vẫn giữ phần đã khai.
 - **Bài viết hay** (`/admin/curated`): danh sách có thứ tự đứng sau `/start-here`; ba bài đã đăng đầu tiên cũng hiện ở trang chủ.
   Thêm hoặc bỏ có hiệu lực ngay; thứ tự mới cần "Lưu thứ tự".
 - **Ảnh** (`/admin/gallery`): tải lên nhiều ảnh, sửa chú thích, văn bản thay thế và ngày chụp (đọc từ EXIF khi bạn để trống), ẩn

@@ -86,9 +86,10 @@ With `DEFAULT_LOCALE=vi` the roles swap (`/writing` is Vietnamese, `/en/writing`
   translation falls back to the base text. Edit the translated names of categories (and their descriptions) and tags in **Admin,
   Topics**. The form in **Admin, Series** has no fields for the translations of a series yet: send `translations` to the API
   (`PUT /api/v1/admin/series/{id}`, with the `title` and `description`, which the call replaces); saving the form keeps what is
-  stored. A post's category and tags are shown in the post's own language. Public taxonomy lists filtered by language return only
-  topics that have a published post in that language, while a topic's own page opens in any language (with a "no posts in this
-  language yet" note).
+  stored. In `translations` the translated title goes in `name`, for example `{"vi": {"name": "...", "description": "..."}}`, and
+  the map that is sent replaces the stored one. A post's category and tags are shown in the post's own language. Public taxonomy
+  lists filtered by language return only topics that have a published post in that language, while a topic's own page opens in any
+  language (with a "no posts in this language yet" note).
 - **Site content** (profile, about, skills, contact, ...) is stored per language. The public pages read the language's row; if it
   is missing, the default language's row; if that is missing too, the packaged neutral default in
   `frontend/content/defaults/<locale>/`. The packaged defaults contain no real person's data.
