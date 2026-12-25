@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { IntlWrapper } from '@/test/intl'
+import { IntlWrapper, setTestLocale } from '@/test/intl'
 import type { LikeState, SessionUser } from '@/lib/types'
 import { msg } from '@/test/render-intl'
 import { DIACRITIC_SLUG } from '@/test/fixtures/vi/like-button'
@@ -97,6 +97,23 @@ async function mount(
 
 function likeButton(): HTMLElement {
   return screen.getByRole('button', { name: LIKE_NAME })
+}
+
+/** What a sighted reader sees on the guest link from `sm` up: every part that is no icon and not screen-reader-only, in order. */
+function visibleText(link: HTMLElement): string {
+  return Array.from(link.children)
+    .filter((part) => part.getAttribute('aria-hidden') !== 'true' && !part.classList.contains('sr-only'))
+    .map((part) => part.textContent)
+    .join(' ')
+}
+
+/** The words of a label as "label in name" compares them: case and punctuation do not count, the order does. */
+function words(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}\s]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim()
 }
 
 /** The PUT/DELETE reply, whose arrival time the test decides. */
@@ -226,6 +243,23 @@ describe('LikeButton: guest', () => {
     expect(link.className).toContain('min-h-10')
     expect(link.className).not.toMatch(/(^|\s)h-10(\s|$)/)
   })
+
+  it.each([
+    ['vi', '1.234'],
+    ['en', '1,234'],
+  ] as const)(
+    'label in name (WCAG 2.5.3): the accessible name holds the visible text in reading order (%s)',
+    async (locale, count) => {
+      setTestLocale(locale)
+      await mount(null, { liked: false, count: 1234 })
+
+      // The whole name from the catalog: the number is said with its unit ("likes"), not alone.
+      const link = await screen.findByRole('link', { name: msg('Site.like.guestAriaLabel', { n: 1234, count }) })
+      expect(visibleText(link)).toContain(count)
+      expect(visibleText(link)).toContain(msg('Site.like.guestLabel'))
+      expect(words(link.getAttribute('aria-label')!)).toContain(words(visibleText(link)))
+    },
+  )
 
   it('once signed in there is no sign-in invitation beside the like button', async () => {
     await mount(READER)

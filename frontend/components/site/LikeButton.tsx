@@ -66,6 +66,8 @@ const INTERACTIVE = `${SHAPE} border-neutral-200 text-neutral-600 hover:border-b
  * Guest: the same frame and color as the button, plus the visible sentence inviting to sign in with GitHub to like
  * Clicking here goes to GitHub's authorization page, so that must be readable on screen and not
  * only in the accessible name, and the link must not look exactly like the signed-in user's like button.
+ * The sentence comes BEFORE the count: the accessible name is the sentence followed by "(N likes)", so it holds the
+ * visible text in reading order (WCAG 2.5.3, label in name). No word may come between the sentence and the number.
  * Height follows the text and it can shrink (no `shrink-0`): at 320px the sentence wraps inside the frame instead of pushing the page
  * into horizontal overflow; the heart and the number do not shrink.
  */
@@ -207,10 +209,10 @@ function LikeControl({ slug, language, className = '' }: { slug: string; languag
         className={GUEST}
       >
         <HeartIcon className="shrink-0" />
-        <span className={`${COUNT_CLASS} shrink-0`}>{count}</span>
-        <span data-like-guest-label="" className="ms-1 max-sm:sr-only">
+        <span data-like-guest-label="" className="max-sm:sr-only">
           {t('guestLabel')}
         </span>
+        <span className={`${COUNT_CLASS} shrink-0 sm:ms-1`}>{count}</span>
       </a>
     )
   }
