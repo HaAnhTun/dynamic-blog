@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
  * the keys the import reads, {@code slug}, {@code language} and {@code translation_of} (the last two only when there is a
  * value), then the series keys and the cover keys (only for a post with a series, and only for a post whose cover goes into
  * a package), then the body verbatim. Every value is on one line in its {@linkplain PostNormalForm normal form}, so what the
- * parser reads back is that normal form, and a file the developer script reads keeps working.
+ * parser reads back is that normal form, and the older flat front matter stays readable.
  *
  * <p>The template generator reuses the line and body formats, so the template and a download cannot drift apart.
  */
@@ -19,7 +19,7 @@ public final class PostMarkdownWriter {
 
     /** The first line of the front matter of a download. */
     static final String DOWNLOAD_COMMENT =
-            "# Exported from the admin. \"status\" is informational only: seed/push.py publishes every file it pushes.";
+            "# Exported from the admin. \"status\" is informational only: an import never publishes a post.";
 
     private static final String FENCE = "---";
 

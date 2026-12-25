@@ -561,7 +561,7 @@ describe('lastModified', () => {
 })
 
 /**
- * `updatedAt` on listing items (V6 P1-8). An edit changes the page a crawler would fetch — the
+ * `updatedAt` on listing items. An edit changes the page a crawler would fetch — the
  * body, the title, the tags — and publishedAt never moves after the first publish, so before
  * this every edited article advertised its original date forever.
  *
@@ -1097,10 +1097,10 @@ describe('author profile /u/<slug>', () => {
 })
 
 /**
- * V6 P3-8: the DATA behind the sitemap is read on every request, not just the rendering.
+ * The DATA behind the sitemap is read on every request, not just the rendering.
  *
  * Every source the sitemap reads asks for `revalidate: 300` under a tag that only the admin's Server
- * Actions clear. A post published by seed/push.py or straight through the API therefore stayed out
+ * Actions clear. A post published by a script or straight through the API therefore stayed out
  * of the sitemap for up to five minutes — and for longer in practice, because a crawler fetches this
  * URL rarely, and a rare fetch of a stale entry is answered with the stale copy while Next refreshes
  * it in the background.
@@ -1108,7 +1108,7 @@ describe('author profile /u/<slug>', () => {
  * Run through Next's own fetch (test/next-data-cache.ts) with the real lib/ helpers, over a data
  * cache that still holds the list from before the write.
  */
-describe('the backend, read on every request (V6 P3-8)', () => {
+describe('the backend, read on every request', () => {
   afterEach(() => {
     vi.doMock('@/lib/api', () => ({ getPosts: vi.fn() }))
     vi.doMock('@/lib/taxonomy', () => ({ getCategories: vi.fn(), getTags: vi.fn() }))
@@ -1176,7 +1176,7 @@ describe('the backend, read on every request (V6 P3-8)', () => {
   })
 
   it('force-dynamic alone does not do it: the sources would still be answered from the data cache', async () => {
-    // The sitemap as it was before V6 P3-8. The docs call `force-dynamic` equivalent to
+    // The sitemap as it was before the per-request read. The docs call `force-dynamic` equivalent to
     // `fetchCache = 'force-no-store'`; Next's fetch only lets it decide for a fetch that set no cache
     // option of its own, and every lib/ helper sets `revalidate: 300`. This is also the control for
     // the test above: the same harness and helpers DO serve the old copy when nothing overrides them.

@@ -52,13 +52,6 @@ entropy | backend/src/test/** | * | invented token or key in a test fixture
 entropy | frontend/**/*.test.ts | * | invented token in a test fixture
 entropy | frontend/**/*.test.tsx | * | invented token in a test fixture
 
-# The exporter and its tests (not part of the exported snapshot) name the private folder and carry scanner fixtures
-private-ref | scripts/release/export-clean-snapshot.py | * | the exporter refers to the private folder it never exports
-private-ref | scripts/test_release_export.py | * | exporter tests build paths of the private folder on purpose
-secret | scripts/test_release_export.py | * | invented secrets that test the scanner
-entropy | scripts/test_release_export.py | * | invented high-entropy string that tests the scanner
-github-url | scripts/test_release_export.py | github.com/jane-doe | invented login of the placeholder substitution tests
-github-url | scripts/test_release_export.py | github.com/Jane-Doe | invented login of the placeholder substitution tests
 github-url | CODE_OF_CONDUCT.md | github.com/mozilla | public link of the Contributor Covenant text
 secret | .github/workflows/ci.yml | * | the documented development password of the throw-away E2E stack
 secret | docs/DEVELOPMENT.md | * | the documented development password of the throw-away E2E stack

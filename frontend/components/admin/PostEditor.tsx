@@ -309,7 +309,7 @@ export default function PostEditor({
     dirty,
   })
 
-  // The warnings of seed/push.py for the post being edited. Blocks nothing.
+  // The pre-publish warnings for the post being edited. Blocks nothing.
   const warnings = useMemo(() => lintPost({ excerpt, content }, tLint, locale), [excerpt, content, tLint, locale])
 
   // Images inside the post body. Errors go to the shared error box on the top bar (with a login link when the session has expired).

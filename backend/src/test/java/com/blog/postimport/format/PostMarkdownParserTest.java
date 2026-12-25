@@ -217,7 +217,7 @@ class PostMarkdownParserTest {
     void a_file_the_developer_script_accepts_is_valid_input() {
         String text = """
                 ---
-                # Exported from the admin. "status" is informational only: seed/push.py publishes every file it pushes.
+                # Exported from the admin. "status" is informational only: an import never publishes a post.
                 title: From API Gateway to SQS
                 excerpt: Why I chose async.
                 category: Architecture

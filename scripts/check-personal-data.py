@@ -4,8 +4,8 @@ usage: python scripts/check-personal-data.py [--blocklist FILE] [--exclude PREFI
 
 The blocklist is one case-insensitive term per line (`#` starts a comment). It is never part of the repository: the default
 path is `private/blocklist/personal-data.txt`, and without that file the check is skipped (exit 0, says so), which is the
-case in a clean clone or in CI. The report names the file and the term only, never the line. Files under `private/` and,
-until part E removes them, `seed/` are not scanned.
+case in a clean clone or in CI. The report names the file and the term only, never the line. Files under `private/` and
+`seed/` (content of the private repository, not part of this one) are not scanned.
 """
 import argparse
 import os

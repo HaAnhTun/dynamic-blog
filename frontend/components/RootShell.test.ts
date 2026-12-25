@@ -40,7 +40,7 @@ describe('components/RootShell.tsx and lib/root-metadata.ts', () => {
   })
 })
 
-describe('lib/root-metadata.ts: viewport (V6 P1-10)', () => {
+describe('lib/root-metadata.ts: viewport', () => {
   it('theme-color follows the OS: exactly the <body> background of the light and dark themes; no colorScheme', async () => {
     const { rootViewport: viewport } = await import('@/lib/root-metadata')
 

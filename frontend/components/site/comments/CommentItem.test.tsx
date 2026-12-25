@@ -45,7 +45,7 @@ function mount(value: PublicComment, reply = false) {
   )
 }
 
-describe('CommentItem: link to the author profile (T-003)', () => {
+describe('CommentItem: link to the author profile', () => {
   it('avatar and name are ONE link to /u/<slug>: the name is the link text, the decorative avatar sits inside the link', () => {
     const { container } = mount(comment())
 

@@ -464,13 +464,13 @@ có một liên kết **Tải gói ZIP**.
   cùng các bản dịch chưa đăng. Tiêu đề, mô tả hay tên thẻ được giữ trên một dòng, như trong mọi tệp bài viết.
 - **Quá lớn.** Bài mà gói vượt giới hạn của phần nhập ([post-file-format.md](../post-file-format.md#limits)) bị từ chối kèm một thông
   báo. Ảnh không còn trong kho ảnh, hoặc quá lớn cho gói, giữ nguyên liên kết gốc.
-- **Tệp Markdown cũ.** `/admin/posts/<id>/export?format=md` vẫn trả về tệp Markdown đơn mà script dành cho nhà phát triển
-  `seed/push.py` đọc. Trình soạn không liên kết tới nó.
+- **Tệp Markdown cũ.** `/admin/posts/<id>/export?format=md` vẫn trả về tệp Markdown đơn theo định dạng cũ,
+  đơn giản hơn. Trình soạn không liên kết tới nó.
 
 ## Chủ đề, series, Bài viết hay và ảnh
 
-- **Chủ đề** (`/admin/topics`): thêm, đổi tên, mô tả và xoá chuyên mục và thẻ, và đặt cho mỗi mục một tên và mô tả đã dịch theo
-  từng ngôn ngữ. Đổi tên không bao giờ đổi slug, nên liên kết cũ vẫn dùng được. Một chuyên mục còn bài viết, kể cả bản nháp, thì
+- **Chủ đề** (`/admin/topics`): thêm, đổi tên và xoá chuyên mục và thẻ, đặt cho mỗi mục một tên đã dịch theo từng ngôn ngữ, và viết
+  mô tả (cũng dịch được) cho chuyên mục (thẻ không có mô tả). Đổi tên không bao giờ đổi slug, nên liên kết cũ vẫn dùng được. Một chuyên mục còn bài viết, kể cả bản nháp, thì
   không xoá được; thay cho nút xoá có một liên kết tới đúng những bài đó, và bạn có thể chuyển các bài sang chuyên mục khác rồi
   xoá, hoặc gộp hai chủ đề. Xoá một thẻ gỡ nó khỏi mọi bài. Các trang chuyên mục và thẻ công khai chỉ tồn tại khi còn một bài đã
   đăng.

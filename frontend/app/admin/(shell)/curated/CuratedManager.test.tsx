@@ -338,8 +338,8 @@ describe('CuratedManager: list structure is readable', () => {
       .map((li) => li.querySelector('[data-title]')?.textContent)
 
   it('the first three PUBLISHED posts carry the label "Shown on the home page"; a draft takes no slot; the label follows ↑↓', async () => {
-    // The home page asks the public API, where only published posts exist, then takes the first three by rank (e2e
-    // curated.spec.ts: `published(swapped).slice(0, 3)`). Labelling "the first three rows" would let a draft
+    // The home page asks the public API, where only published posts exist, then takes the first three by rank (a private
+    // e2e spec asserts `published(swapped).slice(0, 3)`). Labelling "the first three rows" would let a draft
     // at position 2 take the label of the fourth post, the one that really reaches the home page.
     renderManager([A, item('n', { status: 'DRAFT', publishedAt: null }), B, C, D])
 

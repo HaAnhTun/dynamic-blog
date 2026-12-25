@@ -12,7 +12,7 @@ vi.mock('@/components/site/Footer', () => ({ Footer: () => null }))
  * The 404 of the (site) group renders INSIDE app/(site)/layout.tsx, which already has the header, `<main>` and
  * footer. So it may only carry the content part: the earlier version (when only app/not-found.tsx existed) gave the 404 pages
  * of /posts/<unknown>, /series/<unknown>, /gallery?page=99 two headers, two footers and a `<main>` nested
- * inside a `<main>` with the same id, as the e2e public-routes.spec.ts measured on a real page.
+ * inside a `<main>` with the same id, as a private e2e spec (public-routes) measured on a real page.
  */
 describe('404 page of the (site) group', () => {
   it('content part only: no header, no main, no footer', () => {

@@ -286,7 +286,7 @@ function svgViewBoxSize(file: string): { width: number; height: number } | null 
   } catch {
     // A missing file is the normal case for a typo in an article, and it must cost the
     // dimensions only. The broken image itself is what the reader sees, and
-    // seed/push.py's linter plus app/sitemap-adjacent tests are what catch it earlier.
+    // the article image test of the private repository is what catches it earlier.
     return null
   }
 

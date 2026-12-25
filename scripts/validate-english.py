@@ -236,9 +236,9 @@ def mask_java_titles(text):
 
 ALLOW_ALWAYS = [
     r'^backend/src/main/resources/db/migration/',  # applied migrations are immutable (Flyway checksums)
-    r'^scripts/release/migrations-en/V32__',  # the SQL code of V32 holds a Vietnamese letter literal (translate map); its comments are English
+    r'^scripts/release/migrations-en/V32__',  # private repository only: the SQL code of V32 holds a Vietnamese letter literal (translate map); its comments are English
     r'^private/',
-    r'^seed/articles/', r'^seed/series\.json$',  # owner content, handled by the content export (D1)
+    r'^seed/articles/', r'^seed/series\.json$',  # owner content of the private repository, not part of this one
     r'^backend/src/main/resources/search/static-content\.json$',  # generated from messages/vi.json and frontend/content (npm run search:export); per-locale search is part C
     r'(^|/)node_modules/', r'(^|/)\.next/', r'(^|/)target/', r'(^|/)test-results/', r'(^|/)playwright-report/',
     r'package-lock\.json$',

@@ -231,7 +231,7 @@ class AdminPostControllerIT extends AbstractIntegrationTest {
 
     @Test
     void listAllClampsAPageTooLargeForAnOffsetInsteadOfFailingWith500() throws Exception {
-        // page × size is the offset, and JPA takes it as an int (V6 P3-13): page=2147483647&size=100 used to be a
+        // page × size is the offset, and JPA takes it as an int: page=2147483647&size=100 used to be a
         // 500. The page is now clamped to Integer.MAX_VALUE / 100 = 21474836, as on the users and comments lists.
         // Both branches of listAll: every author (ADMIN) and one author's own posts (AUTHOR).
         String author = auth.bearerFor(auth.createAuthor("clamp-author-" + UUID.randomUUID() + "@blog.local"));

@@ -119,7 +119,7 @@ report a vulnerability, read [the policy](../SECURITY.md) at the root of the rep
   who enrolled) whose session never verified one is **revoked and expired** at its next refresh (401 `MFA_REQUIRED`): an old session of
   an admin cannot keep refreshing, whatever happened to the account after it started. Sessions are started in one place only
   (`AuthService.issueSession`) and ArchUnit keeps it that way
-  ([CONVENTIONS.md](CONVENTIONS.md#10-sessions-the-second-step-and-secrets-at-rest-backend)).
+  ([CONVENTIONS.md](CONVENTIONS.md#10-sessions-the-second-step-and-secrets-at-rest)).
 - **A second proof for role changes.** Granting or taking away a privileged role is how a stolen administrator session would leave
   a durable foothold (a new administrator, a new author). A role change **to or from ADMIN**, and a change that **makes a reader an
   AUTHOR** (by hand in `/admin/users`, or by approving an application), therefore needs what the other takeover-capable changes need: a
@@ -246,7 +246,7 @@ report a vulnerability, read [the policy](../SECURITY.md) at the root of the rep
   each alone, in fresh processes (a sweep in one long process slows down tenfold with the state of the heap, and its slow lines are not
   the shapes' own). A shape that nobody has tried can still cost more
   (see "What is not protected"). After an upgrade of `remark`, `micromark`, `remark-directive` or `rehype` repeat the measurement
-  ([DEVELOPMENT.md](DEVELOPMENT.md#measuring-the-markdown-parse-budget)).
+  ([DEVELOPMENT.md](DEVELOPMENT.md#testing)).
 
   **The syntax highlighting of code fences is bounded by a clock, because the estimate cannot see it.** The parser reads a fence in one
   piece, but a fence with a language in `CODE_LANGUAGES` is then tokenized by a Shiki grammar, one regular expression match after another,

@@ -162,7 +162,7 @@ describe('GET /admin/posts/[id]/export (the ZIP package)', () => {
 })
 
 describe('GET /admin/posts/[id]/export?format=md (the legacy seed Markdown)', () => {
-  it('downloads the file <slug>.md in the seed/push.py format, uncached, no sniffing', async () => {
+  it('downloads the file <slug>.md in the seed tool format, uncached, no sniffing', async () => {
     getAdminPost.mockResolvedValue(POST)
 
     const res = await callMarkdown()

@@ -10,8 +10,8 @@ import { routing } from '@/i18n/routing'
  * backend on save (`com.blog.sitecontent`); this test keeps the packaged example honest, because it is what a fresh install
  * shows and what the build falls back to.
  *
- * What it cannot judge: whether a cited post really talks about the case study. The old "every cited post exists in
- * seed/articles" check applied only to the owner's data and is gone with it; the packaged examples cite no post.
+ * What it cannot judge: whether a cited post really talks about the case study. The old "every cited post exists" check
+ * applied only to the owner's data (private repository) and is gone with it; the packaged examples cite no post.
  */
 
 describe.each(routing.locales)('packaged case studies (%s)', (locale) => {

@@ -335,7 +335,7 @@ describe('reading the payload by the contract', () => {
     expect(reader?.author?.siteOwner).toBe(false)
   })
 
-  it('author.profileSlug (T-003): when present it is carried; missing (older backend) or null (locked) it is absent; a wrong type is a contract mismatch', () => {
+  it('author.profileSlug: when present it is carried; missing (older backend) or null (locked) it is absent; a wrong type is a contract mismatch', () => {
     const base = { displayName: 'A', githubLogin: null, avatarUrl: null, siteOwner: false }
 
     expect(parsePublicComment(comment('a', { author: { ...base, profileSlug: 'user-a' } }))?.author).toEqual({

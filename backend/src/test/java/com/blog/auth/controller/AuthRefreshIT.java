@@ -163,7 +163,7 @@ class AuthRefreshIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.error.code").value("REFRESH_TOKEN_REVOKED"));
     }
 
-    // --- Reuse detection (V6 P3-5) ------------------------------------------------------------------------
+    // --- Reuse detection ------------------------------------------------------------------------
     //
     // A reader's session rather than the seeded admin's: detection revokes every live session of the account, and
     // the admin row is shared by the whole suite. The first token is issued the way a GitHub sign-in issues one; every

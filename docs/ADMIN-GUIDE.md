@@ -473,13 +473,13 @@ back as the same post. There is nothing new to learn. The button is under **Down
   and translations that are not published. A title, description or tag name is kept on one line, as in any post file.
 - **Too large.** A post whose package would go over the limits of the import ([post-file-format.md](post-file-format.md#limits)) is
   refused with a message. An image that is missing from the media store, or too big for the package, stays as its original link.
-- **The older Markdown file.** `/admin/posts/<id>/export?format=md` still returns the single Markdown file that the developer script
-  `seed/push.py` reads. The editor does not link to it.
+- **The older Markdown file.** `/admin/posts/<id>/export?format=md` still returns the single Markdown file in the older flat format.
+  The editor does not link to it.
 
 ## Topics, series, Best posts and the gallery
 
-- **Topics** (`/admin/topics`): add, rename, describe and delete categories and tags, and give each a translated name and
-  description per language. Renaming never changes the slug, so old links keep working. A category that still has posts, drafts
+- **Topics** (`/admin/topics`): add, rename and delete categories and tags, give each a translated name per language, and give
+  categories a description, translated too (tags have none). Renaming never changes the slug, so old links keep working. A category that still has posts, drafts
   included, cannot be deleted; instead of the delete button there is a link to exactly those posts, and you can move the posts to
   another category and then delete, or merge two topics. Deleting a tag removes it from every post. Public category and tag pages exist
   only while they have a published post.

@@ -8,7 +8,7 @@ import { FOCUS_RING, LABEL } from './ui'
 
 /**
  * "Check before publishing" in the editor's settings column: the warnings of lib/post-lint.ts
- * (same rules as seed/push.py) for the post being edited, recomputed on every keystroke. It blocks nothing: saving and publishing work
+ * for the post being edited, recomputed on every keystroke. It blocks nothing: saving and publishing work
  * as before, this is only a list for the writer to review.
  *
  * The heading can receive focus (`tabIndex={-1}`, `headingRef`): the warning-count button on the top bar takes the writer

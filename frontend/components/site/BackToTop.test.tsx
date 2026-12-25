@@ -65,7 +65,7 @@ afterEach(() => {
   delete (document.documentElement as { scrollHeight?: number }).scrollHeight
 })
 
-describe('BackToTop (T-002)', () => {
+describe('BackToTop', () => {
   it('hidden at the top of the page; shown when a long page has scrolled past 1.5 screens; hidden again when scrolled back', () => {
     const { shown } = renderButton()
     flushFrames()

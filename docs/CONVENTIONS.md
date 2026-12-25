@@ -121,8 +121,8 @@ Javadoc rules.
 - **Tests** do not hard-code translated copy: use `msg('Key', args)` and `renderWithIntl(ui, { locale })` from `test/render-intl.tsx`
   (E2E: `msg` and `localePath` from `e2e/support/i18n.ts`, locale from `E2E_LOCALE`, default `vi`). A test that needs Vietnamese
   letters on purpose (accent folding, slugs) keeps them in a `fixtures/vi/` file. Layout under long text: run the stack with
-  `PSEUDO_LOCALE=1` (build and start) to render every message accented and 30 percent longer (`i18n/pseudo.ts`) and run
-  `e2e/pseudo-locale.spec.ts` with `E2E_PSEUDO=1`. The main E2E journeys run in both locales (`E2E_LOCALE=en`, `docs/DEVELOPMENT.md` "E2E").
+  `PSEUDO_LOCALE=1` (build and start) to render every message accented and 30 percent longer (`i18n/pseudo.ts`) and check
+  the pages at phone widths (the spec that automates this is in the private repository). The main E2E journeys run in both locales (`E2E_LOCALE=en`, `docs/DEVELOPMENT.md` "E2E").
 - **Numbers, dates, collation, case mapping**: never a literal locale (`'vi-VN'`, `'vi'`); use `lib/format.ts` with the locale of the
   request (`useLocale()`, `getLocale()`, or a parameter).
 - **Forms**: every `<form>` of the public area, the admin login (both steps), the setup page and the Security page says `method` (`components/forms-native-submit.test.tsx`
@@ -377,7 +377,7 @@ changed: every phone rule is an unprefixed utility that an `sm:` utility overrid
 - Every image the repository builds from or runs is pinned by `name:tag@sha256:<digest>`: the `FROM` lines of both Dockerfiles (they
   decide what the published images contain), the `image:` lines of the compose files, the images that `docker/setup-qemu-action`,
   `docker/setup-buildx-action` and the SBOM generator of `docker/build-push-action` pull on their own (`image:`, `driver-opts:
-  image=...`, `sbom: generator=...`), and the images of `scripts/release/export-clean-snapshot.py`. The tag says which version the
+  image=...`, `sbom: generator=...`). The tag says which version the
   digest is. Dependabot (`docker` for the Dockerfiles, `docker-compose` for the compose files) proposes new pairs; it cannot update a
   `with:` input or a `docker run` line, so those are refreshed by hand (`docker buildx imagetools inspect <name>:<tag>`) and a scanner
   image has one digest wherever it is named. A scanner container mounts the checkout read-only (`-v "$GITHUB_WORKSPACE:/src:ro"`).

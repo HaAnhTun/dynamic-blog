@@ -368,7 +368,7 @@ test.describe('Comment moderation (admin)', () => {
     await expect(page).toHaveURL((url) => url.pathname === '/admin/comments' && !url.searchParams.has('post'))
   })
 
-  // admin/navigation.spec.ts measures /admin/comments with the existing data, usually an empty list (comments
+  // A spec of the private repository (admin navigation) measures /admin/comments with the existing data, usually an empty list (comments
   // live only on the temporary post): here the table has real rows, with a long URL that cannot wrap.
   test('the moderation table does not overflow horizontally, even with a long URL and with the delete confirmation open', async ({
     adminPage: page,

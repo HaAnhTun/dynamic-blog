@@ -152,7 +152,7 @@ describe('globals.css: color-scheme follows the site theme', () => {
  * prefers-color-scheme, and every `color-scheme` sits outside a media query (the describe above). The part of this file
  * is the post body on paper: there is no horizontal scrollbar to drag, so whatever is scrolling must show in full.
  */
-describe('globals.css: khi in (V6 P3-1)', () => {
+describe('globals.css: khi in', () => {
   const all = () => parseGlobalsCss()
   const printRules = () => all().filter((rule) => rule.conditions.includes('print'))
 

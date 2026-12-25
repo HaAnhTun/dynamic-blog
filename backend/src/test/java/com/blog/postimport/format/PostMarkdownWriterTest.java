@@ -43,7 +43,7 @@ class PostMarkdownWriterTest {
 
         assertThat(PostMarkdownWriter.write(values)).isEqualTo("""
                 ---
-                # Exported from the admin. "status" is informational only: seed/push.py publishes every file it pushes.
+                # Exported from the admin. "status" is informational only: an import never publishes a post.
                 title: From API Gateway to SQS
                 excerpt: Why I chose async.
                 category: Architecture
@@ -68,7 +68,7 @@ class PostMarkdownWriterTest {
 
         assertThat(PostMarkdownWriter.write(values)).isEqualTo("""
                 ---
-                # Exported from the admin. "status" is informational only: seed/push.py publishes every file it pushes.
+                # Exported from the admin. "status" is informational only: an import never publishes a post.
                 title: Only a title
                 excerpt:
                 category:

@@ -1,6 +1,6 @@
 # Current feature list
 
-What the blog engine does today, grouped by area. The labels V3 to V9 name the development stages a feature came from; they carry no other meaning. Compiled from the routes, backend controllers and migrations. Not every item has been tried by hand. For how to run and configure it, see [INSTALL.md](INSTALL.md) and [CONFIGURATION.md](CONFIGURATION.md); for how it is built, see [ARCHITECTURE.md](ARCHITECTURE.md).
+What the blog engine does today, grouped by area. The labels V3 to V9 name the development stages a feature came from; they carry no other meaning. Compiled from the routes, backend controllers and migrations. Not every item has been tried by hand. Some E2E specs named below (`article`, `scroll-ui`, `seo`, `overflow`, `navigation`) are not in this repository: they depend on the owner's own posts and stay in the private repository the product was published from. For how to run and configure it, see [INSTALL.md](INSTALL.md) and [CONFIGURATION.md](CONFIGURATION.md); for how it is built, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Overview
 
@@ -215,21 +215,21 @@ Stored data and privacy: [backend/README.md](../backend/README.md#analytics), [b
 
 ## 16. Sticky header, back to top and public profiles
 
-- **Dynamic sticky header** (T-001): the public header is sticky, hides on scroll down and shows on scroll up.
+- **Dynamic sticky header**: the public header is sticky, hides on scroll down and shows on scroll up.
   - It does not hide within the first `max(100px, 2 times the header height)` of the page; it only changes state on a difference of 8px (4px going up); the transition uses `transform`; motion is turned off when the user prefers reduced motion.
   - It only becomes sticky after its height has been measured, so the server HTML and the page without JS keep the old header.
   - Always shown when keyboard focus is inside the header or a menu is open; a mouse click does not pin the header.
   - `--site-header-h` (default 0px, unchanged in the admin) feeds the `scroll-padding-top` of `<html>`: anchors and keyboard focus do not end up under the header. The sticky rails and the "currently reading" bar of `TocSpy` follow this variable too.
   - The account and notification menus return focus to their button with `preventScroll`.
-- **"Back to top" button** (T-002): one button in the public layout, bottom right.
+- **"Back to top" button**: one button in the public layout, bottom right.
   - Shown only when the page is longer than 4 screens and has been scrolled past 1.5 screens; hidden while typing in an input and when printing.
   - An icon with text (the text is hidden below `sm`, the accessible name stays); clicking it goes to the top of the page and then puts focus on `#main-content`.
-- **Public profile `/u/<slug>`** (T-003; migration `V32`, `users.public_slug`):
+- **Public profile `/u/<slug>`** (migration `V32`, `users.public_slug`):
   - `public_slug` is a unique handle that never changes, even when the GitHub login changes. Existing accounts are filled from the GitHub login, or from the display name if there is none; new people get a slug at their first GitHub sign-in, under an advisory lock.
   - `GET /api/v1/users/{slug}` returns only the name, GitHub login, avatar, site-owner flag, join date and number of published posts; no email, role, status or id. A missing slug, a malformed one or a person who is suspended all give an identical 404. `GET /api/v1/posts` gains an `author` filter; `profileSlug` is on the author of a post and of a comment (null for a suspended person, so there is no link).
   - The `/u/<slug>` page: avatar, name, GitHub, an "Author" badge, join date, published posts with pagination. The site owner is redirected to `/about`; reader profiles are `noindex`. Author profiles are in the sitemap and the `author.url` of the post JSON-LD points to them.
   - The name and avatar in comments and in the author box at the end of a post link to the profile (the author line at the top of the post does not). Suspending or unsuspending an account refreshes the `users` tag; the profile cache also carries the `posts` tag.
-- **Site owner avatar in the author box** (T-004): if the site owner has not set `profile.avatar`, the GitHub image of the site owner's account is used (when linked through `ADMIN_GITHUB_ID`); still no initial-letter circle.
+- **Site owner avatar in the author box**: if the site owner has not set `profile.avatar`, the GitHub image of the site owner's account is used (when linked through `ADMIN_GITHUB_ID`); still no initial-letter circle.
 - **New E2E:** `e2e/scroll-ui.spec.ts`, `e2e/profile.spec.ts`.
 - **Privacy note:** the public profile exposes the GitHub login and avatar of a reader at `/u/<slug>`, which were visible before only in comments. The page is `noindex` and outside the sitemap for readers, and a suspended person's profile is a 404.
 

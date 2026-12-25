@@ -38,7 +38,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
    * Opening a post to check the UI is not a read: if not blocked, each run adds
    * views to a dozen posts on the shared stack (measured: total 1 → 22 after two runs), and enough
    * runs would push posts past the threshold that shows "N views" (>= 10). The beacon gets a fake 204 right in the
-   * browser; the views test (article.spec.ts) opens its own context so it still goes the real way.
+   * browser; the views test (private repository) opens its own context so it still goes the real way.
    *
    * In the same place: the GitHub avatar becomes a fake image, the real github.com is blocked, and each test gets its own client
    * address so GitHub sign-ins do not pile onto one shared quota.
