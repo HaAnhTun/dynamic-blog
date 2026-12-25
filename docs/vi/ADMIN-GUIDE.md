@@ -474,8 +474,8 @@ có một liên kết **Tải gói ZIP**.
   xoá, hoặc gộp hai chủ đề. Xoá một thẻ gỡ nó khỏi mọi bài. Các trang chuyên mục và thẻ công khai chỉ tồn tại khi còn một bài đã
   đăng.
 - **Series** (`/admin/series`): một series gom các bài theo thứ tự đọc ("Phần n trên m"). Tạo nó, gán bài và sắp thứ tự các phần.
-  Tên và mô tả có thể dịch. Bài của mọi ngôn ngữ có thể nằm trong một series. Một lần nhập cũng có thể tạo series và đưa bài vào đúng
-  phần nó khai; khi bạn lưu thứ tự ở đây, mọi bài còn lại trong series vẫn giữ phần đã khai.
+  Tên và mô tả có thể dịch, ngay trên trang của series sau khi tạo. Bài của mọi ngôn ngữ có thể nằm trong một series. Một lần nhập
+  cũng có thể tạo series và đưa bài vào đúng phần nó khai; khi bạn lưu thứ tự ở đây, mọi bài còn lại trong series vẫn giữ phần đã khai.
 - **Bài viết hay** (`/admin/curated`): danh sách có thứ tự đứng sau `/start-here`; ba bài đã đăng đầu tiên cũng hiện ở trang chủ.
   Thêm hoặc bỏ có hiệu lực ngay; thứ tự mới cần "Lưu thứ tự".
 - **Ảnh** (`/admin/gallery`): tải lên nhiều ảnh, sửa chú thích, văn bản thay thế và ngày chụp (đọc từ EXIF khi bạn để trống), ẩn
