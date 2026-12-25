@@ -10,7 +10,7 @@ import { ArrowUpRightIcon } from '@/components/icons'
 import { SessionExpiredError, getAdminSeries } from '@/lib/admin-api'
 import { adminRole } from '@/lib/admin-role'
 import { ApiError } from '@/lib/api'
-import type { PostSummary, SeriesAdmin } from '@/lib/types'
+import type { LocalizedText, PostSummary, SeriesAdmin } from '@/lib/types'
 import { everyAdminPost } from '../../every-admin-post'
 import { removeSeries, saveSeries, saveSeriesParts } from '../actions'
 import { candidatesFor, isSeriesId, toPart } from '../series'
@@ -36,9 +36,9 @@ export default async function EditSeriesPage({ params }: { params: Promise<{ id:
   }
 
   // The same way of packaging the id as the post edit page: client components hold no id.
-  async function onSave(form: FormData) {
+  async function onSave(form: FormData, translations?: Record<string, LocalizedText>) {
     'use server'
-    return saveSeries(id, form)
+    return saveSeries(id, form, translations)
   }
   async function onSaveParts(postIds: string[]) {
     'use server'
@@ -99,7 +99,12 @@ export default async function EditSeriesPage({ params }: { params: Promise<{ id:
             </h2>
             <div className="mt-5">
               <SeriesForm
-                series={{ title: series.title, slug: series.slug, description: series.description }}
+                series={{
+                  title: series.title,
+                  slug: series.slug,
+                  description: series.description,
+                  translations: series.translations,
+                }}
                 onSubmit={onSave}
               />
             </div>

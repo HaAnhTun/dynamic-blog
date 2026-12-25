@@ -483,8 +483,9 @@ back as the same post. There is nothing new to learn. The button is under **Down
   another category and then delete, or merge two topics. Deleting a tag removes it from every post. Public category and tag pages exist
   only while they have a published post.
 - **Series** (`/admin/series`): a series gathers posts in reading order ("Part n of m"). Create it, assign posts and order the parts.
-  Name and description can be translated. Posts of every language can sit in one series. An import can also create a series and join its
-  posts at their declared parts; saving the order here keeps the declared part of every post that stays in the series.
+  Name and description can be translated, on the page of the series once it is created. Posts of every language can sit in one
+  series. An import can also create a series and join its posts at their declared parts; saving the order here keeps the declared
+  part of every post that stays in the series.
 - **Best posts** (`/admin/curated`): the ordered list behind `/start-here`; the first three published posts also appear on the home
   page. Adding or removing takes effect at once; a new order needs "Save order".
 - **Gallery** (`/admin/gallery`): upload many photos, edit the caption, alt text and date taken (read from EXIF when you leave it

@@ -149,6 +149,27 @@ describe('saveSeries', () => {
     expect(updateSeries).toHaveBeenCalledWith(ID, { title: 'A test series', description: '' })
   })
 
+  it('with translations: sends the cleaned map and returns the one the backend stored', async () => {
+    const stored = { en: { name: 'A translated name', description: null } }
+    updateSeries.mockResolvedValue(saved({ translations: stored }))
+
+    const result = await saveSeries(ID, form({ title: 'A test series' }), {
+      en: { name: '  A translated name ', description: '  ' },
+      xx: { name: 'A locale the site does not have' },
+    })
+
+    expect(updateSeries).toHaveBeenCalledWith(ID, { title: 'A test series', description: null, translations: stored })
+    expect(result).toMatchObject({ translations: stored })
+  })
+
+  it('no translations given: none are sent, so the backend keeps the stored map', async () => {
+    updateSeries.mockResolvedValue(saved())
+
+    await saveSeries(ID, form({ title: 'A test series' }))
+
+    expect(updateSeries.mock.calls[0]![1].translations).toBeUndefined()
+  })
+
   it('empty name → {error}, no backend call; duplicate name → a localized message', async () => {
     await expect(saveSeries(ID, form({ title: '' }))).resolves.toEqual({ error: msg('Admin.series.titleRequired') })
     expect(updateSeries).not.toHaveBeenCalled()
