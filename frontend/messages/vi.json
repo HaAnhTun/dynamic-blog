@@ -13,6 +13,11 @@
       "admin": "Quản trị",
       "signingOut": "Đang đăng xuất…",
       "signOut": "Đăng xuất",
+      "signOutEverywhere": "Đăng xuất mọi nơi",
+      "signOutEverywhereQuestion": "Đăng xuất khỏi mọi thiết bị, kể cả thiết bị này?",
+      "signOutEverywhereConfirm": "Đúng, đăng xuất mọi nơi",
+      "signOutEverywhereCancel": "Huỷ",
+      "signOutEverywhereExpired": "Các thiết bị khác chưa được đăng xuất: phiên này không còn hiệu lực. Hãy đăng nhập lại rồi thử lại.",
       "signOutFailed": "Không đăng xuất được. Kiểm tra kết nối rồi thử lại."
     },
     "login": {

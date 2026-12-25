@@ -500,7 +500,7 @@ changed: every phone rule is an unprefixed utility that an `sm:` utility overrid
 - **What the browser stores about a person is bound to the account and cleared on sign-out.** The editor's drafts are keyed by the user id
   (`lib/draft-storage.ts`; the shell binds the account in the token's `sub` through `DraftOwner`, and nothing writes for an account that is
   not bound). A new `localStorage` or `sessionStorage` key that holds anything about a person is added to `clearClientSessionData`
-  (`lib/client-session-data.ts`, called by the public sign-out, the admin Sign out and Sign out everywhere) and to the table in
+  (`lib/client-session-data.ts`, called by the public sign-out, the admin Sign out and both Sign out everywhere actions) and to the table in
   `docs/SECURITY.md`, "In the browser"; a key that is only a device preference (the theme) is not. Do not call `clearLocalDrafts` alone from
   a new sign-out path.
 - **A route handler of the admin shell asks the backend.** The role claim of the cookie is unsigned in `proxy.ts`, the layout and

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { callBff } from './bff-client'
 import { clearClientSessionData } from './client-session-data'
+import { needsLogin } from './interaction-errors'
 import type { SessionUser, UserRole } from './types'
 
 /**
@@ -120,8 +121,31 @@ export function setAnonymous(): void {
 export async function logout(): Promise<boolean> {
   const result = await callBff<null>('/api/auth/logout', { method: 'POST' })
   if (!result.ok) return false
-  // The browser keeps nothing of the person who left: unsaved editor drafts, recent searches, comment drafts (lib/client-session-data.ts).
+  signedOut()
+  return true
+}
+
+/**
+ * - `done`: every session of the account has ended, this one included.
+ * - `expired`: this session is no longer accepted, so nothing was ended on the other devices.
+ * - `failed`: the request did not go through; the person is still signed in.
+ */
+export type LogoutEverywhereResult = 'done' | 'expired' | 'failed'
+
+/**
+ * "Sign out everywhere": POST `/api/auth/sessions/revoke-all`, then the same local ending as `logout()`. On `expired` the
+ * store is left alone on purpose: `setAnonymous()` would put up the same sign-in button as success, and the caller has to say
+ * that the other devices are still signed in.
+ */
+export async function logoutEverywhere(): Promise<LogoutEverywhereResult> {
+  const result = await callBff<null>('/api/auth/sessions/revoke-all', { method: 'POST' })
+  if (!result.ok) return needsLogin(result.code, result.status) ? 'expired' : 'failed'
+  signedOut()
+  return 'done'
+}
+
+/** The person signed out: the browser keeps nothing of them (unsaved editor drafts, recent searches, comment drafts). */
+function signedOut(): void {
   clearClientSessionData()
   publish({ status: 'anonymous', loggedOut: true })
-  return true
 }

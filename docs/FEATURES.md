@@ -48,7 +48,7 @@ A self-hostable, bilingual (English and Vietnamese) blog engine for one person o
 
 ## 3. Reader accounts and GitHub sign-in (V5)
 
-- Readers sign in with a **GitHub OAuth App** from the "Sign in" button in the header, which then shows an account menu. Page `/login`.
+- Readers sign in with a **GitHub OAuth App** from the "Sign in" button in the header, which then shows an account menu (with Sign out and, after a question, Sign out everywhere). Page `/login`.
 - **Off by default.** Without `GITHUB_CLIENT_ID` or `GITHUB_CLIENT_SECRET` the backend still runs, and the sign-in entry points lead to `/login` with a message that sign-in is not enabled.
 - The GitHub user's email is neither requested nor stored.
 - The first GitHub sign-in always creates a reader account (`USER`); since V7a, an ADMIN can change its role (section 13). To make the owner's GitHub resolve to the admin account itself, set `ADMIN_GITHUB_ID` (the numeric id); the backend attaches that id to the admin account at startup.
@@ -175,7 +175,7 @@ Upgrade guide: [UPGRADING.md](UPGRADING.md); the startup checks are listed in [C
   - Runbooks: TLS with Caddy or nginx ([INSTALL.md](INSTALL.md#tls-with-caddy)), backup and restore ([BACKUP-AND-RESTORE.md](BACKUP-AND-RESTORE.md)), upgrade, roll back and post-upgrade checks ([UPGRADING.md](UPGRADING.md)), changing `JWT_SECRET` ([SECURITY.md](SECURITY.md#rotating-jwt_secret-and-ending-sessions)).
   - Indexes `post_tags(tag_id)` and `posts(category_id)` (`V27`).
   - Clamping the page number in the public API.
-- **Deliberately deferred (P4):** a CSP with a nonce, scheduled publishing, `loading.tsx`, image zoom, a view chart (done in V7c, section 15), comment counts on lists, a UI for AUTHOR (done in V7a, section 13), admin shortcuts, ISR for dynamic pages, merging request chains. Also deferred: a sticky table of contents, scroll-spy and full-content RSS (all three done in V7b, section 14), and "sign out everywhere" in the UI.
+- **Deliberately deferred (P4):** a CSP with a nonce, scheduled publishing, `loading.tsx`, image zoom, a view chart (done in V7c, section 15), comment counts on lists, a UI for AUTHOR (done in V7a, section 13), admin shortcuts, ISR for dynamic pages, merging request chains. Also deferred: a sticky table of contents, scroll-spy and full-content RSS (all three done in V7b, section 14), and "sign out everywhere" in the UI (done: the account menu and `/admin/security`).
 
 ## 13. V7a: roles, a CMS for authors, author applications
 

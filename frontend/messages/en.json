@@ -13,6 +13,11 @@
       "admin": "Admin",
       "signingOut": "Signing out…",
       "signOut": "Sign out",
+      "signOutEverywhere": "Sign out everywhere",
+      "signOutEverywhereQuestion": "Sign out of every device, this one included?",
+      "signOutEverywhereConfirm": "Yes, sign out everywhere",
+      "signOutEverywhereCancel": "Cancel",
+      "signOutEverywhereExpired": "Your other devices were not signed out: this session is no longer valid. Sign in again, then retry.",
       "signOutFailed": "Could not sign out. Check your connection and try again."
     },
     "login": {

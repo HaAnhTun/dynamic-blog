@@ -113,6 +113,10 @@ report a vulnerability, read [the policy](../SECURITY.md) at the root of the rep
   revoked anyway. The `sid` is required and is checked against the **subject** of the token: a token without one is refused (401), and so
   is a token whose `sid` names a session of another account, however good its signature. A holder of `JWT_SECRET` alone therefore
   cannot mint a working token: it must name a live session of the very account, a random UUID that only that session's holder sees.
+- **Sign out everywhere in the browser.** Readers, authors and administrators have it in the account menu of the site, authors and
+  administrators also on `/admin/security`. It asks first, then calls `revoke-all` and clears the cookies of this browser. In the
+  account menu a request that fails keeps the session, and a session that is already dead (401) is not reported as done: the menu
+  says that the other devices were not signed out and offers to sign in again.
 - **A session carries its proof.** Two columns of `refresh_tokens` are copied unchanged by every rotation: `authenticated_at` (when the
   person signed in with a first factor; it is also the informational `auth_time` claim of the session's access tokens) and `mfa_verified_at` (when a
   second factor was verified, null if none was). The refresh token of an account that needs a second factor (every ADMIN, and an AUTHOR
@@ -1078,7 +1082,8 @@ The site keeps four things in the visitor's browser, all in storage that only th
   admin opens, the drafts of every other account, the expired ones and the records of the old format (which had no owner) are
   deleted.
 - **A sign-out clears the browser.** The public Sign out (the account menu, the profile page), the admin **Sign out** button and
-  **Sign out everywhere** delete the drafts, the recent searches and the comment drafts. They also stop the editor from writing:
+  **Sign out everywhere** (the account menu, `/admin/security`) delete the drafts, the recent searches and the comment drafts.
+  They also stop the editor from writing:
   the admin button does it before it sends the request, so the timer that would write the text one second later, and the
   last write when the tab is hidden, find nothing to write to; and a `BroadcastChannel` tells every other tab of the browser to
   do the same, so a second editor tab cannot put the text back. A request that fails changes nothing.
@@ -1114,8 +1119,8 @@ docker compose up -d    # only the backend is recreated: only it reads this vari
 - **GitHub sign-ins in progress break**, because the flow cookie is signed with a key derived from `JWT_SECRET`.
 
 Two-step verification is **unaffected** by changing `JWT_SECRET`: its secrets are encrypted with `MFA_ENCRYPTION_KEY`, a different
-key on purpose. To end the sessions of one account without SQL, use "Sign out everywhere" in `/admin/security`. To really sign
-everyone out, revoke every refresh token:
+key on purpose. To end the sessions of one account without SQL, its owner uses "Sign out everywhere" in the account menu of the
+site or in `/admin/security`. To really sign everyone out, revoke every refresh token:
 
 ```bash
 docker compose exec postgres sh -c \
