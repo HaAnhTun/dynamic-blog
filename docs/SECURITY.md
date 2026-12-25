@@ -468,19 +468,19 @@ or a collector), or raise `max-size` and `max-file` in `x-logging` of `docker-co
 ### Sign-in lines of the frontend
 
 The admin sign-in form posts to Next, the one place that knows the visitor's address. Next writes one line per outcome of a password
-sign-in to its own log (`docker compose logs frontend`), with the address its per-address limits count by (`ip=unknown` when the
-proxies give none, see [Reverse proxy and the client address](#reverse-proxy-and-the-client-address)) and nothing else about the
-person: no email, password, token, challenge or backend message. The address is personal data, so keep this log as short-lived as
-the proxy's.
+sign-in to its own log (`docker compose logs frontend`), with the network of the visitor and nothing else about the
+person: no full address, email, password, token, challenge or backend message. `net=` is an IPv4 address without its last number
+(`192.0.2.0/24`) or an IPv6 address cut to `/48`: enough to see one source guessing and to block it at the proxy. `net=unknown` when the
+proxies give no address, see [Reverse proxy and the client address](#reverse-proxy-and-the-client-address).
 
 | Level | Line | Notes |
 |---|---|---|
-| INFO | `[auth] admin sign-in ok ip=<address>` | a session was started |
-| INFO | `[auth] admin sign-in second_step_due ip=<address>` | the password was right. The second step writes no line here: the backend's `mfa` lines name the account |
-| WARN | `[auth] admin sign-in refused reason=rejected\|forbidden\|backend_limited\|backend_unavailable ip=<address>` | the backend answered 401, 403 (a suspended account, after a correct password), 429 or 503 |
-| WARN | `[auth] admin sign-in refused reason=rate_limited retryAfter=<seconds> ip=<address>` | the limit of Next itself: the first refusal of a window only, so one address that keeps trying writes at most eleven lines a window |
-| WARN | `[auth] admin sign-in failed reason=unreachable\|unusable_answer ip=<address>` | the backend did not answer, or answered a success that cannot be used |
-| WARN | `[auth] admin sign-in failed reason=backend_status status=<n> ip=<address>` | any other error of the backend |
+| INFO | `[auth] admin sign-in ok net=<network>` | a session was started |
+| INFO | `[auth] admin sign-in second_step_due net=<network>` | the password was right. The second step writes no line here: the backend's `mfa` lines name the account |
+| WARN | `[auth] admin sign-in refused reason=rejected\|forbidden\|backend_limited\|backend_unavailable net=<network>` | the backend answered 401, 403 (a suspended account, after a correct password), 429 or 503 |
+| WARN | `[auth] admin sign-in refused reason=rate_limited retryAfter=<seconds> net=<network>` | the limit of Next itself: the first refusal of a window only, so one address that keeps trying writes at most eleven lines a window |
+| WARN | `[auth] admin sign-in failed reason=unreachable\|unusable_answer net=<network>` | the backend did not answer, or answered a success that cannot be used |
+| WARN | `[auth] admin sign-in failed reason=backend_status status=<n> net=<network>` | any other error of the backend |
 
 A request that is not an attempt (cross-site, not JSON, too large or malformed) writes nothing; a too large or malformed one still
 counts towards the limit of Next. The limit is per address, so attempts from very many addresses can still rotate the log
@@ -1072,7 +1072,7 @@ closed differs between the image and a plain `next start`:
 | View statistics | the all-time total per post, and per post, day and source group a count. Not stored: IP, user agent, referrer URL, a session or visitor identifier, a row per view |
 | Contact messages | name, email address, optional subject, message text, the page language, when it arrived and when it was read. Never an IP address or a user agent. Deleted by the administrator in `/admin/contact`, or by a nightly job after `CONTACT_RETENTION_DAYS` days (365 by default; 0 keeps them until deleted by hand) |
 | Post import log | per apply: who, when, the number and sizes of the files, the SHA-256 of each file, and per post its id, counts and hashes. Never a title, a file name, a category or tag name or any text of a file or a post |
-| Logs | ids and error codes, and the client address in the frontend's admin sign-in lines. Never a token, password, setup code, second-step code, authenticator secret, recovery code, enrollment code, search query, uploaded content, or an email address ([Audit events](#audit-events)) |
+| Logs | ids and error codes, and the network (not the full address) of the visitor in the frontend's admin sign-in lines. Never a token, password, setup code, second-step code, authenticator secret, recovery code, enrollment code, search query, uploaded content, or an email address ([Audit events](#audit-events)) |
 
 ### In the browser
 

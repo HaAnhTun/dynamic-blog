@@ -676,7 +676,7 @@ describe('POST /admin/login: the sign-in log', () => {
 
     await POST(from('6.6.6.6, 192.0.2.10'))
 
-    expect(lines).toEqual([`${line} ip=192.0.2.10`])
+    expect(lines).toEqual([`${line} net=192.0.2.0/24`])
   })
 
   it.each([
@@ -691,7 +691,7 @@ describe('POST /admin/login: the sign-in log', () => {
     expect(res.status).toBe(502)
     await expect(res.json()).resolves.toEqual({ error: msg('Admin.login.unusableSession') })
     expect(res.headers.getSetCookie()).toEqual([])
-    expect(lines).toEqual(['warn [auth] admin sign-in failed reason=unusable_answer ip=192.0.2.14'])
+    expect(lines).toEqual(['warn [auth] admin sign-in failed reason=unusable_answer net=192.0.2.0/24'])
   })
 
   it('a backend that does not answer writes one line', async () => {
@@ -699,7 +699,7 @@ describe('POST /admin/login: the sign-in log', () => {
 
     await POST(from('192.0.2.11'))
 
-    expect(lines).toEqual(['warn [auth] admin sign-in failed reason=unreachable ip=192.0.2.11'])
+    expect(lines).toEqual(['warn [auth] admin sign-in failed reason=unreachable net=192.0.2.0/24'])
   })
 
   it('an address that cannot be read is written as unknown', async () => {
@@ -707,7 +707,7 @@ describe('POST /admin/login: the sign-in log', () => {
 
     await POST(from(null))
 
-    expect(lines).toEqual(['warn [auth] admin sign-in refused reason=rejected ip=unknown'])
+    expect(lines).toEqual(['warn [auth] admin sign-in refused reason=rejected net=unknown'])
   })
 
   it('writes the rate limit once per window, however many requests it refuses', async () => {
@@ -719,7 +719,7 @@ describe('POST /admin/login: the sign-in log', () => {
 
     for (let i = 0; i < 5; i++) expect((await POST(from('192.0.2.12'))).status).toBe(429)
 
-    expect(limited()).toEqual(['warn [auth] admin sign-in refused reason=rate_limited retryAfter=600 ip=192.0.2.12'])
+    expect(limited()).toEqual(['warn [auth] admin sign-in refused reason=rate_limited retryAfter=600 net=192.0.2.0/24'])
     expect(lines).toHaveLength(11)
 
     // The next window: ten attempts are allowed again, and the first refusal after them is written again.

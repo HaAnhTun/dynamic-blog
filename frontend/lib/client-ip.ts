@@ -73,6 +73,28 @@ export function clientIpFromHeaders(headers: Pick<Headers, 'get'>): string | nul
   return isIP(ip) === 0 ? null : ip
 }
 
+/**
+ * The network of an address, for a log line: an IPv4 address without its last number (/24), an IPv6 address cut to /48. That is enough
+ * to see one source trying many passwords and to block it at the proxy, and it does not name one household. `null` stays `unknown`.
+ */
+export function networkForLog(ip: string | null): string {
+  if (ip === null) return 'unknown'
+  const v4 = /^(?:::ffff:)?(\d+\.\d+\.\d+)\.\d+$/i.exec(ip)
+  if (v4 !== null) return `${v4[1]}.0/24`
+  if (isIP(ip) !== 6) return 'unknown'
+  // URL writes every spelling of an address the same way, with at most one `::` for the zeros left out.
+  const [head = '', tail] = new URL(`http://[${ip.replace(/%.*$/, '')}]`).hostname.slice(1, -1).split('::')
+  const left = head === '' ? [] : head.split(':')
+  const right = tail === undefined || tail === '' ? [] : tail.split(':')
+  const groups = [...left, ...Array<string>(8 - left.length - right.length).fill('0'), ...right]
+  // An IPv4 address written in hexadecimal (::ffff:c000:20a).
+  if (groups.slice(0, 5).every((group) => group === '0') && groups[5] === 'ffff') {
+    const [high, low] = [parseInt(groups[6]!, 16), parseInt(groups[7]!, 16)]
+    return `${high >> 8}.${high & 255}.${low >> 8}.0/24`
+  }
+  return `${groups.slice(0, 3).join(':')}::/48`
+}
+
 /** The reader's address as Next worked it out, for the backend's per-address limits. */
 export const CLIENT_IP_HEADER = 'x-client-ip'
 /** The shared secret (`CLIENT_IP_TOKEN`) that proves to the backend that this server wrote `x-client-ip`. */

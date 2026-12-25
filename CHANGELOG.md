@@ -9,6 +9,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Sign out everywhere for readers.** The account menu of the public site offers it next to Sign out: it asks first, ends every session
+  of the account, this one included, and clears what the browser keeps about the person. A session that is already dead is not
+  reported as done. See [docs/SECURITY.md](docs/SECURITY.md).
+- **The translated name and description of a series can be edited in the admin.** The page of a series has boxes for them, as Topics has
+  for categories and tags; an empty box falls back to the base text. Until now only a direct API call could set them.
+- **Admin sign-in lines in the frontend log.** One line per outcome of a password sign-in (success, second step due, refusal, rate limit,
+  backend failure) with the network of the visitor, never the full address, email, password or token. See
+  [docs/SECURITY.md](docs/SECURITY.md#sign-in-lines-of-the-frontend).
 - **Two-step verification (TOTP) for admins, optional for authors.** After the password (or GitHub), an admin enters a 6-digit code from an
   authenticator app; the very first sign-in after an upgrade enrols the app and shows ten single-use recovery codes. Codes are RFC 6238
   (HMAC-SHA1, 30 seconds, each step accepted once); the secret is encrypted at rest with AES-256-GCM under the new required
@@ -259,6 +267,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **The documentation matches the code again.** Corrected statements on the second step after a promotion, post lists, size limits, the
+  About page, database roles, CI, the languages and the post import (which has no undo yet), and no more pointers to files that are
+  not part of this repository. The Markdown download of a post no longer names such a script in its comment line.
 - **Role changes want a second proof.** A role change to or from ADMIN, and a change that makes a reader an author (in `/admin/users`
   or by approving an application), needs a sign-in from the last 10 minutes and the acting administrator's own code
   (`code` in the body of `PATCH /api/v1/admin/users/{id}/role` and of `POST /api/v1/admin/author-applications/{id}/approve`), checked
@@ -425,6 +436,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **A site without a GitHub OAuth App shows no sign-in that leads to an error.** The sign-in links, the invitation to comment and the
+  guest save button are gone there, the like button shows only the count, and `/login` says that sign-in is not enabled.
+- **The guest like link can be found by the words on it.** Its accessible name did not contain the text it showed (WCAG 2.5.3). The
+  sign-in sentence now comes before the count.
+- **Code blocks are easier to read.** Syntax colors under 4.5:1 contrast, such as the orange of variables in light mode and the grey of
+  comments in dark mode, are darker in the light theme and lighter in the dark one.
+- **The keyboard focus is no longer lost after a button that disables itself in the admin** (cover image, Best posts, series parts).
 - **The post editor no longer mixes saved text into what you type while the page is still loading.** On a slow device the title,
   description, path and content boxes could be used before the page's script had taken over; the script then wrote the saved text
   again and moved the caret to the start, so new text landed in front of it and Save kept both. The boxes are now disabled until

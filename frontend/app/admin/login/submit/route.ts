@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server'
 import { NextResponse } from 'next/server'
 import { readCookie, readSessionTokens, refreshCookieName, setMfaChallengeCookie, setSessionCookies } from '@/lib/auth-cookies'
-import { clientIp, clientIpHeaders } from '@/lib/client-ip'
+import { clientIp, clientIpHeaders, networkForLog } from '@/lib/client-ip'
 import { revokeRefreshToken } from '@/lib/logout'
 import { allowLoginAttempt, isFirstLoginRefusal, loginRetryAfter, resetLoginAttempts } from '@/lib/rate-limit'
 import { BFF_BODY_LIMIT, payloadTooLarge, readSmallBody } from '@/lib/read-small-body'
@@ -33,12 +33,12 @@ const LOGGED_REFUSAL: Partial<Record<number, string>> = {
 
 /**
  * The sign-in record of this server. The backend sees only the address of Next, so who tried is known here alone: one line per
- * outcome of an attempt (`key=value`, as in the backend's audit lines; docs/SECURITY.md, "Sign-in lines of the frontend") with the address the limits
- * count by and nothing else, never the email, the password, a token, the challenge or a backend message. A request that never was an
+ * outcome of an attempt (`key=value`, as in the backend's audit lines; docs/SECURITY.md, "Sign-in lines of the frontend") with the network of
+ * the address (`networkForLog`) and nothing else, never the full address, the email, the password, a token, the challenge or a backend message. A request that never was an
  * attempt (cross-site, not JSON, too large, malformed) writes nothing, so that anonymous junk cannot fill the log.
  */
 function logSignIn(level: 'info' | 'warn', outcome: string, ip: string | null): void {
-  console[level](`[auth] admin sign-in ${outcome} ip=${ip ?? 'unknown'}`)
+  console[level](`[auth] admin sign-in ${outcome} net=${networkForLog(ip)}`)
 }
 
 type LoginBody = { email?: unknown; password?: unknown }
