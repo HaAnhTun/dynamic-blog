@@ -13,6 +13,7 @@ import type { MediaRef, PostSummary } from '@/lib/types'
 import { ErrorAlert } from './primitives'
 import { isRedirectError } from './PostEditor'
 import { button, FILE_INPUT, HINT, INPUT, LABEL, STATUS_TEXT } from './ui'
+import { useKeepFocus } from './useKeepFocus'
 
 /** Result of the three cover-image actions (app/admin/(shell)/posts/cover-actions.ts). */
 export type CoverOutcome = { error: string } | { cover: MediaRef | null }
@@ -64,15 +65,18 @@ function Panel({ post, onUpload, onSaveAlt, onRemove }: CoverPanelProps & { post
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
+  const keepFocus = useKeepFocus(pending)
 
   /**
-   * Runs an action, locking every button until it finishes. Returns true on success.
+   * Runs an action, locking every button until it finishes. `applied` runs only on success.
    *
    * Catches rejected promises too, unlike PostEditor which rethrows: throwing from an async handler reaches
    * no error boundary, so the author presses a button and sees nothing (an old bug). A redirect error alone is
    * an expired session: the router is navigating to the login page by itself, so it is not an error to show.
    */
-  async function run(action: () => Promise<CoverOutcome>, done: string): Promise<boolean> {
+  async function run(action: () => Promise<CoverOutcome>, done: string, applied?: () => void) {
+    // Back to the button pressed; the file box when that button is gone (Remove) or stays locked (Upload).
+    keepFocus(fileInput)
     setError(null)
     setNotice('')
     setPending(true)
@@ -80,18 +84,17 @@ function Panel({ post, onUpload, onSaveAlt, onRemove }: CoverPanelProps & { post
       const result = await action()
       if ('error' in result) {
         setError(result.error)
-        return false
+        return
       }
       setCover(result.cover)
       // The description the backend saved (trimmed, empty becomes null), not the string just typed.
       setAltText(result.cover?.altText ?? '')
       setNotice(done)
-      return true
+      applied?.()
     } catch (caught) {
-      if (isRedirectError(caught)) return false
+      if (isRedirectError(caught)) return
       console.error('Cover action failed', caught)
       setError(tErrors('unreachable'))
-      return false
     } finally {
       setPending(false)
     }
@@ -99,26 +102,29 @@ function Panel({ post, onUpload, onSaveAlt, onRemove }: CoverPanelProps & { post
 
   async function upload() {
     if (file === null) return
-    const uploaded = await run(async () => {
-      let ready: File
-      try {
-        ready = await prepareUpload(file)
-      } catch (caught) {
-        if (caught instanceof UploadRejectedError) return { error: uploadRejectedMessage(caught, tImages) }
-        console.error('prepareUpload failed', caught)
-        return { error: tImages('unreadable') }
-      }
-      const form = new FormData()
-      form.append('file', ready)
-      // Always sent, even when empty: the new image is described exactly as the box shows (empty → backend stores null).
-      form.append('altText', altText)
-      return onUpload(form)
-    }, t('uploaded'))
-    if (uploaded) {
-      // Pressing the upload button again must not resend the very file that just became the cover image.
-      setFile(null)
-      if (fileInput.current !== null) fileInput.current.value = ''
-    }
+    await run(
+      async () => {
+        let ready: File
+        try {
+          ready = await prepareUpload(file)
+        } catch (caught) {
+          if (caught instanceof UploadRejectedError) return { error: uploadRejectedMessage(caught, tImages) }
+          console.error('prepareUpload failed', caught)
+          return { error: tImages('unreadable') }
+        }
+        const form = new FormData()
+        form.append('file', ready)
+        // Always sent, even when empty: the new image is described exactly as the box shows (empty → backend stores null).
+        form.append('altText', altText)
+        return onUpload(form)
+      },
+      t('uploaded'),
+      () => {
+        // Pressing the upload button again must not resend the very file that just became the cover image.
+        setFile(null)
+        if (fileInput.current !== null) fileInput.current.value = ''
+      },
+    )
   }
 
   const headingId = `${id}-heading`

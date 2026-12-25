@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { isRedirectError } from '@/components/admin/PostEditor'
 import { EmptyState, ErrorAlert } from '@/components/admin/primitives'
 import {
@@ -17,6 +17,7 @@ import {
   WARN_TEXT,
 } from '@/components/admin/ui'
 import { useFocusAfterRemoval } from '@/components/admin/useFocusAfterRemoval'
+import { useKeepFocus } from '@/components/admin/useKeepFocus'
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, StarIcon, XIcon } from '@/components/icons'
 import { type CuratedPost, newestFirst } from './curated'
 
@@ -87,6 +88,9 @@ export default function CuratedManager({
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
   const { containerRef, removing } = useFocusAfterRemoval(items)
+  const keepFocus = useKeepFocus(pending)
+  const addBox = useRef<HTMLSelectElement>(null)
+  const saveButton = useRef<HTMLButtonElement>(null)
 
   /**
    * Locks every button until the action finishes, then shows the result in place. Also catches a rejected promise:
@@ -94,6 +98,8 @@ export default function CuratedManager({
    * redirect error is an expired session, the router is navigating on its own: not an error to show.
    */
   async function run<T>(action: () => Promise<Outcome<T>>, apply: (value: T) => string) {
+    // Back to the button pressed. "Add" stays locked with nothing selected: the add box, or "Save order" once that box is gone.
+    keepFocus(addBox, saveButton)
     setError(null)
     setNotice('')
     setPending(true)
@@ -270,6 +276,7 @@ export default function CuratedManager({
                             the button wraps instead of squeezing the picker. */}
             <div className="flex flex-wrap items-center gap-2">
               <select
+                ref={addBox}
                 id={selectId}
                 value={selected}
                 disabled={pending}
@@ -305,7 +312,13 @@ export default function CuratedManager({
           dirty ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white'
         }`}
       >
-        <button type="button" disabled={pending || items.length === 0} onClick={save} className={button('primary')}>
+        <button
+          ref={saveButton}
+          type="button"
+          disabled={pending || items.length === 0}
+          onClick={save}
+          className={button('primary')}
+        >
           {t('save')}
         </button>
         {dirty ? (
