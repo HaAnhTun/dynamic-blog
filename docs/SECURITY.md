@@ -470,12 +470,14 @@ the proxy's.
 |---|---|---|
 | INFO | `[auth] admin sign-in ok ip=<address>` | a session was started |
 | INFO | `[auth] admin sign-in second_step_due ip=<address>` | the password was right. The second step writes no line here: the backend's `mfa` lines name the account |
-| WARN | `[auth] admin sign-in refused reason=rejected\|backend_limited\|backend_unavailable ip=<address>` | the backend answered 401, 429 or 503 |
-| WARN | `[auth] admin sign-in refused reason=rate_limited retryAfter=<seconds> ip=<address>` | the limit of Next itself: the first refusal of a window only, so a flood cannot fill the log |
+| WARN | `[auth] admin sign-in refused reason=rejected\|forbidden\|backend_limited\|backend_unavailable ip=<address>` | the backend answered 401, 403 (a suspended account, after a correct password), 429 or 503 |
+| WARN | `[auth] admin sign-in refused reason=rate_limited retryAfter=<seconds> ip=<address>` | the limit of Next itself: the first refusal of a window only, so one address that keeps trying writes at most eleven lines a window |
 | WARN | `[auth] admin sign-in failed reason=unreachable\|unusable_answer ip=<address>` | the backend did not answer, or answered a success that cannot be used |
 | WARN | `[auth] admin sign-in failed reason=backend_status status=<n> ip=<address>` | any other error of the backend |
 
-A request that is not an attempt (cross-site, not JSON, too large or malformed) writes nothing.
+A request that is not an attempt (cross-site, not JSON, too large or malformed) writes nothing; a too large or malformed one still
+counts towards the limit of Next. The limit is per address, so attempts from very many addresses can still rotate the log
+(see "What can still fill the log" above).
 
 ## Outgoing mail
 

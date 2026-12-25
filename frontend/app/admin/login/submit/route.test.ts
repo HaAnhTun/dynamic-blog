@@ -665,6 +665,7 @@ describe('POST /admin/login: the sign-in log', () => {
     ['a sign-in', 200, TOKENS, 'info [auth] admin sign-in ok'],
     ['a second step that is due', 202, CHALLENGE, 'info [auth] admin sign-in second_step_due'],
     ['a refused password', 401, FAILURE, 'warn [auth] admin sign-in refused reason=rejected'],
+    ['a suspended account', 403, FAILURE, 'warn [auth] admin sign-in refused reason=forbidden'],
     ['a backend that says wait', 429, FAILURE, 'warn [auth] admin sign-in refused reason=backend_limited'],
     ['an unavailable backend', 503, FAILURE, 'warn [auth] admin sign-in refused reason=backend_unavailable'],
     ['another backend error', 500, FAILURE, 'warn [auth] admin sign-in failed reason=backend_status status=500'],
@@ -676,6 +677,21 @@ describe('POST /admin/login: the sign-in log', () => {
     await POST(from('6.6.6.6, 192.0.2.10'))
 
     expect(lines).toEqual([`${line} ip=192.0.2.10`])
+  })
+
+  it.each([
+    ['a sign-in answer that is not JSON', 200, '<html>canary</html>'],
+    ['a sign-in answer that is null', 200, 'null'],
+    ['a second-step answer that is not JSON', 202, '<html>canary</html>'],
+  ])('%s is unusable: 502 and one line, not a crash without one', async (_name, status, text) => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(text, { status }))
+
+    const res = await POST(from('192.0.2.14'))
+
+    expect(res.status).toBe(502)
+    await expect(res.json()).resolves.toEqual({ error: msg('Admin.login.unusableSession') })
+    expect(res.headers.getSetCookie()).toEqual([])
+    expect(lines).toEqual(['warn [auth] admin sign-in failed reason=unusable_answer ip=192.0.2.14'])
   })
 
   it('a backend that does not answer writes one line', async () => {

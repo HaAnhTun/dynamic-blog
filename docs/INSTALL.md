@@ -323,7 +323,7 @@ The file redirects `www.example.com` to `example.com`, proxies to `127.0.0.1:300
 the 1 MB and 6 MB limits, and does not log `/api/auth/github/callback`, `/newsletter/*` and `/api/newsletter/*`. Caddy keeps the
 `Host` header and sets `X-Forwarded-For` itself, which is what `TRUSTED_PROXY_HOPS=1` expects. Caddy writes no access log unless you add
 `log`; its error log names the request with its query when the upstream fails, so the file's global `log` removes the query and the
-`Referer` from it (a `log` you add to the site needs the same `format filter`). Admin sign-ins need no proxy log: the frontend
+`Referer` from it (a `log` you add to the site needs the same `format filter`). Admin password sign-ins need no proxy log: the frontend
 writes them itself ([Sign-in lines](SECURITY.md#sign-in-lines-of-the-frontend)). Behind Cloudflare set
 `TRUSTED_PROXY_HOPS=2` and configure Caddy's `trusted_proxies` for Cloudflare's ranges: Caddy keeps the `X-Forwarded-For` of a request
 from those ranges and replaces it for any other caller, so a caller who reaches the origin directly is not believed. Still let the

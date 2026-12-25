@@ -25,6 +25,8 @@ const BACKEND_WAIT: Partial<Record<number, string>> = {
 /** How the sign-in log names a backend refusal; any other status is a failure of the backend, written with the status. */
 const LOGGED_REFUSAL: Partial<Record<number, string>> = {
   401: 'rejected',
+  // The backend's answer for a suspended account, said only after a correct password.
+  403: 'forbidden',
   429: 'backend_limited',
   503: 'backend_unavailable',
 }
@@ -139,7 +141,9 @@ export async function POST(request: Request): Promise<Response> {
     )
   }
 
-  const payload = (await upstream.json()) as {
+  // A success that is not JSON (a proxy's page, a body cut short) or is `null` is as unusable as one without tokens: it must end in the
+  // 502 below with its line in the sign-in log, not in a crash that writes none.
+  const payload = ((await upstream.json().catch(() => null)) ?? {}) as {
     data?: {
       accessToken?: string
       refreshToken?: string

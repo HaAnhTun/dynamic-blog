@@ -510,6 +510,10 @@ changed: every phone rule is an unprefixed utility that an `sm:` utility overrid
 - **A notice never repeats text from the URL.** An action that redirects to say what it did (`removePost` goes to `/admin?deleted=1`) sets a flag,
   and the page shows a fixed, translated sentence only for that exact value; a title, a count or any other text in a query string would let
   a link write into a signed-in person's page (`app/admin/(shell)/page.test.tsx` holds it).
+- **The sign-in line is the one line that carries an address.** `/admin/login/submit` writes one `[auth] admin sign-in` line per outcome
+  of a password sign-in with the client address its limit counts by, and nothing else about the person (`logSignIn` in the route;
+  `docs/SECURITY.md`, "Sign-in lines of the frontend"). A new outcome of that route writes its line too, and no other log line repeats an
+  address.
 - **Shown once, then dropped.** The setup key and the recovery codes live only in component state (`components/admin/security`): never in
   storage, the URL or a log; the key leaves the DOM when the codes appear, and leaving the codes needs the "stored" box.
 - **E2E** signs in as the administrator through `e2e/support/admin-session.ts` (the global setup signs in once through the real form; a
