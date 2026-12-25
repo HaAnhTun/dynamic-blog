@@ -92,6 +92,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Security
 
+- **Eight frontend packages with critical or high advisories are updated:** `vite`, `undici`, `cross-spawn` (development only),
+  `dompurify`, `es-toolkit`, `zod`, `parse5` and `hast-util-raw`. `npm audit` reports no critical or high finding any more. The feed
+  HTML of a table now has line breaks between its tags; nothing else in a rendered article changed.
 - **HSTS can include subdomains, and the build reminds you to raise it.** New build option `HSTS_INCLUDE_SUBDOMAINS` (default `false`; only `true` opts in; never with `max-age=0`; there is still no `preload`), passed through `.env`, compose and the Dockerfile like `HSTS_MAX_AGE`. The frontend build prints one `[hsts]` line while the max-age is under a year, and the install guide has a dated step to raise it about two weeks after the first public start. The one-day default does not change, so a broken HTTPS setup cannot lock readers out for a year. No action is needed on upgrade (audit 032).
 - **A name typed by an author cannot forge a log line.** Error messages that repeat what a caller typed are written to the log through
   `UserText.forLog` (control characters, line and paragraph separators and text-direction characters become U+FFFD, 300 characters at
