@@ -14,7 +14,8 @@ public final class SlugGenerator {
 
     private static final Pattern DIACRITICS = Pattern.compile("\\p{M}");
     private static final Pattern NON_ALPHANUMERIC = Pattern.compile("[^a-z0-9]+");
-    private static final Pattern EDGE_HYPHENS = Pattern.compile("^-+|-+$");
+    // One hyphen, not a run: NON_ALPHANUMERIC has already joined every run into one, and "-+$" needs quadratic time.
+    private static final Pattern EDGE_HYPHENS = Pattern.compile("^-|-$");
 
     private SlugGenerator() {}
 

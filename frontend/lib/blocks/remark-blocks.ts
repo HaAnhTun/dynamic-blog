@@ -142,7 +142,8 @@ export function processBlocks(tree: Root, source: string, options: { transform: 
     problems.push(block === undefined ? { line, code, message } : { line, code, block, message })
   }
 
-  const lineText = (line: number) => source.slice(starts[line - 1] ?? 0, starts[line] ?? source.length).replace(/\r\n|\r|\n$/, '')
+  const lineText = (line: number) =>
+    source.slice(starts[line - 1] ?? 0, starts[line] ?? source.length).replace(/(?:\r\n|\r|\n)$/, '')
 
   /** How many colons the opening line of a container directive has. */
   const openingColons = (node: MNode) => /^\s*(:{3,})/.exec(lineText(lineOf(node)))?.[1]?.length ?? 3
