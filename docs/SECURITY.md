@@ -403,7 +403,8 @@ The person who controls the server can always reset two-step verification; nobod
 
 One greppable line per event, `key=value`, through SLF4J, with the user id (the pseudonymous id the log already uses) and never the
 code, the secret (plain or encrypted), a recovery code, the challenge, the enrollment code or token, the password, the email, the
-`otpauth://` link or the encryption key. The backend sees the Next server's address anyway, so no client address is added.
+`otpauth://` link or the encryption key. The backend sees the Next server's address anyway, so its lines carry no client address;
+the frontend writes it for the password step ([below](#sign-in-lines-of-the-frontend)).
 A line that records an act or a refusal names the account that did it by id (`actor=<id>`, or `anonymous`), never by address; the id is not
 added to every line of the log (no MDC), only to the lines below.
 
@@ -456,6 +457,25 @@ that keeps asking for what it may not have (403), and wrong passwords, codes or 
 allowance). Each of these is bounded by what a caller needs to send, but not by a number you set. If the lines matter to you, do not rely
 on the container's own window: ship the logs off the machine (`docker compose logs -f`, a log driver such as `syslog` or `journald`,
 or a collector), or raise `max-size` and `max-file` in `x-logging` of `docker-compose.yml`.
+
+### Sign-in lines of the frontend
+
+The admin sign-in form posts to Next, the one place that knows the visitor's address. Next writes one line per outcome of a password
+sign-in to its own log (`docker compose logs frontend`), with the address its per-address limits count by (`ip=unknown` when the
+proxies give none, see [Reverse proxy and the client address](#reverse-proxy-and-the-client-address)) and nothing else about the
+person: no email, password, token, challenge or backend message. The address is personal data, so keep this log as short-lived as
+the proxy's.
+
+| Level | Line | Notes |
+|---|---|---|
+| INFO | `[auth] admin sign-in ok ip=<address>` | a session was started |
+| INFO | `[auth] admin sign-in second_step_due ip=<address>` | the password was right. The second step writes no line here: the backend's `mfa` lines name the account |
+| WARN | `[auth] admin sign-in refused reason=rejected\|backend_limited\|backend_unavailable ip=<address>` | the backend answered 401, 429 or 503 |
+| WARN | `[auth] admin sign-in refused reason=rate_limited retryAfter=<seconds> ip=<address>` | the limit of Next itself: the first refusal of a window only, so a flood cannot fill the log |
+| WARN | `[auth] admin sign-in failed reason=unreachable\|unusable_answer ip=<address>` | the backend did not answer, or answered a success that cannot be used |
+| WARN | `[auth] admin sign-in failed reason=backend_status status=<n> ip=<address>` | any other error of the backend |
+
+A request that is not an attempt (cross-site, not JSON, too large or malformed) writes nothing.
 
 ## Outgoing mail
 
@@ -652,7 +672,9 @@ The first entry is something the client writes itself, so it is never used.
   `Referer` (the referer of a click on a search result is the search URL), in every server block, and was checked on a real nginx
   (`DEPLOY_EXAMPLES_DOCKER=1 python scripts/test_deploy_examples.py`). Caddy writes no access log unless you add `log`, but its error
   log names the request with its query when the upstream fails, so the example's global `log` cuts the query from `request>uri` and
-  drops the `Referer`; a `log` you add to a site needs the same filter. What is left in a proxy is the error log of nginx (it copies
+  drops the `Referer`; a `log` you add to a site needs the same filter. The Caddy example adds none for sign-ins: the frontend's
+  [sign-in lines](#sign-in-lines-of-the-frontend) are that record, with the outcome, which a status code does not give, and
+  `log_skip` keeps `/admin/login` out of an access log you add. What is left in a proxy is the error log of nginx (it copies
   the request line when the upstream fails) and your own additions: keep proxy logs short-lived (a week is plenty: logrotate
   `daily` with `rotate 7`, journald `MaxRetentionSec=7day`) and do not copy them to a service that keeps them longer.
 - **`CLIENT_IP_TOKEN`** is the shared secret that lets the backend believe the address Next forwards (see [Rate limits](#rate-limits)).
@@ -1036,7 +1058,7 @@ closed differs between the image and a plain `next start`:
 | View statistics | the all-time total per post, and per post, day and source group a count. Not stored: IP, user agent, referrer URL, a session or visitor identifier, a row per view |
 | Contact messages | name, email address, optional subject, message text, the page language, when it arrived and when it was read. Never an IP address or a user agent. Deleted by the administrator in `/admin/contact`, or by a nightly job after `CONTACT_RETENTION_DAYS` days (365 by default; 0 keeps them until deleted by hand) |
 | Post import log | per apply: who, when, the number and sizes of the files, the SHA-256 of each file, and per post its id, counts and hashes. Never a title, a file name, a category or tag name or any text of a file or a post |
-| Logs | ids and error codes. Never a token, password, setup code, second-step code, authenticator secret, recovery code, enrollment code, search query, uploaded content, or an email address ([Audit events](#audit-events)) |
+| Logs | ids and error codes, and the client address in the frontend's admin sign-in lines. Never a token, password, setup code, second-step code, authenticator secret, recovery code, enrollment code, search query, uploaded content, or an email address ([Audit events](#audit-events)) |
 
 ### In the browser
 

@@ -195,6 +195,14 @@ export function allowLoginAttempt(ip: string | null): boolean {
 }
 
 /**
+ * True when the attempt just refused is the first one over the limit in the running window of `ip`: the route writes that one to its
+ * log and none of the later ones, so that a flood costs one line a window.
+ */
+export function isFirstLoginRefusal(ip: string | null): boolean {
+  return tables.get(LOGIN_BUCKET)?.windows.get(keyFor(LOGIN_BUCKET, ip))?.count === LOGIN_LIMIT + 1
+}
+
+/**
  * Seconds until the sign-in window of `ip` reopens, rounded up: the value of `Retry-After`. 0 when
  * that IP has no running window. A fixed window, so blocked attempts do not lengthen it.
  */
