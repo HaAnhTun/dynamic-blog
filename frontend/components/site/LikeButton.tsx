@@ -72,14 +72,14 @@ const INTERACTIVE = `${SHAPE} border-neutral-200 text-neutral-600 hover:border-b
  */
 const GUEST = `inline-flex min-h-10 items-center gap-1.5 rounded-md border border-neutral-200 px-3 py-1.5 text-left text-sm text-neutral-600 hover:border-brand hover:text-brand sm:min-h-8 sm:px-2.5 sm:py-1 dark:border-neutral-800 dark:text-neutral-400 ${FOCUS_RING} ${TRANSITION}`
 
+/** The count alone, on a site where a guest cannot sign in: the same shape, without any affordance. */
+const GUEST_COUNT = `inline-flex min-h-10 items-center gap-1.5 rounded-md border border-neutral-200 px-3 py-1.5 text-sm text-neutral-600 sm:min-h-8 sm:px-2.5 sm:py-1 dark:border-neutral-800 dark:text-neutral-400`
+
 /**
  * Liked: solid heart AND brand color — two states that differ by shape, not only by color.
  * `aria-pressed:` beats `dark:` (the dark variant is `:where(…)`, specificity 0). While waiting: wait cursor
  * and faded, the button can still be focused.
  */
-/** The count alone, on a site where a guest cannot sign in: the same shape, without any affordance. */
-const GUEST_COUNT = `inline-flex min-h-10 items-center gap-1.5 rounded-md border border-neutral-200 px-3 py-1.5 text-sm text-neutral-600 sm:min-h-8 sm:px-2.5 sm:py-1 dark:border-neutral-800 dark:text-neutral-400`
-
 const TOGGLE = `${INTERACTIVE} aria-pressed:border-brand aria-pressed:text-brand aria-busy:cursor-wait aria-busy:opacity-70`
 
 function likeUrl(slug: string): string {

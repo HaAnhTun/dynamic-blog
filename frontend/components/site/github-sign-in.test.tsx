@@ -58,7 +58,7 @@ async function renderGuestPage(githubSignIn: boolean) {
     </SiteChrome>,
   )
   // The like count and the first page of comments have arrived.
-  await screen.findByText(msg('Site.comments.empty'))
+  await screen.findByText(msg(githubSignIn ? 'Site.comments.empty' : 'Site.comments.emptyReadOnly'))
   await waitFor(() => expect(view.container.querySelector('[data-like-placeholder]')).toBeNull())
   return view.container
 }
@@ -80,6 +80,8 @@ describe('GitHub sign-in entry points', () => {
     expect(container.querySelector('[data-account-placeholder]')).toBeNull()
     // The like count is still there to read.
     expect(screen.getByText(msg('Site.like.count', { n: 3, count: '3' }))).toBeInTheDocument()
+    // No invitation to write the first comment either.
+    expect(screen.queryByText(msg('Site.comments.empty'))).toBeNull()
     // Profile, saved posts and notifications.
     expect(screen.getAllByText(msg('Site.login.errors.disabled'))).toHaveLength(3)
     expect(screen.queryByText(msg('Site.profileCard.anonymous'))).toBeNull()

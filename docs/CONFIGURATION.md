@@ -476,8 +476,8 @@ Without an OAuth App the site offers no GitHub sign-in: no "Sign in" button, no 
 the like button shows only the count, and `/login` (like the profile, saved and notification pages) says "Signing in with GitHub is
 not enabled on this server". Reading posts, comments and like counts works; only writing does not. The frontend learns this from the
 backend (the server asks, never the visitor's browser) and keeps the answer for a minute; cached pages follow at their next
-revalidation, up to a few minutes after you change the setting. While the backend cannot be asked (for example during `docker build`)
-the links are shown.
+revalidation, up to a few minutes after you change the setting. While the backend cannot be asked, the last answer
+stays; a server that has had no answer yet shows the links.
 
 Create a **separate OAuth App** for production at GitHub, Settings, Developer settings, OAuth Apps (not a GitHub App; each app has
 one callback, so a local app keeps its own):

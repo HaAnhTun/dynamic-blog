@@ -172,7 +172,8 @@ when `NODE_ENV=production`. `proxy.ts` rotates the admin's access token; the rea
 (`lib/session-refresh.ts`).
 
 GitHub sign-in is **off** unless `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` are set; the site then still runs, readers can read
-and see likes, and every sign-in link leads to a page saying that sign-in is not enabled.
+and see likes, and no sign-in link is shown (`lib/github-sign-in.ts` asks the backend, `components/site/GitHubSignIn.tsx` hands the
+answer to the page).
 
 ## Roles and permissions
 

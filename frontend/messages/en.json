@@ -341,6 +341,7 @@
         "unliked": "Comment like removed"
       },
       "empty": "No comments yet. Be the first.",
+      "emptyReadOnly": "No comments yet.",
       "loadFailed": "Could not load comments.",
       "retry": "Try again",
       "loadMore": "Show more comments",
