@@ -1,6 +1,7 @@
 import { BackToTop } from '@/components/site/BackToTop'
 import { SiteChrome } from '@/components/site/SiteChrome'
 import { setPageLocale } from '@/i18n/page-locale'
+import { isGithubSignInEnabled } from '@/lib/github-sign-in'
 import { getSiteContent } from '@/lib/site-content'
 
 /**
@@ -20,10 +21,10 @@ import { getSiteContent } from '@/lib/site-content'
  */
 export default async function SiteLayout({ children, params }: LayoutProps<'/[locale]'>) {
   const locale = await setPageLocale(params)
-  const { site, profile } = await getSiteContent(locale)
+  const [{ site, profile }, githubSignIn] = await Promise.all([getSiteContent(locale), isGithubSignInEnabled()])
   return (
     <>
-      <SiteChrome siteName={site.name} galleryLead={profile.galleryLead}>
+      <SiteChrome siteName={site.name} galleryLead={profile.galleryLead} githubSignIn={githubSignIn}>
         {children}
       </SiteChrome>
       <BackToTop />

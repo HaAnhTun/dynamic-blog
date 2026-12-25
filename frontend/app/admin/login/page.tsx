@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ErrorAlert } from '@/components/admin/primitives'
 import { button, CARD, HINT } from '@/components/admin/ui'
 import { GitHubLoginLink } from '@/components/site/GitHubLoginLink'
+import { isGithubSignInEnabled } from '@/lib/github-sign-in'
 import { firstParam } from '@/lib/first-param'
 import { safeAdminNext } from '@/lib/return-to'
 import { getDefaultSiteContent } from '@/lib/site-content'
@@ -70,6 +71,7 @@ export async function generateMetadata() {
 export default async function LoginPage(props: PageProps<'/admin/login'>) {
   const t = await getTranslations('Admin.login')
   const { site } = await getDefaultSiteContent()
+  const githubSignIn = await isGithubSignInEnabled()
   const { reason, next: rawNext } = await props.searchParams
   const forbidden = firstParam(reason) === 'forbidden'
   // The admin signed out, but the server could not end the session (app/admin/(shell)/LogoutButton.tsx): say so, once.
@@ -98,15 +100,19 @@ export default async function LoginPage(props: PageProps<'/admin/login'>) {
       {sessionNotEnded ? <ErrorAlert className="mt-8">{t('sessionNotEnded')}</ErrorAlert> : null}
       <div className={`${CARD} mt-8 p-6 sm:p-8`}>
         <LoginForm next={next} />
-        <p className="my-6 flex items-center gap-3 text-[13px] text-slate-500">
-          <span className="h-px flex-1 bg-slate-200" />
-          {t('or')}
-          <span className="h-px flex-1 bg-slate-200" />
-        </p>
-        <GitHubLoginLink returnTo={next} className={button('secondary', 'md', 'w-full min-h-10')}>
-          {t('github')}
-        </GitHubLoginLink>
-        <p className={HINT}>{t('authorHint')}</p>
+        {githubSignIn ? (
+          <>
+            <p className="my-6 flex items-center gap-3 text-[13px] text-slate-500">
+              <span className="h-px flex-1 bg-slate-200" />
+              {t('or')}
+              <span className="h-px flex-1 bg-slate-200" />
+            </p>
+            <GitHubLoginLink returnTo={next} className={button('secondary', 'md', 'w-full min-h-10')}>
+              {t('github')}
+            </GitHubLoginLink>
+            <p className={HINT}>{t('authorHint')}</p>
+          </>
+        ) : null}
       </div>
     </LoginFrame>
   )

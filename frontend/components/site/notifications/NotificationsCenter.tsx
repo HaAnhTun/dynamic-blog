@@ -10,6 +10,7 @@ import { applyUnread, parseUnreadCount, refreshUnread, useUnreadCount } from '@/
 import { setAnonymous, useSession } from '@/lib/session-client'
 import type { NotificationPage, UserNotification } from '@/lib/types'
 import { GitHubLoginLink } from '../GitHubLoginLink'
+import { useGitHubSignIn } from '../GitHubSignIn'
 import { FOCUS_RING, TRANSITION } from '../SectionHeading'
 import { NotificationItem } from './NotificationItem'
 
@@ -82,6 +83,8 @@ async function fetchPage(filter: Filter, after: string | null): Promise<Outcome>
 
 export function NotificationsCenter({ headingId }: { headingId: string }) {
   const session = useSession()
+  const githubSignIn = useGitHubSignIn()
+  const tLogin = useTranslations('Site.login')
   const t = useTranslations('Site.notifications')
 
   if (session.status === 'loading') {
@@ -104,7 +107,9 @@ export function NotificationsCenter({ headingId }: { headingId: string }) {
   if (session.status === 'anonymous') {
     return (
       <div className="mt-8">
-        <p className="text-neutral-700 dark:text-neutral-300">{t('center.signInPrompt')}</p>
+        <p className="text-neutral-700 dark:text-neutral-300">
+          {githubSignIn ? t('center.signInPrompt') : tLogin('errors.disabled')}
+        </p>
         <GitHubLoginLink returnTo="/notifications" className={`${PRIMARY} mt-4`}>
           {t('center.signIn')}
         </GitHubLoginLink>

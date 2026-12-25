@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Footer } from './Footer'
+import { GitHubSignInProvider } from './GitHubSignIn'
 import { Header } from './Header'
 import { SITE_MAIN } from './reader/reader-layout'
 
@@ -17,19 +18,22 @@ import { SITE_MAIN } from './reader/reader-layout'
 export function SiteChrome({
   siteName,
   galleryLead,
+  githubSignIn,
   children,
 }: {
   siteName: string
   galleryLead: string | null
+  /** Whether the site has GitHub sign-in (lib/github-sign-in.ts). */
+  githubSignIn: boolean
   children: ReactNode
 }) {
   return (
-    <>
+    <GitHubSignInProvider enabled={githubSignIn}>
       <Header siteName={siteName} galleryLead={galleryLead} />
       <main id="main-content" className={SITE_MAIN}>
         {children}
       </main>
       <Footer />
-    </>
+    </GitHubSignInProvider>
   )
 }

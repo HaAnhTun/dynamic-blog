@@ -369,8 +369,8 @@ upstream fails: keep proxy logs short-lived (`logrotate` daily, `rotate 7`).
 
 ## Optional: GitHub login for readers
 
-Off by default. Without it the site works fully for visitors, but nobody can comment, like or save posts, and every sign-in
-invitation leads to a page saying that sign-in is not enabled. To enable it, create a GitHub OAuth App whose callback is exactly
+Off by default. Without it the site works fully for visitors, but nobody can comment, like or save posts, and the site shows no
+sign-in button or invitation. To enable it, create a GitHub OAuth App whose callback is exactly
 `<SITE_URL>/api/auth/github/callback`, put `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` into `.env` and run `docker compose up -d`.
 The full procedure, the requirements (HTTPS, a single host) and `ADMIN_GITHUB_ID` are in
 [CONFIGURATION.md](CONFIGURATION.md#github-login-in-production). The admin always signs in with the password from `/setup` at

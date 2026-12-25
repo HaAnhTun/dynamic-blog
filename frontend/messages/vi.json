@@ -265,7 +265,8 @@
       "unliked": "Đã bỏ thích",
       "ariaLabel": "Thích bài viết ({n, plural, other {{count} lượt thích}})",
       "guestAriaLabel": "Đăng nhập bằng GitHub để thích bài viết ({n, plural, other {{count} lượt thích}})",
-      "guestLabel": "Đăng nhập bằng GitHub để thích"
+      "guestLabel": "Đăng nhập bằng GitHub để thích",
+      "count": "{n, plural, other {{count} lượt thích}}"
     },
     "bookmarkButton": {
       "label": "Lưu bài",

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { BookmarkIcon } from '@/components/icons'
 import { bookmarkUrl, isBookmarkState } from '@/components/site/BookmarkButton'
 import { GitHubLoginLink } from '@/components/site/GitHubLoginLink'
+import { useGitHubSignIn } from '@/components/site/GitHubSignIn'
 import { ListRow } from '@/components/site/ListRow'
 import { FOCUS_RING, TRANSITION } from '@/components/site/SectionHeading'
 import { callBff } from '@/lib/bff-client'
@@ -63,6 +64,8 @@ function appendFresh(items: PostSummary[], incoming: PostSummary[]): PostSummary
 
 export function BookmarkList({ headingId }: { headingId: string }) {
   const session = useSession()
+  const githubSignIn = useGitHubSignIn()
+  const tLogin = useTranslations('Site.login')
   const t = useTranslations('Site.bookmarks')
 
   if (session.status === 'loading') {
@@ -85,7 +88,7 @@ export function BookmarkList({ headingId }: { headingId: string }) {
   if (session.status === 'anonymous') {
     return (
       <div className="mt-8">
-        <p className="text-neutral-700 dark:text-neutral-300">{t('signInPrompt')}</p>
+        <p className="text-neutral-700 dark:text-neutral-300">{githubSignIn ? t('signInPrompt') : tLogin('errors.disabled')}</p>
         <GitHubLoginLink returnTo="/bookmarks" className={`${PRIMARY} mt-4`}>
           {t('signIn')}
         </GitHubLoginLink>

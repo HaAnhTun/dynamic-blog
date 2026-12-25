@@ -49,7 +49,7 @@ A self-hostable, bilingual (English and Vietnamese) blog engine for one person o
 ## 3. Reader accounts and GitHub sign-in (V5)
 
 - Readers sign in with a **GitHub OAuth App** from the "Sign in" button in the header, which then shows an account menu (with Sign out and, after a question, Sign out everywhere). Page `/login`.
-- **Off by default.** Without `GITHUB_CLIENT_ID` or `GITHUB_CLIENT_SECRET` the backend still runs, and the sign-in entry points lead to `/login` with a message that sign-in is not enabled.
+- **Off by default.** Without `GITHUB_CLIENT_ID` or `GITHUB_CLIENT_SECRET` the backend still runs, and the site shows no sign-in entry point (`/login` says that sign-in is not enabled).
 - The GitHub user's email is neither requested nor stored.
 - The first GitHub sign-in always creates a reader account (`USER`); since V7a, an ADMIN can change its role (section 13). To make the owner's GitHub resolve to the admin account itself, set `ADMIN_GITHUB_ID` (the numeric id); the backend attaches that id to the admin account at startup.
 - The callback is a Next route: `<SITE_URL>/api/auth/github/callback`.

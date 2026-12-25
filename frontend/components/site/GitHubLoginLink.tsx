@@ -1,7 +1,10 @@
+'use client'
+
 import type { ReactNode, Ref } from 'react'
 import { useLocale } from 'next-intl'
 import { BrandIcon } from '@/components/BrandIcon'
 import { localizedPath, safeReturnTo } from '@/lib/return-to'
+import { useGitHubSignIn } from './GitHubSignIn'
 
 /**
  * The entry point for signing in with GitHub: the button in the header, the /profile page
@@ -14,6 +17,7 @@ import { localizedPath, safeReturnTo } from '@/lib/return-to'
  *   a link on a page must never carry a foreign target on its own.
  * - The GitHub mark (simple-icons, components/BrandIcon.tsx) is only for the eye, the same color as the text, not the brand
  *   color; the accessible name is always text ("Sign in with GitHub"), it does not fake the GitHub interface.
+ * - Renders nothing on a site without GitHub sign-in (GitHubSignIn.tsx): the link could only end in an error.
  */
 
 /**
@@ -50,6 +54,7 @@ export function GitHubLoginLink({
 }) {
   const pageLocale = useLocale()
   const locale = localeOverride ?? pageLocale
+  if (!useGitHubSignIn()) return null
   return (
     <a
       ref={ref}

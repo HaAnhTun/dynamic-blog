@@ -7,6 +7,7 @@ import { CARD, CARD_PAGE } from '@/components/site/reader/reader-layout'
 import { INLINE_LINK } from '@/components/site/SectionHeading'
 import { metadataLocale } from '@/lib/locale-path'
 import { pageMetadata } from '@/lib/metadata'
+import { isGithubSignInEnabled } from '@/lib/github-sign-in'
 import { LOGIN_ERRORS, safeReturnTo, type LoginError } from '@/lib/return-to'
 import { setPageLocale } from '@/i18n/page-locale'
 
@@ -54,7 +55,9 @@ export default async function LoginPage(props: PageProps<'/[locale]/login'>) {
   const { error, returnTo } = await props.searchParams
   const code = first(error)
   // The `state` error: a browser holds only one half-finished sign-in, a second one in another tab breaks the first.
-  const message = isLoginError(code) ? t(`errors.${code}`) : null
+  // Without GitHub sign-in the page has one thing to say, whatever brought the reader here.
+  const githubSignIn = await isGithubSignInEnabled()
+  const message = !githubSignIn ? t('errors.disabled') : isLoginError(code) ? t(`errors.${code}`) : null
   const target = safeReturnTo(first(returnTo))
 
   return (
@@ -62,7 +65,7 @@ export default async function LoginPage(props: PageProps<'/[locale]/login'>) {
     <Container width="prose" className={CARD_PAGE}>
       <div className={CARD}>
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t('page.title')}</h1>
-        <p className="mt-3 text-neutral-600 dark:text-neutral-400">{t('intro')}</p>
+        {githubSignIn ? <p className="mt-3 text-neutral-600 dark:text-neutral-400">{t('intro')}</p> : null}
 
         {message !== null ? (
           <p
@@ -74,12 +77,16 @@ export default async function LoginPage(props: PageProps<'/[locale]/login'>) {
         ) : null}
 
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-          {/* A plain `<a>`, not `<Link>`: the Next router prefetches links, which would start an
+          {githubSignIn ? (
+            <>
+              {/* A plain `<a>`, not `<Link>`: the Next router prefetches links, which would start an
             OAuth round trip by itself. nofollow for crawlers; robots.txt already blocks /api. */}
-          <a href={`/api/auth/github/start?returnTo=${encodeURIComponent(target)}`} rel="nofollow" className={PRIMARY}>
-            <BrandIcon name="github" />
-            {t('continueWithGithub')}
-          </a>
+              <a href={`/api/auth/github/start?returnTo=${encodeURIComponent(target)}`} rel="nofollow" className={PRIMARY}>
+                <BrandIcon name="github" />
+                {t('continueWithGithub')}
+              </a>
+            </>
+          ) : null}
           <Link href="/" className={`text-sm ${INLINE_LINK}`}>
             {t('backHome')}
           </Link>

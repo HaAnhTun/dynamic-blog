@@ -12,6 +12,7 @@ import { logout, logoutEverywhere, useSession, type LogoutEverywhereResult } fro
 import type { SessionUser } from '@/lib/types'
 import { Avatar } from './Avatar'
 import { GitHubLoginLink } from './GitHubLoginLink'
+import { useGitHubSignIn } from './GitHubSignIn'
 import { FOCUS_INSET, FOCUS_RING, ICON_TAP_TARGET, INLINE_LINK, TRANSITION } from './SectionHeading'
 
 /**
@@ -23,7 +24,8 @@ import { FOCUS_INSET, FOCUS_RING, ICON_TAP_TARGET, INLINE_LINK, TRANSITION } fro
  * - Asking: an inert placeholder, exactly the shape of the sign-in button (36×36 below sm, with text from sm), so
  *   guests — nearly all readers — do not see the search box and theme button jump left when the session
  *   answers.
- * - Guest: a "Sign in with GitHub" link that returns to the page being read, including its query.
+ * - Guest: a "Sign in with GitHub" link that returns to the page being read, including its query. On a site without GitHub
+ *   sign-in a guest gets nothing here, and there is no placeholder to reserve the room.
  * - Signed in: a disclosure button (not `role="menu"`: the items are ordinary links and buttons,
  *   reached with Tab) opening a small panel: name, @login, Profile, Admin (ADMIN and AUTHOR), Sign out, Sign out everywhere
  *   (which asks first, in the panel).
@@ -64,6 +66,7 @@ const ANSWER = `rounded-md border border-neutral-300 px-2.5 py-1.5 font-medium h
 
 export function AccountMenu() {
   const session = useSession()
+  const githubSignIn = useGitHubSignIn()
   const t = useTranslations('Site.account')
   const pathname = usePathname() ?? '/'
   // Query of the page being read (/search?q=…, ?page=…, filters), so that after signing in the reader returns to exactly that result.
@@ -95,14 +98,14 @@ export function AccountMenu() {
 
   return (
     <>
-      {session.status === 'loading' ? (
+      {session.status === 'loading' && githubSignIn ? (
         // Fully inert: aria-hidden, nothing focusable, `invisible` keeps the exact place the sign-in button
         // will occupy. A square in place of the GitHub mark, the same 16px size.
         <span data-account-placeholder="" aria-hidden="true" className={`${LOGIN} invisible`}>
           <span className="h-4 w-4 shrink-0" />
           <span className="hidden sm:inline">{t('signIn')}</span>
         </span>
-      ) : session.status === 'anonymous' ? (
+      ) : session.status === 'loading' ? null : session.status === 'anonymous' ? (
         <GitHubLoginLink
           ref={loginRef}
           returnTo={returnTo}

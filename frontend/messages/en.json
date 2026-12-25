@@ -265,7 +265,8 @@
       "unliked": "Like removed",
       "ariaLabel": "Like this post ({n, plural, one {{count} like} other {{count} likes}})",
       "guestAriaLabel": "Sign in with GitHub to like this post ({n, plural, one {{count} like} other {{count} likes}})",
-      "guestLabel": "Sign in with GitHub to like"
+      "guestLabel": "Sign in with GitHub to like",
+      "count": "{n, plural, one {{count} like} other {{count} likes}}"
     },
     "bookmarkButton": {
       "label": "Save",

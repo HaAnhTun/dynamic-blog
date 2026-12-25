@@ -11,6 +11,7 @@ import type { LikeState } from '@/lib/types'
 import type { Locale } from '@/i18n/config'
 import { postPath } from './ArticleJsonLd'
 import { githubStartHref } from './GitHubLoginLink'
+import { useGitHubSignIn } from './GitHubSignIn'
 import { useRailAnchor } from './reader/use-rail-anchor'
 import { FOCUS_RING, TRANSITION } from './SectionHeading'
 
@@ -76,6 +77,9 @@ const GUEST = `inline-flex min-h-10 items-center gap-1.5 rounded-md border borde
  * `aria-pressed:` beats `dark:` (the dark variant is `:where(…)`, specificity 0). While waiting: wait cursor
  * and faded, the button can still be focused.
  */
+/** The count alone, on a site where a guest cannot sign in: the same shape, without any affordance. */
+const GUEST_COUNT = `inline-flex min-h-10 items-center gap-1.5 rounded-md border border-neutral-200 px-3 py-1.5 text-sm text-neutral-600 sm:min-h-8 sm:px-2.5 sm:py-1 dark:border-neutral-800 dark:text-neutral-400`
+
 const TOGGLE = `${INTERACTIVE} aria-pressed:border-brand aria-pressed:text-brand aria-busy:cursor-wait aria-busy:opacity-70`
 
 function likeUrl(slug: string): string {
@@ -100,6 +104,7 @@ function LikeControl({ slug, language, className = '' }: { slug: string; languag
   const t = useTranslations('Site.like')
   const tErrors = useTranslations('Errors.interaction')
   const session = useSession()
+  const githubSignIn = useGitHubSignIn()
   const sessionKnown = session.status !== 'loading'
   // undefined: asking; null: could not ask (backend error, post just removed, payload breaks the contract).
   const [like, setLike] = useState<LikeState | null | undefined>(undefined)
@@ -192,6 +197,18 @@ function LikeControl({ slug, language, className = '' }: { slug: string; languag
         <HeartIcon filled={like.liked} />
         <span className={COUNT_CLASS}>{count}</span>
       </button>
+    )
+  } else if (!githubSignIn) {
+    const count = numberFormat(locale).format(like.count)
+    control = (
+      // A guest who cannot sign in gets the number to read, not a control.
+      <span className={GUEST_COUNT}>
+        <HeartIcon className="shrink-0" />
+        <span aria-hidden="true" className={COUNT_CLASS}>
+          {count}
+        </span>
+        <span className="sr-only">{t('count', { count, n: like.count })}</span>
+      </span>
     )
   } else {
     const count = numberFormat(locale).format(like.count)
