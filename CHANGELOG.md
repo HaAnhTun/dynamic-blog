@@ -92,6 +92,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Security
 
+- **Spring Boot 4.1.4 fixes two critical advisories:** a possible authorization bypass by path normalization in Boot's security support
+  (CVE-2026-59414) and Tomcat's CVE-2026-118028. It manages versions of Tomcat, Jackson and the PostgreSQL driver at least as new as
+  the four that were pinned by hand, so those pins are gone.
 - **Eight frontend packages with critical or high advisories are updated:** `vite`, `undici`, `cross-spawn` (development only),
   `dompurify`, `es-toolkit`, `zod`, `parse5` and `hast-util-raw`. `npm audit` reports no critical or high finding any more. The feed
   HTML of a table now has line breaks between its tags; nothing else in a rendered article changed.

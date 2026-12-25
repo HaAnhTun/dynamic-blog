@@ -1,6 +1,6 @@
 # Blog Backend
 
-Spring Boot 4.1.0 (Java 25) REST API of Blog Engine, a bilingual (English and Vietnamese), self-hostable blog engine. It owns
+Spring Boot 4.1 (Java 25) REST API of Blog Engine, a bilingual (English and Vietnamese), self-hostable blog engine. It owns
 the content model (posts, categories, tags, series, a photo gallery, images stored in PostgreSQL), the publish workflow, search
 ([Search](#search), optionally Meilisearch), authentication and roles, GitHub sign-in for readers, comments, likes, saved posts and
 notifications, per-day view analytics ([Analytics](#analytics)), an opt-in newsletter ([Newsletter](#newsletter)), the
