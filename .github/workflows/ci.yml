@@ -79,7 +79,7 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: '3.x'
-      # Standard library only, no pip install; the network is faked. Exits non-zero when a case fails.
+      # Standard library only, no pip install, no network. Exits non-zero when a case fails.
       - run: python scripts/test_check_personal_data.py
         if: hashFiles('scripts/test_check_personal_data.py') != ''
       # Fails on any workflow action or container image that is not pinned to a commit SHA or a digest.
@@ -139,7 +139,7 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
-      # Strict mode: zero Vietnamese anywhere outside the allowlist (message catalog vi, content, docs/vi, fixtures/vi, seed articles).
+      # Strict mode: zero Vietnamese anywhere outside the allowlist (message catalog vi, content, docs/vi, fixtures/vi, the packaged Vietnamese examples).
       - run: python scripts/validate-english.py check --strict
 
   guards:

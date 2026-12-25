@@ -187,7 +187,7 @@ Javadoc rules.
   transaction under an advisory lock; afterwards `/setup` is a 404 and the file is deleted. The seeded development password is
   locked on a fresh install (`SETUP_LOCK_DEV_SEED`, default true); `ADMIN_PASSWORD` or `ADMIN_GITHUB_ID` applied at startup close
   setup too. Never log, return or echo the code or a password.
-- **Markdown profile import (D2).** `com.blog.siteimport`: one definition per section (`SectionRegistry`: heading, fields, required or
+- **Markdown profile import.** `com.blog.siteimport`: one definition per section (`SectionRegistry`: heading, fields, required or
   optional, the site content key it writes) drives the strict line parser (`ProfileMarkdownParser`, no YAML, linear time), the
   validation messages (the typed records of section 6 stay the only validator), the template, the export and the generated block of
   `docs/site-profile-format.md`. A new section means one new descriptor. `/api/v1/admin/site-import/**` is ADMIN only: preview writes

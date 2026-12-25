@@ -91,7 +91,7 @@ public final class PostNormalForm {
         return value.substring(start, end);
     }
 
-    /** The characters Python's {@code str.splitlines()} treats as line breaks, which the developer script reads files with. */
+    /** The characters Python's {@code str.splitlines()} treats as line breaks: the older flat format was read with it. */
     private static boolean isLineBreak(char c) {
         return switch (c) {
             case 0x0A, 0x0B, 0x0C, 0x0D, 0x1C, 0x1D, 0x1E, 0x85, 0x2028, 0x2029 -> true;

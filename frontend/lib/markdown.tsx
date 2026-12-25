@@ -285,8 +285,8 @@ function svgViewBoxSize(file: string): { width: number; height: number } | null 
     head = readFileSync(file, 'utf8')
   } catch {
     // A missing file is the normal case for a typo in an article, and it must cost the
-    // dimensions only. The broken image itself is what the reader sees, and
-    // the article image test of the private repository is what catches it earlier.
+    // dimensions only. The broken image itself is what the reader sees:
+    // test/article-images.test.ts catches it earlier only for seed posts (private repository).
     return null
   }
 
