@@ -367,14 +367,21 @@ function AccountDisclosure({
           {failure === 'expired' ? (
             <p role="alert" className="px-4 pt-1 pb-2 text-red-700 dark:text-red-300">
               {t('signOutEverywhereExpired')}{' '}
-              <GitHubLoginLink
-                returnTo={returnTo}
-                onPointerDown={onSignInIntent}
-                onFocus={onSignInIntent}
-                className={`inline-flex items-center gap-1.5 ${INLINE_LINK}`}
-              >
-                {t('signInWithGithub')}
-              </GitHubLoginLink>
+              {user.githubLogin !== null ? (
+                <GitHubLoginLink
+                  returnTo={returnTo}
+                  onPointerDown={onSignInIntent}
+                  onFocus={onSignInIntent}
+                  className={`inline-flex items-center gap-1.5 ${INLINE_LINK}`}
+                >
+                  {t('signInWithGithub')}
+                </GitHubLoginLink>
+              ) : (
+                // A password account: GitHub could sign in another account, and the retry would end that one's sessions.
+                <a href="/admin/login" className={INLINE_LINK}>
+                  {t('signIn')}
+                </a>
+              )}
             </p>
           ) : null}
         </div>

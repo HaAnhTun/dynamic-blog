@@ -715,4 +715,16 @@ describe('AccountMenu: sign out everywhere', () => {
     )
     expect(screen.getByRole('status')).toHaveTextContent('')
   })
+
+  it('a password account with a dead session is offered the password sign-in: GitHub would sign in another account', async () => {
+    everywhereAnswer = () => Promise.resolve(json(401, { error: { code: 'UNAUTHENTICATED' } }))
+    await mount(AUTHOR)
+
+    ask()
+    await confirm()
+
+    const alert = within(panelOf(accountButton())).getByRole('alert')
+    expect(within(alert).getByRole('link', { name: msg('Site.account.signIn') })).toHaveAttribute('href', '/admin/login')
+    expect(within(alert).queryByRole('link', { name: msg('Site.account.signInWithGithub') })).toBeNull()
+  })
 })
