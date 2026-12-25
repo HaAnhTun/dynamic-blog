@@ -243,7 +243,7 @@ export async function expectNoPageOverflow(page: Page, label: string): Promise<v
  * paragraph is dropped (a partial line says nothing about the measure). Returns the counts and their median.
  *
  * By default the paragraphs are the ones of the post body (`[data-post-body] > p`, at least 200 characters, at least 3 lines). The
- * site-frame spec measures leads and cards of other pages with `selector`, and shorter text with `minChars` / `minLines` (2 lines
+ * site-frame spec (private repository) measures leads and cards of other pages with `selector`, and shorter text with `minChars` / `minLines` (2 lines
  * leave one full line to count).
  */
 export async function lineLengths(

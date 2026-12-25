@@ -55,7 +55,7 @@ function Eyebrow() {
  * ContactSection), email, RSS. No link name is an icon: icons are aria-hidden, names are text.
  *
  * The avatar only when there is a real image: `profile.avatar` (default null), or the GitHub picture of the site owner account when
- * that account has linked GitHub (`author.avatarUrl`, TODO T-004). No illustration, no initial-letter circle
+ * that account has linked GitHub (`author.avatarUrl`). No illustration, no initial-letter circle
  * — a fake face is worse than none. `unoptimized`: the avatar is a "path or URL" filled in by the site owner, while `images` in
  * next.config.ts only opens `/media/**` to the optimizer, so going through the optimizer would throw at render time.
  *

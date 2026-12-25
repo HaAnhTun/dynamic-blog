@@ -119,7 +119,7 @@ describe('AuthorBox', () => {
   })
 })
 
-describe('AuthorBox: the site owner avatar (TODO T-004)', () => {
+describe('AuthorBox: the site owner avatar', () => {
   const OWNER = { ...OTHER, displayName: 'admin', siteOwner: true }
 
   it('without profile.avatar: uses the GitHub picture of the site owner account', () => {
@@ -184,7 +184,7 @@ describe('AuthorBox by the post author', () => {
   })
 })
 
-describe('AuthorBox: name and avatar lead to the profile (T-003)', () => {
+describe('AuthorBox: name and avatar lead to the profile', () => {
   const WITH_SLUG: PostAuthor = { ...OTHER, profileSlug: 'mary-example' }
 
   it('another author: the name is the text of the /u/<slug> link, the decorative avatar sits inside the link; the GitHub link stays separate', () => {

@@ -3,12 +3,13 @@
 `test_workflow_pinning.py` already pins every `uses:` and every `image:` line of the workflows. This file covers the rest of the
 places where an image tag can float: the `FROM` lines of the Dockerfiles (they decide what the published images contain), the
 `image:` lines of the compose files, the images a workflow action pulls on its own (the QEMU emulator image, the BuildKit image,
-the SBOM scanner image), the images that `scripts/release/export-clean-snapshot.py` runs, and the bind mounts of the scanners.
+the SBOM scanner image), the images that the release exporter of the private repository
+runs (where it exists), and the bind mounts of the scanners.
 A mutable tag lets a hijacked upstream put code into the build, the scan or the release.
 
 The same scanner image must also be the same digest wherever it is named (Dependabot cannot update a `docker run` line, so the
 copies are updated by hand and this check keeps them from drifting), and so must PostgreSQL: the CI e2e service, the compose files and
-the export script run one database image, so the suite is not tested against another patch release than the one that is deployed.
+that exporter run one database image, so the suite is not tested against another patch release than the one that is deployed.
 
 run: python scripts/test_image_pinning.py
 """
@@ -176,7 +177,7 @@ class ImagePinning(unittest.TestCase):
         found = [item for path in WORKFLOWS for item in workflow_violations(path)]
         self.assertEqual([], found, "\n" + "\n".join(found))
 
-    # The exporter of the private history is not part of the published product (scripts/release/allowlist.txt excludes it).
+    # The exporter of the private history is not part of the published product (it is in the private repository).
     @unittest.skipUnless(EXPORT_SCRIPT.exists(), "the release exporter is not in this checkout")
     def test_the_export_script_runs_pinned_images(self):
         self.assertEqual([], export_script_violations(EXPORT_SCRIPT))

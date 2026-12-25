@@ -76,7 +76,7 @@ const SHAPES: Record<string, (units: number) => string> = {
   'emphasis (*a* )': (n) => '*a* '.repeat(n),
   'code spans (`a` )': (n) => '`a` '.repeat(n),
   'fences': (n) => '```\na\n```\n\n'.repeat(n),
-  // Nodes the parser makes in a blink and the stages after it do not (RA-9 review): every link literal and every table cell is a node.
+  // Nodes the parser makes in a blink and the stages after it do not: every link literal and every table cell is a node.
   'www addresses (www.a.co )': (n) => 'www.a.co '.repeat(n),
   'http addresses (http://a.co )': (n) => 'http://a.co '.repeat(n),
   'e-mail addresses (a@b.co )': (n) => 'a@b.co '.repeat(n),

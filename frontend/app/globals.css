@@ -193,7 +193,7 @@
    data-theme cannot reach inside it. What CAN reach it is the `color-scheme` of the <img>
    (CSSWG resolution, w3c/csswg-drafts#7213): inside an SVG image, prefers-color-scheme
    answers with the used color-scheme of the embedding element rather than the OS.
-   Since V6 P1-10 sets `color-scheme` on the root from data-theme, and <img> inherits it,
+   Since the site sets `color-scheme` on the root from data-theme, and <img> inherits it,
    the diagrams now follow the site's toggle. Measured in Chrome 155 (headless, a probe SVG
    in <img> on a page with the rules above): "dark" on a light OS draws the dark palette,
    "light" on a dark OS the light one; without the rules both followed the OS. In the admin

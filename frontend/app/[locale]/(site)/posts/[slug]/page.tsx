@@ -125,7 +125,7 @@ export async function generateMetadata(props: PageProps<'/[locale]/posts/[slug]'
      *
      * The two concepts ARE separate, which was the audit's real architectural point, and
      * they are already separate in this codebase: `excerpt` is listing copy, with its own
-     * product rule enforced at the source (seed/push.py warns outside 100-400 characters
+     * product rule enforced at the source (the editor warns outside 100-400 characters
      * and wants roughly 150-300), and it is used as the description because it is
      * independently a good one: unique, trimmed, free of markdown and written as prose. A
      * transform would be a no-op on such excerpts and a destructive one on the next excerpt that happened to run long. If a future

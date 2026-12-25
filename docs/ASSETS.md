@@ -27,10 +27,8 @@ listed with their licenses in `THIRD_PARTY_NOTICES.md` in the release; the proje
 `frontend/app/icon.png` (512 by 512) and `frontend/app/apple-icon.png` (180 by 180) are the site owner's avatar picture, cropped to the
 figure and resized with `sharp`. Next.js's App Router file convention serves them as the favicon and the iPhone home-screen icon.
 They are **not** drawn for this project and are **not** under the MIT license: they belong to the owner of this instance and their
-origin is the owner's responsibility. The previous neutral icon was a hand-written `icon.svg`; the clean release snapshot must carry a
-neutral icon again (replace both files with your own, or restore `icon.svg` from git history and delete the PNG files), because
-`e2e/golden-urls.spec.ts` expects `/icon.png` and `/apple-icon.png` and `app/opengraph-image.test.ts` checks their sizes. If you
-rebrand your instance, replace the two files with square PNGs of the same sizes.
+origin is the owner's responsibility. If you rebrand your
+instance, replace the two files with square PNGs of the same sizes (`app/opengraph-image.test.ts` checks them).
 
 ## Fonts
 

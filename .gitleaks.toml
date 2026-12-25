@@ -52,7 +52,7 @@ regexes = [
 ]
 
 [[allowlists]]
-description = "Invented token-shaped value that the generic leak scanner test must flag (scripts/test_release_export.py)"
+description = "Invented token-shaped value that the generic leak scanner test must flag (the exporter test of the private repository)"
 regexTarget = "secret"
 regexes = ['''^aB3dE5gH7jK9mN1pQ3sT5vW7yZ9bD2fG4hJ6$''']
 

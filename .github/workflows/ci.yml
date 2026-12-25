@@ -78,19 +78,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
-          # scripts/test_seo_probe.py needs Python 3.12 or newer: it has a backslash inside an f-string expression (PEP 701).
           python-version: '3.x'
-      # Standard library only, no pip install; the network is faked in both. Exits non-zero when a case fails.
-      # The seed tool and the SEO probe belong to a deployment that has its own content; the conditions keep CI green
-      # where they do not exist.
-      - run: python seed/test_push.py
-        if: hashFiles('seed/test_push.py') != ''
-      - run: python scripts/test_seo_probe.py
-        if: hashFiles('scripts/test_seo_probe.py') != ''
+      # Standard library only, no pip install, no network. Exits non-zero when a case fails.
       - run: python scripts/test_check_personal_data.py
         if: hashFiles('scripts/test_check_personal_data.py') != ''
-      - run: python scripts/test_release_export.py
-        if: hashFiles('scripts/test_release_export.py') != ''
       # Fails on any workflow action or container image that is not pinned to a commit SHA or a digest.
       - run: python scripts/test_workflow_pinning.py
       # The Maven policy: enforcer rules, Maven Central only, strict checksums; a scratch project must fail on a foreign repository.
@@ -148,7 +139,7 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
-      # Strict mode: zero Vietnamese anywhere outside the allowlist (message catalog vi, content, docs/vi, fixtures/vi, seed articles).
+      # Strict mode: zero Vietnamese anywhere outside the allowlist (message catalog vi, content, docs/vi, fixtures/vi, the packaged Vietnamese examples).
       - run: python scripts/validate-english.py check --strict
 
   guards:
@@ -341,20 +332,10 @@ jobs:
       # The administrator cannot sign in with a password alone: two-step verification is mandatory. The first sign-in of a new stack is
       # an enrollment, which this script does through the API (the stack opts in to development defaults, so no enrollment code is
       # asked). It records the authenticator of this throw-away stack in frontend/e2e/.auth/admin-mfa.json (git ignores it), which the
-      # Playwright global setup and the seed tool below use. It needs no `npm ci`: plain Node, no dependency.
-      #
-      # Only where the checkout has its own seed tool (the published product does not): the seed signs in with a code of that
-      # authenticator (BLOG_TOTP), made by the same script.
-      - name: Enroll the administrator's authenticator
-        if: hashFiles('seed/push.py') != ''
-        run: node frontend/scripts/e2e-bootstrap.mjs
-      - name: Seed sample data
-        if: hashFiles('seed/push.py') != ''
-        run: BLOG_TOTP="$(node frontend/scripts/e2e-bootstrap.mjs --code)" python seed/push.py --base-url http://localhost:8081
-      # The published product has no seed tool: the suite starts from the packaged sample content (a category, tags, a series and
-      # four posts), loaded through the documented admin endpoint with the token of the administrator after the same enrollment.
+      # Playwright global setup uses. It needs no `npm ci`: plain Node, no dependency.
+      # The suite then starts from the packaged sample content (a category, tags, a series and four posts), loaded through the
+      # documented admin endpoint with the token of the administrator after the same enrollment.
       - name: Enroll the administrator's authenticator and load the sample content
-        if: hashFiles('seed/push.py') == ''
         run: node frontend/scripts/e2e-bootstrap.mjs --sample-content
       - run: npm ci --ignore-scripts
         working-directory: frontend

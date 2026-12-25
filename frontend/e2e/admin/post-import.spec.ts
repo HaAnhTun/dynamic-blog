@@ -11,7 +11,7 @@ import { readZipEntries } from '../support/zip'
  * read the preview (a new post, the names that will be created, nothing written yet), confirm, find the imported DRAFT in the posts
  * list, open it in the editor and download its ZIP package, whose article carries the slug and the language, then upload that package
  * again: the preview calls it unchanged. Only the main journey: every edge
- * case (errors, updates, translations, undo) lives at the lower seams. Desktop only: nothing here depends on the viewport.
+ * case (errors, updates, translations) lives at the lower seams. Desktop only: nothing here depends on the viewport.
  *
  * The test leaves the site as it found it: the imported post is deleted at the end, then the category and the tag the import created
  * (the import itself never deletes them), also when the run fails half way. An imported post is a draft, so no public page or cache

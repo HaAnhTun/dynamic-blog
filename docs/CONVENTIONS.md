@@ -49,9 +49,9 @@ Javadoc rules.
   such read; the PostgreSQL search and every other list read `PostCard`. Do not copy the pattern.
 - Existing violations are frozen in `backend/src/test/resources/archunit_store` and may only shrink; a new violation fails the
   build. Do not add to the store by hand. Current frozen debt: 6 uses of an entity type by 4 admin or media controllers
-  (`AdminAuthorApplicationController`, `AdminCommentController`, `AdminUserController`, `MediaController`) and 21 direct
+  (`AdminAuthorApplicationController`, `AdminCommentController`, `AdminUserController`, `MediaController`) and 13 direct
   repository uses outside the service layer (`GithubLoginSuccessHandler`, `AdminPasswordFromEnvironment`,
-  `CurrentAccessJwtConverter`, `DevCredentialWarning`, `PostAccessPolicy`).
+  `DevCredentialWarning`, `PostAccessPolicy`).
 
 ## Design guidance (reviewed, not enforced)
 
@@ -121,8 +121,8 @@ Javadoc rules.
 - **Tests** do not hard-code translated copy: use `msg('Key', args)` and `renderWithIntl(ui, { locale })` from `test/render-intl.tsx`
   (E2E: `msg` and `localePath` from `e2e/support/i18n.ts`, locale from `E2E_LOCALE`, default `vi`). A test that needs Vietnamese
   letters on purpose (accent folding, slugs) keeps them in a `fixtures/vi/` file. Layout under long text: run the stack with
-  `PSEUDO_LOCALE=1` (build and start) to render every message accented and 30 percent longer (`i18n/pseudo.ts`) and run
-  `e2e/pseudo-locale.spec.ts` with `E2E_PSEUDO=1`. The main E2E journeys run in both locales (`E2E_LOCALE=en`, `docs/DEVELOPMENT.md` "E2E").
+  `PSEUDO_LOCALE=1` (build and start) to render every message accented and 30 percent longer (`i18n/pseudo.ts`) and check
+  the pages at phone widths (the spec that automates this is in the private repository). The main E2E journeys run in both locales (`E2E_LOCALE=en`, `docs/DEVELOPMENT.md` "E2E").
 - **Numbers, dates, collation, case mapping**: never a literal locale (`'vi-VN'`, `'vi'`); use `lib/format.ts` with the locale of the
   request (`useLocale()`, `getLocale()`, or a parameter).
 - **Forms**: every `<form>` of the public area, the admin login (both steps), the setup page and the Security page says `method` (`components/forms-native-submit.test.tsx`
@@ -130,7 +130,8 @@ Javadoc rules.
   the route its script posts to, so that a submit before hydration is a POST that route refuses (JSON only) and not a GET that puts
   the fields in the URL, the history and the access log. A deliberate GET (the search form) says `method="get"`.
 - **Public URLs are stable**: a change that moves or removes a public URL needs an explicit decision and a redirect from the old path.
-- The owner's own content (`frontend/content/*.ts`) is not catalog text; it is handled by the site content model (part D1).
+- Text about the owner is not catalog text: it is site content in the database (section 6). `frontend/content/defaults` holds
+  only the neutral packaged defaults.
 
 ## 5. Content language (posts, taxonomy, newsletter)
 
@@ -162,8 +163,9 @@ Javadoc rules.
   site name, tagline and positioning, are rows of `site_content(key, locale, schema_version, data)` (`site`, `profile`, `about`,
   `skills`, `now`, `timeline`, `contact`, `blogroll`, `case_studies`), not code. Each key has typed records with Bean Validation in
   `com.blog.sitecontent.schema`; unknown properties, control characters, over-long text and any URL that is not `https://` or
-  `mailto:` are rejected. Text is plain text and rendered as escaped React text; nothing in this data is HTML. No field can carry a
-  role, permission or credential. Case-study measurements need a `source`.
+  `mailto:` are rejected. Text is plain text and rendered as escaped React text; nothing in this data is HTML. The one exception is
+  `about.body`, the body of the About page: Markdown kept as written (`@MarkdownBody`) and rendered by `renderMarkdown` like a post
+  (section 7). No field can carry a role, permission or credential. Case-study measurements need a `source`.
 - **Versions.** Every key has a schema version. Older versions are upgraded through `SiteContentUpgrades` on read, write and import;
   unknown versions are rejected. Changing a shape means: raise the current version, register the upgrader, update
   `lib/site-content-types.ts`, the defaults and the tests.
@@ -185,7 +187,7 @@ Javadoc rules.
   transaction under an advisory lock; afterwards `/setup` is a 404 and the file is deleted. The seeded development password is
   locked on a fresh install (`SETUP_LOCK_DEV_SEED`, default true); `ADMIN_PASSWORD` or `ADMIN_GITHUB_ID` applied at startup close
   setup too. Never log, return or echo the code or a password.
-- **Markdown profile import (D2).** `com.blog.siteimport`: one definition per section (`SectionRegistry`: heading, fields, required or
+- **Markdown profile import.** `com.blog.siteimport`: one definition per section (`SectionRegistry`: heading, fields, required or
   optional, the site content key it writes) drives the strict line parser (`ProfileMarkdownParser`, no YAML, linear time), the
   validation messages (the typed records of section 6 stay the only validator), the template, the export and the generated block of
   `docs/site-profile-format.md`. A new section means one new descriptor. `/api/v1/admin/site-import/**` is ADMIN only: preview writes
@@ -198,8 +200,10 @@ Javadoc rules.
 - **Package and format.** `com.blog.postimport`: `format` holds the pure, Spring-free post file code (`PostFile` decoding, `PostMarkdownParser`,
   `PostMarkdownWriter`, `PostNormalForm`, `PostTemplateGenerator`), `service` the preview and apply, `repository` the import log.
   The keys are the enum `PostKey`; `docs/post-file-format.md` lists them and the limits, and `PostFileFormatDocTest` fails when the
-  document and the parser differ. A new key means a new `PostKey` value, a row in the document, the template notes and the writer (the three series keys are
-  the exception: a download carries none, so that an unedited download leaves the series as it is).
+  document and the parser differ. A new key means a new `PostKey` value, a row in the document, the template notes and, when a
+  download carries it, the writers. The two downloads differ: the ZIP package (`PostMarkdownWriter`) writes the series keys only
+  for a post in a series at a declared part, so an unedited download leaves the series as it is; the older `.md` download
+  (`?format=md`, `post-markdown.ts`) writes no series and no cover keys.
 - **Reuse, do not copy.** The strict decoding is `ProfileFile` (the profile import); the editor's rules for a new post are
   `PostService.create`. The frontend writer `frontend/lib/post-markdown.ts` and `PostMarkdownWriter` share one dialect and one normal
   form (`PostNormalForm`): change them together.
@@ -217,7 +221,7 @@ Javadoc rules.
 - **No content in answers, logs or the import log.** A problem names a file by position, a key by its name in the format and a place by
   a line number, never a value. Unknown keys are echoed only when they are plain words. `post_import_log` holds ids, hashes and counts.
   Any new message or log line must keep to that, and a test captures the log to prove it.
-- **Rate limit.** Previews, applies and undos count against one bucket, `post-import-write` (`app.rate-limit.post-import-write.per-ten-minutes`,
+- **Rate limit.** Previews and applies count against one bucket, `post-import-write` (`app.rate-limit.post-import-write.per-ten-minutes`,
   default 60), apart from the site content writes. The article preview of the import page (one call per importable file) has its own
   bucket, `article-preview` (`app.rate-limit.article-preview.per-ten-minutes`, default 300), so that checking many files never uses
   up the previews and applies. The bucket list in `RateLimiter` is positional: `RateLimitConfigTest` and
@@ -373,7 +377,7 @@ changed: every phone rule is an unprefixed utility that an `sm:` utility overrid
 - Every image the repository builds from or runs is pinned by `name:tag@sha256:<digest>`: the `FROM` lines of both Dockerfiles (they
   decide what the published images contain), the `image:` lines of the compose files, the images that `docker/setup-qemu-action`,
   `docker/setup-buildx-action` and the SBOM generator of `docker/build-push-action` pull on their own (`image:`, `driver-opts:
-  image=...`, `sbom: generator=...`), and the images of `scripts/release/export-clean-snapshot.py`. The tag says which version the
+  image=...`, `sbom: generator=...`). The tag says which version the
   digest is. Dependabot (`docker` for the Dockerfiles, `docker-compose` for the compose files) proposes new pairs; it cannot update a
   `with:` input or a `docker run` line, so those are refreshed by hand (`docker buildx imagetools inspect <name>:<tag>`) and a scanner
   image has one digest wherever it is named. A scanner container mounts the checkout read-only (`-v "$GITHUB_WORKSPACE:/src:ro"`).

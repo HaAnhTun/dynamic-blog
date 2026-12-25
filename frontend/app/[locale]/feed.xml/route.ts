@@ -39,19 +39,19 @@ import type { PostSummary } from '@/lib/types'
  * request ("Route Handlers are not cached by default"), so the declaration here would be
  * redundant.
  *
- * What WAS cached is the data (V6 P3-8): getPosts asks for `revalidate: 300` under the `posts`
+ * What WAS cached is the data: getPosts asks for `revalidate: 300` under the `posts`
  * tag, and only the admin's Server Actions clear that tag. An article published by
- * seed/push.py or straight through the API reached subscribers up to five minutes late — later
+ * a script or straight through the API reached subscribers up to five minutes late — later
  * in practice, since a reader polls rarely and a rare poll of a stale entry is answered with
  * the stale copy while Next refreshes it in the background. `fetchCache = 'force-no-store'`
  * sets that `revalidate` to 0 for every fetch this route makes (next/dist/server/lib/
  * patch-fetch.js; route.test.ts runs Next's own fetch to show it). The price is one backend
- * request per poll, one more per extra hundred posts, and (V7b D13) one per item whose HTML
+ * request per poll, one more per extra hundred posts, and one per item whose HTML
  * lib/feed.ts has not rendered yet for that `updatedAt`. Like `dynamic`, it belongs to the
  * caching model without Cache Components, where it becomes a build error.
  *
  * The item format, the 20-item cap and the escaping live in lib/feed.ts, shared with the
- * per-category, per-series and per-tag feeds (V7b D14).
+ * per-category, per-series and per-tag feeds.
  */
 
 /** The backend on every poll, never the data cache: "Read on every poll" above. */

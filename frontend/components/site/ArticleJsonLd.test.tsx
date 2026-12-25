@@ -138,7 +138,7 @@ describe('ArticleJsonLd', () => {
     expect(html).not.toContain('/about')
   })
 
-  it('another author with a profile (T-003): url is an absolute /u/<slug>, GitHub becomes sameAs; that route really exists', () => {
+  it('another author with a profile: url is an absolute /u/<slug>, GitHub becomes sameAs; that route really exists', () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://blog.example.com')
     const other = {
       displayName: 'Mary Example',

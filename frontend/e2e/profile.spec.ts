@@ -61,7 +61,7 @@ test.describe('Public profile', () => {
     await expect(article).toBeVisible()
 
     const profileSlug = findComment(await allThreads((after) => backend.comments(slug, after)), text)?.author?.profileSlug
-    expect(profileSlug, 'the API returns profileSlug for the author (T-003)').toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+    expect(profileSlug, 'the API returns profileSlug for the author').toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
     const path = `/u/${profileSlug}`
 
     // A single link, its name is its text, the avatar sits inside the same link; @login is still text.
