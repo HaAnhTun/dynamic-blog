@@ -68,6 +68,8 @@ const INTERACTIVE = `${SHAPE} border-neutral-200 text-neutral-600 hover:border-b
  * only in the accessible name, and the link must not look exactly like the signed-in user's like button.
  * The sentence comes BEFORE the count: the accessible name is the sentence followed by "(N likes)", so it holds the
  * visible text in reading order (WCAG 2.5.3, label in name). No word may come between the sentence and the number.
+ * The `{' '}` between the two spans is part of that: checkers (axe `label-content-name-mismatch`, run by Lighthouse) read the
+ * DOM text, where a CSS margin is no space and the words would read "like12". A flex container does not render it.
  * Height follows the text and it can shrink (no `shrink-0`): at 320px the sentence wraps inside the frame instead of pushing the page
  * into horizontal overflow; the heart and the number do not shrink.
  */
@@ -211,7 +213,7 @@ function LikeControl({ slug, language, className = '' }: { slug: string; languag
         <HeartIcon className="shrink-0" />
         <span data-like-guest-label="" className="max-sm:sr-only">
           {t('guestLabel')}
-        </span>
+        </span>{' '}
         <span className={`${COUNT_CLASS} shrink-0 sm:ms-1`}>{count}</span>
       </a>
     )

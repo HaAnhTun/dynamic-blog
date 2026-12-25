@@ -99,12 +99,17 @@ function likeButton(): HTMLElement {
   return screen.getByRole('button', { name: LIKE_NAME })
 }
 
-/** What a sighted reader sees on the guest link from `sm` up: every part that is no icon and not screen-reader-only, in order. */
+/**
+ * What a sighted reader sees on the guest link from `sm` up: every node that is no icon and not screen-reader-only, in order.
+ * Joined with NOTHING in between, as axe's `label-content-name-mismatch` reads it: a space has to be in the DOM to count.
+ */
 function visibleText(link: HTMLElement): string {
-  return Array.from(link.children)
-    .filter((part) => part.getAttribute('aria-hidden') !== 'true' && !part.classList.contains('sr-only'))
-    .map((part) => part.textContent)
-    .join(' ')
+  return Array.from(link.childNodes)
+    .filter(
+      (node) => !(node instanceof Element && (node.getAttribute('aria-hidden') === 'true' || node.classList.contains('sr-only'))),
+    )
+    .map((node) => node.textContent)
+    .join('')
 }
 
 /** The words of a label as "label in name" compares them: case and punctuation do not count, the order does. */
