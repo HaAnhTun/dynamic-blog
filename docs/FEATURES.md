@@ -115,7 +115,7 @@ A self-hostable, bilingual (English and Vietnamese) blog engine for one person o
 
 - A fresh install is empty. An admin can load four neutral sample posts from the Settings page (section 21).
 - Documentation: [INSTALL.md](INSTALL.md), [CONFIGURATION.md](CONFIGURATION.md), [UPGRADING.md](UPGRADING.md), [BACKUP-AND-RESTORE.md](BACKUP-AND-RESTORE.md) (images included, and clearing the image cache), [SECURITY.md](SECURITY.md), [TROUBLESHOOTING.md](TROUBLESHOOTING.md), [ADMIN-GUIDE.md](ADMIN-GUIDE.md) and [DEVELOPMENT.md](DEVELOPMENT.md).
-- Test suites: frontend (Vitest), backend (JUnit and Testcontainers), E2E (Playwright, with a "fake GitHub" running on loopback for sign-in, security, comments, post likes, moderation, an author's journey, saved posts and the newsletter; no real mail is sent). CI (`.github/workflows/ci.yml`) runs the suites on every push; `codeql.yml` and `release.yml` cover code scanning and releases. E2E is run by hand because it needs a whole running stack ([DEVELOPMENT.md](DEVELOPMENT.md#e2e-playwright)).
+- Test suites: frontend (Vitest), backend (JUnit and Testcontainers), E2E (Playwright, with a "fake GitHub" running on loopback for sign-in, security, comments, post likes, moderation, an author's journey, saved posts and the newsletter; no real mail is sent). CI (`.github/workflows/ci.yml`) runs them on pushes to `master`, `main` and `feat/**` and on pull requests; its `e2e` job starts a whole stack on the runner for the Playwright suite ([DEVELOPMENT.md](DEVELOPMENT.md#e2e-playwright)). `codeql.yml` and `release.yml` cover code scanning and releases.
 
 ## 10. Not available yet / not confirmed
 

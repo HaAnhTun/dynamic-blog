@@ -83,9 +83,12 @@ With `DEFAULT_LOCALE=vi` the roles swap (`/writing` is Vietnamese, `/en/writing`
 ## Topics, series and site content
 
 - **Categories, tags and series** keep a base name and description plus optional per-language `translations`; a missing
-  translation falls back to the base text. Edit the translated names in **Admin, Topics** and **Admin, Series**. A post's category
-  and tags are shown in the post's own language. Public taxonomy lists filtered by language return only topics that have a
-  published post in that language, while a topic's own page opens in any language (with a "no posts in this language yet" note).
+  translation falls back to the base text. Edit the translated names of categories (and their descriptions) and tags in **Admin,
+  Topics**. The form in **Admin, Series** has no fields for the translations of a series yet: send `translations` to the API
+  (`PUT /api/v1/admin/series/{id}`, with the `title` and `description`, which the call replaces); saving the form keeps what is
+  stored. A post's category and tags are shown in the post's own language. Public taxonomy lists filtered by language return only
+  topics that have a published post in that language, while a topic's own page opens in any language (with a "no posts in this
+  language yet" note).
 - **Site content** (profile, about, skills, contact, ...) is stored per language. The public pages read the language's row; if it
   is missing, the default language's row; if that is missing too, the packaged neutral default in
   `frontend/content/defaults/<locale>/`. The packaged defaults contain no real person's data.
@@ -143,8 +146,9 @@ Nothing here is done from the admin. Do it on a branch and run the full checks a
 1. **Enable the code.** In `backend/src/main/resources/application.yml` set `app.i18n.locales` to `vi,en,fr`. Every `lang`
    parameter and body field goes through `com.blog.common.i18n.Languages`, so after this the API accepts `fr`. (`DEFAULT_LOCALE`
    changes only if `fr` becomes the default.)
-2. **Add a migration** with the next free number (`V42` after `V41`) that replaces the CHECK constraints which pin the set. Never edit
-   V35, V37, V38, V39, V40 or V41: Flyway validates checksums and the backend would refuse to start. The constraints and tables are:
+2. **Add a migration** with the next free number (look in `backend/src/main/resources/db/migration`) that replaces the CHECK
+   constraints which pin the set. Never edit V35, V37, V38, V39, V51 or any other applied migration: Flyway validates checksums and
+   the backend would refuse to start. The constraints and tables are:
 
    | Table | Constraint |
    |---|---|
@@ -154,6 +158,7 @@ Nothing here is done from the admin. Do it on a branch and run the full checks a
    | `site_content` | `chk_site_content_locale` |
    | `site_content_revision` | `chk_site_content_revision_locale` |
    | `site_import_log` | `chk_site_import_log_locale` |
+   | `newsletter_issues` | `chk_newsletter_issues_approved_language` |
 
    Drop each and add it back with the new list, for example:
 
@@ -164,7 +169,12 @@ Nothing here is done from the admin. Do it on a branch and run the full checks a
    ALTER TABLE categories DROP CONSTRAINT chk_categories_translations;
    ALTER TABLE categories ADD CONSTRAINT chk_categories_translations CHECK (
        jsonb_typeof(translations) = 'object' AND (translations - ARRAY['vi', 'en', 'fr']) = '{}'::jsonb);
-   -- the same for tags and series, then the three locale constraints
+   -- the same for tags and series, then the four locale constraints
+
+   -- the newsletter one has a second half: keep it
+   ALTER TABLE newsletter_issues DROP CONSTRAINT chk_newsletter_issues_approved_language;
+   ALTER TABLE newsletter_issues ADD CONSTRAINT chk_newsletter_issues_approved_language CHECK (
+       approved_language IS NULL OR (approved_language IN ('vi', 'en', 'fr') AND approved_title IS NOT NULL));
    ```
 3. **Newsletter text.** Copy `i18n/newsletter_en.properties` to `newsletter_fr.properties` and translate every key (UTF-8).
 4. **Profile import template.** Add `backend/src/main/resources/site-import/defaults-fr.json`, the example document the template

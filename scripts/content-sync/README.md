@@ -16,9 +16,10 @@ PostgreSQL container of each side. They are written for a Windows laptop; on Lin
 
 ## The shared key (once)
 
-`pg_restore` runs the SQL that is inside a dump, as the database user of the target (a superuser in the stock compose file). A ZIP
-that was changed on the way would therefore run its own SQL on your live database, and the checksum inside the package cannot tell:
-whoever changes the dump changes the checksum with it. So the package is **signed** with a secret that only you hold, and the import
+`pg_restore` runs the SQL that is inside a dump, as the database user you give with `-User` (the owner of the tables; on a
+single-role Compose install that role is also a superuser, see "Which `-User`" below). A ZIP that was changed on the way would
+therefore run its own SQL on your live database, and the checksum inside the package cannot tell: whoever changes the dump changes
+the checksum with it. So the package is **signed** with a secret that only you hold, and the import
 refuses a package whose signature it cannot verify.
 
 ```bash

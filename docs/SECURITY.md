@@ -268,8 +268,11 @@ report a vulnerability, read [the policy](../SECURITY.md) at the root of the rep
   of TypeScript takes about 8 microseconds a character). The bound is a clock, so what is coloured can differ between two renders of the
   same article on a machine that is much slower or busier; the text never does. `lib/blocks/highlight-budget.test.ts` holds the rules
   with a fake highlighter and a fake clock, and `lib/markdown-heavy.test.tsx` the page.
-- **Site content** (profile, about, ...) is plain text rendered as escaped text. URLs must be `https://` or `mailto:`. No field can
-  carry a role or credential.
+- **Site content** (profile, about, ...) is plain text rendered as escaped text, and its URL fields must be `https://` or
+  `mailto:`. The one exception is the body of the About page (`about.body`, written by an ADMIN): it is Markdown with the article
+  blocks, rendered by `renderMarkdown` through the same sanitizing schema and the same parse and highlighting bounds as a post (see
+  "Markdown in posts" above), so its links follow the rules of a post, not those of the URL fields. No field can carry a role or
+  credential.
 
 ## Password policy
 
@@ -358,8 +361,8 @@ base32 key and an `otpauth://` link; there is no QR image.
   password where the account has one. The new secret waits next to the active one, which keeps working until the first code of the new
   app swaps them. An admin never passes through a disabled state. The old recovery codes become void and ten new ones are shown.
 - **Turning it off** is possible for an author only (with a code); an admin gets 403 `MFA_REQUIRED`. A demotion to USER deletes the
-  enrollment and the recovery codes; a demotion to AUTHOR keeps them; a promotion to ADMIN makes the next sign-in an enrollment (an
-  author who already enrolled is asked for the code, not for a new enrollment).
+  enrollment and the recovery codes; a demotion to AUTHOR keeps them; a promotion to ADMIN deletes them too, so the next sign-in is
+  a new enrollment under the rules above (normally with the enrollment code), also for an author who had already enrolled.
 
 ### When the phone or the codes are lost
 
@@ -811,9 +814,12 @@ A backend with a public URL of its own (Koyeb, Render) has no proxy in front of 
 them, nothing limited a JSON body before it was read into memory, and a few large anonymous requests were enough to exhaust the heap and,
 with `-XX:+ExitOnOutOfMemoryError`, to end the process again and again. Behind the Compose proxy the 1 MB limit still comes first.
 
-Every list of posts (the public lists, popular, featured, search, series, bookmarks, the admin list) reads the posts **without their
-body** (`PostCard`) and shows the reading time that is stored with the post, so the memory and the time of a list no longer grow with
-the size of the posts it shows; only the page of one post reads its body.
+A list of posts (the public lists, popular, featured, series, bookmarks, the admin list and the PostgreSQL search) reads the posts
+**without their body** (`PostCard`) and shows the reading time that is stored with the post, so its memory and time do not grow with
+the size of the posts it shows. The request for one post reads its body, and the feeds make that request for each item. The one
+list that reads bodies is the search result page of **Meilisearch**: the backend checks every hit again on PostgreSQL and loads each
+of those posts whole, to compare the indexed snippet with the current text (`SearchVisibility`): at most 50 posts in a request,
+behind the search limits.
 
 **What an upload reaches.** An image sent by an author is parsed by native code in the backend process, which holds the database
 credentials and the signing key: the JDK's Little CMS for a colour profile, libjpeg and the TwelveMonkeys decoders for JPEG and
@@ -833,8 +839,10 @@ nothing over 16 KB (a view beacon is at most 512 bytes, a comment at most 16 KB)
 The JVM heap is 70 percent of the backend container's memory limit (`BACKEND_MEM_LIMIT`, default `768m`), and images are decoded
 inside it. See [INSTALL.md](INSTALL.md) for sizing. The backend JVM runs with `-XX:+ExitOnOutOfMemoryError`: after an
 `OutOfMemoryError` the process ends and `restart: unless-stopped` starts a clean one, instead of staying up in a state nobody can
-vouch for. A post that is still stored with a body over the limit (saved before the limit existed) keeps working; only a new save is
-checked, and there is no database constraint yet.
+vouch for. A post that is still stored with a body or an excerpt over the limit (saved before the limit existed) still loads. The
+database repeats the limits (migration `V46`), and on a site that holds such a post its two constraints stay `NOT VALID`: the site
+starts, and an update of that post's row is refused unless it brings the text within the limits
+([Upgrading](UPGRADING.md) has the query that finds such posts).
 
 ## Article blocks and ZIP packages
 
@@ -1221,8 +1229,9 @@ Be honest about the limits when you decide how to run a site.
   of client addresses, so a **new** address is refused until the window passes (the maps are bounded, see
   [Rate limits](#rate-limits)). Unsubscribing from another address, or a minute later, works.
 - **The content-sync tool trusts whoever holds its shared key.** `scripts/content-sync` moves posts and images between two installs
-  with a `pg_dump`, and `pg_restore` runs the SQL of a dump as the database user of the target (a superuser in the stock compose
-  file). So the package is authenticated before anything is restored: `export-content.ps1` signs it with HMAC-SHA256 under a shared
+  with a `pg_dump`, and `pg_restore` runs the SQL of a dump as the database user the operator passes with `-User`. On an install with
+  the three database roles that should be the owner role (not a superuser, but it owns every table); on a single-role Compose install
+  it is the one role, a superuser. So the package is authenticated before anything is restored: `export-content.ps1` signs it with HMAC-SHA256 under a shared
   secret that is never in the package (`-KeyFile` or `CONTENT_SYNC_KEY`, at least 32 characters), and `import-content.ps1` refuses a
   package it cannot verify unless the operator says `-AllowUnsigned`. The checksum inside the manifest only detects damage. As
   defence in depth the ZIP may hold only its three files and `pg_restore -l` may list only the schema `export_content` and the content

@@ -49,9 +49,9 @@ Javadoc rules.
   such read; the PostgreSQL search and every other list read `PostCard`. Do not copy the pattern.
 - Existing violations are frozen in `backend/src/test/resources/archunit_store` and may only shrink; a new violation fails the
   build. Do not add to the store by hand. Current frozen debt: 6 uses of an entity type by 4 admin or media controllers
-  (`AdminAuthorApplicationController`, `AdminCommentController`, `AdminUserController`, `MediaController`) and 21 direct
+  (`AdminAuthorApplicationController`, `AdminCommentController`, `AdminUserController`, `MediaController`) and 13 direct
   repository uses outside the service layer (`GithubLoginSuccessHandler`, `AdminPasswordFromEnvironment`,
-  `CurrentAccessJwtConverter`, `DevCredentialWarning`, `PostAccessPolicy`).
+  `DevCredentialWarning`, `PostAccessPolicy`).
 
 ## Design guidance (reviewed, not enforced)
 
@@ -130,7 +130,8 @@ Javadoc rules.
   the route its script posts to, so that a submit before hydration is a POST that route refuses (JSON only) and not a GET that puts
   the fields in the URL, the history and the access log. A deliberate GET (the search form) says `method="get"`.
 - **Public URLs are stable**: a change that moves or removes a public URL needs an explicit decision and a redirect from the old path.
-- The owner's own content (`frontend/content/*.ts`) is not catalog text; it is handled by the site content model (part D1).
+- Text about the owner is not catalog text: it is site content in the database (section 6). `frontend/content/defaults` holds
+  only the neutral packaged defaults.
 
 ## 5. Content language (posts, taxonomy, newsletter)
 
@@ -162,8 +163,9 @@ Javadoc rules.
   site name, tagline and positioning, are rows of `site_content(key, locale, schema_version, data)` (`site`, `profile`, `about`,
   `skills`, `now`, `timeline`, `contact`, `blogroll`, `case_studies`), not code. Each key has typed records with Bean Validation in
   `com.blog.sitecontent.schema`; unknown properties, control characters, over-long text and any URL that is not `https://` or
-  `mailto:` are rejected. Text is plain text and rendered as escaped React text; nothing in this data is HTML. No field can carry a
-  role, permission or credential. Case-study measurements need a `source`.
+  `mailto:` are rejected. Text is plain text and rendered as escaped React text; nothing in this data is HTML. The one exception is
+  `about.body`, the body of the About page: Markdown kept as written (`@MarkdownBody`) and rendered by `renderMarkdown` like a post
+  (section 7). No field can carry a role, permission or credential. Case-study measurements need a `source`.
 - **Versions.** Every key has a schema version. Older versions are upgraded through `SiteContentUpgrades` on read, write and import;
   unknown versions are rejected. Changing a shape means: raise the current version, register the upgrader, update
   `lib/site-content-types.ts`, the defaults and the tests.

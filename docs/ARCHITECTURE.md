@@ -203,8 +203,9 @@ Nothing about a person is in the code. A fresh install shows neutral placeholder
   absent. `/api/v1/admin/site-content/**` and `/api/v1/admin/site-import/**` are ADMIN only, never AUTHOR.
 - Pages read it through `getSiteContent(locale)`: per key the backend value, else the packaged default; it never throws and keeps
   the last good answer in memory when the backend is down.
-- Every shape has a schema version with upgraders on read, write and import. Text is plain text rendered as escaped text; URLs must
-  be `https://` or `mailto:`.
+- Every shape has a schema version with upgraders on read, write and import. Text is plain text rendered as escaped text and URL
+  fields must be `https://` or `mailto:`; the body of the About page (`about.body`) is the exception: it is Markdown with the article
+  blocks, rendered and sanitized like a post.
 - Saving in the admin shows at once: the server action calls the backend and then clears the `site-content` cache tag.
 
 **First run.** `app_settings.setup_completed` is false only on a provably fresh database. Then nobody can sign in with a default

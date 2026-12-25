@@ -10,7 +10,8 @@ drift apart.
 ## Principles
 
 - The file is **text, never code**. Nothing in it is executed. Values are stored as plain text and shown escaped, so HTML
-  or script typed into a value appears as characters, never as markup.
+  or script typed into a value appears as characters, never as markup. The About page body is the exception: it is stored as
+  Markdown and rendered through the same sanitizer as an article, which removes scripts and event handlers.
 - A missing field **never deletes** anything. A line that is absent or has an empty value leaves the stored value as it is.
   To clear a value, use the admin screens.
 - The file cannot set roles, permissions, passwords, tokens or any security setting. The format has no such field, and
@@ -260,7 +261,7 @@ writes all of them so that each can be found and filled in by hand.
   scheme-less values are errors. The one exception is the link of a "now" item, which may also be a path on this site
   that starts with a single `/`.
 - Text values are plain text: no control characters, no leading or trailing spaces, and within the length limit of the
-  field.
+  field. The About page body is Markdown: line breaks and tabs are kept, and the length limit applies.
 - The avatar is not part of the file. It is uploaded in `Admin > Settings > Profile`.
 - The link of a timeline entry is an `https://` address of up to 300 characters.
 

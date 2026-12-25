@@ -160,8 +160,9 @@ Good to know:
 - **Export and import (JSON).** "Download <language> (JSON)" exports the saved sections of one language. Import takes a file made by
   the export (at most 512 KiB; the language is read from the file); every section is validated first and if anything is invalid
   nothing is imported.
-- **The server validates everything.** Text is plain text and is shown escaped; links must be `https://` or `mailto:`; no field can
-  carry a role or permission. Saves, restores and imports are rate limited (60 per 10 minutes per admin).
+- **The server validates everything.** Text is plain text and is shown escaped, and a link field takes `https://` or `mailto:`; the
+  one exception is the About page's **Page body** ([below](#import-from-a-markdown-file)), which is Markdown like an article. No field
+  can carry a role or permission. Saves, restores and imports are rate limited (60 per 10 minutes per admin).
 - **Saving shows at once** on the public pages. This assumes one backend and one Next process, which is what compose runs.
 - **Languages are shown read-only** at the top ("Default language ... Enabled languages ..."): they are deployment settings
   ([CONTENT-AND-I18N.md](CONTENT-AND-I18N.md)).
@@ -483,8 +484,10 @@ back as the same post. There is nothing new to learn. The button is under **Down
   another category and then delete, or merge two topics. Deleting a tag removes it from every post. Public category and tag pages exist
   only while they have a published post.
 - **Series** (`/admin/series`): a series gathers posts in reading order ("Part n of m"). Create it, assign posts and order the parts.
-  Name and description can be translated. Posts of every language can sit in one series. An import can also create a series and join its
-  posts at their declared parts; saving the order here keeps the declared part of every post that stays in the series.
+  A series can hold a translated name and description, but this screen has no fields for them yet (the API takes them,
+  [CONTENT-AND-I18N.md](CONTENT-AND-I18N.md#topics-series-and-site-content)). Posts of every language can sit in one series. An
+  import can also create a series and join its posts at their declared parts; saving the order here keeps the declared part of every
+  post that stays in the series.
 - **Best posts** (`/admin/curated`): the ordered list behind `/start-here`; the first three published posts also appear on the home
   page. Adding or removing takes effect at once; a new order needs "Save order".
 - **Gallery** (`/admin/gallery`): upload many photos, edit the caption, alt text and date taken (read from EXIF when you leave it
