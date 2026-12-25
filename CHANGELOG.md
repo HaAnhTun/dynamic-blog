@@ -422,6 +422,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **The post editor no longer mixes saved text into what you type while the page is still loading.** On a slow device the title,
+  description, path and content boxes could be used before the page's script had taken over; the script then wrote the saved text
+  again and moved the caret to the start, so new text landed in front of it and Save kept both. The boxes are now disabled until
+  the editor is ready.
 - **Sign out ends the session even with a token that was already rotated, and the admin button no longer claims a sign-out that did not happen.** Logout with a rotated refresh token (a rotation answer that never arrived) answered 401 and left the live successor valid; it now revokes the whole session of that token and no other. The admin Sign out button treated any HTTP answer as a sign-out: a proxy error, a refused origin or a limiter cleared the editor drafts and sent the person to the login page while the session lived; it now keeps everything, shows a notice and lets the person try again.
 - **An article made of thousands of links, emphasis spans or footnote references is shown as plain text before it costs seconds.** The
   Markdown size estimate priced a run of markers by the square of its length per paragraph, which does not see markup spread over many short
