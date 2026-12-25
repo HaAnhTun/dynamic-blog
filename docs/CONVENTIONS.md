@@ -87,6 +87,9 @@ Javadoc rules.
   approved values are stored with the decision. A new approval screen does the same.
 - **Tests**: unit tests for business logic, integration tests (Testcontainers) for database and API behavior. Test security,
   authorization, concurrency, migrations and every fixed bug. Prefer a few representative tests over one per state.
+  An integration test that needs a database of its own (`AbstractIntegrationTest.useFreshDatabase`) must not extend
+  `AbstractIntegrationTest`: the `@ServiceConnection` there wins and the class would silently share the database, so its result
+  would depend on which classes ran before (`TestDatabaseRulesTest`).
 - **Size**: avoid very long methods and deep nesting. Do not add an abstraction that only wraps one line. Javadoc is not required
   on private methods; a comment explains a non-obvious *why*, in at most a few lines.
 - **Migrations**: never edit an applied one; add the next number.

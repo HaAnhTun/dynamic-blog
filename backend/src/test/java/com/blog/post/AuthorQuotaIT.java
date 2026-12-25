@@ -20,9 +20,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -40,11 +43,29 @@ import tools.jackson.databind.ObjectMapper;
  * ADMIN is exempt from all of them. A translation draft counts as a post created. The SQL of the share (sum of bytes by uploader, by everyone who is not an ADMIN) runs against
  * PostgreSQL here; the arithmetic is in MediaServiceTest.
  *
- * A database of its own, so that the catalog counts are exact.
+ * A database of its own, so that the catalog counts are exact. The class does not extend {@link AbstractIntegrationTest}:
+ * the {@code @ServiceConnection} there wins over {@code spring.datasource.*}, and the counts would include the tags of
+ * every class that ran before this one.
  */
+@SpringBootTest
 @AutoConfigureMockMvc
+@Import(AuthTestSupport.class)
 @TestPropertySource(
         properties = {
+            "app.oauth.github.client-id=",
+            "app.oauth.github.client-secret=",
+            "app.oauth.github.redirect-uri=",
+            "app.oauth.github.site-url=",
+            "app.admin.github-id=",
+            "app.security.refresh-token-cleanup-cron=-",
+            "app.contact.retention.cron=-",
+            "app.newsletter.worker-enabled=false",
+            "app.search.worker-enabled=false",
+            "app.search.reconcile-cron=-",
+            "app.search.meili.url=",
+            "app.setup.token=",
+            "app.setup.lock-dev-seed=false",
+            "app.setup.data-dir=${java.io.tmpdir}/blog-it-setup",
             "app.author-quota.max-tags-per-post=2",
             "app.author-quota.max-posts-per-day=4",
             "app.author-quota.max-body-images-per-post=2",
@@ -54,7 +75,7 @@ import tools.jackson.databind.ObjectMapper;
             "app.rate-limit.taxonomy-create.per-hour=2",
             "app.rate-limit.post-write.per-ten-minutes=12"
         })
-class AuthorQuotaIT extends AbstractIntegrationTest {
+class AuthorQuotaIT {
 
     private static final String POSTS = "/api/v1/admin/posts";
     private static final String IMPORT = "/api/v1/admin/post-import";
@@ -75,6 +96,12 @@ class AuthorQuotaIT extends AbstractIntegrationTest {
 
     @Autowired
     private AuthTestSupport auth;
+
+    @BeforeEach
+    void theDatabaseIsItsOwn() {
+        assertThat(jdbcTemplate.queryForObject("SELECT current_database()", String.class))
+                .isEqualTo("author_quota_it");
+    }
 
     private record Author(UUID id, String bearer) {}
 
