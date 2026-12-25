@@ -16,7 +16,7 @@ vi.mock('./Footer', () => ({ Footer: () => <footer data-testid="footer" /> }))
 describe('SiteChrome', () => {
   it('renders the header, then the framed <main> with the children, then the footer, in that order', () => {
     const { container } = render(
-      <SiteChrome siteName="Site" galleryLead={null}>
+      <SiteChrome siteName="Site" galleryLead={null} githubSignIn>
         <p>Page content</p>
       </SiteChrome>,
     )
@@ -34,7 +34,7 @@ describe('SiteChrome', () => {
 
   it('<main> is the 1400px frame: SITE_MAIN, the one place that sets the width, the centring and the side hairlines', () => {
     render(
-      <SiteChrome siteName="Site" galleryLead={null}>
+      <SiteChrome siteName="Site" galleryLead={null} githubSignIn>
         x
       </SiteChrome>,
     )
@@ -48,7 +48,7 @@ describe('SiteChrome', () => {
 
   it('passes the site name and the gallery lead to the header, and loads no data itself', () => {
     render(
-      <SiteChrome siteName="My site" galleryLead="A lead">
+      <SiteChrome siteName="My site" galleryLead="A lead" githubSignIn>
         x
       </SiteChrome>,
     )
@@ -58,7 +58,7 @@ describe('SiteChrome', () => {
 
   it('has no BackToTop: the layout owns it, outside the shell', () => {
     const { container } = render(
-      <SiteChrome siteName="Site" galleryLead={null}>
+      <SiteChrome siteName="Site" galleryLead={null} githubSignIn>
         x
       </SiteChrome>,
     )

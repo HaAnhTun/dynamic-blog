@@ -504,7 +504,7 @@ changed: every phone rule is an unprefixed utility that an `sm:` utility overrid
 - **What the browser stores about a person is bound to the account and cleared on sign-out.** The editor's drafts are keyed by the user id
   (`lib/draft-storage.ts`; the shell binds the account in the token's `sub` through `DraftOwner`, and nothing writes for an account that is
   not bound). A new `localStorage` or `sessionStorage` key that holds anything about a person is added to `clearClientSessionData`
-  (`lib/client-session-data.ts`, called by the public sign-out, the admin Sign out and Sign out everywhere) and to the table in
+  (`lib/client-session-data.ts`, called by the public sign-out, the admin Sign out and both Sign out everywhere actions) and to the table in
   `docs/SECURITY.md`, "In the browser"; a key that is only a device preference (the theme) is not. Do not call `clearLocalDrafts` alone from
   a new sign-out path.
 - **A route handler of the admin shell asks the backend.** The role claim of the cookie is unsigned in `proxy.ts`, the layout and
@@ -514,6 +514,10 @@ changed: every phone rule is an unprefixed utility that an `sm:` utility overrid
 - **A notice never repeats text from the URL.** An action that redirects to say what it did (`removePost` goes to `/admin?deleted=1`) sets a flag,
   and the page shows a fixed, translated sentence only for that exact value; a title, a count or any other text in a query string would let
   a link write into a signed-in person's page (`app/admin/(shell)/page.test.tsx` holds it).
+- **The sign-in line is the one line that carries an address.** `/admin/login/submit` writes one `[auth] admin sign-in` line per outcome
+  of a password sign-in with the client address its limit counts by, and nothing else about the person (`logSignIn` in the route;
+  `docs/SECURITY.md`, "Sign-in lines of the frontend"). A new outcome of that route writes its line too, and no other log line repeats an
+  address.
 - **Shown once, then dropped.** The setup key and the recovery codes live only in component state (`components/admin/security`): never in
   storage, the URL or a log; the key leaves the DOM when the codes appear, and leaving the codes needs the "stored" box.
 - **E2E** signs in as the administrator through `e2e/support/admin-session.ts` (the global setup signs in once through the real form; a

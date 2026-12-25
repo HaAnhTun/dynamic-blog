@@ -108,7 +108,7 @@ tục", hãy đăng nhập lại rồi quay về đây.
 - **Bạn ở lại đăng nhập bao lâu.** Phiên của quản trị viên hoặc tác giả kết thúc sau 7 ngày không dùng và, dù bạn dùng liên tục, sau 30
   ngày kể từ lúc đăng nhập; khi đó bạn đăng nhập lại, kèm mã mới nếu dùng xác minh hai bước. Chủ máy chủ đổi được cả hai giới hạn
   ([Cấu hình](../CONFIGURATION.md), tiếng Anh). Phiên của độc giả không có hạn cố định.
-- **Đăng xuất mọi nơi** kết thúc mọi phiên của tài khoản, kể cả phiên này. Trang hỏi lại "Đăng xuất khỏi mọi thiết bị?" trước, rồi đưa bạn tới trang đăng nhập.
+- **Đăng xuất mọi nơi** kết thúc mọi phiên của tài khoản, kể cả phiên này. Trang hỏi lại "Đăng xuất khỏi mọi thiết bị?" trước, rồi đưa bạn tới trang đăng nhập. Menu tài khoản trên trang công khai cũng có mục này, cho mọi tài khoản, kể cả độc giả.
 - Nếu trang đăng nhập báo máy chủ chưa kết thúc được phiên sau khi bạn đăng xuất, nghĩa là lúc đó không kết nối được tới máy chủ:
   bạn đã đăng xuất trên thiết bị này, nhưng phiên vẫn còn hiệu lực đến khi hết hạn. Hãy đăng nhập lại rồi dùng "Đăng xuất mọi nơi" để
   kết thúc ngay.

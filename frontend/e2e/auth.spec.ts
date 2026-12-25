@@ -150,7 +150,8 @@ test.describe('GitHub sign-in', () => {
     await openAccountPanel(page, user.displayName!)
     await page
       .getByRole('banner')
-      .getByRole('button', { name: msg('Site.account.signOut') })
+      // Exact: "Sign out everywhere" sits next to it and starts with the same words.
+      .getByRole('button', { name: msg('Site.account.signOut'), exact: true })
       .click()
     await expect(headerLoginLink(page)).toBeFocused()
     await expect(

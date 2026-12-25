@@ -10,6 +10,7 @@ import type { BookmarkState } from '@/lib/types'
 import type { Locale } from '@/i18n/config'
 import { postPath } from './ArticleJsonLd'
 import { githubStartHref } from './GitHubLoginLink'
+import { useGitHubSignIn } from './GitHubSignIn'
 import { useRailAnchor } from './reader/use-rail-anchor'
 import { FOCUS_RING, TRANSITION } from './SectionHeading'
 
@@ -51,6 +52,7 @@ function BookmarkControl({ slug, language }: { slug: string; language?: Locale }
   const t = useTranslations('Site.bookmarkButton')
   const tErrors = useTranslations('Errors.interaction')
   const session = useSession()
+  const githubSignIn = useGitHubSignIn()
   const authenticated = session.status === 'authenticated'
   // undefined: asking; null: could not ask (backend error, post just removed, payload does not match the contract).
   const [bookmark, setBookmark] = useState<BookmarkState | null | undefined>(undefined)
@@ -110,7 +112,9 @@ function BookmarkControl({ slug, language }: { slug: string; language?: Locale }
   }
 
   let control: ReactNode
-  if (guest) {
+  if (!githubSignIn && !authenticated) {
+    control = null
+  } else if (guest) {
     control = (
       // Plain <a>, not <Link>: prefetching the start route would begin an OAuth round on its own (like LikeButton).
       <a

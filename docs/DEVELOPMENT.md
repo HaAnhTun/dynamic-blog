@@ -115,8 +115,8 @@ Shortcuts for a database you can throw away:
 
 ## GitHub sign-in on your machine
 
-Off by default. Without `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` the backend and the site run normally; only the sign-in links
-lead to a page that says sign-in is not enabled. Admins always sign in with email and password.
+Off by default. Without `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` the backend and the site run normally; the site just offers
+no GitHub sign-in (`/login` says it is not enabled). Admins always sign in with email and password.
 
 To try the reader flow:
 

@@ -113,6 +113,10 @@ report a vulnerability, read [the policy](../SECURITY.md) at the root of the rep
   revoked anyway. The `sid` is required and is checked against the **subject** of the token: a token without one is refused (401), and so
   is a token whose `sid` names a session of another account, however good its signature. A holder of `JWT_SECRET` alone therefore
   cannot mint a working token: it must name a live session of the very account, a random UUID that only that session's holder sees.
+- **Sign out everywhere in the browser.** Readers, authors and administrators have it in the account menu of the site, authors and
+  administrators also on `/admin/security`. It asks first, then calls `revoke-all` and clears the cookies of this browser. In the
+  account menu a request that fails keeps the session, and a session that is already dead (401) is not reported as done: the menu
+  says that the other devices were not signed out and offers to sign in again.
 - **A session carries its proof.** Two columns of `refresh_tokens` are copied unchanged by every rotation: `authenticated_at` (when the
   person signed in with a first factor; it is also the informational `auth_time` claim of the session's access tokens) and `mfa_verified_at` (when a
   second factor was verified, null if none was). The refresh token of an account that needs a second factor (every ADMIN, and an AUTHOR
@@ -406,7 +410,8 @@ The person who controls the server can always reset two-step verification; nobod
 
 One greppable line per event, `key=value`, through SLF4J, with the user id (the pseudonymous id the log already uses) and never the
 code, the secret (plain or encrypted), a recovery code, the challenge, the enrollment code or token, the password, the email, the
-`otpauth://` link or the encryption key. The backend sees the Next server's address anyway, so no client address is added.
+`otpauth://` link or the encryption key. The backend sees the Next server's address anyway, so its lines carry no client address;
+the frontend writes it for the password step ([below](#sign-in-lines-of-the-frontend)).
 A line that records an act or a refusal names the account that did it by id (`actor=<id>`, or `anonymous`), never by address; the id is not
 added to every line of the log (no MDC), only to the lines below.
 
@@ -459,6 +464,27 @@ that keeps asking for what it may not have (403), and wrong passwords, codes or 
 allowance). Each of these is bounded by what a caller needs to send, but not by a number you set. If the lines matter to you, do not rely
 on the container's own window: ship the logs off the machine (`docker compose logs -f`, a log driver such as `syslog` or `journald`,
 or a collector), or raise `max-size` and `max-file` in `x-logging` of `docker-compose.yml`.
+
+### Sign-in lines of the frontend
+
+The admin sign-in form posts to Next, the one place that knows the visitor's address. Next writes one line per outcome of a password
+sign-in to its own log (`docker compose logs frontend`), with the address its per-address limits count by (`ip=unknown` when the
+proxies give none, see [Reverse proxy and the client address](#reverse-proxy-and-the-client-address)) and nothing else about the
+person: no email, password, token, challenge or backend message. The address is personal data, so keep this log as short-lived as
+the proxy's.
+
+| Level | Line | Notes |
+|---|---|---|
+| INFO | `[auth] admin sign-in ok ip=<address>` | a session was started |
+| INFO | `[auth] admin sign-in second_step_due ip=<address>` | the password was right. The second step writes no line here: the backend's `mfa` lines name the account |
+| WARN | `[auth] admin sign-in refused reason=rejected\|forbidden\|backend_limited\|backend_unavailable ip=<address>` | the backend answered 401, 403 (a suspended account, after a correct password), 429 or 503 |
+| WARN | `[auth] admin sign-in refused reason=rate_limited retryAfter=<seconds> ip=<address>` | the limit of Next itself: the first refusal of a window only, so one address that keeps trying writes at most eleven lines a window |
+| WARN | `[auth] admin sign-in failed reason=unreachable\|unusable_answer ip=<address>` | the backend did not answer, or answered a success that cannot be used |
+| WARN | `[auth] admin sign-in failed reason=backend_status status=<n> ip=<address>` | any other error of the backend |
+
+A request that is not an attempt (cross-site, not JSON, too large or malformed) writes nothing; a too large or malformed one still
+counts towards the limit of Next. The limit is per address, so attempts from very many addresses can still rotate the log
+(see "What can still fill the log" above).
 
 ## Outgoing mail
 
@@ -655,7 +681,9 @@ The first entry is something the client writes itself, so it is never used.
   `Referer` (the referer of a click on a search result is the search URL), in every server block, and was checked on a real nginx
   (`DEPLOY_EXAMPLES_DOCKER=1 python scripts/test_deploy_examples.py`). Caddy writes no access log unless you add `log`, but its error
   log names the request with its query when the upstream fails, so the example's global `log` cuts the query from `request>uri` and
-  drops the `Referer`; a `log` you add to a site needs the same filter. What is left in a proxy is the error log of nginx (it copies
+  drops the `Referer`; a `log` you add to a site needs the same filter. The Caddy example adds none for sign-ins: the frontend's
+  [sign-in lines](#sign-in-lines-of-the-frontend) are that record, with the outcome, which a status code does not give, and
+  `log_skip` keeps `/admin/login` out of an access log you add. What is left in a proxy is the error log of nginx (it copies
   the request line when the upstream fails) and your own additions: keep proxy logs short-lived (a week is plenty: logrotate
   `daily` with `rotate 7`, journald `MaxRetentionSec=7day`) and do not copy them to a service that keeps them longer.
 - **`CLIENT_IP_TOKEN`** is the shared secret that lets the backend believe the address Next forwards (see [Rate limits](#rate-limits)).
@@ -1044,7 +1072,7 @@ closed differs between the image and a plain `next start`:
 | View statistics | the all-time total per post, and per post, day and source group a count. Not stored: IP, user agent, referrer URL, a session or visitor identifier, a row per view |
 | Contact messages | name, email address, optional subject, message text, the page language, when it arrived and when it was read. Never an IP address or a user agent. Deleted by the administrator in `/admin/contact`, or by a nightly job after `CONTACT_RETENTION_DAYS` days (365 by default; 0 keeps them until deleted by hand) |
 | Post import log | per apply: who, when, the number and sizes of the files, the SHA-256 of each file, and per post its id, counts and hashes. Never a title, a file name, a category or tag name or any text of a file or a post |
-| Logs | ids and error codes. Never a token, password, setup code, second-step code, authenticator secret, recovery code, enrollment code, search query, uploaded content, or an email address ([Audit events](#audit-events)) |
+| Logs | ids and error codes, and the client address in the frontend's admin sign-in lines. Never a token, password, setup code, second-step code, authenticator secret, recovery code, enrollment code, search query, uploaded content, or an email address ([Audit events](#audit-events)) |
 
 ### In the browser
 
@@ -1062,7 +1090,8 @@ The site keeps four things in the visitor's browser, all in storage that only th
   admin opens, the drafts of every other account, the expired ones and the records of the old format (which had no owner) are
   deleted.
 - **A sign-out clears the browser.** The public Sign out (the account menu, the profile page), the admin **Sign out** button and
-  **Sign out everywhere** delete the drafts, the recent searches and the comment drafts. They also stop the editor from writing:
+  **Sign out everywhere** (the account menu, `/admin/security`) delete the drafts, the recent searches and the comment drafts.
+  They also stop the editor from writing:
   the admin button does it before it sends the request, so the timer that would write the text one second later, and the
   last write when the tab is hidden, find nothing to write to; and a `BroadcastChannel` tells every other tab of the browser to
   do the same, so a second editor tab cannot put the text back. A request that fails changes nothing.
@@ -1098,8 +1127,8 @@ docker compose up -d    # only the backend is recreated: only it reads this vari
 - **GitHub sign-ins in progress break**, because the flow cookie is signed with a key derived from `JWT_SECRET`.
 
 Two-step verification is **unaffected** by changing `JWT_SECRET`: its secrets are encrypted with `MFA_ENCRYPTION_KEY`, a different
-key on purpose. To end the sessions of one account without SQL, use "Sign out everywhere" in `/admin/security`. To really sign
-everyone out, revoke every refresh token:
+key on purpose. To end the sessions of one account without SQL, its owner uses "Sign out everywhere" in the account menu of the
+site or in `/admin/security`. To really sign everyone out, revoke every refresh token:
 
 ```bash
 docker compose exec postgres sh -c \

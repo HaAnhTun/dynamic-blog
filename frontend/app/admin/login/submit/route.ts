@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server'
 import { readCookie, readSessionTokens, refreshCookieName, setMfaChallengeCookie, setSessionCookies } from '@/lib/auth-cookies'
 import { clientIp, clientIpHeaders } from '@/lib/client-ip'
 import { revokeRefreshToken } from '@/lib/logout'
-import { allowLoginAttempt, loginRetryAfter, resetLoginAttempts } from '@/lib/rate-limit'
+import { allowLoginAttempt, isFirstLoginRefusal, loginRetryAfter, resetLoginAttempts } from '@/lib/rate-limit'
 import { BFF_BODY_LIMIT, payloadTooLarge, readSmallBody } from '@/lib/read-small-body'
 import { assertSameOriginRequest } from '@/lib/same-origin'
 import { apiBaseUrl } from '@/lib/api-base-url'
@@ -20,6 +20,25 @@ const PRIVATE_NO_STORE = 'private, no-store'
 const BACKEND_WAIT: Partial<Record<number, string>> = {
   429: 'backendBusy',
   503: 'backendUnavailable',
+}
+
+/** How the sign-in log names a backend refusal; any other status is a failure of the backend, written with the status. */
+const LOGGED_REFUSAL: Partial<Record<number, string>> = {
+  401: 'rejected',
+  // The backend's answer for a suspended account, said only after a correct password.
+  403: 'forbidden',
+  429: 'backend_limited',
+  503: 'backend_unavailable',
+}
+
+/**
+ * The sign-in record of this server. The backend sees only the address of Next, so who tried is known here alone: one line per
+ * outcome of an attempt (`key=value`, as in the backend's audit lines; docs/SECURITY.md, "Sign-in lines of the frontend") with the address the limits
+ * count by and nothing else, never the email, the password, a token, the challenge or a backend message. A request that never was an
+ * attempt (cross-site, not JSON, too large, malformed) writes nothing, so that anonymous junk cannot fill the log.
+ */
+function logSignIn(level: 'info' | 'warn', outcome: string, ip: string | null): void {
+  console[level](`[auth] admin sign-in ${outcome} ip=${ip ?? 'unknown'}`)
 }
 
 type LoginBody = { email?: unknown; password?: unknown }
@@ -58,7 +77,12 @@ export async function POST(request: Request): Promise<Response> {
   // by the trusted proxy in X-Forwarded-For, not the first entry the client sets itself
   // (lib/client-ip.ts). A request refused cross-site above costs the site owner no attempt.
   const ip = clientIp(request)
-  if (!allowLoginAttempt(ip)) return await tooManyAttempts(loginRetryAfter(ip))
+  if (!allowLoginAttempt(ip)) {
+    const retryAfter = loginRetryAfter(ip)
+    // Once per window and address: a flood of refused requests must not push older lines out of the log.
+    if (isFirstLoginRefusal(ip)) logSignIn('warn', `refused reason=rate_limited retryAfter=${retryAfter}`, ip)
+    return await tooManyAttempts(retryAfter)
+  }
 
   // At most 16 KB, like every other public BFF write: a body read whole would let an anonymous caller put its size in memory (the only
   // other cap is the proxy's, 6 MB for /admin/). The count above is already taken, as before.
@@ -89,12 +113,15 @@ export async function POST(request: Request): Promise<Response> {
       cache: 'no-store',
     })
   } catch {
+    logSignIn('warn', 'failed reason=unreachable', ip)
     // Distinguished from 500 on purpose: this is "the API is not answering", which is
     // what a developer sees when they forget to start the backend.
     return NextResponse.json({ error: (await getTranslations('Admin.login'))('apiUnreachable') }, { status: 502 })
   }
 
   if (!upstream.ok) {
+    const reason = LOGGED_REFUSAL[upstream.status]
+    logSignIn('warn', reason ? `refused reason=${reason}` : `failed reason=backend_status status=${upstream.status}`, ip)
     // The backend answers a wrong password and an unknown email identically by design.
     // Pass its message through unchanged rather than writing a second copy here that
     // could drift into distinguishing them.
@@ -114,7 +141,9 @@ export async function POST(request: Request): Promise<Response> {
     )
   }
 
-  const payload = (await upstream.json()) as {
+  // A success that is not JSON (a proxy's page, a body cut short) or is `null` is as unusable as one without tokens: it must end in the
+  // 502 below with its line in the sign-in log, not in a crash that writes none.
+  const payload = ((await upstream.json().catch(() => null)) ?? {}) as {
     data?: {
       accessToken?: string
       refreshToken?: string
@@ -131,8 +160,11 @@ export async function POST(request: Request): Promise<Response> {
   // they hold revoked, when the second step succeeds.
   if (upstream.status === 202) {
     const challenge = payload.data?.challenge
-    if (!challenge)
+    if (!challenge) {
+      logSignIn('warn', 'failed reason=unusable_answer', ip)
       return NextResponse.json({ error: (await getTranslations('Admin.login'))('unusableSession') }, { status: 502 })
+    }
+    logSignIn('info', 'second_step_due', ip)
     // The password was right: this IP's earlier wrong attempts no longer count, as for a login that ends here.
     resetLoginAttempts(ip)
     const response = NextResponse.json(
@@ -149,11 +181,13 @@ export async function POST(request: Request): Promise<Response> {
 
   const tokens = readSessionTokens(payload.data)
   if (tokens === null) {
+    logSignIn('warn', 'failed reason=unusable_answer', ip)
     return NextResponse.json({ error: (await getTranslations('Admin.login'))('unusableSession') }, { status: 502 })
   }
 
   // Login succeeded: this IP's earlier wrong attempts no longer count (lib/rate-limit.ts).
   resetLoginAttempts(ip)
+  logSignIn('info', 'ok', ip)
 
   // Logging in over an existing session (a GitHub reader, or a stale admin tab): the cookie is about
   // to be overwritten, so revoke the old refresh token at the backend first, otherwise it lives on for

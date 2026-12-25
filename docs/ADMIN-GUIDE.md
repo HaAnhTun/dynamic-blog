@@ -109,7 +109,7 @@ again to continue", sign in again and you return here.
 - **How long you stay signed in.** An admin or author session ends after 7 days without use and, however active you were, 30 days
   after you signed in; then you sign in again, with a new code if you use two-step verification. The server owner can change both
   limits ([Configuration](CONFIGURATION.md)). A reader's session does not have a fixed end.
-- **Sign out everywhere** ends every session of your account, this one included. It asks "Sign out of every device?" first, then takes you to the sign-in page.
+- **Sign out everywhere** ends every session of your account, this one included. It asks "Sign out of every device?" first, then takes you to the sign-in page. The account menu on the public site has it too, for every account, readers included.
 - If the sign-in page says the server could not end your session after you signed out, the backend was not reachable at that
   moment: you are signed out on this device, but the session stays valid until it expires. Sign in again and use "Sign out
   everywhere" to end it now.

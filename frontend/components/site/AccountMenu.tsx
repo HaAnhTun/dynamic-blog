@@ -8,11 +8,12 @@ import { ChevronRightIcon } from '@/components/icons'
 import { unreadLabel } from '@/lib/notification-copy'
 import { useUnreadCount } from '@/lib/notifications-client'
 import { safeReturnTo } from '@/lib/return-to'
-import { logout, useSession } from '@/lib/session-client'
+import { logout, logoutEverywhere, useSession, type LogoutEverywhereResult } from '@/lib/session-client'
 import type { SessionUser } from '@/lib/types'
 import { Avatar } from './Avatar'
 import { GitHubLoginLink } from './GitHubLoginLink'
-import { FOCUS_INSET, ICON_TAP_TARGET, TRANSITION } from './SectionHeading'
+import { useGitHubSignIn } from './GitHubSignIn'
+import { FOCUS_INSET, FOCUS_RING, ICON_TAP_TARGET, INLINE_LINK, TRANSITION } from './SectionHeading'
 
 /**
  * Account button in the right-hand cluster of the header, after the theme button.
@@ -23,9 +24,11 @@ import { FOCUS_INSET, ICON_TAP_TARGET, TRANSITION } from './SectionHeading'
  * - Asking: an inert placeholder, exactly the shape of the sign-in button (36×36 below sm, with text from sm), so
  *   guests — nearly all readers — do not see the search box and theme button jump left when the session
  *   answers.
- * - Guest: a "Sign in with GitHub" link that returns to the page being read, including its query.
+ * - Guest: a "Sign in with GitHub" link that returns to the page being read, including its query. On a site without GitHub
+ *   sign-in a guest gets nothing here, and there is no placeholder to reserve the room.
  * - Signed in: a disclosure button (not `role="menu"`: the items are ordinary links and buttons,
- *   reached with Tab) opening a small panel: name, @login, Profile, Admin (ADMIN and AUTHOR), Sign out.
+ *   reached with Tab) opening a small panel: name, @login, Profile, Admin (ADMIN and AUTHOR), Sign out, Sign out everywhere
+ *   (which asks first, in the panel).
  *
  * Below sm only the avatar (or initial letter) remains in a 36px cell, like the search box and theme button:
  * the name next to it and the arrow do not fit a 320px row. The full name is always in the button's accessible name and
@@ -58,8 +61,12 @@ const ACCOUNT_BUTTON = `${CONTROL} w-11 justify-center gap-1.5 sm:w-auto sm:just
 /** One panel item: 36px tall, full width, focus ring drawn inward (the panel has rounded corners, flush edges). */
 const ITEM = `block w-full px-4 py-2 text-left text-neutral-700 hover:bg-neutral-100 hover:text-brand dark:text-neutral-300 dark:hover:bg-neutral-800 ${TRANSITION} ${FOCUS_INSET}`
 
+/** The two answers to "sign out of every device?": small bordered buttons under the question. */
+const ANSWER = `rounded-md border border-neutral-300 px-2.5 py-1.5 font-medium hover:border-brand hover:text-brand dark:border-neutral-700 ${TRANSITION} ${FOCUS_RING}`
+
 export function AccountMenu() {
   const session = useSession()
+  const githubSignIn = useGitHubSignIn()
   const t = useTranslations('Site.account')
   const pathname = usePathname() ?? '/'
   // Query of the page being read (/search?q=…, ?page=…, filters), so that after signing in the reader returns to exactly that result.
@@ -91,14 +98,14 @@ export function AccountMenu() {
 
   return (
     <>
-      {session.status === 'loading' ? (
+      {session.status === 'loading' && githubSignIn ? (
         // Fully inert: aria-hidden, nothing focusable, `invisible` keeps the exact place the sign-in button
         // will occupy. A square in place of the GitHub mark, the same 16px size.
         <span data-account-placeholder="" aria-hidden="true" className={`${LOGIN} invisible`}>
           <span className="h-4 w-4 shrink-0" />
           <span className="hidden sm:inline">{t('signIn')}</span>
         </span>
-      ) : session.status === 'anonymous' ? (
+      ) : session.status === 'loading' ? null : session.status === 'anonymous' ? (
         <GitHubLoginLink
           ref={loginRef}
           returnTo={returnTo}
@@ -110,7 +117,7 @@ export function AccountMenu() {
           <span className="hidden sm:inline">{t('signIn')}</span>
         </GitHubLoginLink>
       ) : (
-        <AccountDisclosure user={session.user} pathname={pathname} />
+        <AccountDisclosure user={session.user} pathname={pathname} returnTo={returnTo} onSignInIntent={rememberQuery} />
       )}
       {/* Always present, even while asking: a live region must exist BEFORE its text changes for the
           screen reader to announce it. sr-only is absolute so it takes no room in the flex row. */}
@@ -121,7 +128,17 @@ export function AccountMenu() {
   )
 }
 
-function AccountDisclosure({ user, pathname }: { user: SessionUser; pathname: string }) {
+function AccountDisclosure({
+  user,
+  pathname,
+  returnTo,
+  onSignInIntent,
+}: {
+  user: SessionUser
+  pathname: string
+  returnTo: string
+  onSignInIntent: () => void
+}) {
   const t = useTranslations('Site.account')
   const router = useRouter()
   const panelId = useId()
@@ -137,8 +154,14 @@ function AccountDisclosure({ user, pathname }: { user: SessionUser; pathname: st
   const [openAt, setOpenAt] = useState<string | null>(null)
   if (openAt !== null && openAt !== pathname) setOpenAt(null)
   const open = openAt !== null
-  const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
+  // "Sign out of every device?" is on screen. Like the panel itself, a question nobody answered does not come back.
+  const [asking, setAsking] = useState(false)
+  if (!open && asking) setAsking(false)
+  const questionId = useId()
+  const everywhere = useRef<HTMLButtonElement>(null)
+  // Which of the two sign-outs is running, and how the last one ended if it did not go through.
+  const [busy, setBusy] = useState<'here' | 'everywhere' | null>(null)
+  const [failure, setFailure] = useState<Exclude<LogoutEverywhereResult, 'done'> | null>(null)
   // Guard against double clicks: state only changes on the next render, a ref changes immediately.
   const pending = useRef(false)
   const wrapper = useRef<HTMLDivElement>(null)
@@ -175,16 +198,16 @@ function AccountDisclosure({ user, pathname }: { user: SessionUser; pathname: st
     }
   }, [open])
 
-  async function onLogout() {
+  async function signOut(scope: 'here' | 'everywhere') {
     if (pending.current) return
     pending.current = true
-    setBusy(true)
-    setFailed(false)
-    const ok = await logout()
-    if (!ok) {
+    setBusy(scope)
+    setFailure(null)
+    const outcome = scope === 'everywhere' ? await logoutEverywhere() : (await logout()) ? 'done' : 'failed'
+    if (outcome !== 'done') {
       pending.current = false
-      setBusy(false)
-      setFailed(true)
+      setBusy(null)
+      setFailure(outcome)
       return
     }
     // The store became "signed out" so this component already left the tree; the router is still the app's router.
@@ -292,12 +315,76 @@ function AccountDisclosure({ user, pathname }: { user: SessionUser; pathname: st
           ) : null}
         </ul>
         <div className="border-t border-neutral-200 pt-1 dark:border-neutral-800">
-          <button type="button" onClick={onLogout} aria-disabled={busy} className={ITEM}>
-            {busy ? t('signingOut') : t('signOut')}
+          <button type="button" onClick={() => signOut('here')} aria-disabled={busy !== null} className={ITEM}>
+            {busy === 'here' ? t('signingOut') : t('signOut')}
           </button>
-          {failed ? (
+          {/* Asks in place: it ends every device, this one included, so one press is not enough. */}
+          <button
+            ref={everywhere}
+            type="button"
+            aria-expanded={asking}
+            aria-disabled={busy !== null}
+            onClick={() => {
+              if (!pending.current) setAsking(!asking)
+            }}
+            className={ITEM}
+          >
+            {t('signOutEverywhere')}
+          </button>
+          {asking ? (
+            <div role="group" aria-labelledby={questionId} className="px-4 pt-1 pb-2">
+              <p id={questionId} className="text-neutral-900 dark:text-neutral-100">
+                {t('signOutEverywhereQuestion')}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => signOut('everywhere')}
+                  aria-disabled={busy !== null}
+                  className={`${ANSWER} text-red-700 dark:text-red-300`}
+                >
+                  {busy === 'everywhere' ? t('signingOut') : t('signOutEverywhereConfirm')}
+                </button>
+                <button
+                  type="button"
+                  aria-disabled={busy !== null}
+                  onClick={() => {
+                    // A request already sent cannot be called off.
+                    if (pending.current) return
+                    // Focus first: this button is about to leave the page.
+                    everywhere.current?.focus({ preventScroll: true })
+                    setAsking(false)
+                  }}
+                  className={`${ANSWER} text-neutral-700 dark:text-neutral-300`}
+                >
+                  {t('signOutEverywhereCancel')}
+                </button>
+              </div>
+            </div>
+          ) : null}
+          {failure === 'failed' ? (
             <p role="alert" className="px-4 pt-1 pb-2 text-red-700 dark:text-red-300">
               {t('signOutFailed')}
+            </p>
+          ) : null}
+          {failure === 'expired' ? (
+            <p role="alert" className="px-4 pt-1 pb-2 text-red-700 dark:text-red-300">
+              {t('signOutEverywhereExpired')}{' '}
+              {user.githubLogin !== null ? (
+                <GitHubLoginLink
+                  returnTo={returnTo}
+                  onPointerDown={onSignInIntent}
+                  onFocus={onSignInIntent}
+                  className={`inline-flex items-center gap-1.5 ${INLINE_LINK}`}
+                >
+                  {t('signInWithGithub')}
+                </GitHubLoginLink>
+              ) : (
+                // A password account: GitHub could sign in another account, and the retry would end that one's sessions.
+                <a href="/admin/login" className={INLINE_LINK}>
+                  {t('signIn')}
+                </a>
+              )}
             </p>
           ) : null}
         </div>

@@ -1,8 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import { pageProps } from '@/test/page-props'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import LoginPage, { generateMetadata } from './page'
 import { msg } from '@/test/render-intl'
+
+const githubSignIn = vi.hoisted(() => vi.fn(async () => true))
+vi.mock('@/lib/github-sign-in', () => ({ isGithubSignInEnabled: githubSignIn }))
 
 const metadata = await generateMetadata(pageProps())
 
@@ -23,6 +26,16 @@ function startLink(): HTMLElement {
 }
 
 describe('/login page', () => {
+  it('without GitHub sign-in there is no sign-in link, only the sentence saying so and the way home', async () => {
+    githubSignIn.mockResolvedValueOnce(false)
+    const { container } = await renderLogin()
+
+    expect(container.querySelector('a[href*="/api/auth/github/start"]')).toBeNull()
+    expect(screen.getByRole('alert')).toHaveTextContent(msg('Site.login.errors.disabled'))
+    expect(screen.queryByText(msg('Site.login.intro'))).toBeNull()
+    expect(screen.getByRole('link', { name: msg('Site.login.backHome') })).toBeInTheDocument()
+  })
+
   it('title, a sentence saying what the blog reads from GitHub, then the GitHub link and the way back to the home page', async () => {
     await renderLogin()
 
