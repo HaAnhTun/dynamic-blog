@@ -5,6 +5,7 @@ import static com.blog.support.ZipPackages.image;
 import static com.blog.support.ZipPackages.zip;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -34,10 +35,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -46,6 +54,8 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ArrayNode;
@@ -95,6 +105,9 @@ class PostImportUndoIT extends AbstractIntegrationTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private PlatformTransactionManager transactions;
 
     private User adminUser;
     private User authorUser;
@@ -280,6 +293,7 @@ class PostImportUndoIT extends AbstractIntegrationTest {
         DRAFT_GOT_A_REVISION,
         DRAFT_GOT_A_BODY_IMAGE,
         DRAFT_GOT_A_TRANSLATION,
+        DRAFT_PUT_IN_THE_FEATURED_LIST,
         UPDATED_POST_EDITED,
         UPDATED_POST_PUBLISHED,
         PREVIOUS_REVISION_GONE,
@@ -330,6 +344,7 @@ class PostImportUndoIT extends AbstractIntegrationTest {
                 UUID other = create(authorUser, "other-" + token, "en", null, Set.of());
                 translationService.link(draft, other, authorUser.getId(), false);
             }
+            case DRAFT_PUT_IN_THE_FEATURED_LIST -> postService.setFeatured(draft, true);
             case UPDATED_POST_EDITED ->
                 jdbcTemplate.update("update posts set content = 'Edited' where id = ?", updated);
             case UPDATED_POST_PUBLISHED ->
@@ -401,6 +416,254 @@ class PostImportUndoIT extends AbstractIntegrationTest {
 
         assertThat(undoable(admin)).isFalse();
         assertError(undo(admin, importId), 409, "POST_IMPORT_UNDO_CONFLICT");
+    }
+
+    // --- The order of a series --------------------------------------------------------------------------------
+
+    @Test
+    void a_part_the_import_moved_to_the_front_returns_between_its_neighbours() throws Exception {
+        UUID series = series("S ");
+        threeParts(series);
+        long importId = apply(admin, joining("x-", "S ", 1)).path("importId").asLong();
+        assertThat(order(series)).containsExactly("x-" + token, "a-" + token, "b-" + token);
+
+        undo(admin, importId).andExpect(status().isOk());
+
+        assertThat(order(series)).containsExactly("a-" + token, "x-" + token, "b-" + token);
+    }
+
+    @Test
+    void a_post_moved_away_while_a_new_first_part_was_added_returns_to_its_place() throws Exception {
+        UUID series = series("S ");
+        threeParts(series);
+        MockMultipartFile added = markdown(
+                "n.md",
+                STORED,
+                "title: N " + token,
+                "slug: n-" + token,
+                "language: en",
+                "series: S " + token,
+                "series_part: 1");
+        long importId =
+                apply(admin, joining("x-", "Other ", 1), added).path("importId").asLong();
+
+        undo(admin, importId).andExpect(status().isOk());
+
+        assertThat(order(series)).containsExactly("a-" + token, "x-" + token, "b-" + token);
+    }
+
+    @Test
+    void a_returning_post_keeps_its_neighbours_when_a_first_part_was_added_since() throws Exception {
+        UUID series = series("S ");
+        threeParts(series);
+        long importId =
+                apply(admin, joining("x-", "Other ", 1)).path("importId").asLong();
+        seriesService.placeByPart(series, create(authorUser, "z-" + token, "en", null, Set.of()), 1);
+
+        undo(admin, importId).andExpect(status().isOk());
+
+        assertThat(order(series)).containsExactly("z-" + token, "a-" + token, "x-" + token, "b-" + token);
+    }
+
+    @Test
+    void two_posts_the_import_moved_out_of_one_series_return_in_their_order() throws Exception {
+        UUID series = series("S ");
+        threeParts(series);
+        long importId = apply(admin, joining("a-", "Other ", 1), joining("x-", "Other ", 2))
+                .path("importId")
+                .asLong();
+
+        undo(admin, importId).andExpect(status().isOk());
+
+        assertThat(order(series)).containsExactly("a-" + token, "x-" + token, "b-" + token);
+    }
+
+    @Test
+    void a_moved_post_logged_without_the_order_of_its_series_is_not_undone() throws Exception {
+        threeParts(series("S "));
+        long importId =
+                apply(admin, joining("x-", "Other ", 1)).path("importId").asLong();
+        jdbcTemplate.update(
+                "update post_import_log set items = (select jsonb_agg(item - 'previousSeriesOrder') from jsonb_array_elements(items) item) where id = ?",
+                importId);
+
+        assertThat(undoable(admin)).isFalse();
+        assertError(undo(admin, importId), 409, "POST_IMPORT_UNDO_CONFLICT");
+    }
+
+    // --- An image the undo would delete is used elsewhere ------------------------------------------------------
+
+    /** Who else shows an image the undo would delete. */
+    enum UsedBy {
+        ANOTHER_POSTS_TEXT,
+        ANOTHER_POSTS_DESCRIPTION,
+        ANOTHER_POSTS_REVISION,
+        ANOTHER_POSTS_COVER,
+        SITE_CONTENT,
+        AN_EARLIER_SITE_CONTENT,
+        A_SERIES,
+        A_CATEGORY,
+        A_GALLERY_CAPTION,
+        AN_AVATAR
+    }
+
+    @ParameterizedTest
+    @EnumSource(UsedBy.class)
+    void a_drafts_image_that_something_else_uses_refuses_the_undo(UsedBy usedBy) throws Exception {
+        long importId = apply(
+                        author,
+                        zipped(
+                                "n.zip",
+                                "![A picture](assets/picture.png)\n",
+                                "title: New " + token,
+                                "slug: new-" + token,
+                                "language: en"))
+                .path("importId")
+                .asLong();
+        UUID media = jdbcTemplate.queryForObject(
+                "select id from media where post_id = ?", UUID.class, postId("new-" + token));
+
+        Runnable stop = use(usedBy, media);
+        try {
+            assertThat(undoable(author)).isFalse();
+            assertError(undo(author, importId), 409, "POST_IMPORT_UNDO_CONFLICT");
+            assertThat(count("select count(*) from media where id = ?", media)).isEqualTo(1);
+        } finally {
+            stop.run();
+        }
+    }
+
+    @Test
+    void a_drafts_cover_that_another_post_shows_refuses_the_undo() throws Exception {
+        long importId = apply(
+                        author,
+                        zipped(
+                                "n.zip",
+                                STORED,
+                                "title: New " + token,
+                                "slug: new-" + token,
+                                "language: en",
+                                "cover: assets/cover.png"))
+                .path("importId")
+                .asLong();
+        UUID cover = (UUID) row(postId("new-" + token)).get("cover_media_id");
+        use(UsedBy.ANOTHER_POSTS_TEXT, cover);
+
+        assertThat(undoable(author)).isFalse();
+        assertError(undo(author, importId), 409, "POST_IMPORT_UNDO_CONFLICT");
+    }
+
+    @ParameterizedTest
+    @EnumSource(
+            value = UsedBy.class,
+            names = {"ANOTHER_POSTS_TEXT", "SITE_CONTENT"})
+    void a_cover_the_import_added_that_something_else_uses_refuses_the_undo(UsedBy usedBy) throws Exception {
+        UUID existing = create(authorUser, "plain-" + token, "en", null, Set.of());
+        long importId = addCover("plain-");
+        UUID cover = (UUID) row(existing).get("cover_media_id");
+
+        Runnable stop = use(usedBy, cover);
+        try {
+            assertThat(undoable(author)).isFalse();
+            assertError(undo(author, importId), 409, "POST_IMPORT_UNDO_CONFLICT");
+            assertThat(row(existing).get("cover_media_id")).isEqualTo(cover);
+        } finally {
+            stop.run();
+        }
+    }
+
+    @Test
+    void a_cover_the_import_added_that_the_posts_own_history_shows_refuses_the_undo() throws Exception {
+        UUID existing = create(authorUser, "plain-" + token, "en", null, Set.of());
+        long importId = addCover("plain-");
+        UUID cover = (UUID) row(existing).get("cover_media_id");
+        // Written into the text and taken out again: the post reads as before, one revision shows the cover.
+        postService.update(
+                existing,
+                new PostUpdateRequest("Title plain-" + token, null, shows(cover), null, Set.of(), null),
+                authorUser.getId());
+        jdbcTemplate.update("delete from post_revisions where post_id = ?", existing);
+        jdbcTemplate.update(
+                "insert into post_revisions (id, post_id, title, content, created_at) values (gen_random_uuid(), ?, 'Old', ?, now())",
+                existing,
+                shows(cover));
+        jdbcTemplate.update("update posts set content = ? where id = ?", STORED, existing);
+
+        assertThat(undoable(author)).isFalse();
+        assertError(undo(author, importId), 409, "POST_IMPORT_UNDO_CONFLICT");
+    }
+
+    // --- What stays possible -------------------------------------------------------------------------------
+
+    @Test
+    void a_translation_linked_by_hand_to_a_post_the_import_only_updated_stays() throws Exception {
+        UUID updated = create(authorUser, "p-" + token, "en", null, Set.of());
+        long importId = apply(author, markdown("p.md", NEW, "title: Title p-" + token, "slug: p-" + token))
+                .path("importId")
+                .asLong();
+        translationService.link(
+                updated, create(authorUser, "v-" + token, "vi", null, Set.of()), authorUser.getId(), false);
+
+        undo(author, importId).andExpect(status().isOk());
+
+        assertThat(row(updated).get("content")).isEqualTo(STORED);
+        assertThat(row(updated).get("translation_group_id")).isNotNull();
+    }
+
+    // --- At the same time ----------------------------------------------------------------------------------
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void a_save_in_flight_makes_the_undo_wait_and_then_refuse(boolean ofTheDraft) throws Exception {
+        create(authorUser, "u-" + token, "en", null, Set.of());
+        long importId = apply(
+                        author,
+                        markdown("n.md", STORED, "title: New " + token, "slug: n-" + token, "language: vi"),
+                        markdown("u.md", NEW, "title: Title u-" + token, "slug: u-" + token))
+                .path("importId")
+                .asLong();
+        UUID target = postId((ofTheDraft ? "n-" : "u-") + token);
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            Future<Integer> answer = new TransactionTemplate(transactions).execute(tx -> {
+                postService.update(
+                        target,
+                        new PostUpdateRequest("Mine", null, "My work.\n", null, Set.of(), null),
+                        authorUser.getId());
+                tx.flush();
+                Future<Integer> running = pool.submit(
+                        () -> undo(author, importId).andReturn().getResponse().getStatus());
+                assertThatThrownBy(() -> running.get(1, TimeUnit.SECONDS)).isInstanceOf(TimeoutException.class);
+                return running;
+            });
+            assertThat(answer.get(60, TimeUnit.SECONDS)).isEqualTo(409);
+        } finally {
+            pool.shutdownNow();
+        }
+        assertThat(row(target).get("content")).isEqualTo("My work.\n");
+        assertThat(count("select count(*) from posts where slug = ?", "n-" + token))
+                .isEqualTo(1);
+    }
+
+    @Test
+    void two_undos_at_once_undo_once() throws Exception {
+        UUID updated = create(authorUser, "u-" + token, "en", null, Set.of());
+        long importId = apply(author, markdown("u.md", NEW, "title: Title u-" + token, "slug: u-" + token))
+                .path("importId")
+                .asLong();
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            Callable<Integer> call =
+                    () -> undo(author, importId).andReturn().getResponse().getStatus();
+            List<Integer> codes = new ArrayList<>();
+            for (Future<Integer> answer : pool.invokeAll(List.of(call, call), 60, TimeUnit.SECONDS)) {
+                codes.add(answer.get());
+            }
+            assertThat(codes).containsExactlyInAnyOrder(200, 404);
+        } finally {
+            pool.shutdownNow();
+        }
+        assertThat(row(updated).get("content")).isEqualTo(STORED);
     }
 
     // --- Who may undo what -------------------------------------------------------------------------------------
@@ -510,6 +773,121 @@ class PostImportUndoIT extends AbstractIntegrationTest {
     }
 
     // --- Helpers ----------------------------------------------------------------------------------------------
+
+    private UUID series(String prefix) {
+        return seriesService
+                .create(new SeriesRequest(prefix + token, null, null))
+                .id();
+    }
+
+    /** Three English parts, a, x and b, declaring 2, 3 and 4. */
+    private void threeParts(UUID series) {
+        int part = 2;
+        for (String name : List.of("a-", "x-", "b-")) {
+            seriesService.placeByPart(series, create(authorUser, name + token, "en", null, Set.of()), part++);
+        }
+    }
+
+    /** A file that moves one of those posts to a part of a series, changing nothing else. */
+    private MockMultipartFile joining(String name, String series, int part) {
+        return markdown(
+                name + "move.md",
+                STORED,
+                "title: Title " + name + token,
+                "slug: " + name + token,
+                "series: " + series + token,
+                "series_part: " + part);
+    }
+
+    private List<String> order(UUID series) {
+        return jdbcTemplate.queryForList(
+                "select slug from posts where series_id = ? order by series_position", String.class, series);
+    }
+
+    /** Imports a package that gives an existing post of the author, which has none, a cover. */
+    private long addCover(String name) throws Exception {
+        MockMultipartFile upload = zipped(
+                "c.zip", STORED, "title: Title " + name + token, "slug: " + name + token, "cover: assets/cover.png");
+        return apply(author, upload).path("importId").asLong();
+    }
+
+    private static String shows(UUID media) {
+        return "![A picture](/media/" + media + ".png)\n";
+    }
+
+    /** Makes something else show the image, and returns what takes it away again from the shared site. */
+    private Runnable use(UsedBy usedBy, UUID media) throws Exception {
+        String text = shows(media);
+        String json = "{\"photo\": \"/media/" + media + ".png\"}";
+        switch (usedBy) {
+            case ANOTHER_POSTS_TEXT ->
+                jdbcTemplate.update(
+                        "update posts set content = ? where id = ?",
+                        text,
+                        create(authorUser, "other-" + token, "en", null, Set.of()));
+            case ANOTHER_POSTS_DESCRIPTION ->
+                jdbcTemplate.update(
+                        "update posts set excerpt = ? where id = ?",
+                        text,
+                        create(authorUser, "other-" + token, "en", null, Set.of()));
+            case ANOTHER_POSTS_REVISION -> {
+                UUID other = create(authorUser, "other-" + token, "en", null, Set.of());
+                postService.update(
+                        other, new PostUpdateRequest("Other", null, text, null, Set.of(), null), authorUser.getId());
+                jdbcTemplate.update("update post_revisions set content = ? where post_id = ?", text, other);
+                jdbcTemplate.update("update posts set content = ? where id = ?", STORED, other);
+            }
+            case ANOTHER_POSTS_COVER ->
+                jdbcTemplate.update(
+                        "update posts set cover_media_id = ? where id = ?",
+                        media,
+                        create(authorUser, "other-" + token, "en", null, Set.of()));
+            case SITE_CONTENT -> {
+                List<String> before = jdbcTemplate.queryForList(
+                        "select cast(data as text) from site_content where key = 'blogroll' and locale = 'en'",
+                        String.class);
+                jdbcTemplate.update(
+                        "insert into site_content (key, locale, schema_version, data) values ('blogroll', 'en', 1, cast(? as jsonb))"
+                                + " on conflict (key, locale) do update set data = excluded.data",
+                        json);
+                return () -> {
+                    if (before.isEmpty()) {
+                        jdbcTemplate.update("delete from site_content where key = 'blogroll' and locale = 'en'");
+                    } else {
+                        jdbcTemplate.update(
+                                "update site_content set data = cast(? as jsonb) where key = 'blogroll' and locale = 'en'",
+                                before.get(0));
+                    }
+                };
+            }
+            case AN_EARLIER_SITE_CONTENT -> {
+                jdbcTemplate.update(
+                        "insert into site_content_revision (key, locale, schema_version, data) values ('blogroll', 'en', 1, cast(? as jsonb))",
+                        json);
+                return () -> jdbcTemplate.update(
+                        "delete from site_content_revision where cast(data as text) like ?", "%" + media + "%");
+            }
+            case A_SERIES -> {
+                UUID series = series("Pictured ");
+                jdbcTemplate.update("update series set description = ? where id = ?", text, series);
+            }
+            case A_CATEGORY -> categoryService.create(new CategoryRequest("Pictured " + token, text));
+            case A_GALLERY_CAPTION -> {
+                JsonNode photo = data(mockMvc.perform(multipart("/api/v1/admin/gallery")
+                                .file(new MockMultipartFile("file", "g.png", "image/png", image("opaque.png")))
+                                .param("caption", "/media/" + media + ".png")
+                                .header("Authorization", admin))
+                        .andExpect(status().is2xxSuccessful()));
+                UUID id = UUID.fromString(photo.path("id").asString());
+                return () -> jdbcTemplate.update(
+                        "delete from media where id = (select media_id from gallery_photos where id = ?)", id);
+            }
+            case AN_AVATAR ->
+                jdbcTemplate.update(
+                        "update users set avatar_url = ? where id = ?", "/media/" + media + ".png", authorUser.getId());
+        }
+        return () -> {};
+    }
 
     private UUID create(User owner, String slug, String language, UUID category, Set<UUID> tags) {
         return postService

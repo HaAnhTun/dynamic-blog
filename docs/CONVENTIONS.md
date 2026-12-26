@@ -219,7 +219,8 @@ Javadoc rules.
   it is never undone). One read-only check serves the status flag and the undo: every written post must still hash to what the apply left
   (computed after all files and links are written) and everything to restore must exist, else nothing is undone and the answer is a count.
   A new thing an apply writes must be logged, checked and put back there, or be listed as kept. Series places are restored only through
-  `SeriesService.restorePlaces`.
+  `SeriesService.restorePlaces`, by the logged member order (positions are renumbered). Before it deletes an image, the check asks
+  `MediaRepository.isShownElsewhere`: a new place that can hold a `/media/` address joins that query.
 - **Series from an import (ADMIN only).** The keys `series`, `series_part`, `series_description` create a series by name and join the post
   at its declared part (`posts.series_part`, V41: unique per series and language; `series_position` stays the order key). The service
   resolves the name with `SeriesResolver` (slug or title, the attached series first, ambiguity is a problem), takes the touched series

@@ -336,18 +336,25 @@ What the download does not carry, and so what an import of it cannot restore:
 `POST /api/v1/admin/post-import/undo?importId=` takes back your **latest** import, the one the status reports, once. The status says
 whether it can be undone now (`undoable`). The import page offers it as **Undo this import**.
 
-It is all or nothing. Undo removes the translation links the import made, deletes the drafts it created (with their images and cover),
-and puts each updated post back: its title, description and text from the revision the import recorded (the imported text stays as a
-newer revision), its category and tags, its series, position and part, and it removes a cover the import added to a post that had none.
+It is all or nothing. Undo removes the translation links the import made and puts each updated post back: its title, description and
+text from the revision the import recorded (the imported text stays as a newer revision), its category and tags, its series and part,
+and it removes a cover the import added to a post that had none. A post that returns to a series goes after the member that was before
+it, or first; its old number is used when it still fits there.
+
+**A draft the import created is deleted for good**, with its images and cover, also for an author (who, deleting a post in the list,
+only hides it). It cannot be brought back; import the file again.
 
 It stays: the categories, tags and series the import created, a series description it filled, and the images it added to the text of a
 post that existed (the revision of the imported text shows them).
 
 It is refused as a whole, with the number of posts that stand in the way and nothing else, when:
 
-- a written post is not as the import left it: edited, published, unpublished, deleted, moved in a series, given another cover or
-  translation;
-- a created draft has been worked on: a revision, an uploaded image or a translation since;
+- a written post is not as the import left it: edited, published, unpublished, deleted, moved in a series or given another cover;
+- a created draft has been worked on: a revision, an uploaded image or a translation since, or it was put in the featured list;
+- a created draft, or a post the import linked, is in another set of translations than the import left. A translation you link by hand
+  to a post the import only updated does not refuse: the undo keeps that link;
+- an image the undo would delete (of a created draft, or a cover the import added) is shown by something that stays: another post, an
+  earlier version of a post, the profile or another page of the site, a series, a category, a gallery caption or an avatar;
 - something to put back is gone: the recorded revision (a post keeps its 20 newest), the previous category, a previous tag, the previous
   series, or the previous part of that series is taken by another post;
 - the import **replaced** the cover of a post: the old image was deleted when it did, so it cannot come back;

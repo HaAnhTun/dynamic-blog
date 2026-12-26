@@ -424,10 +424,10 @@ never removes a link: use the Translations panel of the editor. Details: [post-f
 
 **Undoing an import.** When your latest import can be taken back, the import page shows it below the result, with the button **Undo this
 import** (also when you come back to the page later). It asks first. Undo is all of it or nothing: the drafts the import created are
-deleted, the posts it updated get back their earlier text, category, tags and series place, and the translation links it made are
+**deleted for good, with their images, also for an author** (deleting a post in the list only hides an author's post; undo does not), the posts it updated get back their earlier text, category, tags and series place, and the translation links it made are
 removed. The categories, tags and series it created stay, as do a series description it filled and the images it added to the text of a
-post that already existed. The button is offered only while nothing the import wrote was changed since, and not for an import that
-replaced a cover. After an undo the preview and result on the page are cleared; the files you chose stay. When the undo is refused the
+post that already existed. The button is offered only while nothing the import wrote was changed since, not for an import that
+replaced a cover, and not while something else shows an image the undo would delete (another post, the profile, a gallery caption). After an undo the preview and result on the page are cleared; the files you chose stay. When the undo is refused the
 page says how many posts stand in the way. Details: [post-file-format.md](post-file-format.md#undoing-an-import).
 
 ## Import an article package with images and blocks

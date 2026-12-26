@@ -329,14 +329,21 @@ public class SeriesService {
         postRepository.assignToSeriesAtPart(postId, seriesId, at + 1, part);
     }
 
-    /** Where a post stood before an import moved it; a null series means it was in none. */
-    public record Place(UUID postId, UUID seriesId, Integer position, Integer part) {}
+    /**
+     * Where a post stood before an import moved it; a null series means it was in none.
+     *
+     * @param orderBefore the members of that series in their order before the import, this post among them
+     * @param position the number it had
+     */
+    public record Place(UUID postId, UUID seriesId, List<UUID> orderBefore, Integer position, Integer part) {}
 
     /**
      * Puts posts back where they stood before an import (its undo). All of them leave their series first, so that no declared
-     * part is held by one that is about to move; then each returns at its old position, or, when another member stands there,
-     * before it, the series renumbered. The declared parts of the other members are not touched. The caller holds the
-     * translation-writes lock, the import-wide lock and the series locks, and has checked that the old parts are free.
+     * part is held by one that is about to move; then each returns after the nearest member that was before it and is in the
+     * series, first when none is, in the order they had. The old position number alone says nothing: the import and later writes
+     * renumber. It is used again when it still falls between the neighbours, else the series is renumbered. The declared parts
+     * of the other members are not touched. The caller holds the translation-writes lock, the import-wide lock and the series
+     * locks, and has checked that the old parts are free.
      *
      * @throws ApiException 404 {@code SERIES_NOT_FOUND}
      */
@@ -361,22 +368,32 @@ public class SeriesService {
             searchOutbox.publishedPostsInSeries(seriesId);
         }
         postIds.forEach(postRepository::leaveSeries);
+        // Earliest first, so that each finds the ones that were before it.
         places.stream()
                 .filter(place -> place.seriesId() != null)
-                .sorted(Comparator.comparing(Place::position))
+                .sorted(Comparator.comparingInt(
+                        (Place place) -> place.orderBefore().indexOf(place.postId())))
                 .forEach(this::putBack);
     }
 
     private void putBack(Place place) {
         List<SeriesMemberRow> members = postRepository.findSeriesMembers(place.seriesId());
+        List<UUID> now = members.stream().map(SeriesMemberRow::getId).toList();
+        int at = 0;
+        for (int i = place.orderBefore().indexOf(place.postId()) - 1; i >= 0; i--) {
+            int found = now.indexOf(place.orderBefore().get(i));
+            if (found >= 0) {
+                at = found + 1;
+                break;
+            }
+        }
         int position = place.position();
-        if (members.stream().noneMatch(member -> member.getPosition() == position)) {
+        int low = at == 0 ? 0 : members.get(at - 1).getPosition();
+        int high = at == members.size() ? Integer.MAX_VALUE : members.get(at).getPosition();
+        if (position > low && position < high) {
             postRepository.assignToSeriesAtPart(place.postId(), place.seriesId(), position, place.part());
             return;
         }
-        int at = (int) members.stream()
-                .filter(member -> member.getPosition() < position)
-                .count();
         int highest =
                 members.stream().mapToInt(SeriesMemberRow::getPosition).max().orElse(0);
         insert(place.seriesId(), place.postId(), place.part(), members, at, highest);

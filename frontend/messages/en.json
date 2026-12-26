@@ -934,7 +934,7 @@
           "heading": "Last import",
           "last": "Imported {when}: {created} created, {updated} updated.",
           "button": "Undo this import",
-          "confirmText": "Undo this import? The drafts it created are deleted with their images, the posts it updated get back their earlier text, category, tags and place in a series, and the translation links it made are removed.",
+          "confirmText": "Undo this import? The drafts it created are deleted for good, with their images (also for an author). The posts it updated get back their earlier text, category, tags and place in a series, and the translation links it made are removed.",
           "keptHeading": "Not undone:",
           "keptTaxonomy": "The categories, tags and series the import created.",
           "keptDescriptions": "A description it gave to a series.",
@@ -945,7 +945,7 @@
           "done": "Import undone: {deleted, plural, one {# draft deleted} other {# drafts deleted}}, {restored, plural, one {# post restored} other {# posts restored}}."
         },
         "errors": {
-          "undoConflictCount": "{count, plural, one {# post of this import cannot be put back} other {# posts of this import cannot be put back}}: changed since, something to restore is gone, or a cover was replaced. Nothing was undone.",
+          "undoConflictCount": "{count, plural, one {# post of this import cannot be put back} other {# posts of this import cannot be put back}}: changed since, something to restore is gone, a cover was replaced or an image is used elsewhere. Nothing was undone.",
           "undoConflict": "This import cannot be undone safely any more. Nothing was changed.",
           "noFile": "Choose at least one file first.",
           "emptyFile": "File {position} is empty.",

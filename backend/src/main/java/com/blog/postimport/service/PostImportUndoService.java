@@ -48,11 +48,11 @@ import tools.jackson.databind.ObjectMapper;
  * {@link #undo} ask the same read-only check, so the page offers exactly what the backend will do.
  *
  * <p>An undo removes the translation links the import made, deletes the drafts it created (with their images, through the
- * post service), and puts each updated post back: its text from the revision the import recorded (which keeps the imported
+ * post service; for good, also for an author), and puts each updated post back: its text from the revision the import recorded (which keeps the imported
  * text as a newer revision), its category and tags, its place in a series, and it removes a cover the import added. Kept: the
  * categories, tags and series the import created, a series description it filled, and the images it added to the body of a
  * post that existed (the revision of the imported text shows them). An import that replaced a cover cannot be undone: the old
- * image is gone.
+ * image is gone. Nor can one whose images, to be deleted with a draft or an added cover, something else shows by now.
  *
  * <p>No answer and no log line holds text of a post: a refusal is a count.
  */
@@ -92,6 +92,7 @@ public class PostImportUndoService {
             UUID previousSeriesId,
             Integer previousSeriesPosition,
             Integer previousSeriesPart,
+            List<UUID> previousSeriesOrder,
             boolean seriesChanged,
             boolean coverAdded,
             boolean coverReplaced,
@@ -137,8 +138,8 @@ public class PostImportUndoService {
         if (failing > 0) {
             log.info("post import undo refused importId={} failing={}", row.id(), failing);
             throw conflict(failing + (failing == 1 ? " post" : " posts")
-                    + " of this import cannot be put back: changed since, something to restore is gone, or a cover was"
-                    + " replaced; nothing was undone");
+                    + " of this import cannot be put back: changed since, something to restore is gone, a cover was"
+                    + " replaced or an image is used elsewhere; nothing was undone");
         }
         try {
             putBack(items, userId, admin);
@@ -189,9 +190,45 @@ public class PostImportUndoService {
                 .filter(item -> item.created() || item.seriesChanged())
                 .map(Item::postId)
                 .collect(Collectors.toSet());
+        // The drafts that are deleted: what only they show is shown by nothing afterwards.
+        Set<UUID> deleted =
+                items.stream().filter(Item::created).map(Item::postId).collect(Collectors.toSet());
         return (int) items.stream()
-                .filter(item -> !intact(item, linked, leaving, userId, admin))
+                .filter(item -> !intact(item, linked, leaving, userId, admin) || imagesStillShown(item, deleted))
                 .count();
+    }
+
+    /**
+     * Whether something that stays shows an image this item's undo would delete: the images and the cover of a created draft,
+     * or the cover the import added to a post. Deleting it would break that text or page for good.
+     */
+    private boolean imagesStillShown(Item item, Set<UUID> deleted) {
+        if (!item.created() && !item.coverAdded()) {
+            return false;
+        }
+        Post post = postRepository.findById(item.postId()).orElse(null);
+        if (post == null) {
+            return false;
+        }
+        Set<UUID> images = new LinkedHashSet<>();
+        if (post.getCover() != null) {
+            images.add(post.getCover().getId());
+        }
+        if (item.created()) {
+            mediaRepository
+                    .findAllByPostIdOrderByCreatedAtDescIdDesc(post.getId())
+                    .forEach(image -> images.add(image.getId()));
+        }
+        if (images.isEmpty()) {
+            return false;
+        }
+        Set<UUID> owners = new LinkedHashSet<>(deleted);
+        owners.add(post.getId());
+        return mediaRepository.isShownElsewhere(joined(images, "|"), joined(deleted, ","), joined(owners, ","));
+    }
+
+    private static String joined(Set<UUID> ids, String separator) {
+        return ids.stream().map(UUID::toString).collect(Collectors.joining(separator));
     }
 
     private boolean intact(Item item, Set<UUID> linked, Set<UUID> leaving, UUID userId, boolean admin) {
@@ -219,10 +256,15 @@ public class PostImportUndoService {
         return item.created() ? untouched(post, item) : restorable(post, item, leaving, admin);
     }
 
-    /** A draft nobody has worked on: never published, no history, no address of its own, no image the import did not store. */
+    /**
+     * A draft nobody has worked on: never published, not put in the featured list, no history, no address of its own, no image
+     * the import did not store.
+     */
     private boolean untouched(Post post, Item item) {
         return post.getStatus() == PostStatus.DRAFT
                 && post.getPublishedAt() == null
+                && !post.isFeatured()
+                && post.getFeaturedRank() == null
                 && !revisionRepository.existsByPostId(post.getId())
                 && !postRepository.hasSlugHistory(post.getId())
                 && mediaRepository.findAllByPostIdOrderByCreatedAtDescIdDesc(post.getId()).stream()
@@ -258,7 +300,9 @@ public class PostImportUndoService {
         if (!item.seriesChanged() || item.previousSeriesId() == null) {
             return true;
         }
-        if (!seriesRepository.existsById(item.previousSeriesId())) {
+        // Without the order it had, its place cannot be told: the number alone is renumbered by the import itself.
+        if (!item.previousSeriesOrder().contains(item.postId())
+                || !seriesRepository.existsById(item.previousSeriesId())) {
             return false;
         }
         return item.previousSeriesPart() == null
@@ -306,6 +350,7 @@ public class PostImportUndoService {
                 places.add(new SeriesService.Place(
                         item.postId(),
                         item.previousSeriesId(),
+                        item.previousSeriesOrder(),
                         item.previousSeriesPosition(),
                         item.previousSeriesPart()));
             }
@@ -362,6 +407,7 @@ public class PostImportUndoService {
                         id(node, "previousSeriesId"),
                         number(node, "previousSeriesPosition"),
                         number(node, "previousSeriesPart"),
+                        ids(node, "previousSeriesOrder"),
                         node.path("seriesChanged").asBoolean(false),
                         node.path("coverAdded").asBoolean(false),
                         node.path("coverReplaced").asBoolean(false),

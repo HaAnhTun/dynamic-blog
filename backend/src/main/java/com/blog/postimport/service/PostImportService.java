@@ -20,6 +20,7 @@ import com.blog.post.dto.PostUpdateRequest;
 import com.blog.post.entity.Post;
 import com.blog.post.entity.PostStatus;
 import com.blog.post.repository.PostRepository;
+import com.blog.post.repository.SeriesMemberRow;
 import com.blog.post.service.PostCoverService;
 import com.blog.post.service.PostRevisionService;
 import com.blog.post.service.PostService;
@@ -487,6 +488,8 @@ public class PostImportService {
         ArrayNode logHashes = JSON.arrayNode();
         Map<Integer, UUID> written = new LinkedHashMap<>();
         Map<Integer, ObjectNode> items = new HashMap<>();
+        // Read before the first write: placing a post renumbers its series.
+        Map<UUID, List<UUID>> seriesOrders = seriesOrders(planned.values());
         int bytes = 0;
         int created = 0;
         int updated = 0;
@@ -575,7 +578,7 @@ public class PostImportService {
                     slug));
         }
         linkTranslations(plan, written, items, userId, admin);
-        recordResult(written, items);
+        recordResult(written, items, seriesOrders);
         Long importId = null;
         int writtenCount = created + updated;
         if (writtenCount > 0) {
@@ -637,11 +640,28 @@ public class PostImportService {
         });
     }
 
+    /** The members, in their order, of every series that a file of this apply may move its post within or out of. */
+    private Map<UUID, List<UUID>> seriesOrders(Collection<Planned> planned) {
+        Map<UUID, List<UUID>> orders = new HashMap<>();
+        for (Planned one : planned) {
+            Update update = one.update();
+            if (update != null && update.series() != null && update.seriesBeforeId() != null) {
+                orders.computeIfAbsent(
+                        update.seriesBeforeId(),
+                        series -> postRepository.findSeriesMembers(series).stream()
+                                .map(SeriesMemberRow::getId)
+                                .toList());
+            }
+        }
+        return orders;
+    }
+
     /**
      * What the undo compares: the state of every written post once ALL files are written (a later file may renumber the series
      * an earlier one joined, or join its set of translations).
      */
-    private void recordResult(Map<Integer, UUID> written, Map<Integer, ObjectNode> items) {
+    private void recordResult(
+            Map<Integer, UUID> written, Map<Integer, ObjectNode> items, Map<UUID, List<UUID>> seriesOrders) {
         postRepository.flush();
         written.forEach((position, postId) -> {
             ObjectNode item = items.get(position);
@@ -657,6 +677,11 @@ public class PostImportService {
                                             : item.path("previousSeriesPart").asInt(),
                                     stored.getSeriesPart()));
             item.put("seriesChanged", moved);
+            String seriesBefore = text(item, "previousSeriesId");
+            if (moved && seriesBefore != null) {
+                ArrayNode order = item.putArray("previousSeriesOrder");
+                seriesOrders.get(UUID.fromString(seriesBefore)).forEach(id -> order.add(id.toString()));
+            }
             ArrayNode group = item.putArray("groupPostIds");
             UUID groupId = postRepository.findTranslationGroupId(postId);
             if (groupId != null) {

@@ -415,9 +415,10 @@ thảo. Chi tiết: [post-file-format.md](../post-file-format.md#translation-lin
 
 **Hoàn tác một lần nhập.** Khi lần nhập gần nhất của bạn còn đưa về được, trang nhập bài hiện nó ở dưới kết quả, kèm nút **Hoàn tác lần
 nhập này** (kể cả khi bạn quay lại trang sau đó). Trang hỏi lại trước khi làm. Hoàn tác được cả hoặc không gì cả: các bản nháp do lần
-nhập tạo bị xoá, các bài nó cập nhật lấy lại văn bản, chuyên mục, thẻ và vị trí trong series như trước, và các liên kết bản dịch nó tạo
+nhập tạo bị **xoá hẳn cùng ảnh của chúng, kể cả với tác giả** (xoá một bài của tác giả trong danh sách chỉ ẩn nó đi; hoàn tác thì không), các bài nó cập nhật lấy lại văn bản, chuyên mục, thẻ và vị trí trong series như trước, và các liên kết bản dịch nó tạo
 bị gỡ. Chuyên mục, thẻ và series nó tạo vẫn còn, cũng như mô tả nó điền cho một series và ảnh nó thêm vào nội dung của bài đã có từ trước.
-Nút chỉ hiện khi những gì lần nhập đã ghi chưa bị đổi, và không hiện cho lần nhập đã thay ảnh bìa. Sau khi hoàn tác, phần xem thử và kết
+Nút chỉ hiện khi những gì lần nhập đã ghi chưa bị đổi, không hiện cho lần nhập đã thay ảnh bìa, và không hiện khi còn chỗ khác đang
+dùng một ảnh mà hoàn tác sẽ xoá (bài khác, hồ sơ, chú thích trong thư viện ảnh). Sau khi hoàn tác, phần xem thử và kết
 quả trên trang được xoá đi; các tệp bạn đã chọn vẫn còn. Khi bị từ chối, trang cho biết bao nhiêu bài đang cản. Chi tiết:
 [post-file-format.md](../post-file-format.md#undoing-an-import).
 

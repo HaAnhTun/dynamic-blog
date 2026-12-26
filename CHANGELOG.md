@@ -74,8 +74,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   confirm makes the confirm refuse and ask for a new preview.
 - **Undo of the last post import.** `POST /api/v1/admin/post-import/undo?importId=` takes back the caller's latest import, all
   or nothing: new drafts are deleted, updated posts get their text (from the recorded revision), category, tags and series place back,
-  and the links it made are removed. It is refused with a count when anything was changed since, when something to restore is gone or
-  when the import replaced a cover. The status now says whether it can be undone. Imports made before this release cannot be undone.
+  and the links it made are removed. A created draft is deleted for good, with its images. It is refused with a count when anything was
+  changed since, when something to restore is gone, when the import replaced a cover or when something else shows an image it would
+  delete. The status now says whether it can be undone. Imports made before this release cannot be undone.
   The import page offers **Undo this import** when it can, asks first and says what stays. See [docs/post-file-format.md](docs/post-file-format.md#undoing-an-import).
 - **Translation links from the post import.** A `translation_of` line in a post file now links the post to the one with that slug, an
   existing post or another file of the same import, when the caller may manage it; the preview says that a link will be added, a file

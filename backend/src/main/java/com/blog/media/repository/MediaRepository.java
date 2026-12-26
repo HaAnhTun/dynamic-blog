@@ -62,4 +62,33 @@ public interface MediaRepository extends JpaRepository<Media, UUID> {
 
     /** An image if and only if it is a body image of exactly this post; empty for covers, gallery photos and images of other posts. */
     Optional<Media> findByIdAndPostId(UUID id, UUID postId);
+
+    /**
+     * Whether something that would stay shows one of these images: the text of a post or of an earlier version of one, another
+     * post's cover, site content and its earlier versions, a series, a category, a gallery caption or an avatar. A body names an
+     * image by its address, not by a foreign key (V25), so this reads the text. What the undo of an import asks before it
+     * deletes images.
+     *
+     * @param ids a regular expression of the image ids
+     * @param deletedPosts the ids, comma separated, of the posts about to be deleted: their text and history do not count
+     * @param coverOwners the ids, comma separated, of the posts that lose one of these images as their cover
+     */
+    @Query(value = """
+            select exists (
+                select 1 from posts p
+                    where not (cast(p.id as text) = any(string_to_array(:deletedPosts, ',')))
+                      and (p.content ~* :ids or p.excerpt ~* :ids)
+                union all select 1 from posts p
+                    where cast(p.cover_media_id as text) ~* :ids
+                      and not (cast(p.id as text) = any(string_to_array(:coverOwners, ',')))
+                union all select 1 from post_revisions r
+                    where not (cast(r.post_id as text) = any(string_to_array(:deletedPosts, ',')))
+                      and (r.content ~* :ids or r.excerpt ~* :ids)
+                union all select 1 from site_content c where cast(c.data as text) ~* :ids
+                union all select 1 from site_content_revision h where cast(h.data as text) ~* :ids
+                union all select 1 from series s where s.description ~* :ids or cast(s.translations as text) ~* :ids
+                union all select 1 from categories g where g.description ~* :ids or cast(g.translations as text) ~* :ids
+                union all select 1 from gallery_photos f where f.caption ~* :ids
+                union all select 1 from users u where u.avatar_url ~* :ids)""", nativeQuery = true)
+    boolean isShownElsewhere(String ids, String deletedPosts, String coverOwners);
 }
