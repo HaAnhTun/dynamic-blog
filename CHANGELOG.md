@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **`MFA_ENCRYPTION_KEY` can be changed without losing enrollments.** Put the old key in `MFA_ENCRYPTION_KEY_PREVIOUS` for one
+  start: the stored two-step secrets are written again with the new one. See
+  [docs/CONFIGURATION.md](docs/CONFIGURATION.md#changing-mfa_encryption_key).
 - **Sign out everywhere for readers.** The account menu of the public site offers it next to Sign out: it asks first, ends every session
   of the account, this one included, and clears what the browser keeps about the person. A session that is already dead is not
   reported as done. See [docs/SECURITY.md](docs/SECURITY.md).

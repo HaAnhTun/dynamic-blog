@@ -184,6 +184,8 @@ app:
   # `openssl rand -base64 32` and keep a copy outside the server: a database dump does not contain it.
   mfa:
     encryption-key: ${MFA_ENCRYPTION_KEY:}
+    # Only while the key is being rotated: the key that was replaced. The backend reads with it and writes with the one above.
+    previous-encryption-key: ${MFA_ENCRYPTION_KEY_PREVIOUS:}
     # Shown next to the account in the authenticator app.
     issuer: Blog
     # Life of the challenge between the password (or GitHub) step and the code step; at most 15m.

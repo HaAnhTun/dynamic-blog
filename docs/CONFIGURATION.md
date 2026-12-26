@@ -123,7 +123,8 @@ it is stated. Compose sets `DB_HOST=postgres`, `DB_PORT=5432` and `SETUP_DATA_DI
 | `SITE_URL` | empty | yes on a public site | The public origin (the frontend's). The backend builds the GitHub callback from it (`<SITE_URL>/api/auth/github/callback`) and uses it to decide whether it is "production": a host that is not `localhost`, `127.0.0.0/8` or `::1` is production even when `APP_ALLOW_DEV_DEFAULTS=true` (see [Startup checks](#startup-checks-of-a-public-site)). It is also the root of every link in newsletter mail and the host of the `internal` source group of view statistics. Compose requires it. **Set it on every public deployment, also outside compose (Koyeb, Render, a bare `java -jar`).** |
 | `APP_ALLOW_DEV_DEFAULTS` | `false` | no | The explicit opt-in to development defaults, for a throw-away E2E or CI stack only. The backend is fail-closed: it behaves as production unless this is `true` or the Spring profile `dev` is active (`mvn spring-boot:run` does that). Opted in, it accepts the development admin password and an empty `VIEWS_TOKEN` or `CLIENT_IP_TOKEN`, and `JWT_SECRET` may be the development value (it still must be set). Ignored when `SITE_URL` or `GITHUB_REDIRECT_URI` is a public address. Never set it on a stack other people can reach. |
 | `JWT_SECRET` | none | yes | HS256 key for the access tokens, at least 32 bytes and at least 8 different bytes (a shorter key, or one made of a few repeated characters, stops the start; the message shows the length or the count, never the value). In production a value that is long enough but guessable also stops the start: made only of placeholder words (`changeme`, `secret`, `password` ...), one short pattern repeated, fewer than 6 different characters, or mostly a run like `abcdefghij`; every value of `openssl rand -base64 48` or `openssl rand -hex 32` passes. The signing key of the GitHub sign-in cookie is derived from it, so changing it breaks sign-ins in progress. A missing secret stops the start; so does the development value that lives in the repository, unless the run opted in (`dev` profile or `APP_ALLOW_DEV_DEFAULTS=true`). Generate one with `openssl rand -base64 48`. See [Changing `JWT_SECRET`](#changing-jwt_secret). |
-| `MFA_ENCRYPTION_KEY` | none | yes | The key that encrypts the two-step verification (TOTP) secrets in the database with AES-256-GCM: **exactly 32 random bytes as base64**, generated with `openssl rand -base64 32`. Required in every mode, so a missing, non-base64 or wrong-sized key stops the start (the message shows the decoded length, never the value); in production so does the development key committed to this repository (in any spelling that decodes to the same bytes), and so does a value equal to `JWT_SECRET` (as text or as the same bytes). It is a key of its own on purpose: rotating `JWT_SECRET` after a leak must not lock anybody out, and a leaked `JWT_SECRET` must not decrypt the seeds. **A database backup does not contain it: keep a copy outside the server** ([Backup and restore](BACKUP-AND-RESTORE.md#take-a-backup)). Changing it voids every enrollment: see [Changing `MFA_ENCRYPTION_KEY`](#changing-mfa_encryption_key). `init-env` writes a random one; for an existing `.env` see [Upgrading](UPGRADING.md#release-with-two-step-verification). |
+| `MFA_ENCRYPTION_KEY` | none | yes | The key that encrypts the two-step verification (TOTP) secrets in the database with AES-256-GCM: **exactly 32 random bytes as base64**, generated with `openssl rand -base64 32`. Required in every mode, so a missing, non-base64 or wrong-sized key stops the start (the message shows the decoded length, never the value); in production so does the development key committed to this repository (in any spelling that decodes to the same bytes), and so does a value equal to `JWT_SECRET` (as text or as the same bytes). It is a key of its own on purpose: rotating `JWT_SECRET` after a leak must not lock anybody out, and a leaked `JWT_SECRET` must not decrypt the seeds. **A database backup does not contain it: keep a copy outside the server** ([Backup and restore](BACKUP-AND-RESTORE.md#take-a-backup)). To change it, move the old value to `MFA_ENCRYPTION_KEY_PREVIOUS` for one start: see [Changing `MFA_ENCRYPTION_KEY`](#changing-mfa_encryption_key). `init-env` writes a random one; for an existing `.env` see [Upgrading](UPGRADING.md#release-with-two-step-verification). |
+| `MFA_ENCRYPTION_KEY_PREVIOUS` | empty | no | Only while the key is being changed: the key that `MFA_ENCRYPTION_KEY` replaced, same format. The backend reads with it, writes with the current one and re-encrypts the stored secrets at startup; remove it when the log says so. See [Changing `MFA_ENCRYPTION_KEY`](#changing-mfa_encryption_key). |
 | `MFA_ENROLLMENT_TOKEN` | empty | no | Optional. The operator's proof of server access that an administrator without two-step verification enters once at the forced enrollment (after an upgrade, or after an operator reset), at least 24 characters (shorter stops the start). Empty means the backend writes a random code to `<SETUP_DATA_DIR>/mfa-enrollment-code` and logs the path, never the code (`docker compose exec backend cat /data/mfa-enrollment-code`). Not needed right after the first-run claim (the enrollment window is open for an hour) or on an opted-in development run. Remove it after the enrollment. |
 | `MFA_RESET_EMAIL`, `MFA_RESET_TOKEN` | empty | no | Optional and one-off: resets the two-step verification of the account with that email at startup (lost phone and lost recovery codes), **once per distinct token** (at least 24 characters; shorter stops the start; setting only one of the two does nothing and logs a warning). It deletes the enrollment and the recovery codes and ends the account's sessions. Remove both afterwards. See [Two-step verification and recovery](SECURITY.md#when-the-phone-or-the-codes-are-lost). |
 | `PRIVILEGED_SESSION_IDLE_TTL`, `PRIVILEGED_SESSION_ABSOLUTE_TTL` | `7d`, `30d` | no | How long a session of an **ADMIN or AUTHOR** account lives (readers are not affected: their refresh token lives 30 days from each use, `app.security.refresh-token-ttl`). A session ends after `PRIVILEGED_SESSION_IDLE_TTL` without use (every refresh, about once per 15 minutes of use, renews it) and, however active it was, `PRIVILEGED_SESSION_ABSOLUTE_TTL` after the person signed in; the shorter limit wins. The person then signs in again, with a new second-step code if the account has one. A password change or an authenticator change gives the caller a new session that keeps the end of the old one. Values are Spring durations (`7d`, `36h`, `PT12H`); zero or negative stops the start, an empty value means the default. A change applies to the sessions opened afterwards, and the absolute limit also to an open session at its next refresh. See [Authentication and sessions](SECURITY.md#authentication-and-sessions). |
@@ -660,20 +661,36 @@ have been taken.
 
 ## Changing `MFA_ENCRYPTION_KEY`
 
-There is nothing to do for a normal operation: the key is read at start and never leaves the backend. Change it only when it may have
-leaked, and know the cost first. **This release has no key rotation:** a new key cannot read what the old one wrote.
+There is nothing to do for a normal operation: the key is read at start and never leaves the backend. Change it when it may have
+leaked. The old key moves to `MFA_ENCRYPTION_KEY_PREVIOUS` for one start, and nobody loses their enrollment:
+
+1. Save the new key in your password manager (`openssl rand -base64 32`). Keep the old one until step 4.
+2. In `.env`, set `MFA_ENCRYPTION_KEY` to the new key and add `MFA_ENCRYPTION_KEY_PREVIOUS` with the old one.
+3. `docker compose up -d`. The backend reads with both keys and writes with the new one, and at startup it writes every stored secret
+   again with the new key. The log says `mfa key rotation: N secret(s) written again with the current key; remove
+   MFA_ENCRYPTION_KEY_PREVIOUS`, with counts only.
+4. Remove `MFA_ENCRYPTION_KEY_PREVIOUS` from `.env` and `docker compose up -d` again. A database backup taken before the rotation
+   still needs the old key: keep it in the password manager for as long as you keep that backup.
+
+- **Stop every old instance first** when more than one backend runs (no rolling deploy): an instance with only the old key cannot read
+  what the new one wrote.
+- A previous key that is not base64 of 32 bytes, or that is the same key as the current one (or has the same 16-bit fingerprint),
+  stops the start; the message has no value. The development key and `JWT_SECRET` are accepted **there only**, so that you can rotate
+  away from them.
+- If the log warns that some accounts `still hold a secret that neither key reads`, the previous key is not the one that wrote them.
+  Fix `MFA_ENCRYPTION_KEY_PREVIOUS` and restart; if the key is gone, use the reset below.
+
+**Without the old key** (it is lost, or you do not want to run with it again):
 
 - **Every enrolled account loses its enrollment.** The ciphertexts in `user_mfa` cannot be decrypted, so each enrolled account
   answers `MFA_CODE_INVALID` to every code (the backend log has `mfa secret undecryptable userId=...`, one line per attempt, never the
   value), recovery codes still work for a sign-in, and each person then replaces the authenticator.
 - **The way back is the operator reset**, once per enrolled account: `MFA_RESET_EMAIL` and a new `MFA_RESET_TOKEN` per account, one
-  restart each, or the SQL in [Security](SECURITY.md#when-the-phone-or-the-codes-are-lost). Start with the administrators.
-- **Do it in this order:** save the new key in your password manager, put it in `.env`, run the reset for each administrator (the
-  reset can run in the same restart as the key change for one account), `docker compose up -d`, then follow the enrollment page. An
+  restart each, or the SQL in [Security](SECURITY.md#when-the-phone-or-the-codes-are-lost). Start with the administrators. An
   administrator who enrols again needs the enrollment code ([`MFA_ENROLLMENT_TOKEN`](#site-secrets-and-the-admin-account) or the
   generated file).
-- **Losing the key is the same as changing it.** A restored database dump has no key: put the saved key in `.env` before you start the
-  backend ([Backup and restore](BACKUP-AND-RESTORE.md)).
+- A restored database dump has no key: put the saved key in `.env` before you start the backend
+  ([Backup and restore](BACKUP-AND-RESTORE.md)).
 
 ## Health check
 

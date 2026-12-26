@@ -342,8 +342,11 @@ base32 key and an `otpauth://` link; there is no QR image.
   column, fails to decrypt. The key is not derived from `JWT_SECRET` (rotating that after a leak must not lock everybody out, and a JWT
   leak must not decrypt seeds) and is not stored in the database (a dump would then carry the key next to the ciphertext). **A database
   backup does not contain the key: keep a copy outside the server.** A row that cannot be decrypted is logged at ERROR and answers like
-  a wrong code. Changing the key makes every enrolled account need [the reset](#when-the-phone-or-the-codes-are-lost); a rotation with
-  a second, previous key is not part of this release.
+  a wrong code. The key can be changed without losing an enrollment: for one start the old key goes in `MFA_ENCRYPTION_KEY_PREVIOUS`, the
+  stored key fingerprint picks which key reads a row, everything new is written with the current key, and a startup step writes the
+  old rows again, each only if it still holds the exact ciphertext that was read, and logs counts only
+  ([Configuration](CONFIGURATION.md#changing-mfa_encryption_key)). Changed without the old key, every enrolled account needs
+  [the reset](#when-the-phone-or-the-codes-are-lost).
 - **Enrollment cannot be hijacked.** An admin without an authenticator is enrolled at sign-in. `enroll/begin` stores a PENDING secret
   and changes nothing else (abandoning it locks nobody out); `enroll/confirm` activates it, writes the recovery codes, ends every other
   session of the account and signs the new one in. A stranger who holds only the password must not be able to enrol an authenticator of
@@ -398,7 +401,7 @@ The person who controls the server can always reset two-step verification; nobod
 
    The next sign-in is an enrollment. The last two statements matter: the bump ends the access tokens already issued, and the
    consumed challenges stop a leaked password from finishing a sign-in that was started before the reset.
-5. **`MFA_ENCRYPTION_KEY` lost or changed.** The ciphertexts cannot be read; every enrolled account answers `MFA_CODE_INVALID` and the
+5. **`MFA_ENCRYPTION_KEY` lost, or changed without `MFA_ENCRYPTION_KEY_PREVIOUS`.** The ciphertexts cannot be read; every enrolled account answers `MFA_CODE_INVALID` and the
    log has `mfa secret undecryptable`. Recovery codes are hashed, not encrypted, so a person who kept them can still sign in with one and
    replace the authenticator (path 1); for everyone else use path 3 or 4. Put the saved key back first if you still have it.
 6. **The second step is frozen, or the owner is being kept rate-limited:** change `ADMIN_PASSWORD` (a real change clears the counters

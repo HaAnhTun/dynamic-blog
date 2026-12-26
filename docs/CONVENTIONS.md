@@ -467,7 +467,8 @@ changed: every phone rule is an unprefixed utility that an `sm:` utility overrid
   recent sign-in first, then the acting administrator's own code through `MfaService.requireActorCode`, inside the transaction that holds
   the roster lock and lists `MfaRejection` in `noRollbackFor`. A promotion to ADMIN deletes the enrollment of the promoted account.
 - **Secrets at rest.** A TOTP secret is encrypted only through `MfaSecretCipher` (AES-256-GCM, `MFA_ENCRYPTION_KEY`, the account id and the
-  purpose are authenticated data). Recovery codes, challenges and refresh tokens are stored as SHA-256 hashes only.
+  purpose are authenticated data). Recovery codes, challenges and refresh tokens are stored as SHA-256 hashes only. Read a stored
+  secret with the `decrypt` that takes the row's key id (a rotation holds two keys); `MfaKeyRotation` writes the old rows again.
 - **Never in a log, an exception message, a response (except the one call that shows it once) or test output:** the TOTP code, the secret
   in any form, a recovery code, the challenge, the enrollment code or token, the `otpauth://` link, the encryption key. Log lines carry
   the `userId` and a stable vocabulary (`docs/SECURITY.md`, "Audit events").

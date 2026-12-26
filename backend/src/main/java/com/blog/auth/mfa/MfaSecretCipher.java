@@ -7,6 +7,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.UUID;
 import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
@@ -25,9 +26,10 @@ import javax.crypto.spec.SecretKeySpec;
  * enrolled person out, and a JWT secret leak must not decrypt TOTP seeds. It is not stored in the database either: a dump
  * would then carry the key next to the ciphertext.
  *
- * {@link #keyId()} is the first two bytes of the SHA-256 of the key: a non-secret fingerprint stored with every row, so a
- * later key rotation needs no migration. This class never logs, and no exception message carries a key, a secret or a
- * ciphertext.
+ * {@link #keyId()} is the first two bytes of the SHA-256 of the key: a non-secret fingerprint stored with every row. During
+ * a key rotation the cipher also holds the key that was replaced: the stored id picks which one reads a row, and everything
+ * new is written with the current key ({@code MfaKeyRotation} re-writes the rest). This class never logs, and no exception
+ * message carries a key, a secret or a ciphertext.
  */
 public final class MfaSecretCipher {
 
@@ -55,25 +57,58 @@ public final class MfaSecretCipher {
 
     private final SecretKeySpec key;
     private final short keyId;
+    /** The replaced key while a rotation is under way, else null; it only ever decrypts. */
+    private final SecretKeySpec previousKey;
+
+    private final Short previousKeyId;
     private final SecureRandom random;
 
     public MfaSecretCipher(byte[] keyBytes) {
-        this(keyBytes, new SecureRandom());
+        this(keyBytes, (byte[]) null);
+    }
+
+    /**
+     * @param previousKeyBytes the replaced key, or null
+     * @throws IllegalStateException when the two keys have the same fingerprint (which the same key has too): the stored id
+     *                               could not say which one wrote a row
+     */
+    public MfaSecretCipher(byte[] keyBytes, byte[] previousKeyBytes) {
+        this(keyBytes, previousKeyBytes, new SecureRandom());
     }
 
     MfaSecretCipher(byte[] keyBytes, SecureRandom random) {
+        this(keyBytes, null, random);
+    }
+
+    private MfaSecretCipher(byte[] keyBytes, byte[] previousKeyBytes, SecureRandom random) {
+        this.key = aesKey(keyBytes);
+        this.keyId = fingerprint(keyBytes);
+        this.previousKey = previousKeyBytes == null ? null : aesKey(previousKeyBytes);
+        this.previousKeyId = previousKeyBytes == null ? null : fingerprint(previousKeyBytes);
+        if (previousKeyId != null && previousKeyId == keyId) {
+            throw new IllegalStateException("MFA_ENCRYPTION_KEY_PREVIOUS is the same key as MFA_ENCRYPTION_KEY, or "
+                    + "has the same 16-bit fingerprint. Remove it, or generate another MFA_ENCRYPTION_KEY "
+                    + "(openssl rand -base64 32).");
+        }
+        this.random = random;
+    }
+
+    private static SecretKeySpec aesKey(byte[] keyBytes) {
         if (keyBytes == null || keyBytes.length != MfaProperties.KEY_BYTES) {
             throw new IllegalArgumentException("The key must be " + MfaProperties.KEY_BYTES + " bytes, not "
                     + (keyBytes == null ? 0 : keyBytes.length));
         }
-        this.key = new SecretKeySpec(keyBytes, "AES");
-        this.keyId = fingerprint(keyBytes);
-        this.random = random;
+        return new SecretKeySpec(keyBytes, "AES");
     }
 
     /** The non-secret fingerprint of the key, stored in {@code user_mfa.key_id}. */
     public short keyId() {
         return keyId;
+    }
+
+    /** The fingerprint of the replaced key; empty when no rotation is under way. */
+    public Optional<Short> previousKeyId() {
+        return Optional.ofNullable(previousKeyId);
     }
 
     public static short fingerprint(byte[] keyBytes) {
@@ -102,8 +137,31 @@ public final class MfaSecretCipher {
         }
     }
 
-    /** @throws UndecryptableException for any failure: wrong key, another account's or purpose's data, damage */
+    /**
+     * Decrypts with the current key.
+     *
+     * @throws UndecryptableException for any failure: wrong key, another account's or purpose's data, damage
+     */
     public byte[] decrypt(UUID userId, Purpose purpose, byte[] stored) {
+        return decrypt(key, userId, purpose, stored);
+    }
+
+    /**
+     * Decrypts with the key whose fingerprint the row carries, the current one or the replaced one.
+     *
+     * @throws UndecryptableException also when the fingerprint is missing or belongs to neither
+     */
+    public byte[] decrypt(UUID userId, Purpose purpose, byte[] stored, Short storedKeyId) {
+        if (storedKeyId != null && storedKeyId == keyId) {
+            return decrypt(key, userId, purpose, stored);
+        }
+        if (storedKeyId != null && storedKeyId.equals(previousKeyId)) {
+            return decrypt(previousKey, userId, purpose, stored);
+        }
+        throw new UndecryptableException();
+    }
+
+    private static byte[] decrypt(SecretKeySpec key, UUID userId, Purpose purpose, byte[] stored) {
         if (stored == null || stored.length < IV_BYTES + TAG_BITS / 8) {
             throw new UndecryptableException();
         }

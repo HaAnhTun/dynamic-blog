@@ -78,8 +78,9 @@ public class MfaVerifier {
      * @param step         the 30-second step of an accepted authenticator code; 0 for a recovery code
      * @param pendingRead  for {@link Target#REPLACEMENT}, the exact pending ciphertext the code was checked against, so the
      *                     swap can be conditional on it; null otherwise
+     * @param pendingKeyId the key fingerprint of that ciphertext; null otherwise
      */
-    public record Verified(Method method, long step, byte[] pendingRead) {}
+    public record Verified(Method method, long step, byte[] pendingRead, Short pendingKeyId) {}
 
     private static final Logger log = LoggerFactory.getLogger(MfaVerifier.class);
 
@@ -127,7 +128,8 @@ public class MfaVerifier {
         return new Verified(
                 evaluation.method(),
                 evaluation.step(),
-                target == Target.REPLACEMENT ? row.getPendingSecretCipher() : null);
+                target == Target.REPLACEMENT ? row.getPendingSecretCipher() : null,
+                target == Target.REPLACEMENT ? row.getPendingKeyId() : null);
     }
 
     /**
@@ -245,20 +247,16 @@ public class MfaVerifier {
         return Evaluation.accepted(Method.TOTP, matched);
     }
 
+    /**
+     * A row written with a key the cipher does not hold (the key was changed without the previous one, or the id was
+     * damaged) is unreadable, not a server error.
+     */
     private byte[] secretOf(UserMfa row, Target target) {
         if (target == Target.REPLACEMENT) {
-            requireKey(row.getPendingKeyId());
-            return cipher.decrypt(row.getUserId(), Purpose.PENDING, row.getPendingSecretCipher());
+            return cipher.decrypt(
+                    row.getUserId(), Purpose.PENDING, row.getPendingSecretCipher(), row.getPendingKeyId());
         }
-        requireKey(row.getKeyId());
-        return cipher.decrypt(row.getUserId(), Purpose.ACTIVE, row.getSecretCipher());
-    }
-
-    /** A row written with another key (the key was changed, or the id was damaged) is unreadable, not a server error. */
-    private void requireKey(Short storedKeyId) {
-        if (storedKeyId == null || storedKeyId != cipher.keyId()) {
-            throw new UndecryptableException();
-        }
+        return cipher.decrypt(row.getUserId(), Purpose.ACTIVE, row.getSecretCipher(), row.getKeyId());
     }
 
     // --- The outcome ------------------------------------------------------------------------------------------

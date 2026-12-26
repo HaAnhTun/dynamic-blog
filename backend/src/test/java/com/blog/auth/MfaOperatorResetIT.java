@@ -103,7 +103,8 @@ class MfaOperatorResetIT extends AbstractIntegrationTest {
                 properties.reauthWindow(),
                 null,
                 email,
-                token);
+                token,
+                null);
         return new MfaOperatorReset(
                 configured, jdbcTemplate, state, mfaService, refreshTokenService, transactionManager);
     }

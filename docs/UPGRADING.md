@@ -374,8 +374,8 @@ Outside Compose, give the backend `SPRING_FLYWAY_USER` and `SPRING_FLYWAY_PASSWO
   Koyeb or Render, a `.env` copied with an empty `SITE_URL`) refuses to start until `JWT_SECRET`, `VIEWS_TOKEN`, `CLIENT_IP_TOKEN` and, if the admin
   still has the development password, `ADMIN_PASSWORD` are set. Compose installs already set them. Never set
   `APP_ALLOW_DEV_DEFAULTS` on a real site. See [Startup checks of a public site](CONFIGURATION.md#startup-checks-of-a-public-site).
-- **`MFA_ENCRYPTION_KEY`.** Set it once and keep a copy outside the server. Changing or losing it voids every enrollment
-  ([Configuration](CONFIGURATION.md#changing-mfa_encryption_key)).
+- **`MFA_ENCRYPTION_KEY`.** Set it once and keep a copy outside the server. Losing it voids every enrollment; changing it needs the
+  old value in `MFA_ENCRYPTION_KEY_PREVIOUS` for one start ([Configuration](CONFIGURATION.md#changing-mfa_encryption_key)).
 - **`HSTS_MAX_AGE`.** The default is one day, on purpose, for the first days of HTTPS. About two weeks after the first public start, raise it to
   `31536000` and rebuild the frontend (`docker compose up -d --build`); the frontend build prints an `[hsts]` line until you do
   ([Raise HSTS](INSTALL.md#raise-hsts-after-https-is-proven)). `HSTS_INCLUDE_SUBDOMAINS=true` is a separate, optional switch for an
