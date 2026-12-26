@@ -43,10 +43,10 @@ function receivedAt(iso: string, locale: Locale): string | null {
 
 /**
  * The address as a mailto target. Encoded, because the local part may hold `?` or `&`, which a mail client would read as
- * the start of another header (`?cc=`); the `@` stays literal.
+ * the start of another header (`?cc=`); the `@` before the domain, the last one, stays literal.
  */
 export function mailtoHref(email: string): string {
-  return `mailto:${encodeURIComponent(email).replace('%40', '@')}`
+  return `mailto:${encodeURIComponent(email).replace(/%40(?!.*%40)/, '@')}`
 }
 
 /**

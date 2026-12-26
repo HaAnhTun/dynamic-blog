@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { CLIENT_IP_HEADER, CLIENT_IP_TOKEN_HEADER, clientIp, clientIpHeaders } from './client-ip'
+import { CLIENT_IP_HEADER, CLIENT_IP_TOKEN_HEADER, clientIp, clientIpHeaders, networkForLog } from './client-ip'
 
 function withXff(value: string | null): Request {
   const headers = new Headers()
@@ -199,5 +199,21 @@ describe('clientIpHeaders: what the backend is told about the visitor', () => {
     expect(headers[CLIENT_IP_HEADER]).toBe('198.51.100.4')
     expect(Object.values(headers)).not.toContain('6.6.6.6')
     expect(clientIpHeaders(clientIp(withXff('6.6.6.6, junk')))).toEqual({ [CLIENT_IP_TOKEN_HEADER]: 'shared-token-for-tests' })
+  })
+})
+
+describe('networkForLog: what a log line may say about an address', () => {
+  it.each([
+    ['192.0.2.10', '192.0.2.0/24'],
+    ['::ffff:192.0.2.10', '192.0.2.0/24'],
+    ['::ffff:c000:20a', '192.0.2.0/24'],
+    ['2001:db8:12:34:56:78:9a:bc', '2001:db8:12::/48'],
+    ['2001:DB8::1', '2001:db8:0::/48'],
+    ['::1', '0:0:0::/48'],
+    ['fe80::1%eth0', 'fe80:0:0::/48'],
+    [null, 'unknown'],
+    ['not an address', 'unknown'],
+  ])('%s becomes %s', (ip, network) => {
+    expect(networkForLog(ip)).toBe(network)
   })
 })

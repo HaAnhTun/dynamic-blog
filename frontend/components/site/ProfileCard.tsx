@@ -8,6 +8,7 @@ import { logout, useSession } from '@/lib/session-client'
 import type { SessionUser } from '@/lib/types'
 import { Avatar } from './Avatar'
 import { GitHubLoginLink } from './GitHubLoginLink'
+import { useGitHubSignIn } from './GitHubSignIn'
 import { FOCUS_RING, INLINE_LINK, TRANSITION } from './SectionHeading'
 import { useLocale, useTranslations } from 'next-intl'
 import { asLocale } from '@/lib/format'
@@ -28,6 +29,8 @@ const SECONDARY = `inline-flex h-9 items-center rounded-md border border-neutral
 
 export function ProfileCard() {
   const session = useSession()
+  const githubSignIn = useGitHubSignIn()
+  const tLogin = useTranslations('Site.login')
   const t = useTranslations('Site.profileCard')
 
   if (session.status === 'loading') {
@@ -46,7 +49,7 @@ export function ProfileCard() {
   if (session.status === 'anonymous') {
     return (
       <div className="mt-8">
-        <p className="text-neutral-700 dark:text-neutral-300">{t('anonymous')}</p>
+        <p className="text-neutral-700 dark:text-neutral-300">{githubSignIn ? t('anonymous') : tLogin('errors.disabled')}</p>
         <GitHubLoginLink returnTo="/profile" className={`${PRIMARY} mt-4`}>
           {t('signInGithub')}
         </GitHubLoginLink>

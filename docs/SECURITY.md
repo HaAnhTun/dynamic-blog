@@ -113,13 +113,17 @@ report a vulnerability, read [the policy](../SECURITY.md) at the root of the rep
   revoked anyway. The `sid` is required and is checked against the **subject** of the token: a token without one is refused (401), and so
   is a token whose `sid` names a session of another account, however good its signature. A holder of `JWT_SECRET` alone therefore
   cannot mint a working token: it must name a live session of the very account, a random UUID that only that session's holder sees.
+- **Sign out everywhere in the browser.** Readers, authors and administrators have it in the account menu of the site, authors and
+  administrators also on `/admin/security`. It asks first, then calls `revoke-all` and clears the cookies of this browser. In the
+  account menu a request that fails keeps the session, and a session that is already dead (401) is not reported as done: the menu
+  says that the other devices were not signed out and offers to sign in again.
 - **A session carries its proof.** Two columns of `refresh_tokens` are copied unchanged by every rotation: `authenticated_at` (when the
   person signed in with a first factor; it is also the informational `auth_time` claim of the session's access tokens) and `mfa_verified_at` (when a
   second factor was verified, null if none was). The refresh token of an account that needs a second factor (every ADMIN, and an AUTHOR
   who enrolled) whose session never verified one is **revoked and expired** at its next refresh (401 `MFA_REQUIRED`): an old session of
   an admin cannot keep refreshing, whatever happened to the account after it started. Sessions are started in one place only
   (`AuthService.issueSession`) and ArchUnit keeps it that way
-  ([CONVENTIONS.md](CONVENTIONS.md#10-sessions-the-second-step-and-secrets-at-rest-backend)).
+  ([CONVENTIONS.md](CONVENTIONS.md#10-sessions-the-second-step-and-secrets-at-rest)).
 - **A second proof for role changes.** Granting or taking away a privileged role is how a stolen administrator session would leave
   a durable foothold (a new administrator, a new author). A role change **to or from ADMIN**, and a change that **makes a reader an
   AUTHOR** (by hand in `/admin/users`, or by approving an application), therefore needs what the other takeover-capable changes need: a
@@ -246,7 +250,7 @@ report a vulnerability, read [the policy](../SECURITY.md) at the root of the rep
   each alone, in fresh processes (a sweep in one long process slows down tenfold with the state of the heap, and its slow lines are not
   the shapes' own). A shape that nobody has tried can still cost more
   (see "What is not protected"). After an upgrade of `remark`, `micromark`, `remark-directive` or `rehype` repeat the measurement
-  ([DEVELOPMENT.md](DEVELOPMENT.md#measuring-the-markdown-parse-budget)).
+  ([DEVELOPMENT.md](DEVELOPMENT.md#testing)).
 
   **The syntax highlighting of code fences is bounded by a clock, because the estimate cannot see it.** The parser reads a fence in one
   piece, but a fence with a language in `CODE_LANGUAGES` is then tokenized by a Shiki grammar, one regular expression match after another,
@@ -268,8 +272,11 @@ report a vulnerability, read [the policy](../SECURITY.md) at the root of the rep
   of TypeScript takes about 8 microseconds a character). The bound is a clock, so what is coloured can differ between two renders of the
   same article on a machine that is much slower or busier; the text never does. `lib/blocks/highlight-budget.test.ts` holds the rules
   with a fake highlighter and a fake clock, and `lib/markdown-heavy.test.tsx` the page.
-- **Site content** (profile, about, ...) is plain text rendered as escaped text. URLs must be `https://` or `mailto:`. No field can
-  carry a role or credential.
+- **Site content** (profile, about, ...) is plain text rendered as escaped text, and its URL fields must be `https://` or
+  `mailto:`. The one exception is the body of the About page (`about.body`, written by an ADMIN): it is Markdown with the article
+  blocks, rendered by `renderMarkdown` through the same sanitizing schema and the same parse and highlighting bounds as a post (see
+  "Markdown in posts" above), so its links follow the rules of a post, not those of the URL fields. No field can carry a role or
+  credential.
 
 ## Password policy
 
@@ -358,8 +365,8 @@ base32 key and an `otpauth://` link; there is no QR image.
   password where the account has one. The new secret waits next to the active one, which keeps working until the first code of the new
   app swaps them. An admin never passes through a disabled state. The old recovery codes become void and ten new ones are shown.
 - **Turning it off** is possible for an author only (with a code); an admin gets 403 `MFA_REQUIRED`. A demotion to USER deletes the
-  enrollment and the recovery codes; a demotion to AUTHOR keeps them; a promotion to ADMIN makes the next sign-in an enrollment (an
-  author who already enrolled is asked for the code, not for a new enrollment).
+  enrollment and the recovery codes; a demotion to AUTHOR keeps them; a promotion to ADMIN deletes them too, so the next sign-in is
+  a new enrollment under the rules above (normally with the enrollment code), also for an author who had already enrolled.
 
 ### When the phone or the codes are lost
 
@@ -403,7 +410,8 @@ The person who controls the server can always reset two-step verification; nobod
 
 One greppable line per event, `key=value`, through SLF4J, with the user id (the pseudonymous id the log already uses) and never the
 code, the secret (plain or encrypted), a recovery code, the challenge, the enrollment code or token, the password, the email, the
-`otpauth://` link or the encryption key. The backend sees the Next server's address anyway, so no client address is added.
+`otpauth://` link or the encryption key. The backend sees the Next server's address anyway, so its lines carry no client address;
+the frontend writes it for the password step ([below](#sign-in-lines-of-the-frontend)).
 A line that records an act or a refusal names the account that did it by id (`actor=<id>`, or `anonymous`), never by address; the id is not
 added to every line of the log (no MDC), only to the lines below.
 
@@ -456,6 +464,27 @@ that keeps asking for what it may not have (403), and wrong passwords, codes or 
 allowance). Each of these is bounded by what a caller needs to send, but not by a number you set. If the lines matter to you, do not rely
 on the container's own window: ship the logs off the machine (`docker compose logs -f`, a log driver such as `syslog` or `journald`,
 or a collector), or raise `max-size` and `max-file` in `x-logging` of `docker-compose.yml`.
+
+### Sign-in lines of the frontend
+
+The admin sign-in form posts to Next, the one place that knows the visitor's address. Next writes one line per outcome of a password
+sign-in to its own log (`docker compose logs frontend`), with the network of the visitor and nothing else about the
+person: no full address, email, password, token, challenge or backend message. `net=` is an IPv4 address without its last number
+(`192.0.2.0/24`) or an IPv6 address cut to `/48`: enough to see one source guessing and to block it at the proxy. `net=unknown` when the
+proxies give no address, see [Reverse proxy and the client address](#reverse-proxy-and-the-client-address).
+
+| Level | Line | Notes |
+|---|---|---|
+| INFO | `[auth] admin sign-in ok net=<network>` | a session was started |
+| INFO | `[auth] admin sign-in second_step_due net=<network>` | the password was right. The second step writes no line here: the backend's `mfa` lines name the account |
+| WARN | `[auth] admin sign-in refused reason=rejected\|forbidden\|backend_limited\|backend_unavailable net=<network>` | the backend answered 401, 403 (a suspended account, after a correct password), 429 or 503 |
+| WARN | `[auth] admin sign-in refused reason=rate_limited retryAfter=<seconds> net=<network>` | the limit of Next itself: the first refusal of a window only, so one address that keeps trying writes at most eleven lines a window |
+| WARN | `[auth] admin sign-in failed reason=unreachable\|unusable_answer net=<network>` | the backend did not answer, or answered a success that cannot be used |
+| WARN | `[auth] admin sign-in failed reason=backend_status status=<n> net=<network>` | any other error of the backend |
+
+A request that is not an attempt (cross-site, not JSON, too large or malformed) writes nothing; a too large or malformed one still
+counts towards the limit of Next. The limit is per address, so attempts from very many addresses can still rotate the log
+(see "What can still fill the log" above).
 
 ## Outgoing mail
 
@@ -553,7 +582,7 @@ counted per `/64` (a provider gives one customer a whole `/64`), and an IPv4-map
 | Password changes | 5 per 10 minutes, every attempt counted (`app.rate-limit.password-change`) | user |
 | First-run setup attempts | 5 per minute, every attempt counted, checked first; then **wrong codes** only, 120 per minute for the whole backend (a wrong code beyond that answers 429 instead of 403; a right code is never counted there) | client address, the whole backend |
 | Site content writes (save, import, avatar) | 60 per 10 minutes | admin |
-| Post import (previews, applies and undos together) | 60 per 10 minutes | admin or author |
+| Post import (previews and applies together) | 60 per 10 minutes | admin or author |
 | Search reindex | 3 per 10 minutes | admin |
 | Search requests | 120 per minute per client address (checked first), then 1200 per minute | client address, the whole backend |
 | Images read from the database at once, to be served (`GET /api/v1/media/<id>.<ext>`; a `304` reads no bytes) | 8; a ninth waits 2 seconds and then gets 503 `MEDIA_BUSY`, which Next shows as a 502 that is never cached. Each read holds the whole image (up to 4 MiB) in the heap, so 8 is at most 32 MB | the whole backend |
@@ -652,7 +681,9 @@ The first entry is something the client writes itself, so it is never used.
   `Referer` (the referer of a click on a search result is the search URL), in every server block, and was checked on a real nginx
   (`DEPLOY_EXAMPLES_DOCKER=1 python scripts/test_deploy_examples.py`). Caddy writes no access log unless you add `log`, but its error
   log names the request with its query when the upstream fails, so the example's global `log` cuts the query from `request>uri` and
-  drops the `Referer`; a `log` you add to a site needs the same filter. What is left in a proxy is the error log of nginx (it copies
+  drops the `Referer`; a `log` you add to a site needs the same filter. The Caddy example adds none for sign-ins: the frontend's
+  [sign-in lines](#sign-in-lines-of-the-frontend) are that record, with the outcome, which a status code does not give, and
+  `log_skip` keeps `/admin/login` out of an access log you add. What is left in a proxy is the error log of nginx (it copies
   the request line when the upstream fails) and your own additions: keep proxy logs short-lived (a week is plenty: logrotate
   `daily` with `rotate 7`, journald `MaxRetentionSec=7day`) and do not copy them to a service that keeps them longer.
 - **`CLIENT_IP_TOKEN`** is the shared secret that lets the backend believe the address Next forwards (see [Rate limits](#rate-limits)).
@@ -811,9 +842,12 @@ A backend with a public URL of its own (Koyeb, Render) has no proxy in front of 
 them, nothing limited a JSON body before it was read into memory, and a few large anonymous requests were enough to exhaust the heap and,
 with `-XX:+ExitOnOutOfMemoryError`, to end the process again and again. Behind the Compose proxy the 1 MB limit still comes first.
 
-Every list of posts (the public lists, popular, featured, search, series, bookmarks, the admin list) reads the posts **without their
-body** (`PostCard`) and shows the reading time that is stored with the post, so the memory and the time of a list no longer grow with
-the size of the posts it shows; only the page of one post reads its body.
+A list of posts (the public lists, popular, featured, series, bookmarks, the admin list and the PostgreSQL search) reads the posts
+**without their body** (`PostCard`) and shows the reading time that is stored with the post, so its memory and time do not grow with
+the size of the posts it shows. The request for one post reads its body, and a feed makes that request for each of its items
+(at most 20) that the frontend has not already rendered. The one list that reads bodies is the search result page of
+**Meilisearch**: the backend checks every hit again on PostgreSQL and loads each of those posts whole, to compare the indexed
+snippet with the current text (`SearchVisibility`): at most 50 posts in a request, behind the search limits.
 
 **What an upload reaches.** An image sent by an author is parsed by native code in the backend process, which holds the database
 credentials and the signing key: the JDK's Little CMS for a colour profile, libjpeg and the TwelveMonkeys decoders for JPEG and
@@ -833,8 +867,10 @@ nothing over 16 KB (a view beacon is at most 512 bytes, a comment at most 16 KB)
 The JVM heap is 70 percent of the backend container's memory limit (`BACKEND_MEM_LIMIT`, default `768m`), and images are decoded
 inside it. See [INSTALL.md](INSTALL.md) for sizing. The backend JVM runs with `-XX:+ExitOnOutOfMemoryError`: after an
 `OutOfMemoryError` the process ends and `restart: unless-stopped` starts a clean one, instead of staying up in a state nobody can
-vouch for. A post that is still stored with a body over the limit (saved before the limit existed) keeps working; only a new save is
-checked, and there is no database constraint yet.
+vouch for. A post that is still stored with a body or an excerpt over the limit (saved before the limit existed) still loads. The
+database repeats the limits (migration `V46`), and on a site that holds such a post its two constraints stay `NOT VALID`: the site
+starts, and an update of that post's row is refused unless it brings the text within the limits
+([Upgrading](UPGRADING.md) has the query that finds such posts).
 
 ## Article blocks and ZIP packages
 
@@ -1036,7 +1072,7 @@ closed differs between the image and a plain `next start`:
 | View statistics | the all-time total per post, and per post, day and source group a count. Not stored: IP, user agent, referrer URL, a session or visitor identifier, a row per view |
 | Contact messages | name, email address, optional subject, message text, the page language, when it arrived and when it was read. Never an IP address or a user agent. Deleted by the administrator in `/admin/contact`, or by a nightly job after `CONTACT_RETENTION_DAYS` days (365 by default; 0 keeps them until deleted by hand) |
 | Post import log | per apply: who, when, the number and sizes of the files, the SHA-256 of each file, and per post its id, counts and hashes. Never a title, a file name, a category or tag name or any text of a file or a post |
-| Logs | ids and error codes. Never a token, password, setup code, second-step code, authenticator secret, recovery code, enrollment code, search query, uploaded content, or an email address ([Audit events](#audit-events)) |
+| Logs | ids and error codes, and the network (not the full address) of the visitor in the frontend's admin sign-in lines. Never a token, password, setup code, second-step code, authenticator secret, recovery code, enrollment code, search query, uploaded content, or an email address ([Audit events](#audit-events)) |
 
 ### In the browser
 
@@ -1054,7 +1090,8 @@ The site keeps four things in the visitor's browser, all in storage that only th
   admin opens, the drafts of every other account, the expired ones and the records of the old format (which had no owner) are
   deleted.
 - **A sign-out clears the browser.** The public Sign out (the account menu, the profile page), the admin **Sign out** button and
-  **Sign out everywhere** delete the drafts, the recent searches and the comment drafts. They also stop the editor from writing:
+  **Sign out everywhere** (the account menu, `/admin/security`) delete the drafts, the recent searches and the comment drafts.
+  They also stop the editor from writing:
   the admin button does it before it sends the request, so the timer that would write the text one second later, and the
   last write when the tab is hidden, find nothing to write to; and a `BroadcastChannel` tells every other tab of the browser to
   do the same, so a second editor tab cannot put the text back. A request that fails changes nothing.
@@ -1090,8 +1127,8 @@ docker compose up -d    # only the backend is recreated: only it reads this vari
 - **GitHub sign-ins in progress break**, because the flow cookie is signed with a key derived from `JWT_SECRET`.
 
 Two-step verification is **unaffected** by changing `JWT_SECRET`: its secrets are encrypted with `MFA_ENCRYPTION_KEY`, a different
-key on purpose. To end the sessions of one account without SQL, use "Sign out everywhere" in `/admin/security`. To really sign
-everyone out, revoke every refresh token:
+key on purpose. To end the sessions of one account without SQL, its owner uses "Sign out everywhere" in the account menu of the
+site or in `/admin/security`. To really sign everyone out, revoke every refresh token:
 
 ```bash
 docker compose exec postgres sh -c \
@@ -1221,8 +1258,9 @@ Be honest about the limits when you decide how to run a site.
   of client addresses, so a **new** address is refused until the window passes (the maps are bounded, see
   [Rate limits](#rate-limits)). Unsubscribing from another address, or a minute later, works.
 - **The content-sync tool trusts whoever holds its shared key.** `scripts/content-sync` moves posts and images between two installs
-  with a `pg_dump`, and `pg_restore` runs the SQL of a dump as the database user of the target (a superuser in the stock compose
-  file). So the package is authenticated before anything is restored: `export-content.ps1` signs it with HMAC-SHA256 under a shared
+  with a `pg_dump`, and `pg_restore` runs the SQL of a dump as the database user the operator passes with `-User`. On an install with
+  the three database roles that should be the owner role (not a superuser, but it owns every table); on a single-role Compose install
+  it is the one role, a superuser. So the package is authenticated before anything is restored: `export-content.ps1` signs it with HMAC-SHA256 under a shared
   secret that is never in the package (`-KeyFile` or `CONTENT_SYNC_KEY`, at least 32 characters), and `import-content.ps1` refuses a
   package it cannot verify unless the operator says `-AllowUnsigned`. The checksum inside the manifest only detects damage. As
   defence in depth the ZIP may hold only its three files and `pg_restore -l` may list only the schema `export_content` and the content

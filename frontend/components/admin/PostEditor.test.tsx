@@ -1753,3 +1753,70 @@ describe('PostEditor: language', () => {
     expect(screen.getByLabelText(LANGUAGE)).toHaveValue('vi')
   })
 })
+
+describe('PostEditor before React has taken over', () => {
+  const HYDRATED_POST: Post = {
+    id: 'p1',
+    title: 'Saved title',
+    slug: 'saved-title',
+    excerpt: 'Saved excerpt',
+    content: 'Saved text.',
+    status: 'DRAFT',
+    category: null,
+    tags: [],
+    author: { id: 'a1', displayName: 'Owner' },
+    publishedAt: null,
+    createdAt: '2026-10-01T00:00:00Z',
+    updatedAt: '2026-10-01T00:00:00Z',
+  } as unknown as Post
+  const FIELDS = [
+    ['title', TITLE, 'Saved title'],
+    ['excerpt', EXCERPT, 'Saved excerpt'],
+    ['slug', SLUG, 'saved-title'],
+    ['content', CONTENT, 'Saved text.'],
+  ] as const
+
+  const serverPage = () => {
+    const ui = <PostEditor {...baseProps} post={HYDRATED_POST} />
+    const container = document.body.appendChild(document.createElement('div'))
+    container.innerHTML = renderToString(<IntlWrapper locale={currentTestLocale()}>{ui}</IntlWrapper>)
+    return { ui, container }
+  }
+
+  // On a slow device the author can reach the boxes of the server HTML before React has. Chrome then writes the saved text again
+  // and moves the caret to the start: select all, wait, type, and the new text stood in front of the saved text. jsdom does not
+  // move the caret, so the test holds what prevents it: a box React does not control yet takes no focus, caret or text.
+  it.each(FIELDS)('does not let the author into the %s box of the server HTML', async (_name, label, savedText) => {
+    const { ui, container } = serverPage()
+    const field = screen.getByLabelText<HTMLTextAreaElement>(label)
+
+    field.focus()
+    expect(field).not.toHaveFocus()
+    expect(field).toBeDisabled()
+
+    await act(async () => {
+      render(ui, { container, hydrate: true })
+    })
+    expect(field).toBeEnabled()
+    expect(field).toHaveValue(savedText)
+    container.remove()
+  })
+
+  it.each(FIELDS)('takes text in the %s box once hydrated, with no mismatch', async (_name, label) => {
+    const { ui, container } = serverPage()
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+    await act(async () => {
+      render(ui, { container, hydrate: true })
+    })
+
+    const field = screen.getByLabelText<HTMLTextAreaElement>(label)
+    await act(async () => {
+      fireEvent.change(field, { target: { value: 'new-text' } })
+    })
+
+    expect(field).toHaveValue('new-text')
+    expect(errors).not.toHaveBeenCalled()
+    errors.mockRestore()
+    container.remove()
+  })
+})

@@ -32,6 +32,9 @@ function loginLinkName(count: number): string {
 const BUTTON_PREFIX = buttonName(0).split(' (')[0]
 const LOGIN_PREFIX = loginLinkName(0).split(' (')[0]
 
+/** Either name followed by a number, as it stands in HTML: the probe for a like count in a page's markup. */
+const NAME_WITH_COUNT = new RegExp(`(?:${BUTTON_PREFIX}|${LOGIN_PREFIX}) \\(\\d`, 'i')
+
 /** The toggle button (signed in), whatever the number. */
 function likeButton(page: Page): Locator {
   return page.getByRole('button', { name: new RegExp(`^${BUTTON_PREFIX} \\(`) })
@@ -96,7 +99,7 @@ test.describe('Like a post', () => {
     expect(html).toContain('data-like-placeholder')
     // Exactly the accessible-name form with a number (a name like "… (3 likes)"); the temporary post body has the text
     // "(likes)" from this very spec, which must not count.
-    expect(new RegExp(`${BUTTON_PREFIX} \\(\\d`, 'i').test(html), 'the like count in the server HTML').toBe(false)
+    expect(NAME_WITH_COUNT.test(html), 'the like count in the server HTML').toBe(false)
 
     const { count } = await backend.likes(slug)
     await page.goto(`/posts/${slug}`)
@@ -109,9 +112,7 @@ test.describe('Like a post', () => {
     await expect(link).toHaveAttribute('rel', 'nofollow')
     await expect(likeButton(page)).toHaveCount(0)
     // A control for the HTML probe above: the same expression catches the number when it is really in the DOM.
-    expect(new RegExp(`${BUTTON_PREFIX} \\(\\d`, 'i').test(await page.content()), 'the count in the DOM after hydration').toBe(
-      true,
-    )
+    expect(NAME_WITH_COUNT.test(await page.content()), 'the count in the DOM after hydration').toBe(true)
 
     // Sign in from that very link: back to the button's place, now an unpressed toggle button.
     await loginWithGitHub(page, reader('alice'), { via: link, returnTo })

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
-import { type ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 import type { ActionError, ImageListOutcome, ImageUploadOutcome, RevisionOutcome } from './editor-types'
 import InlineCreate from './InlineCreate'
@@ -194,6 +194,10 @@ export function readingMinutes(words: number): number {
 const CANVAS_FIELD =
   '-ml-3.5 block w-[calc(100%+0.875rem)] resize-none border-0 border-l-2 border-transparent bg-transparent py-0 pr-0 pl-3 [field-sizing:content] placeholder:text-slate-500 focus:outline-none focus-visible:border-brand'
 
+function subscribeNever(): () => void {
+  return () => {}
+}
+
 /**
  * The post editor, built as a writing desk: a fixed top bar (back, status, Save,
  * Publish/Unpublish), a writing area in the middle with only the title, a short description and the content, and a settings column on the right for
@@ -257,6 +261,14 @@ export default function PostEditor({
   const contentRef = useRef<HTMLTextAreaElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const lintHeading = useRef<HTMLHeadingElement>(null)
+  // The text boxes are disabled in the server HTML. When React takes over a controlled box it writes the saved text again and
+  // moves the caret to the start, so on a slow device text typed around that moment landed in front of the saved text, and Save
+  // kept the mix. readOnly is not enough: a caret or a selection can still be placed, and it is reset all the same.
+  const hydrated = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  )
 
   const [title, setTitle] = useState(post?.title ?? '')
   const [slug, setSlug] = useState(post?.slug ?? '')
@@ -297,7 +309,7 @@ export default function PostEditor({
     dirty,
   })
 
-  // The warnings of seed/push.py for the post being edited. Blocks nothing.
+  // The pre-publish warnings for the post being edited. Blocks nothing.
   const warnings = useMemo(() => lintPost({ excerpt, content }, tLint, locale), [excerpt, content, tLint, locale])
 
   // Images inside the post body. Errors go to the shared error box on the top bar (with a login link when the session has expired).
@@ -724,6 +736,7 @@ export default function PostEditor({
               form={formId}
               name="title"
               value={title}
+              disabled={!hydrated}
               required
               rows={1}
               maxLength={255}
@@ -754,6 +767,7 @@ export default function PostEditor({
               form={formId}
               name="excerpt"
               value={excerpt}
+              disabled={!hydrated}
               rows={1}
               placeholder={t('excerptPlaceholder')}
               onKeyDown={(event) => {
@@ -850,6 +864,7 @@ export default function PostEditor({
               form={formId}
               name="content"
               value={content}
+              disabled={!hydrated}
               required
               rows={20}
               hidden={previewing}
@@ -958,6 +973,7 @@ export default function PostEditor({
                   form={formId}
                   name="slug"
                   value={slug}
+                  disabled={!hydrated}
                   maxLength={255}
                   onChange={(event) => {
                     // One-way latch. Once the author touches this field, the title stops

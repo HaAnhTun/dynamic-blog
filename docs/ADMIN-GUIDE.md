@@ -109,7 +109,7 @@ again to continue", sign in again and you return here.
 - **How long you stay signed in.** An admin or author session ends after 7 days without use and, however active you were, 30 days
   after you signed in; then you sign in again, with a new code if you use two-step verification. The server owner can change both
   limits ([Configuration](CONFIGURATION.md)). A reader's session does not have a fixed end.
-- **Sign out everywhere** ends every session of your account, this one included. It asks "Sign out of every device?" first, then takes you to the sign-in page.
+- **Sign out everywhere** ends every session of your account, this one included. It asks "Sign out of every device?" first, then takes you to the sign-in page. The account menu on the public site has it too, for every account, readers included.
 - If the sign-in page says the server could not end your session after you signed out, the backend was not reachable at that
   moment: you are signed out on this device, but the session stays valid until it expires. Sign in again and use "Sign out
   everywhere" to end it now.
@@ -160,8 +160,9 @@ Good to know:
 - **Export and import (JSON).** "Download <language> (JSON)" exports the saved sections of one language. Import takes a file made by
   the export (at most 512 KiB; the language is read from the file); every section is validated first and if anything is invalid
   nothing is imported.
-- **The server validates everything.** Text is plain text and is shown escaped; links must be `https://` or `mailto:`; no field can
-  carry a role or permission. Saves, restores and imports are rate limited (60 per 10 minutes per admin).
+- **The server validates everything.** Text is plain text and is shown escaped, and a link field takes `https://` or `mailto:`; the
+  one exception is the About page's **Page body** ([below](#import-from-a-markdown-file)), which is Markdown like an article. No field
+  can carry a role or permission. Saves, restores and imports are rate limited (60 per 10 minutes per admin).
 - **Saving shows at once** on the public pages. This assumes one backend and one Next process, which is what compose runs.
 - **Languages are shown read-only** at the top ("Default language ... Enabled languages ..."): they are deployment settings
   ([CONTENT-AND-I18N.md](CONTENT-AND-I18N.md)).
@@ -472,19 +473,20 @@ back as the same post. There is nothing new to learn. The button is under **Down
   and translations that are not published. A title, description or tag name is kept on one line, as in any post file.
 - **Too large.** A post whose package would go over the limits of the import ([post-file-format.md](post-file-format.md#limits)) is
   refused with a message. An image that is missing from the media store, or too big for the package, stays as its original link.
-- **The older Markdown file.** `/admin/posts/<id>/export?format=md` still returns the single Markdown file that the developer script
-  `seed/push.py` reads. The editor does not link to it.
+- **The older Markdown file.** `/admin/posts/<id>/export?format=md` still returns the single Markdown file in the older flat format.
+  The editor does not link to it.
 
 ## Topics, series, Best posts and the gallery
 
-- **Topics** (`/admin/topics`): add, rename, describe and delete categories and tags, and give each a translated name and
-  description per language. Renaming never changes the slug, so old links keep working. A category that still has posts, drafts
+- **Topics** (`/admin/topics`): add, rename and delete categories and tags, give each a translated name per language, and give
+  categories a description, translated too (tags have none). Renaming never changes the slug, so old links keep working. A category that still has posts, drafts
   included, cannot be deleted; instead of the delete button there is a link to exactly those posts, and you can move the posts to
   another category and then delete, or merge two topics. Deleting a tag removes it from every post. Public category and tag pages exist
   only while they have a published post.
 - **Series** (`/admin/series`): a series gathers posts in reading order ("Part n of m"). Create it, assign posts and order the parts.
-  Name and description can be translated. Posts of every language can sit in one series. An import can also create a series and join its
-  posts at their declared parts; saving the order here keeps the declared part of every post that stays in the series.
+  Name and description can be translated, on the page of the series once it is created. Posts of every language can sit in one
+  series. An import can also create a series and join its posts at their declared parts; saving the order here keeps the declared
+  part of every post that stays in the series.
 - **Best posts** (`/admin/curated`): the ordered list behind `/start-here`; the first three published posts also appear on the home
   page. Adding or removing takes effect at once; a new order needs "Save order".
 - **Gallery** (`/admin/gallery`): upload many photos, edit the caption, alt text and date taken (read from EXIF when you leave it

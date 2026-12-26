@@ -19,10 +19,10 @@ import { BASE_URL, MOCK_GITHUB_PORT, MOCK_GITHUB_URL } from './e2e/support/env'
  * - `MOCK_GITHUB_PORT`   the port of the fake GitHub on 127.0.0.1, default 8089; the QA backend must point
  *                        `app.oauth.github.provider.*` at exactly this port
  * - `E2E_SEARCH_ENGINE`  `meilisearch` when the QA backend runs a real Meilisearch (enables the opt-in spec
- *                        `search-meili.spec.ts`, README Meilisearch search section); default postgres
+ *                        `search-meili.spec.ts`, which is in the private repository); default postgres
  * - `E2E_LOCALE`        `en` runs the journeys against the English site (`/en` URLs, English copy, English browser
  *                        locale); default `vi`
- * - `E2E_PSEUDO`        `1` enables e2e/pseudo-locale.spec.ts; the stack must be built and started with `PSEUDO_LOCALE=1`
+ * - `E2E_PSEUDO`        `1` is for the pseudo-locale spec (private repository); the stack must be built and started with `PSEUDO_LOCALE=1`
  * The variables after `E2E_BASE_URL` are read in e2e/support/env.ts and e2e/support/i18n.ts.
  */
 const baseURL = BASE_URL

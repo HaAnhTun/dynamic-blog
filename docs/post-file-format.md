@@ -266,8 +266,8 @@ more hyphens becomes an em dash (so a value can never look like a fence), a comm
 with `\n` line endings. The importer compares in the same normal form on both sides (and ignores trailing line breaks and leading blank
 lines of the body). So a package of a post **without images** that you do not edit, imported into the site it came from, is reported as
 **unchanged** for every value it carries, and importing it creates and changes nothing. Edit one value and only that value is a change.
-The older single `.md` file of a post is still available at `/admin/posts/<id>/export?format=md` and is read by the older developer script
-`seed/push.py` (it publishes every file it pushes, which the import never does).
+The older single `.md` file of a post is still available at `/admin/posts/<id>/export?format=md` in the older flat front matter;
+the import reads it too.
 
 What a re-import reports and what it restores:
 

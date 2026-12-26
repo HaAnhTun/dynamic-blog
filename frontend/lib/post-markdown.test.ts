@@ -30,11 +30,11 @@ const post = (over: Partial<Post> = {}): Post => ({
 })
 
 /**
- * Reads the front matter back exactly as seed/push.py `parse_frontmatter` does: `text.split('---', 2)`, drops blank
+ * Reads the front matter back exactly as the seed tool (a script of the private repository, not in this one) does: `text.split('---', 2)`, drops blank
  * lines and `#` lines, splits each `key: value` line at the first `:`, strips both sides; the body is the third part
- * with leading `\n` removed. Copied here so the test speaks about what push.py will actually see, not the string we expect.
+ * with leading `\n` removed. Copied here so the test speaks about what the seed tool will actually see, not the string we expect.
  */
-function parseLikePush(text: string): { meta: Record<string, string>; body: string } {
+function parseLikeSeedTool(text: string): { meta: Record<string, string>; body: string } {
   expect(text.startsWith('---')).toBe(true)
   const first = text.indexOf('---')
   const second = text.indexOf('---', first + 3)
@@ -52,9 +52,9 @@ function parseLikePush(text: string): { meta: Record<string, string>; body: stri
   return { meta, body }
 }
 
-describe('toSeedMarkdown: the seed/push.py format', () => {
-  it('all five fields push.py requires, status for information, then the body verbatim', () => {
-    const { meta, body } = parseLikePush(toSeedMarkdown(post()))
+describe('toSeedMarkdown: the seed tool format', () => {
+  it('all five fields the seed tool requires, status for information, then the body verbatim', () => {
+    const { meta, body } = parseLikeSeedTool(toSeedMarkdown(post()))
 
     expect(meta).toEqual({
       title: 'From API Gateway to SQS',
@@ -82,11 +82,11 @@ describe('toSeedMarkdown: the seed/push.py format', () => {
     expect(keys).toEqual(['title', 'excerpt', 'category', 'tags', 'featured', 'status', 'slug', 'language', 'translation_of'])
   })
 
-  it('the whole file for a fixed post, byte for byte (seed/test_push.py parses the same text with the real push.py)', () => {
+  it('the whole file for a fixed post, byte for byte', () => {
     expect(toSeedMarkdown(post())).toBe(
       [
         '---',
-        '# Exported from the admin. "status" is informational only: seed/push.py publishes every file it pushes.',
+        '# Exported from the admin. "status" is informational only: an import never publishes a post.',
         'title: From API Gateway to SQS',
         'excerpt: Why I chose async.',
         'category: Architecture',
@@ -106,9 +106,9 @@ describe('toSeedMarkdown: the seed/push.py format', () => {
   })
 
   it('translation_of names the published sibling and is left out of the file when there is none', () => {
-    const none = parseLikePush(toSeedMarkdown(post({ translations: [] }))).meta
-    const missing = parseLikePush(toSeedMarkdown(post({ translations: undefined }))).meta
-    const sibling = parseLikePush(
+    const none = parseLikeSeedTool(toSeedMarkdown(post({ translations: [] }))).meta
+    const missing = parseLikeSeedTool(toSeedMarkdown(post({ translations: undefined }))).meta
+    const sibling = parseLikeSeedTool(
       toSeedMarkdown(post({ translations: [{ language: 'vi', slug: 'ban-vi', title: 'Ban vi', status: 'PUBLISHED' }] })),
     ).meta
 
@@ -118,7 +118,8 @@ describe('toSeedMarkdown: the seed/push.py format', () => {
   })
 
   it('with several published siblings the first one by language is named, and a draft sibling never is', () => {
-    const only = (translations: Post['translations']) => parseLikePush(toSeedMarkdown(post({ translations }))).meta.translation_of
+    const only = (translations: Post['translations']) =>
+      parseLikeSeedTool(toSeedMarkdown(post({ translations }))).meta.translation_of
     const vi = { language: 'vi', slug: 'ban-vi', title: 'Ban vi', status: 'PUBLISHED' }
     const fr = { language: 'fr', slug: 'ban-fr', title: 'Ban fr', status: 'PUBLISHED' }
     const de = { language: 'de', slug: 'ban-de', title: 'Ban de', status: 'DRAFT' }
@@ -128,7 +129,7 @@ describe('toSeedMarkdown: the seed/push.py format', () => {
   })
 
   it('slug, language and translation_of are one-line values like the others', () => {
-    const meta = parseLikePush(
+    const meta = parseLikeSeedTool(
       toSeedMarkdown(
         post({
           slug: 'a---b\nc',
@@ -144,30 +145,30 @@ describe('toSeedMarkdown: the seed/push.py format', () => {
   })
 
   it('a post without a language (older backend) writes no language line: the import reads that as absent', () => {
-    expect(parseLikePush(toSeedMarkdown(post({ language: undefined }))).meta).not.toHaveProperty('language')
+    expect(parseLikeSeedTool(toSeedMarkdown(post({ language: undefined }))).meta).not.toHaveProperty('language')
   })
 
   it('null fields become empty, featured false, no tags gives an empty `tags:`', () => {
-    const { meta } = parseLikePush(
+    const { meta } = parseLikeSeedTool(
       toSeedMarkdown(post({ excerpt: null, category: null, tags: [], featured: false, status: 'PUBLISHED' })),
     )
 
     expect(meta).toMatchObject({ excerpt: '', category: '', tags: '', featured: 'false', status: 'PUBLISHED' })
   })
 
-  it('a body containing --- (a horizontal rule) stays intact: push.py splits only at the first two ---', () => {
+  it('a body containing --- (a horizontal rule) stays intact: the seed tool splits only at the first two ---', () => {
     const content = 'Above\n\n---\n\nBelow\n\n```yaml\n---\nkey: v\n```\n'
-    const { body } = parseLikePush(toSeedMarkdown(post({ content })))
+    const { body } = parseLikeSeedTool(toSeedMarkdown(post({ content })))
 
     expect(body).toBe(content)
   })
 
   it('a body that does not end with a newline gets one (the only loss to the body)', () => {
-    expect(parseLikePush(toSeedMarkdown(post({ content: 'One line' }))).body).toBe('One line\n')
+    expect(parseLikeSeedTool(toSeedMarkdown(post({ content: 'One line' }))).body).toBe('One line\n')
   })
 
   it('values are always one line: line breaks (including the characters Python splitlines() splits at) become spaces', () => {
-    const { meta } = parseLikePush(
+    const { meta } = parseLikeSeedTool(
       toSeedMarkdown(
         post({
           title: 'Line one\u2028line two',
@@ -180,16 +181,16 @@ describe('toSeedMarkdown: the seed/push.py format', () => {
     expect(meta.excerpt).toBe('Sentence one. Sentence two. Sentence three. Sentence four.')
   })
 
-  it('--- inside a value becomes “—”: otherwise push.py cuts the front matter in the middle of the title', () => {
-    const { meta, body } = parseLikePush(toSeedMarkdown(post({ title: 'Before --- after', excerpt: 'a ---- b' })))
+  it('--- inside a value becomes “—”: otherwise the seed tool cuts the front matter in the middle of the title', () => {
+    const { meta, body } = parseLikeSeedTool(toSeedMarkdown(post({ title: 'Before --- after', excerpt: 'a ---- b' })))
 
     expect(meta.title).toBe('Before — after')
     expect(meta.excerpt).toBe('a — b')
     expect(body).toBe('## Intro\n\nParagraph one.\n')
   })
 
-  it('a comma in a tag name becomes a space: push.py splits tags on commas', () => {
-    const { meta } = parseLikePush(
+  it('a comma in a tag name becomes a space: the seed tool splits tags on commas', () => {
+    const { meta } = parseLikeSeedTool(
       toSeedMarkdown(
         post({
           tags: [
@@ -203,13 +204,13 @@ describe('toSeedMarkdown: the seed/push.py format', () => {
     expect(meta.tags.split(',').map((tag) => tag.trim())).toEqual(['Node.js Deno', 'AWS'])
   })
 
-  it('a colon in a value is kept: push.py splits only at the first colon', () => {
-    expect(parseLikePush(toSeedMarkdown(post({ title: 'Java: what I learned' }))).meta.title).toBe('Java: what I learned')
+  it('a colon in a value is kept: the seed tool splits only at the first colon', () => {
+    expect(parseLikeSeedTool(toSeedMarkdown(post({ title: 'Java: what I learned' }))).meta.title).toBe('Java: what I learned')
   })
 })
 
 describe('exportFileName', () => {
-  it('the slug is the file name (push.py takes the slug from the file name)', () => {
+  it('the slug is the file name (the seed tool takes the slug from the file name)', () => {
     expect(exportFileName('sample-post-11')).toBe('sample-post-11.md')
   })
 

@@ -18,7 +18,7 @@ import { prepareContext } from './support/network'
  * Needs the authenticator on record that `node scripts/e2e-bootstrap.mjs` writes when it enrolls the stack's administrator.
  *
  * Under `E2E_PSEUDO=1` the first step is skipped: a stack built with `PSEUDO_LOCALE=1` shows every label accented and padded, so the
- * form cannot be found by its catalog text, and the only spec that runs against such a stack (pseudo-locale.spec.ts) reads public pages
+ * form cannot be found by its catalog text, and the only spec that runs against such a stack (pseudo-locale, private repository) reads public pages
  * and the sign-in page without signing in through the form. The API session is still made (its `backend` fixture reads a post).
  */
 export default async function globalSetup(): Promise<void> {

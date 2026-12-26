@@ -8,6 +8,9 @@ import { LANGUAGE_NAMES } from '@/components/site/language-names'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn() }), usePathname: () => '/admin/login' }))
 
+const githubSignIn = vi.hoisted(() => vi.fn(async () => true))
+vi.mock('@/lib/github-sign-in', () => ({ isGithubSignInEnabled: githubSignIn }))
+
 import LoginPage from './page'
 
 /**
@@ -37,6 +40,16 @@ const FORBIDDEN = forbidden()
 const homeLinkText = (locale: 'vi' | 'en' = 'vi') => /<home>(.*)<\/home>/.exec(rawForbidden(locale))![1]!
 
 describe('Admin login page', () => {
+  it('without GitHub sign-in offers the password form alone', async () => {
+    githubSignIn.mockResolvedValueOnce(false)
+    const { container } = await renderLogin()
+
+    expect(container.querySelector('a[href*="/api/auth/github/start"]')).toBeNull()
+    expect(screen.queryByText(login('or'))).toBeNull()
+    expect(screen.queryByText(login('authorHint'))).toBeNull()
+    expect(screen.getByLabelText(login('password'))).toBeInTheDocument()
+  })
+
   it('sets its own light background, dark text and light color-scheme like the shell, independent of the site theme', async () => {
     const { container } = await renderLogin()
 

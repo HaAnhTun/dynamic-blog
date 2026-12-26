@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { POST } from './route'
 import { msg } from '@/test/render-intl'
 
@@ -623,5 +623,124 @@ describe('POST /admin/login: size of the body and of its fields', () => {
 
     expect(res.status).toBe(200)
     expect(fetchSpy).toHaveBeenCalledTimes(1)
+  })
+})
+
+/**
+ * The backend only sees the Next server, so the address that tried to sign in is known here alone (audit issue 8). One line per
+ * outcome of an attempt, with that address and nothing about the person: the lines are compared whole, so an email, a password, a
+ * token, a challenge or a backend message in one of them fails the test.
+ */
+describe('POST /admin/login: the sign-in log', () => {
+  const CREDENTIALS = { email: 'canary-address@blog.local', password: 'canary-password' }
+  const TOKENS = { data: { accessToken: 'canary-access', refreshToken: 'canary-refresh', expiresIn: 900 } }
+  const CHALLENGE = { data: { challenge: 'canary-challenge', purpose: 'VERIFY' } }
+  const FAILURE = { error: { code: 'CANARY_CODE', message: 'canary backend message' } }
+
+  let lines: string[]
+
+  beforeEach(() => {
+    lines = []
+    for (const method of ['log', 'info', 'warn', 'error', 'debug'] as const) {
+      vi.spyOn(console, method).mockImplementation((...args: unknown[]) => {
+        lines.push(`${method} ${args.map(String).join(' ')}`)
+      })
+    }
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllEnvs()
+  })
+
+  function from(ip: string | null, body: unknown = CREDENTIALS, headers: Record<string, string> = {}): Request {
+    return new Request(`${ORIGIN}/admin/login`, {
+      method: 'POST',
+      headers: { ...SAME_ORIGIN, ...(ip === null ? {} : { 'x-forwarded-for': ip }), ...headers },
+      body: JSON.stringify(body),
+    })
+  }
+
+  it.each([
+    ['a sign-in', 200, TOKENS, 'info [auth] admin sign-in ok'],
+    ['a second step that is due', 202, CHALLENGE, 'info [auth] admin sign-in second_step_due'],
+    ['a refused password', 401, FAILURE, 'warn [auth] admin sign-in refused reason=rejected'],
+    ['a suspended account', 403, FAILURE, 'warn [auth] admin sign-in refused reason=forbidden'],
+    ['a backend that says wait', 429, FAILURE, 'warn [auth] admin sign-in refused reason=backend_limited'],
+    ['an unavailable backend', 503, FAILURE, 'warn [auth] admin sign-in refused reason=backend_unavailable'],
+    ['another backend error', 500, FAILURE, 'warn [auth] admin sign-in failed reason=backend_status status=500'],
+    ['a sign-in answer without tokens', 200, { data: {} }, 'warn [auth] admin sign-in failed reason=unusable_answer'],
+    ['a second step without a challenge', 202, { data: {} }, 'warn [auth] admin sign-in failed reason=unusable_answer'],
+  ])('%s writes one line with the address', async (_name, status, answer, line) => {
+    backendReturns(status, answer)
+
+    await POST(from('6.6.6.6, 192.0.2.10'))
+
+    expect(lines).toEqual([`${line} net=192.0.2.0/24`])
+  })
+
+  it.each([
+    ['a sign-in answer that is not JSON', 200, '<html>canary</html>'],
+    ['a sign-in answer that is null', 200, 'null'],
+    ['a second-step answer that is not JSON', 202, '<html>canary</html>'],
+  ])('%s is unusable: 502 and one line, not a crash without one', async (_name, status, text) => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(text, { status }))
+
+    const res = await POST(from('192.0.2.14'))
+
+    expect(res.status).toBe(502)
+    await expect(res.json()).resolves.toEqual({ error: msg('Admin.login.unusableSession') })
+    expect(res.headers.getSetCookie()).toEqual([])
+    expect(lines).toEqual(['warn [auth] admin sign-in failed reason=unusable_answer net=192.0.2.0/24'])
+  })
+
+  it('a backend that does not answer writes one line', async () => {
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('canary fetch failure'))
+
+    await POST(from('192.0.2.11'))
+
+    expect(lines).toEqual(['warn [auth] admin sign-in failed reason=unreachable net=192.0.2.0/24'])
+  })
+
+  it('an address that cannot be read is written as unknown', async () => {
+    backendReturns(401, FAILURE)
+
+    await POST(from(null))
+
+    expect(lines).toEqual(['warn [auth] admin sign-in refused reason=rejected net=unknown'])
+  })
+
+  it('writes the rate limit once per window, however many requests it refuses', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(5_000_000)
+    backendReturns(401, FAILURE)
+    const limited = () => lines.filter((line) => line.includes('rate_limited'))
+    for (let i = 0; i < 10; i++) await POST(from('192.0.2.12'))
+    expect(limited()).toEqual([])
+
+    for (let i = 0; i < 5; i++) expect((await POST(from('192.0.2.12'))).status).toBe(429)
+
+    expect(limited()).toEqual(['warn [auth] admin sign-in refused reason=rate_limited retryAfter=600 net=192.0.2.0/24'])
+    expect(lines).toHaveLength(11)
+
+    // The next window: ten attempts are allowed again, and the first refusal after them is written again.
+    now.mockReturnValue(5_000_000 + 10 * 60_000)
+    for (let i = 0; i < 12; i++) await POST(from('192.0.2.12'))
+    expect(limited()).toHaveLength(2)
+    expect(lines).toHaveLength(22)
+  })
+
+  it('writes nothing for a request that is not a sign-in attempt, so that it cannot fill the log', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+
+    const answers = [
+      await POST(from('192.0.2.13', CREDENTIALS, { 'sec-fetch-site': 'cross-site' })),
+      await POST(from('192.0.2.13', CREDENTIALS, { 'content-type': 'text/plain' })),
+      await POST(from('192.0.2.13', { email: CREDENTIALS.email })),
+      await POST(from('192.0.2.13', { ...CREDENTIALS, password: 'p'.repeat(100 * 1024) })),
+    ]
+
+    expect(answers.map((res) => res.status)).toEqual([403, 415, 400, 413])
+    expect(fetchSpy).not.toHaveBeenCalled()
+    expect(lines).toEqual([])
   })
 })

@@ -105,4 +105,10 @@ class SlugGeneratorTest {
                 });
         assertThat(calls.get()).isLessThanOrEqualTo(SlugGenerator.MAX_SEQUENTIAL_PROBES + 5);
     }
+
+    @Test
+    void aRunOfHyphensOrSymbolsLeavesNoneAtTheEdgesAndOneInside() {
+        assertThat(SlugGenerator.slugifyOrEmpty("--- !! A --- post ?? ---")).isEqualTo("a-post");
+        assertThat(SlugGenerator.slugifyOrEmpty("-".repeat(5_000))).isEmpty();
+    }
 }

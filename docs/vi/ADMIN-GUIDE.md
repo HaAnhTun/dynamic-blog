@@ -108,7 +108,7 @@ tục", hãy đăng nhập lại rồi quay về đây.
 - **Bạn ở lại đăng nhập bao lâu.** Phiên của quản trị viên hoặc tác giả kết thúc sau 7 ngày không dùng và, dù bạn dùng liên tục, sau 30
   ngày kể từ lúc đăng nhập; khi đó bạn đăng nhập lại, kèm mã mới nếu dùng xác minh hai bước. Chủ máy chủ đổi được cả hai giới hạn
   ([Cấu hình](../CONFIGURATION.md), tiếng Anh). Phiên của độc giả không có hạn cố định.
-- **Đăng xuất mọi nơi** kết thúc mọi phiên của tài khoản, kể cả phiên này. Trang hỏi lại "Đăng xuất khỏi mọi thiết bị?" trước, rồi đưa bạn tới trang đăng nhập.
+- **Đăng xuất mọi nơi** kết thúc mọi phiên của tài khoản, kể cả phiên này. Trang hỏi lại "Đăng xuất khỏi mọi thiết bị?" trước, rồi đưa bạn tới trang đăng nhập. Menu tài khoản trên trang công khai cũng có mục này, cho mọi tài khoản, kể cả độc giả.
 - Nếu trang đăng nhập báo máy chủ chưa kết thúc được phiên sau khi bạn đăng xuất, nghĩa là lúc đó không kết nối được tới máy chủ:
   bạn đã đăng xuất trên thiết bị này, nhưng phiên vẫn còn hiệu lực đến khi hết hạn. Hãy đăng nhập lại rồi dùng "Đăng xuất mọi nơi" để
   kết thúc ngay.
@@ -158,9 +158,10 @@ Cần biết:
   Khôi phục.
 - **Xuất và nhập (JSON).** "Tải bản <ngôn ngữ> (JSON)" xuất các mục đã lưu của một ngôn ngữ. Nhập nhận một tệp do chức năng xuất
   tạo ra (tối đa 512 KiB; ngôn ngữ được đọc từ trong tệp); mọi mục được kiểm tra trước và nếu có chỗ nào sai thì không nhập gì cả.
-- **Máy chủ kiểm tra mọi thứ.** Văn bản là văn bản thuần và được hiển thị đã thoát ký tự; liên kết phải là `https://` hoặc
-  `mailto:`; không trường nào mang được vai trò hay quyền. Lưu, khôi phục và nhập đều bị giới hạn tần suất (60 lần mỗi 10 phút cho
-  mỗi quản trị viên).
+- **Máy chủ kiểm tra mọi thứ.** Văn bản là văn bản thuần và được hiển thị đã thoát ký tự, còn ô liên kết nhận `https://` hoặc
+  `mailto:`; ngoại lệ duy nhất là **Phần thân trang** của trang Giới thiệu ([bên dưới](#nhập-từ-tệp-markdown)), được viết bằng
+  Markdown như bài viết. Không trường nào mang được vai trò hay quyền. Lưu, khôi phục và nhập đều bị giới hạn tần suất (60 lần
+  mỗi 10 phút cho mỗi quản trị viên).
 - **Lưu xong hiện ngay** trên các trang công khai. Điều này giả định một backend và một tiến trình Next, đúng như compose chạy.
 - **Ngôn ngữ hiện ở chế độ chỉ đọc** ở đầu trang ("Ngôn ngữ mặc định ... Ngôn ngữ đang bật ..."): chúng là thiết lập triển khai
   ([CONTENT-AND-I18N.md](../CONTENT-AND-I18N.md)).
@@ -463,19 +464,19 @@ có một liên kết **Tải gói ZIP**.
   cùng các bản dịch chưa đăng. Tiêu đề, mô tả hay tên thẻ được giữ trên một dòng, như trong mọi tệp bài viết.
 - **Quá lớn.** Bài mà gói vượt giới hạn của phần nhập ([post-file-format.md](../post-file-format.md#limits)) bị từ chối kèm một thông
   báo. Ảnh không còn trong kho ảnh, hoặc quá lớn cho gói, giữ nguyên liên kết gốc.
-- **Tệp Markdown cũ.** `/admin/posts/<id>/export?format=md` vẫn trả về tệp Markdown đơn mà script dành cho nhà phát triển
-  `seed/push.py` đọc. Trình soạn không liên kết tới nó.
+- **Tệp Markdown cũ.** `/admin/posts/<id>/export?format=md` vẫn trả về tệp Markdown đơn theo định dạng cũ,
+  đơn giản hơn. Trình soạn không liên kết tới nó.
 
 ## Chủ đề, series, Bài viết hay và ảnh
 
-- **Chủ đề** (`/admin/topics`): thêm, đổi tên, mô tả và xoá chuyên mục và thẻ, và đặt cho mỗi mục một tên và mô tả đã dịch theo
-  từng ngôn ngữ. Đổi tên không bao giờ đổi slug, nên liên kết cũ vẫn dùng được. Một chuyên mục còn bài viết, kể cả bản nháp, thì
+- **Chủ đề** (`/admin/topics`): thêm, đổi tên và xoá chuyên mục và thẻ, đặt cho mỗi mục một tên đã dịch theo từng ngôn ngữ, và viết
+  mô tả (cũng dịch được) cho chuyên mục (thẻ không có mô tả). Đổi tên không bao giờ đổi slug, nên liên kết cũ vẫn dùng được. Một chuyên mục còn bài viết, kể cả bản nháp, thì
   không xoá được; thay cho nút xoá có một liên kết tới đúng những bài đó, và bạn có thể chuyển các bài sang chuyên mục khác rồi
   xoá, hoặc gộp hai chủ đề. Xoá một thẻ gỡ nó khỏi mọi bài. Các trang chuyên mục và thẻ công khai chỉ tồn tại khi còn một bài đã
   đăng.
 - **Series** (`/admin/series`): một series gom các bài theo thứ tự đọc ("Phần n trên m"). Tạo nó, gán bài và sắp thứ tự các phần.
-  Tên và mô tả có thể dịch. Bài của mọi ngôn ngữ có thể nằm trong một series. Một lần nhập cũng có thể tạo series và đưa bài vào đúng
-  phần nó khai; khi bạn lưu thứ tự ở đây, mọi bài còn lại trong series vẫn giữ phần đã khai.
+  Tên và mô tả có thể dịch, ngay trên trang của series sau khi tạo. Bài của mọi ngôn ngữ có thể nằm trong một series. Một lần nhập
+  cũng có thể tạo series và đưa bài vào đúng phần nó khai; khi bạn lưu thứ tự ở đây, mọi bài còn lại trong series vẫn giữ phần đã khai.
 - **Bài viết hay** (`/admin/curated`): danh sách có thứ tự đứng sau `/start-here`; ba bài đã đăng đầu tiên cũng hiện ở trang chủ.
   Thêm hoặc bỏ có hiệu lực ngay; thứ tự mới cần "Lưu thứ tự".
 - **Ảnh** (`/admin/gallery`): tải lên nhiều ảnh, sửa chú thích, văn bản thay thế và ngày chụp (đọc từ EXIF khi bạn để trống), ẩn

@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { CuratedPost } from './curated'
 import CuratedManager from './CuratedManager'
+import { dropFocus } from '@/test/drop-focus'
 import { msg } from '@/test/render-intl'
 
 const rx = (text: string) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
@@ -338,8 +339,8 @@ describe('CuratedManager: list structure is readable', () => {
       .map((li) => li.querySelector('[data-title]')?.textContent)
 
   it('the first three PUBLISHED posts carry the label "Shown on the home page"; a draft takes no slot; the label follows ↑↓', async () => {
-    // The home page asks the public API, where only published posts exist, then takes the first three by rank (e2e
-    // curated.spec.ts: `published(swapped).slice(0, 3)`). Labelling "the first three rows" would let a draft
+    // The home page asks the public API, where only published posts exist, then takes the first three by rank (a private
+    // e2e spec asserts `published(swapped).slice(0, 3)`). Labelling "the first three rows" would let a draft
     // at position 2 take the label of the fourth post, the one that really reaches the home page.
     renderManager([A, item('n', { status: 'DRAFT', publishedAt: null }), B, C, D])
 
@@ -380,5 +381,68 @@ describe('CuratedManager: list structure is readable', () => {
     renderManager([], [])
     expect(screen.queryByText(rx(msg('Admin.curated.emptyBodyAdd')))).toBeNull()
     expect(screen.getByText(msg('Site.startHere.empty'))).toBeInTheDocument()
+  })
+})
+
+describe('CuratedManager: focus after a button disabled itself', () => {
+  // Every button is disabled while an action runs, so a browser drops the focus to <body>.
+  const saveButton = () => screen.getByRole('button', { name: msg('Admin.series.parts.save') })
+  const addBox = () => screen.getByLabelText(msg('Admin.series.parts.addLabel'))
+
+  /** Focuses the button and presses it, then lets the focus fall off as the browser does. */
+  async function press(name: string) {
+    const control = screen.getByRole('button', { name })
+    control.focus()
+    await act(async () => {
+      fireEvent.click(control)
+    })
+    dropFocus()
+  }
+
+  it('after "Save order": the same button', async () => {
+    let finish!: (value: CuratedPost[]) => void
+    onSave.mockReturnValue(new Promise((resolve) => (finish = resolve)))
+    renderManager()
+
+    await press(msg('Admin.series.parts.save'))
+    await act(async () => finish([A, B, C]))
+
+    expect(saveButton()).toHaveFocus()
+  })
+
+  it('after "Add": the add box, because the button stays disabled until a post is chosen', async () => {
+    let finish!: (value: CuratedPost) => void
+    onFeature.mockReturnValue(new Promise((resolve) => (finish = resolve)))
+    renderManager()
+    fireEvent.change(addBox(), { target: { value: 'd' } })
+
+    await press(msg('Admin.editor.inlineCreate.add'))
+    await act(async () => finish(D))
+
+    expect(addBox()).toHaveFocus()
+  })
+
+  it('after adding the last candidate, when the add box is gone: "Save order"', async () => {
+    let finish!: (value: CuratedPost) => void
+    onFeature.mockReturnValue(new Promise((resolve) => (finish = resolve)))
+    renderManager([A], [D])
+    fireEvent.change(addBox(), { target: { value: 'd' } })
+
+    await press(msg('Admin.editor.inlineCreate.add'))
+    await act(async () => finish(D))
+
+    expect(saveButton()).toHaveFocus()
+  })
+
+  it('after a failed removal: the same "Remove" button', async () => {
+    let finish!: (value: Outcome<CuratedPost>) => void
+    onUnfeature.mockReturnValue(new Promise((resolve) => (finish = resolve)))
+    renderManager()
+    const name = msg('Admin.curated.removeLabel', { title: 'Post B' })
+
+    await press(name)
+    await act(async () => finish({ error: msg('Errors.admin.codes.POST_NOT_FOUND') }))
+
+    expect(screen.getByRole('button', { name })).toHaveFocus()
   })
 })

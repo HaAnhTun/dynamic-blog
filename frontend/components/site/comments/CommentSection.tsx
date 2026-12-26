@@ -12,6 +12,7 @@ import type { Locale } from '@/i18n/config'
 import { postPath } from '../ArticleJsonLd'
 import { Container, type ContainerWidth } from '../Container'
 import { GitHubLoginLink } from '../GitHubLoginLink'
+import { useGitHubSignIn } from '../GitHubSignIn'
 import { FOCUS, FOCUS_RING, TRANSITION } from '../SectionHeading'
 import { CommentForm, SECONDARY, type SubmitResult } from './CommentForm'
 import { CommentItem, type ItemAction } from './CommentItem'
@@ -240,6 +241,7 @@ function Comments({ slug, language, width }: { slug: string; language?: Locale; 
   const session = useSession()
   const sessionKnown = session.status !== 'loading'
   const authenticated = session.status === 'authenticated'
+  const githubSignIn = useGitHubSignIn()
   const [state, dispatch] = useReducer(commentsReducer, INITIAL_STATE)
   // The reference for "3 minutes ago": set whenever data arrives, and once a minute.
   const [now, setNow] = useState(0)
@@ -647,6 +649,8 @@ function Comments({ slug, language, width }: { slug: string; language?: Locale; 
   }
 
   const threads = [...state.threads, ...state.appended]
+  // A guest on a site without GitHub sign-in cannot write: the empty list must not invite them to be the first.
+  const canWrite = githubSignIn || authenticated
   const pendingFirst = state.status === 'idle' || state.status === 'loading'
 
   const block = (
@@ -680,7 +684,7 @@ function Comments({ slug, language, width }: { slug: string; language?: Locale; 
         </div>
       ) : null}
       {state.status === 'ready' && threads.length === 0 ? (
-        <p className="mt-8 text-neutral-600 dark:text-neutral-400">{t('empty')}</p>
+        <p className="mt-8 text-neutral-600 dark:text-neutral-400">{canWrite ? t('empty') : t('emptyReadOnly')}</p>
       ) : null}
 
       {threads.length > 0 ? (
@@ -849,7 +853,7 @@ function RootComposer({
 
 /**
  * Guest: the invitation to sign in with GitHub, returning to exactly this area. After a 401, the "session
- * expired…" sentence stands above it in `role="alert"`.
+ * expired…" sentence stands above it in `role="alert"`. On a site without GitHub sign-in only that sentence can be there.
  */
 function LoginPrompt({
   slug,
@@ -864,6 +868,8 @@ function LoginPrompt({
 }) {
   const t = useTranslations('Site.comments')
   const tErrors = useTranslations('Errors.interaction')
+  const githubSignIn = useGitHubSignIn()
+  if (!githubSignIn && !expired) return null
   return (
     <div className="mt-6">
       {expired ? (

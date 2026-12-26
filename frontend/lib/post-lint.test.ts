@@ -8,7 +8,7 @@ import { msg } from '@/test/render-intl'
 import { EXCERPT_MAX, EXCERPT_MIN, HIGHLIGHTED_LANGS, lintPost, type LintRule } from './post-lint'
 
 /*
- * The TypeScript version of `lint()` in seed/push.py. One block per rule, with a "does not warn"
+ * The TypeScript version of `lint()` of the seed tool (a script of the private repository, not in this one). One block per rule, with a "does not warn"
  * counterpart so a rule that warns indiscriminately (e.g. treating a CLOSING fence as a fence missing a language) also goes red.
  */
 
@@ -43,8 +43,8 @@ describe('lintPost: code fences', () => {
     expect(warnings[0].message).toContain('“html”')
   })
 
-  it('like push.py: only the first word after ``` is the language; a title after it is not part of the name', () => {
-    // push.py takes the first whitespace-delimited word of line[3:]. Pinned so the two lint versions say the same thing
+  it('like the seed tool: only the first word after ``` is the language; a title after it is not part of the name', () => {
+    // the seed tool takes the first whitespace-delimited word of line[3:]. Pinned so the two lint versions say the same thing
     // about the same file.
     expect(rulesOf('```  ts  \nconst a = 1\n```')).toEqual([])
     expect(rulesOf('```ts title=x\nconst a = 1\n```')).toEqual([])
@@ -69,7 +69,7 @@ describe('lintPost: code fences', () => {
     expect(warnings[0].line).toBe(2)
   })
 
-  it('only a line that STARTS with ``` is a fence (like push.py): ``` mid-line or indented is not', () => {
+  it('only a line that STARTS with ``` is a fence (like the seed tool): ``` mid-line or indented is not', () => {
     expect(rulesOf('Write `code` or ```inline``` mid-sentence.\n\n    ```\n')).toEqual([])
   })
 
@@ -88,7 +88,7 @@ describe('lintPost: h1 in the post body', () => {
   })
 
   it('`# comment` inside a bash or python block is not an h1', () => {
-    // The very bug push.py once had: the first two posts warned about an h1 because of a Python comment and a diff line.
+    // The very bug the seed tool once had: the first two posts warned about an h1 because of a Python comment and a diff line.
     expect(rulesOf('```bash\n# install\napt install x\n```\n\n```python\n# sum up\n```')).toEqual([])
   })
 
@@ -143,7 +143,7 @@ describe('lintPost: short description', () => {
     )
   })
 
-  it('empty: its own message (in admin the description is optional, unlike push.py)', () => {
+  it('empty: its own message (in admin the description is optional, unlike the seed tool)', () => {
     const [warning] = lintPost({ excerpt: '   ', content: 'x' }, t)
 
     expect(warning.rule).toBe('excerpt-length')
@@ -162,7 +162,7 @@ describe('lintPost: short description', () => {
   })
 })
 
-describe('lintPost: order like push.py', () => {
+describe('lintPost: order like the seed tool', () => {
   it('content warnings by line, then the unclosed fence, then the description', () => {
     const rules = rulesOf('```\na\n```\n# H1\n```rust\nfn main() {}', '')
 
@@ -175,7 +175,7 @@ describe('lintPost: order like push.py', () => {
  * server-only and writes each import out one by one for the bundler, so it cannot export a list). This test joins
  * the two copies: every name in the list must really be coloured by the post page's own renderMarkdown.
  * If markdown.tsx drops a language the test goes red; if it ADDS a language nothing goes red — copy it
- * by hand here (and into HIGHLIGHTED_LANGS of seed/push.py).
+ * by hand here.
  */
 describe('HIGHLIGHTED_LANGS matches what renderMarkdown colours', () => {
   const samples: Record<string, string> = {

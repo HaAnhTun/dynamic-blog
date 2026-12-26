@@ -2,15 +2,20 @@
 
 import { useTranslations } from 'next-intl'
 import { useId, useState } from 'react'
+import { draftOf, mergedTranslations } from '@/lib/taxonomy-translations'
+import type { LocalizedText } from '@/lib/types'
 import { isRedirectError } from './PostEditor'
 import { ErrorAlert } from './primitives'
+import TranslationFields from './TranslationFields'
 import { HINT, INPUT, INPUT_MONO, LABEL, STATUS_TEXT, button } from './ui'
 
-/** The three fields of a series that the form edits (`SeriesRequest` in the backend). */
+/** The fields of a series that the form edits (`SeriesRequest` in the backend). */
 export type SeriesFields = {
   title: string
   slug: string
   description: string | null
+  /** The raw per-language texts, the title in `name`; absent means none. */
+  translations?: Record<string, LocalizedText>
 }
 
 /**
@@ -23,12 +28,16 @@ export type SeriesFormOutcome = { error: string } | SeriesFields
 export type SeriesFormProps = {
   /** null: the new-series create form. */
   series: SeriesFields | null
-  /** The page already bundled the series id into the action (like PostEditor), so there is no id here. */
-  onSubmit: (form: FormData) => Promise<SeriesFormOutcome>
+  /**
+   * The page already bundled the series id into the action (like PostEditor), so there is no id here. The translations are the
+   * whole map to store; the create form has no boxes for them and sends none.
+   */
+  onSubmit: (form: FormData, translations?: Record<string, LocalizedText>) => Promise<SeriesFormOutcome>
 }
 
 /**
- * Create or edit the name, path and description of a series.
+ * Create or edit the name, path and description of a series. An existing series also has boxes for the translated name and
+ * description, as a category has on the Topics page.
  *
  * Controlled boxes, submitted with onSubmit + preventDefault like PostEditor, not with `<form
  * action>`: React 19 wipes a form action after it finishes, and a failed create (duplicate name)
@@ -43,6 +52,7 @@ export default function SeriesForm({ series, onSubmit }: SeriesFormProps) {
   const [title, setTitle] = useState(series?.title ?? '')
   const [slug, setSlug] = useState(series?.slug ?? '')
   const [description, setDescription] = useState(series?.description ?? '')
+  const [translated, setTranslated] = useState(() => draftOf(series?.translations))
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
@@ -57,7 +67,8 @@ export default function SeriesForm({ series, onSubmit }: SeriesFormProps) {
     setNotice('')
     setPending(true)
     try {
-      const result = await onSubmit(form)
+      const translations = series === null ? undefined : mergedTranslations(series.translations, translated, true)
+      const result = await onSubmit(form, translations)
       if ('error' in result) {
         setError(result.error)
         return
@@ -67,6 +78,7 @@ export default function SeriesForm({ series, onSubmit }: SeriesFormProps) {
       setTitle(result.title)
       setSlug(result.slug)
       setDescription(result.description ?? '')
+      setTranslated(draftOf(result.translations))
       setNotice(t('saved'))
     } catch (caught) {
       if (isRedirectError(caught)) return
@@ -152,6 +164,8 @@ export default function SeriesForm({ series, onSubmit }: SeriesFormProps) {
           {t('descriptionHint')}
         </p>
       </div>
+
+      {!creating && <TranslationFields id={id} draft={translated} onChange={setTranslated} maxName={255} maxDescription={2000} />}
 
       {error !== null && <ErrorAlert>{error}</ErrorAlert>}
 

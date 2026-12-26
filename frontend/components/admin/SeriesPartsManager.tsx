@@ -1,13 +1,14 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import type { Translator } from '@/i18n/translator'
 import { ArrowDownIcon, ArrowUpIcon, LayersIcon, PlusIcon, XIcon } from '@/components/icons'
 import { isRedirectError } from './PostEditor'
 import { EmptyState, ErrorAlert } from './primitives'
 import { HINT, ICON_BUTTON, INPUT, LABEL, LIST, META, STATUS_TEXT, WARN_TEXT, button, postStatusLabel } from './ui'
 import { useFocusAfterRemoval } from './useFocusAfterRemoval'
+import { useKeepFocus } from './useKeepFocus'
 
 /**
  * One post on the series parts screen: enough to show, order and send the id, nothing more. This list
@@ -83,6 +84,9 @@ export default function SeriesPartsManager({ parts, candidates: initialCandidate
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
   const { containerRef, removing } = useFocusAfterRemoval(items)
+  const keepFocus = useKeepFocus(pending)
+  const addBox = useRef<HTMLSelectElement>(null)
+  const saveButton = useRef<HTMLButtonElement>(null)
 
   /** A change in place: no server call yet, only tells screen readers what just happened. */
   function change(nextItems: SeriesPart[], nextCandidates: SeriesPart[], message: string) {
@@ -116,6 +120,8 @@ export default function SeriesPartsManager({ parts, candidates: initialCandidate
   function add() {
     const part = candidates.find((item) => item.id === selected)
     if (part === undefined || items.length >= MAX_PARTS) return
+    // "Add" locks itself with nothing selected: the add box, or "Save order" once that box is gone.
+    keepFocus(addBox, saveButton)
     setSelected('')
     change(
       [...items.filter((item) => item.id !== part.id), part],
@@ -130,6 +136,7 @@ export default function SeriesPartsManager({ parts, candidates: initialCandidate
    * is an expired session, the router is navigating by itself: not an error to show.
    */
   async function save() {
+    keepFocus()
     setError(null)
     setNotice('')
     setPending(true)
@@ -261,6 +268,7 @@ export default function SeriesPartsManager({ parts, candidates: initialCandidate
                 longest option, and a long title would push the whole row to overflow sideways. */}
             <div className="flex flex-wrap items-center gap-2">
               <select
+                ref={addBox}
                 id={selectId}
                 value={selected}
                 disabled={pending}
@@ -296,7 +304,7 @@ export default function SeriesPartsManager({ parts, candidates: initialCandidate
           dirty ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white'
         }`}
       >
-        <button type="button" disabled={pending} onClick={() => void save()} className={button('primary')}>
+        <button ref={saveButton} type="button" disabled={pending} onClick={() => void save()} className={button('primary')}>
           {t('save')}
         </button>
         {dirty ? <p className={WARN_TEXT}>{t('unsaved')}</p> : <p className={META}>{t('saveReminder')}</p>}

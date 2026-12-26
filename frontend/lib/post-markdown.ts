@@ -7,18 +7,23 @@ import type { MediaRef, Post } from './types'
  * touching the browser or the server: usable in both client components and route handlers.
  */
 
-/* --- Export .md in the seed/push.py format ---------------------------------------------------- */
+/* --- Export .md in the seed tool format -------------------------------------------------------- */
+
+/*
+ * "The seed tool" is the Python script of the private repository this product was published from (it is not part of this
+ * one). The `?format=md` download keeps its format, which the post import also reads.
+ */
 
 /**
- * The characters Python's `str.splitlines()` treats as line breaks. push.py reads the front matter line by line with it,
+ * The characters Python's `str.splitlines()` treats as line breaks. The seed tool reads the front matter line by line with it,
  * so a value containing any character here would break into a line with no colon (a parse error).
  */
 const PYTHON_LINE_BREAKS = /[ \t]*(?:\r\n|[\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029])+[ \t]*/g
 
 /**
- * A front matter value: one line, containing no `---`. push.py splits the file with `text.split('---', 2)`, so
+ * A front matter value: one line, containing no `---`. The seed tool splits the file with `text.split('---', 2)`, so
  * `---` anywhere before the body, even in the middle of a title, is where the front matter gets cut. Three dashes or
- * more become an em dash "—" (also the meaning of `---` in prose), and push.py strips both ends of the value.
+ * more become an em dash "—" (also the meaning of `---` in prose), and the seed tool strips both ends of the value.
  */
 function oneLine(value: string): string {
   return value.replace(PYTHON_LINE_BREAKS, ' ').replace(/-{3,}/g, '—').trim()
@@ -37,20 +42,20 @@ function publishedSiblingSlug(translations: Post['translations']): string | null
 }
 
 /**
- * A saved post, as a .md file that seed/push.py can read (`parse_frontmatter`): `key: value` front matter
- * with the five fields push.py requires (title, excerpt, category, tags, featured), plus `status` for information only, then
+ * A saved post, as a .md file that the seed tool can read: `key: value` front matter
+ * with the five fields the seed tool requires (title, excerpt, category, tags, featured), plus `status` for information only, then
  * the keys the post import reads: `slug`, `language` and, only when the post has a published translation, `translation_of`
- * (the slug of that sibling), then the body verbatim. push.py ignores the keys it does not know, and still takes the
+ * (the slug of that sibling), then the body verbatim. The seed tool ignores the keys it does not know, and still takes the
  * slug from the file name (`exportFileName`). The import takes it from the `slug` key, so the file names the same post.
  *
- * A round trip (export then push.py pushing it back) does NOT keep everything, on purpose:
+ * A round trip (export then the seed tool pushing it back) does NOT keep everything, on purpose:
  *  - front matter values become one line (`oneLine`): line breaks in the description become spaces, `---` becomes
  *    "—", surrounding whitespace is lost;
- *  - a comma in a tag name becomes a space (push.py splits tags on commas);
- *  - the body gets a trailing blank line if it has none, and loses leading blank lines (push.py lstrip);
- *  - `status` is not read: push.py publishes EVERY file it pushes, drafts included;
- *  - push.py also requires the category to be one of the six seed categories and at least one tag: a post that does not
- *    qualify is rejected by push.py, not guessed at;
+ *  - a comma in a tag name becomes a space (the seed tool splits tags on commas);
+ *  - the body gets a trailing blank line if it has none, and loses leading blank lines (the seed tool strips them);
+ *  - `status` is not read: the seed tool publishes EVERY file it pushes, drafts included;
+ *  - the seed tool also requires the category to be one of the six seed categories and at least one tag: a post that does not
+ *    qualify is rejected by the seed tool, not guessed at;
  *  - no cover image, series, "featured posts" ranking (so `featured` is informational too), publish date, view count;
  *    images in the body remain /media/… paths of this site;
  *  - `translation_of` names one published sibling only: unpublished translations and the other siblings are not in the file.
@@ -66,7 +71,7 @@ export function toSeedMarkdown(
     .map((tag) => oneLine(tag.name).replace(/,/g, ' ').replace(/\s+/g, ' ').trim())
     .filter((name) => name !== '')
   const meta = [
-    '# Exported from the admin. "status" is informational only: seed/push.py publishes every file it pushes.',
+    '# Exported from the admin. "status" is informational only: an import never publishes a post.',
     `title: ${oneLine(post.title)}`,
     `excerpt: ${post.excerpt === null ? '' : oneLine(post.excerpt)}`,
     `category: ${post.category === null ? '' : oneLine(post.category.name)}`,

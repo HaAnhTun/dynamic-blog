@@ -1,6 +1,6 @@
 # Current feature list
 
-What the blog engine does today, grouped by area. The labels V3 to V9 name the development stages a feature came from; they carry no other meaning. Compiled from the routes, backend controllers and migrations. Not every item has been tried by hand. For how to run and configure it, see [INSTALL.md](INSTALL.md) and [CONFIGURATION.md](CONFIGURATION.md); for how it is built, see [ARCHITECTURE.md](ARCHITECTURE.md).
+What the blog engine does today, grouped by area. The labels V3 to V9 name the development stages a feature came from; they carry no other meaning. Compiled from the routes, backend controllers and migrations. Not every item has been tried by hand. Some E2E specs named below (`article`, `scroll-ui`, `seo`, `overflow`, `navigation`) are not in this repository: they depend on the owner's own posts and stay in the private repository the product was published from. For how to run and configure it, see [INSTALL.md](INSTALL.md) and [CONFIGURATION.md](CONFIGURATION.md); for how it is built, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Overview
 
@@ -48,8 +48,8 @@ A self-hostable, bilingual (English and Vietnamese) blog engine for one person o
 
 ## 3. Reader accounts and GitHub sign-in (V5)
 
-- Readers sign in with a **GitHub OAuth App** from the "Sign in" button in the header, which then shows an account menu. Page `/login`.
-- **Off by default.** Without `GITHUB_CLIENT_ID` or `GITHUB_CLIENT_SECRET` the backend still runs, and the sign-in entry points lead to `/login` with a message that sign-in is not enabled.
+- Readers sign in with a **GitHub OAuth App** from the "Sign in" button in the header, which then shows an account menu (with Sign out and, after a question, Sign out everywhere). Page `/login`.
+- **Off by default.** Without `GITHUB_CLIENT_ID` or `GITHUB_CLIENT_SECRET` the backend still runs, and the site shows no sign-in entry point (`/login` says that sign-in is not enabled).
 - The GitHub user's email is neither requested nor stored.
 - The first GitHub sign-in always creates a reader account (`USER`); since V7a, an ADMIN can change its role (section 13). To make the owner's GitHub resolve to the admin account itself, set `ADMIN_GITHUB_ID` (the numeric id); the backend attaches that id to the admin account at startup.
 - The callback is a Next route: `<SITE_URL>/api/auth/github/callback`.
@@ -115,7 +115,7 @@ A self-hostable, bilingual (English and Vietnamese) blog engine for one person o
 
 - A fresh install is empty. An admin can load four neutral sample posts from the Settings page (section 21).
 - Documentation: [INSTALL.md](INSTALL.md), [CONFIGURATION.md](CONFIGURATION.md), [UPGRADING.md](UPGRADING.md), [BACKUP-AND-RESTORE.md](BACKUP-AND-RESTORE.md) (images included, and clearing the image cache), [SECURITY.md](SECURITY.md), [TROUBLESHOOTING.md](TROUBLESHOOTING.md), [ADMIN-GUIDE.md](ADMIN-GUIDE.md) and [DEVELOPMENT.md](DEVELOPMENT.md).
-- Test suites: frontend (Vitest), backend (JUnit and Testcontainers), E2E (Playwright, with a "fake GitHub" running on loopback for sign-in, security, comments, post likes, moderation, an author's journey, saved posts and the newsletter; no real mail is sent). CI (`.github/workflows/ci.yml`) runs the suites on every push; `codeql.yml` and `release.yml` cover code scanning and releases. E2E is run by hand because it needs a whole running stack ([DEVELOPMENT.md](DEVELOPMENT.md#e2e-playwright)).
+- Test suites: frontend (Vitest), backend (JUnit and Testcontainers), E2E (Playwright, with a "fake GitHub" running on loopback for sign-in, security, comments, post likes, moderation, an author's journey, saved posts and the newsletter; no real mail is sent). CI (`.github/workflows/ci.yml`) runs them on pushes to `master`, `main` and `feat/**` and on pull requests into `master` or `main`; its `e2e` job starts a whole stack on the runner for the Playwright suite ([DEVELOPMENT.md](DEVELOPMENT.md#e2e-playwright)). `codeql.yml` and `release.yml` cover code scanning and releases.
 
 ## 10. Not available yet / not confirmed
 
@@ -175,7 +175,7 @@ Upgrade guide: [UPGRADING.md](UPGRADING.md); the startup checks are listed in [C
   - Runbooks: TLS with Caddy or nginx ([INSTALL.md](INSTALL.md#tls-with-caddy)), backup and restore ([BACKUP-AND-RESTORE.md](BACKUP-AND-RESTORE.md)), upgrade, roll back and post-upgrade checks ([UPGRADING.md](UPGRADING.md)), changing `JWT_SECRET` ([SECURITY.md](SECURITY.md#rotating-jwt_secret-and-ending-sessions)).
   - Indexes `post_tags(tag_id)` and `posts(category_id)` (`V27`).
   - Clamping the page number in the public API.
-- **Deliberately deferred (P4):** a CSP with a nonce, scheduled publishing, `loading.tsx`, image zoom, a view chart (done in V7c, section 15), comment counts on lists, a UI for AUTHOR (done in V7a, section 13), admin shortcuts, ISR for dynamic pages, merging request chains. Also deferred: a sticky table of contents, scroll-spy and full-content RSS (all three done in V7b, section 14), and "sign out everywhere" in the UI.
+- **Deliberately deferred (P4):** a CSP with a nonce, scheduled publishing, `loading.tsx`, image zoom, a view chart (done in V7c, section 15), comment counts on lists, a UI for AUTHOR (done in V7a, section 13), admin shortcuts, ISR for dynamic pages, merging request chains. Also deferred: a sticky table of contents, scroll-spy and full-content RSS (all three done in V7b, section 14), and "sign out everywhere" in the UI (done: the account menu and `/admin/security`).
 
 ## 13. V7a: roles, a CMS for authors, author applications
 
@@ -215,21 +215,21 @@ Stored data and privacy: [backend/README.md](../backend/README.md#analytics), [b
 
 ## 16. Sticky header, back to top and public profiles
 
-- **Dynamic sticky header** (T-001): the public header is sticky, hides on scroll down and shows on scroll up.
+- **Dynamic sticky header**: the public header is sticky, hides on scroll down and shows on scroll up.
   - It does not hide within the first `max(100px, 2 times the header height)` of the page; it only changes state on a difference of 8px (4px going up); the transition uses `transform`; motion is turned off when the user prefers reduced motion.
   - It only becomes sticky after its height has been measured, so the server HTML and the page without JS keep the old header.
   - Always shown when keyboard focus is inside the header or a menu is open; a mouse click does not pin the header.
   - `--site-header-h` (default 0px, unchanged in the admin) feeds the `scroll-padding-top` of `<html>`: anchors and keyboard focus do not end up under the header. The sticky rails and the "currently reading" bar of `TocSpy` follow this variable too.
   - The account and notification menus return focus to their button with `preventScroll`.
-- **"Back to top" button** (T-002): one button in the public layout, bottom right.
+- **"Back to top" button**: one button in the public layout, bottom right.
   - Shown only when the page is longer than 4 screens and has been scrolled past 1.5 screens; hidden while typing in an input and when printing.
   - An icon with text (the text is hidden below `sm`, the accessible name stays); clicking it goes to the top of the page and then puts focus on `#main-content`.
-- **Public profile `/u/<slug>`** (T-003; migration `V32`, `users.public_slug`):
+- **Public profile `/u/<slug>`** (migration `V32`, `users.public_slug`):
   - `public_slug` is a unique handle that never changes, even when the GitHub login changes. Existing accounts are filled from the GitHub login, or from the display name if there is none; new people get a slug at their first GitHub sign-in, under an advisory lock.
   - `GET /api/v1/users/{slug}` returns only the name, GitHub login, avatar, site-owner flag, join date and number of published posts; no email, role, status or id. A missing slug, a malformed one or a person who is suspended all give an identical 404. `GET /api/v1/posts` gains an `author` filter; `profileSlug` is on the author of a post and of a comment (null for a suspended person, so there is no link).
   - The `/u/<slug>` page: avatar, name, GitHub, an "Author" badge, join date, published posts with pagination. The site owner is redirected to `/about`; reader profiles are `noindex`. Author profiles are in the sitemap and the `author.url` of the post JSON-LD points to them.
   - The name and avatar in comments and in the author box at the end of a post link to the profile (the author line at the top of the post does not). Suspending or unsuspending an account refreshes the `users` tag; the profile cache also carries the `posts` tag.
-- **Site owner avatar in the author box** (T-004): if the site owner has not set `profile.avatar`, the GitHub image of the site owner's account is used (when linked through `ADMIN_GITHUB_ID`); still no initial-letter circle.
+- **Site owner avatar in the author box**: if the site owner has not set `profile.avatar`, the GitHub image of the site owner's account is used (when linked through `ADMIN_GITHUB_ID`); still no initial-letter circle.
 - **New E2E:** `e2e/scroll-ui.spec.ts`, `e2e/profile.spec.ts`.
 - **Privacy note:** the public profile exposes the GitHub login and avatar of a reader at `/u/<slug>`, which were visible before only in comments. The page is `noindex` and outside the sitemap for readers, and a suspended person's profile is a 404.
 
@@ -289,7 +289,7 @@ Stored data and privacy: [backend/README.md](../backend/README.md#analytics), [b
 - **Preview first, and nothing written by it.** Each file is a new post, a change to an existing post (with before and after), unchanged or an error, with the slug that will be used and where it came from, the language (the site default when the file names none), the categories and tags that will be created, for an administrator's file the series that will be created and the series and part each post will take, and the keys that are ignored. An error names the key and the line, never text from the file. Confirm checks that the files are the previewed ones and that nothing changed since (a slug taken, a post edited, a draft published), and writes nothing otherwise.
 - **Download ZIP: the import in reverse.** The "Download ZIP" button of the editor and of the post list saves the saved version of a post (drafts included) as a ZIP package in the format the import reads ([post-file-format.md](post-file-format.md)): `article.md` with the front matter (including the slug, the language, the translation link and, for a post in a series at a declared part, the series keys) and the images of the post under `assets/`, with the image links rewritten to match. Conversion works both ways: a package becomes a post, and a post becomes a package that the import reads back as the same post. An author downloads their own posts, an administrator any post; a post too large for a package is refused with a message. The earlier single Markdown file stays at `/admin/posts/<id>/export?format=md`; a test keeps the documented keys and limits in line with the parser.
 - **Log without content.** Each apply is one row in `post_import_log` (V40): who, when, file count and sizes, the SHA-256 of each file and, per post, its id and counts. Never a title, a name or any text. Previews and applies share a rate limit of 60 per 10 minutes per person (`app.rate-limit.post-import-write.per-ten-minutes`).
-- **Updating by slug.** An admin may update any post, an author only their own; the slug of someone else's post is the same "slug not available" error as an old slug. A key that is missing or empty keeps the stored value, a `tags` line replaces the tags, and the language never changes (a different one is an error). A file whose values all equal the stored ones is **unchanged** and writes nothing (no revision, no log row, no re-index); a downloaded, unedited file imports as unchanged. When the title, description or content changes, the replaced text is kept as a revision first. A published post is warned about and not ticked, and a draft published between preview and confirm makes the confirm refuse (409, a count only).
+- **Updating by slug.** An admin may update any post, an author only their own; the slug of someone else's post is the same "slug not available" error as an old slug. A key that is missing or empty keeps the stored value, a `tags` line replaces the tags, and the language never changes (a different one is an error). A file whose values all equal the stored ones is **unchanged** and writes nothing (no revision, no log row, no re-index); a downloaded package imported unedited is unchanged when the post has no images in its text (with images the preview says **will change**, because the package names them under `assets/`). When the title, description or content changes, the replaced text is kept as a revision first. A published post is warned about and not ticked, and a draft published between preview and confirm makes the confirm refuse (409, a count only).
 - **Series from an import (admin only).** The keys `series` (the name), `series_part` (1 to 1000) and `series_description` (sets the description of a new series and fills an empty one of a series that exists, never one that has text) put a post in a series at the part it declares, so a multi-part article can be imported in any order, one file or many at a time. The series is found by its slug, title or translated title, or created (at most 10 per import). Migration V41 adds `posts.series_part`, unique per series and language. The part a reader sees ("Part n of m") stays the position among the published parts. For an author the keys are read, checked and ignored with a note. Saving a series order in the admin keeps the declared parts. Details: [post-file-format.md](post-file-format.md#series).
 - **Not available yet.** Linking a post to the one it translates with `translation_of` (the key is read and ignored, and the preview shows a note) and undoing an import.
 

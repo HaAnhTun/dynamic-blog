@@ -416,7 +416,7 @@ describe('/feed.xml', () => {
 })
 
 /**
- * V6 P3-7: the 20 newest posts, not every post ever published.
+ * The 20 newest posts, not every post ever published.
  *
  * The API answers newest first (`sort=latest` is `publishedAt DESC`, PostService.listPublished), so
  * the stubs below are written in that order — the order the feed actually receives.
@@ -455,17 +455,17 @@ describe('/feed.xml: the newest twenty', () => {
 })
 
 /**
- * V6 P3-8: the posts behind the feed are read on every poll.
+ * The posts behind the feed are read on every poll.
  *
  * getPosts asks for `revalidate: 300` under the `posts` tag, which only the admin's Server Actions
- * clear, so an article published by seed/push.py or straight through the API reached subscribers up
+ * clear, so an article published by a script or straight through the API reached subscribers up
  * to five minutes late — later in practice, since a reader polls rarely and a rare poll of a stale
  * entry is answered with the stale copy while Next refreshes it in the background.
  *
  * Run through Next's own fetch (test/next-data-cache.ts) with the real lib/api.ts, over a data cache
  * that still holds the list from before the write.
  */
-describe('/feed.xml: the backend, read on every poll (V6 P3-8)', () => {
+describe('/feed.xml: the backend, read on every poll', () => {
   afterEach(() => {
     vi.doMock('@/lib/api', async (importOriginal) => ({
       ...(await importOriginal<typeof import('@/lib/api')>()),
@@ -482,7 +482,7 @@ describe('/feed.xml: the backend, read on every poll (V6 P3-8)', () => {
     return import('./route')
   }
 
-  /** The list, and (V7b D13) each listed post's detail, which content:encoded is rendered from. */
+  /** The list, and each listed post's detail, which content:encoded is rendered from. */
   function backendWith(posts: PostSummary[]): Answers {
     return (path) => {
       const found = posts.find((candidate) => path === `/api/v1/posts/${candidate.slug}`)
@@ -527,7 +527,7 @@ describe('/feed.xml: the backend, read on every poll (V6 P3-8)', () => {
   })
 
   it('without it, the poll would be answered from the data cache', async () => {
-    // The feed as it was before V6 P3-8, and the control for the test above: the same harness and
+    // The feed as it was before the per-request read, and the control for the test above: the same harness and
     // the same getPosts DO serve the old list when nothing overrides its `revalidate: 300`.
     const mod = await realRouteModule()
 

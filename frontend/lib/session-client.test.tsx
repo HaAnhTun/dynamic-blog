@@ -207,6 +207,41 @@ describe('logout', () => {
       expect(keysOf(sessionStorage)).toEqual(['view:bai-mot'])
     })
 
+    it('signing out everywhere clears the same copies, and only those', async () => {
+      seed()
+      fetchMock.mockResolvedValueOnce(json(200, { data: USER })).mockResolvedValueOnce(new Response(null, { status: 204 }))
+      const { store, Probe } = await freshStore()
+      render(<Probe />)
+      await waitFor(() => expect(screen.getByTestId('probe')).toHaveTextContent('authenticated'))
+
+      await act(async () => {
+        expect(await store.logoutEverywhere()).toBe('done')
+      })
+
+      expect(screen.getByTestId('probe')).toHaveTextContent('anonymous:logged-out')
+      expect(keysOf(localStorage)).toEqual(['theme'])
+      expect(keysOf(sessionStorage)).toEqual(['view:bai-mot'])
+    })
+
+    it.each([
+      ['expired', 401],
+      ['failed', 502],
+    ] as const)('signing out everywhere that ends "%s" keeps the copies and the session', async (outcome, status) => {
+      seed()
+      const before = [keysOf(localStorage), keysOf(sessionStorage)]
+      fetchMock.mockResolvedValueOnce(json(200, { data: USER })).mockResolvedValueOnce(json(status, { error: { code: 'ANY' } }))
+      const { store, Probe } = await freshStore()
+      render(<Probe />)
+      await waitFor(() => expect(screen.getByTestId('probe')).toHaveTextContent('authenticated'))
+
+      await act(async () => {
+        expect(await store.logoutEverywhere()).toBe(outcome)
+      })
+
+      expect(screen.getByTestId('probe')).toHaveTextContent('authenticated:Alice Reader')
+      expect([keysOf(localStorage), keysOf(sessionStorage)]).toEqual(before)
+    })
+
     it('a sign-out that failed keeps everything: the person is still signed in', async () => {
       seed()
       const before = [keysOf(localStorage), keysOf(sessionStorage)]

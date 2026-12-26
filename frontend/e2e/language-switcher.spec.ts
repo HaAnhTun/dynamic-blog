@@ -5,7 +5,7 @@ import { msg } from './support/i18n'
 
 /**
  * The language switcher of the public header and of the admin. Desktop project only: the header layout at phone widths is
- * measured by overflow.spec.ts, and none of these checks depends on the viewport.
+ * measured by the overflow spec of the private repository, and none of these checks depends on the viewport.
  */
 test.beforeEach(() => {
   test.skip(test.info().project.name !== 'desktop', 'the switcher does not depend on the viewport')

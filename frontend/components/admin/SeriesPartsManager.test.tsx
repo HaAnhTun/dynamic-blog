@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import SeriesPartsManager, { type PartsOutcome, type SeriesPart } from './SeriesPartsManager'
+import { dropFocus } from '@/test/drop-focus'
 import { msg } from '@/test/render-intl'
 
 const part = (id: string, over: Partial<SeriesPart> = {}): SeriesPart => ({
@@ -312,5 +313,46 @@ describe('SeriesPartsManager: focus after removing a part', () => {
     expect(number).toHaveTextContent('1')
     expect(number).toHaveClass('text-slate-500')
     expect(number).not.toHaveClass('text-slate-400')
+  })
+})
+
+describe('SeriesPartsManager: focus after a button disabled itself', () => {
+  const saveButton = () => screen.getByRole('button', { name: msg('Admin.series.parts.save') })
+  const addBox = () => screen.getByLabelText(msg('Admin.series.parts.addLabel'))
+
+  async function addByKeyboard(id: string) {
+    fireEvent.change(addBox(), { target: { value: id } })
+    screen.getByRole('button', { name: msg('Admin.editor.inlineCreate.add') }).focus()
+    await click(msg('Admin.editor.inlineCreate.add'))
+  }
+
+  it('after "Save order": the same button', async () => {
+    let finish!: (value: PartsOutcome) => void
+    onSave.mockReturnValue(new Promise((resolve) => (finish = resolve)))
+    renderManager()
+    saveButton().focus()
+
+    await click(msg('Admin.series.parts.save'))
+    // Every button is disabled while saving: a browser drops the focus to <body> here.
+    dropFocus()
+    await act(async () => finish([A, B, C]))
+
+    expect(saveButton()).toHaveFocus()
+  })
+
+  it('after "Add": the add box, because the button stays disabled until a post is chosen', async () => {
+    renderManager()
+
+    await addByKeyboard('d')
+
+    expect(addBox()).toHaveFocus()
+  })
+
+  it('after adding the last candidate, when the add box is gone: "Save order"', async () => {
+    renderManager([A], [D])
+
+    await addByKeyboard('d')
+
+    expect(saveButton()).toHaveFocus()
   })
 })

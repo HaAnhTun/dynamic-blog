@@ -45,6 +45,8 @@ www.example.com {
 example.com {
 	# Keeps the one-time OAuth code (callback query string), the newsletter tokens and anything typed into the admin
 	# login form out of the access log: these paths are not logged at all, even if a `log` directive is added later.
+	# No proxy log is needed to see who tried to sign in: the frontend writes one line per outcome of an admin password sign-in,
+	# with the client address (docs/SECURITY.md, "Sign-in lines of the frontend"). A status code here would not tell the outcomes apart.
 	@private path /api/auth/github/callback /newsletter/* /*/newsletter/* /api/newsletter/* /admin/login /admin/login/*
 	log_skip @private
 

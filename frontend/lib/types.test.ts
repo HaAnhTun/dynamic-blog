@@ -11,6 +11,7 @@ import type {
   GalleryPhoto,
   GalleryPhotoAdmin,
   LikeState,
+  LocalizedText,
   MediaRef,
   NotificationActor,
   NotificationPage,
@@ -184,6 +185,7 @@ describe('lib/types: the contract with the backend', () => {
       title: string
       slug: string
       description: string | null
+      translations?: Record<string, LocalizedText>
       posts: SeriesAdminPost[]
       createdAt: string
       updatedAt: string

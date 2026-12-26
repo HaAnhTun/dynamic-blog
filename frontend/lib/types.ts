@@ -223,6 +223,8 @@ export type SeriesAdmin = {
   title: string
   slug: string
   description: string | null
+  /** The raw per-language texts, the title in `name`. */
+  translations?: Record<string, LocalizedText>
   posts: SeriesAdminPost[]
   createdAt: string
   updatedAt: string

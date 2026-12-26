@@ -25,15 +25,15 @@ import { describe, expect, it } from 'vitest'
  *
  * Same reason as test/article-images.test.ts: the files are the source of truth for the
  * bootstrap articles, they are what review sees, and a test that needed a running Postgres
- * to check a sentence would not run in CI. `seed/push.py` is idempotent by slug, so what is
- * here is what is published.
+ * to check a sentence would not run in CI. The seed tool is idempotent by slug, so what is
+ * there is what is published. The seed files and the tool are in the private repository, not in this one.
  */
 const ARTICLES = join(process.cwd(), '..', 'seed', 'articles')
 
 type Article = { file: string; title: string; excerpt: string }
 
 /**
- * The same front-matter rule `seed/push.py:parse_frontmatter` applies: `key: value` split on
+ * The same front-matter rule the seed tool applies: `key: value` split on
  * the FIRST colon, value taken literally. Reimplemented rather than shelling out to python,
  * and kept to the two fields this file is about.
  */

@@ -115,8 +115,8 @@ Shortcuts for a database you can throw away:
 
 ## GitHub sign-in on your machine
 
-Off by default. Without `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` the backend and the site run normally; only the sign-in links
-lead to a page that says sign-in is not enabled. Admins always sign in with email and password.
+Off by default. Without `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` the backend and the site run normally; the site just offers
+no GitHub sign-in (`/login` says it is not enabled). Admins always sign in with email and password.
 
 To try the reader flow:
 
@@ -289,9 +289,9 @@ Both scripts use Node's built-in modules only. Change an article or an image in 
 
 ## CI
 
-`.github/workflows/ci.yml` (GitHub Actions) runs on every push to `master` or `feat/**` and on every pull request, as parallel jobs
-(a newer push to the same ref cancels the older run). Every action is pinned to a commit SHA and every CI image to a digest
-([CONVENTIONS.md](CONVENTIONS.md), section 9):
+`.github/workflows/ci.yml` (GitHub Actions) runs on every push to `master`, `main` or `feat/**` and on every pull request into
+`master` or `main`, as parallel jobs (a newer push to the same ref cancels the older run). Every action is pinned to a commit SHA
+and every CI image to a digest ([CONVENTIONS.md](CONVENTIONS.md), section 9):
 
 - **frontend**: Node 22, `npm ci --ignore-scripts` and `npm audit signatures` (the registry signatures and provenance of every
   installed package), then `format:check`, `lint`, `typecheck`, `test`, `build`. No backend is needed. Every install of CI and of the
@@ -325,8 +325,8 @@ Both scripts use Node's built-in modules only. Change an article or an image in 
   docker run --rm -v "$PWD:/src:ro" -v "$HOME/.m2:/root/.m2:ro" aquasec/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222     fs --scanners vuln,misconfig --severity HIGH,CRITICAL --ignore-unfixed --offline-scan --ignorefile /src/.trivyignore --skip-dirs node_modules /src
   ```
 
-  The same digest is in `ci.yml`, and the gitleaks image (`ghcr.io/gitleaks/gitleaks`) is named in `ci.yml` and in
-  `scripts/release/export-clean-snapshot.py`; Dependabot does not bump a `docker run` line, so update every copy together
+  The same digest is in `ci.yml`, and the gitleaks image (`ghcr.io/gitleaks/gitleaks`) is named in `ci.yml`;
+  Dependabot does not bump a `docker run` line, so update every copy together
   (`scripts/test_image_pinning.py` fails when two copies disagree). To refresh one: `docker buildx imagetools inspect <image>:<tag>`
   prints the digest of the tag.
 - **images**: builds both images with compose, starts the whole stack (with the `search` profile), waits for every healthcheck and
@@ -477,23 +477,16 @@ npx next build && npx next start -p 3100 -H localhost
 npm run e2e
 ```
 
-Before `npm run e2e`, prepare the stack once. In this repository the CI `e2e` job does exactly this: enroll the administrator, then
-push the bootstrap articles of `seed/` (twelve posts and two series, with the "Best posts" order):
+Before `npm run e2e`, prepare the stack once. The CI `e2e` job does exactly this: enroll the administrator and load the packaged
+sample content (a category, tags, a series and four posts):
 
 ```bash
-cd frontend && node scripts/e2e-bootstrap.mjs
-BLOG_TOTP="$(node scripts/e2e-bootstrap.mjs --code)" python ../seed/push.py --base-url http://localhost:8081
+cd frontend && node scripts/e2e-bootstrap.mjs --sample-content
 ```
 
-The specs listed in `scripts/release/e2e-excluded.txt` read those articles: their slugs and titles (`admin/cover.spec.ts` opens one
-post by slug), counts, and posts that belong to no series (`admin/series.spec.ts` needs two; the packaged sample content has four posts,
-all in one series). On a stack loaded with the packaged sample content instead, they fail on missing data and say nothing about the
-code. The published product has no `seed/` and drops those specs from its export; its CI job starts from the sample content:
-`node scripts/e2e-bootstrap.mjs --sample-content`.
-`e2e/site-frame.spec.ts` (the shared frame, the BROWSE sidebar and the text measure of the site pages) and `e2e/post-layout.spec.ts` (the
-three columns, the sticky rails, the skip links and the focus rings of the post page) belong to the same group: they open the owner's own
-bootstrap posts and series by slug, so they live in the private repository the product was published from and are not in this one. A
-neutral dataset (a post with a table of contents and a series description in the packaged sample content) is what would let them run here.
+The specs that depend on the owner's own posts and series (among them `admin/cover`, `admin/series`, `site-frame` and `post-layout`)
+are not in this repository: they stay in the private repository the product was published from. A neutral dataset (a post with a
+table of contents and a series description in the packaged sample content) is what would let such specs run here.
 
 The administrator cannot sign in with a password alone: two-step verification is mandatory, and the first sign-in of a new stack is
 an enrollment. The script signs in through the API as the development admin (a `202` with a challenge), enrolls an authenticator
@@ -507,9 +500,8 @@ stack that asks).
 - On a stack that is already enrolled it reuses the file, signs in with a code, and makes new recovery codes when fewer than eight are
   left (what a full run of the suite can spend; the global setup also tops them up). If the stack is enrolled but the file is gone, it stops with "reset the stack or run the SQL reset in
   [SECURITY.md](SECURITY.md#when-the-phone-or-the-codes-are-lost)": the database of an E2E stack is meant to be thrown away.
-- `node scripts/e2e-bootstrap.mjs --code` prints a fresh code of that authenticator and does nothing else. The seed tool needs one:
-  `BLOG_TOTP="$(node frontend/scripts/e2e-bootstrap.mjs --code)" python seed/push.py --base-url http://localhost:8081` (a code works
-  once; `--totp` is the same as `BLOG_TOTP`, and a recovery code works too).
+- `node scripts/e2e-bootstrap.mjs --code` prints a fresh code of that authenticator and does nothing else, for a script or a
+  manual sign-in (a code works once).
 - **How the suite signs in as the administrator.** Playwright's global setup (`e2e/global-setup.ts`) signs in once through the real
   form, with a code, and keeps that session in `e2e/.auth/admin-session.json` (Playwright's storageState shape); it signs in a second
   time through the API with a recovery code for `support/backend.ts` (`admin-api-session.json`). `loginAsAdmin` gives every browser
@@ -578,16 +570,16 @@ the admin, publish it, follow the alternate, unpublish) and runs in both modes. 
 English seed.
 
 **Pseudo-locale layout check.** Build and start the frontend with `PSEUDO_LOCALE=1` (every message accented and about 30 percent
-longer, `i18n/pseudo.ts`; never in production), then run `E2E_PSEUDO=1 npx playwright test e2e/pseudo-locale.spec.ts --project=mobile`.
-The main pages in both locales and the admin sign-in page must not scroll horizontally at 320 and 390 px. The global setup does not sign in
+longer, `i18n/pseudo.ts`; never in production). The spec that automates the check (`pseudo-locale.spec.ts`, run with `E2E_PSEUDO=1`)
+is in the private repository; here, look by hand. The main pages in both locales and the admin sign-in page must not scroll horizontally at 320 and 390 px. The global setup does not sign in
 through the form under `E2E_PSEUDO=1` (the pseudo build accents the labels of the form, which the suite finds by their catalog text), so
-this run cannot use the admin specs. Rebuild without the variable afterwards.
+such a run cannot use the admin specs. Rebuild without the variable afterwards.
 
 **Views in E2E.** `/api/views` treats `HeadlessChrome` in the user agent as a bot, so a spec that needs a view counted replaces
 that word with `Chrome` before it opens the post.
 
 **Search on Meilisearch (opt-in).** The main suite runs with `SEARCH_ENGINE=postgres` and skips `e2e/search-meili.spec.ts` by
-itself (where that spec exists). To run it: start a dedicated Meilisearch for the run (the image pinned in `docker-compose.yml`,
+itself. That spec is in the private repository, not in this one; to run it there: start a dedicated Meilisearch for the run (the image pinned in `docker-compose.yml`,
 only on `127.0.0.1:7700`, `--memory 512m`, a random master key of at least 32 characters), start the E2E backend with the extra
 `SEARCH_ENGINE=meilisearch MEILI_URL=http://127.0.0.1:7700 MEILI_MASTER_KEY=<that key> MEILI_INDEX_NAME=content_e2e_v1` (never use the
 development index), then `E2E_SEARCH_ENGINE=meilisearch npm run e2e -- e2e/search-meili.spec.ts`. The spec builds the index through

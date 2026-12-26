@@ -82,7 +82,7 @@ public class RateLimiter {
     public static final String SETUP_GLOBAL_KEY = "all";
     /** Saving, restoring and importing site content, per admin. */
     public static final String SITE_CONTENT_WRITE = "site-content-write";
-    /** Previewing, applying and undoing a post import, per person (admin or author). */
+    /** Previewing and applying a post import, per person (admin or author). */
     public static final String POST_IMPORT_WRITE = "post-import-write";
     /** The article previews of the post import page, per person (admin or author); apart from {@link #POST_IMPORT_WRITE}. */
     public static final String ARTICLE_PREVIEW = "article-preview";

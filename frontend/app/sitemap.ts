@@ -29,14 +29,14 @@ import type { PostSummary } from '@/lib/types'
 export const dynamic = 'force-dynamic'
 
 /**
- * ...and its DATA read per request too (V6 P3-8). `force-dynamic` alone did not do that.
+ * ...and its DATA read per request too. `force-dynamic` alone did not do that.
  *
  * Every source below asks for `revalidate: 300` under a tag that only the admin's Server
  * Actions clear (lib/api.ts, lib/taxonomy.ts, lib/series.ts, lib/stats.ts). Next's fetch lets
  * `force-dynamic` decide only for a fetch that set no cache option of its own
  * (`noFetchConfigAndForceDynamic` in next/dist/server/lib/patch-fetch.js) — although the
  * route-segment docs call the two settings equivalent — so those reads kept their five
- * minutes. A post published by seed/push.py or straight through the API was missing from the
+ * minutes. A post published by a script or straight through the API was missing from the
  * sitemap for up to five minutes, and for longer in practice: a crawler fetches this URL
  * rarely, and a rare fetch of a stale entry is answered with the stale copy while Next
  * refreshes it in the background.
@@ -162,7 +162,7 @@ function newest(dates: readonly (string | null | undefined)[]): string | undefin
 }
 
 /**
- * When a post last changed: the newer of `updatedAt` and `publishedAt` (V6 P1-8), or undefined
+ * When a post last changed: the newer of `updatedAt` and `publishedAt`, or undefined
  * if neither is a usable date.
  *
  * `updatedAt` first, because it is the one that moves: publishedAt is set once on the first

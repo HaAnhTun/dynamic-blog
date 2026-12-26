@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.1</version>
+        <version>4.1.4</version>
     </parent>
 
     <groupId>com.blog</groupId>
@@ -24,15 +24,6 @@
              untrusted uploads, so keep ImageProcessorTest and the media tests green when you bump them.
              TwelveMonkeys: one property for every module of the suite so they cannot drift apart. -->
         <twelvemonkeys.version>3.15.3</twelvemonkeys.version>
-        <!-- Security overrides of the versions Boot 4.1.1 manages (docs/DEVELOPMENT.md, "CI"). Remove each one when the
-             Boot patch manages a version at least this new; the Trivy scan of CI keeps them honest.
-             tomcat: CVE-2026-65182, CVE-2026-65905, CVE-2026-68525 (fixed in 11.0.25; Boot 4.1.1 manages 11.0.24).
-             jackson: denial-of-service advisories fixed in 2.21.7 and 3.1.7 (Boot 4.1.1 manages 2.21.5 and 3.1.5).
-             postgresql: CVE-2026-54291, channelBinding downgrade (fixed in 42.7.12). -->
-        <tomcat.version>11.0.27</tomcat.version>
-        <jackson-2-bom.version>2.21.8</jackson-2-bom.version>
-        <jackson-bom.version>3.1.8</jackson-bom.version>
-        <postgresql.version>42.7.14</postgresql.version>
     </properties>
 
     <dependencies>

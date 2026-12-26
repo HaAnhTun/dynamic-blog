@@ -13,6 +13,11 @@
       "admin": "Quản trị",
       "signingOut": "Đang đăng xuất…",
       "signOut": "Đăng xuất",
+      "signOutEverywhere": "Đăng xuất mọi nơi",
+      "signOutEverywhereQuestion": "Đăng xuất khỏi mọi thiết bị, kể cả thiết bị này?",
+      "signOutEverywhereConfirm": "Đúng, đăng xuất mọi nơi",
+      "signOutEverywhereCancel": "Huỷ",
+      "signOutEverywhereExpired": "Các thiết bị khác chưa được đăng xuất: phiên này không còn hiệu lực. Hãy đăng nhập lại rồi thử lại.",
       "signOutFailed": "Không đăng xuất được. Kiểm tra kết nối rồi thử lại."
     },
     "login": {
@@ -259,8 +264,9 @@
       "liked": "Đã thích bài viết",
       "unliked": "Đã bỏ thích",
       "ariaLabel": "Thích bài viết ({n, plural, other {{count} lượt thích}})",
-      "guestAriaLabel": "Đăng nhập bằng GitHub để thích bài viết ({n, plural, other {{count} lượt thích}})",
-      "guestLabel": "Đăng nhập bằng GitHub để thích"
+      "guestAriaLabel": "Đăng nhập bằng GitHub để thích ({n, plural, other {{count} lượt thích}})",
+      "guestLabel": "Đăng nhập bằng GitHub để thích",
+      "count": "{n, plural, other {{count} lượt thích}}"
     },
     "bookmarkButton": {
       "label": "Lưu bài",
@@ -335,6 +341,7 @@
         "unliked": "Đã bỏ thích bình luận"
       },
       "empty": "Chưa có bình luận nào. Hãy là người đầu tiên.",
+      "emptyReadOnly": "Chưa có bình luận nào.",
       "loadFailed": "Không tải được bình luận.",
       "retry": "Thử lại",
       "loadMore": "Xem thêm bình luận",

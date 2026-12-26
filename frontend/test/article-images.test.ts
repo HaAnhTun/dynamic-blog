@@ -8,8 +8,10 @@ import { describe, expect, it } from 'vitest'
  * This is the gate for a failure that has no error anywhere: a renamed or mistyped
  * `/images/...` leaves the reader an alt-text stub where a diagram should be. Nothing
  * throws, the build is green, the page is 200, and only a person looking at that one
- * article ever finds out. seed/push.py's linter reports the same thing when pushing from
- * a shell; this is the one that fails a test run.
+ * article ever finds out. The linter of the seed tool reports the same thing when pushing
+ * from a shell; this is the one that fails a test run.
+ *
+ * The seed files and the seed tool belong to the private repository this product was published from: they are not in this one.
  *
  * It reads the SEED FILES rather than the database: the files are the source of truth
  * for the bootstrap articles, they are what review sees, and a test that needs a running

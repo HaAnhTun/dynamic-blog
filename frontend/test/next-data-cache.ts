@@ -19,7 +19,7 @@ import type { WorkUnitStore } from 'next/dist/server/app-render/work-unit-async-
  * like app-route/module.js builds it — `fetchCache` copied from the route module, `forceDynamic` set
  * when the module says `dynamic = 'force-dynamic'`, not a static generation — over a data cache that
  * already holds an OLD answer for every URL. That is the state the cache is in after a write that
- * went straight to the backend (seed/push.py, a curl): no Server Action ran, so no tag was cleared.
+ * went straight to the backend (a script, a curl): no Server Action ran, so no tag was cleared.
  *
  * Next internals, deliberately, as next-config.test.ts does with `getPathMatch`: the behaviour
  * under test is Next's. If an upgrade moves them, this file fails loudly, and that is the moment to

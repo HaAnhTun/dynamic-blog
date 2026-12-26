@@ -7,8 +7,8 @@ import { clearLocalDrafts } from './draft-storage'
  * editor's unsaved drafts (and the writes still pending), the recent searches, and the comment drafts kept across a session expiry. A shared
  * or borrowed machine must not hand them to the next person. The theme and the per-tab view marks are not about the person and stay.
  *
- * Called on every sign-out the browser performs: the public Sign out (`logout()` in lib/session-client.ts), the admin Sign out button and
- * Sign out everywhere. A session that merely expires is not a sign-out: the drafts stay, bound to their account, so that signing in again
+ * Called on every sign-out the browser performs: the public Sign out and Sign out everywhere (`logout()` and `logoutEverywhere()` in
+ * lib/session-client.ts), the admin Sign out button and its Sign out everywhere. A session that merely expires is not a sign-out: the drafts stay, bound to their account, so that signing in again
  * restores them (components/admin/useDraftAutosave.ts). Never throws.
  */
 export function clearClientSessionData(): void {

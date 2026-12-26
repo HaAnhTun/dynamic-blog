@@ -36,12 +36,15 @@ let fetchMock: ReturnType<typeof vi.fn>
 let logoutAnswer: () => Promise<Response>
 /** Reply of /api/notifications/unread-count; defaults to nothing unread. */
 let unreadAnswer: () => Promise<Response>
+/** Reply of /api/auth/sessions/revoke-all; defaults to 204 like the real route. */
+let everywhereAnswer: () => Promise<Response>
 
 beforeEach(() => {
   nav.pathname = '/posts/bai-viet'
   nav.replace.mockReset()
   logoutAnswer = () => Promise.resolve(new Response(null, { status: 204 }))
   unreadAnswer = () => Promise.resolve(json(200, { data: { count: 0 } }))
+  everywhereAnswer = () => Promise.resolve(new Response(null, { status: 204 }))
   fetchMock = vi.fn()
   vi.stubGlobal('fetch', fetchMock)
 })
@@ -61,6 +64,7 @@ async function mount(user: SessionUser | null | 'pending') {
       return user === 'pending' ? new Promise<Response>(() => {}) : Promise.resolve(json(200, { data: user }))
     }
     if (url === '/api/auth/logout') return logoutAnswer()
+    if (url === '/api/auth/sessions/revoke-all') return everywhereAnswer()
     if (url === '/api/notifications/unread-count') return unreadAnswer()
     return Promise.reject(new Error(`unexpected fetch ${url}`))
   })
@@ -573,5 +577,154 @@ describe('AccountMenu: sign-out', () => {
     expect(screen.getByRole('link', { name: msg('Site.account.signInWithGithub') })).toBeInTheDocument()
     expect(outside).toHaveFocus()
     expect(screen.getByRole('status')).toHaveTextContent('')
+  })
+})
+
+describe('AccountMenu: sign out everywhere', () => {
+  const trigger = () => within(panelOf(accountButton())).getByRole('button', { name: msg('Site.account.signOutEverywhere') })
+  const confirmName = { name: msg('Site.account.signOutEverywhereConfirm') }
+  const revokeCalls = () => fetchMock.mock.calls.filter(([url]) => url === '/api/auth/sessions/revoke-all')
+
+  /** Opens the panel and presses "Sign out everywhere": the question is on screen, nothing has been sent. */
+  function ask() {
+    fireEvent.click(accountButton())
+    fireEvent.click(trigger())
+  }
+
+  async function confirm() {
+    const yes = within(panelOf(accountButton())).getByRole('button', confirmName)
+    yes.focus()
+    await act(async () => {
+      fireEvent.click(yes)
+    })
+  }
+
+  it('asks first, then signs the reader out of every device and says so', async () => {
+    await mount(READER)
+
+    ask()
+    expect(trigger()).toHaveAttribute('aria-expanded', 'true')
+    expect(within(panelOf(accountButton())).getByText(msg('Site.account.signOutEverywhereQuestion'))).toBeVisible()
+    expect(revokeCalls()).toHaveLength(0)
+
+    await confirm()
+
+    expect(revokeCalls()).toHaveLength(1)
+    expect(revokeCalls()[0]![1]).toMatchObject({ method: 'POST', credentials: 'same-origin' })
+    // The BFF write routes answer 415 to a POST that is not JSON.
+    expect(new Headers(revokeCalls()[0]![1].headers).get('content-type')).toBe('application/json')
+    const login = await screen.findByRole('link', { name: msg('Site.account.signInWithGithub') })
+    await waitFor(() => expect(login).toHaveFocus())
+    expect(screen.getByRole('status')).toHaveTextContent(msg('Site.account.signedOut'))
+    expect(nav.replace).not.toHaveBeenCalled()
+  })
+
+  it('on /profile it goes to the home page', async () => {
+    nav.pathname = '/profile'
+    await mount(READER)
+
+    ask()
+    await confirm()
+
+    await waitFor(() => expect(nav.replace).toHaveBeenCalledExactlyOnceWith('/'))
+  })
+
+  it('Cancel sends nothing, takes the question away and puts focus back on the item', async () => {
+    await mount(READER)
+    ask()
+
+    fireEvent.click(within(panelOf(accountButton())).getByRole('button', { name: msg('Site.account.signOutEverywhereCancel') }))
+
+    expect(within(panelOf(accountButton())).queryByRole('button', confirmName)).toBeNull()
+    expect(trigger()).toHaveFocus()
+    expect(trigger()).toHaveAttribute('aria-expanded', 'false')
+    expect(revokeCalls()).toHaveLength(0)
+  })
+
+  it('a closed panel forgets the question: reopening does not offer the confirmation', async () => {
+    await mount(READER)
+    ask()
+
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+    fireEvent.click(accountButton())
+
+    expect(within(panelOf(accountButton())).queryByRole('button', confirmName)).toBeNull()
+  })
+
+  it('two quick clicks on the confirmation send only one request', async () => {
+    let finish: (response: Response) => void = () => {}
+    everywhereAnswer = () => new Promise<Response>((resolve) => (finish = resolve))
+    await mount(READER)
+    ask()
+    const yes = within(panelOf(accountButton())).getByRole('button', confirmName)
+
+    fireEvent.click(yes)
+    fireEvent.click(yes)
+
+    expect(revokeCalls()).toHaveLength(1)
+    expect(yes).toHaveAttribute('aria-disabled', 'true')
+    await act(async () => finish(new Response(null, { status: 204 })))
+  })
+
+  it('once sent it cannot be called off: Cancel and the item leave the question up while the request runs', async () => {
+    let finish: (response: Response) => void = () => {}
+    everywhereAnswer = () => new Promise<Response>((resolve) => (finish = resolve))
+    await mount(READER)
+    ask()
+    const panel = panelOf(accountButton())
+    fireEvent.click(within(panel).getByRole('button', confirmName))
+    const cancel = within(panel).getByRole('button', { name: msg('Site.account.signOutEverywhereCancel') })
+
+    fireEvent.click(cancel)
+    fireEvent.click(trigger())
+
+    expect(cancel).toHaveAttribute('aria-disabled', 'true')
+    expect(trigger()).toHaveAttribute('aria-disabled', 'true')
+    expect(within(panel).getByText(msg('Site.account.signOutEverywhereQuestion'))).toBeVisible()
+    await act(async () => finish(new Response(null, { status: 204 })))
+  })
+
+  it.each([
+    ['the request does not arrive', () => Promise.reject(new TypeError('fetch failed'))],
+    ['the backend does not answer', () => Promise.resolve(json(502, { error: { code: 'UPSTREAM_UNAVAILABLE' } }))],
+  ])('when %s: still signed in, the error is shown and it can be retried', async (_label, answer) => {
+    everywhereAnswer = answer
+    await mount(READER)
+
+    ask()
+    await confirm()
+
+    const panel = panelOf(accountButton())
+    expect(within(panel).getByRole('alert')).toHaveTextContent(msg('Site.account.signOutFailed'))
+    expect(screen.getByRole('status')).toHaveTextContent('')
+    expect(within(panel).getByRole('button', confirmName)).not.toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('a dead session (401) is not reported as done: the other devices were not signed out, and sign-in is offered', async () => {
+    everywhereAnswer = () => Promise.resolve(json(401, { error: { code: 'UNAUTHENTICATED' } }))
+    await mount(READER)
+
+    ask()
+    await confirm()
+
+    const alert = within(panelOf(accountButton())).getByRole('alert')
+    expect(alert).toHaveTextContent(msg('Site.account.signOutEverywhereExpired'))
+    expect(within(alert).getByRole('link', { name: msg('Site.account.signInWithGithub') })).toHaveAttribute(
+      'href',
+      '/api/auth/github/start?returnTo=%2Fposts%2Fbai-viet',
+    )
+    expect(screen.getByRole('status')).toHaveTextContent('')
+  })
+
+  it('a password account with a dead session is offered the password sign-in: GitHub would sign in another account', async () => {
+    everywhereAnswer = () => Promise.resolve(json(401, { error: { code: 'UNAUTHENTICATED' } }))
+    await mount(AUTHOR)
+
+    ask()
+    await confirm()
+
+    const alert = within(panelOf(accountButton())).getByRole('alert')
+    expect(within(alert).getByRole('link', { name: msg('Site.account.signIn') })).toHaveAttribute('href', '/admin/login')
+    expect(within(alert).queryByRole('link', { name: msg('Site.account.signInWithGithub') })).toBeNull()
   })
 })

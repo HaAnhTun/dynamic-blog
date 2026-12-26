@@ -360,8 +360,8 @@ lỗi: hãy giữ log của proxy ngắn hạn (`logrotate` hằng ngày, `rotat
 
 ## Tuỳ chọn: đăng nhập GitHub cho độc giả
 
-Mặc định tắt. Khi không có nó, site vẫn dùng đầy đủ cho khách, nhưng không ai bình luận, thích hay lưu bài được, và mọi lời mời đăng
-nhập dẫn tới một trang báo rằng đăng nhập chưa được bật. Để bật, tạo một GitHub OAuth App có callback đúng là
+Mặc định tắt. Khi không có nó, site vẫn dùng đầy đủ cho khách, nhưng không ai bình luận, thích hay lưu bài được, và site không hiện
+nút hay lời mời đăng nhập nào. Để bật, tạo một GitHub OAuth App có callback đúng là
 `<SITE_URL>/api/auth/github/callback`, đặt `GITHUB_CLIENT_ID` và `GITHUB_CLIENT_SECRET` vào `.env` rồi chạy `docker compose up -d`.
 Quy trình đầy đủ, các yêu cầu (HTTPS, một host duy nhất) và `ADMIN_GITHUB_ID` nằm trong
 [CONFIGURATION.md](../CONFIGURATION.md#github-login-in-production). Quản trị viên luôn đăng nhập bằng mật khẩu đặt ở `/setup`

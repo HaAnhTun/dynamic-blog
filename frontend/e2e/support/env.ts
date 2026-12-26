@@ -14,7 +14,7 @@ export const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? 'admin12345'
 /** A real phone photo to upload; null → e2e/support/photos.ts generates a photo with the same characteristics. */
 export const PHONE_PHOTO = process.env.E2E_PHONE_PHOTO?.trim() || null
 
-/** The search engine the QA backend is running: only `meilisearch` enables the opt-in spec `search-meili.spec.ts`. */
+/** The search engine the QA backend is running: only `meilisearch` enables the opt-in spec `search-meili.spec.ts` (private repository). */
 export const SEARCH_ENGINE = process.env.E2E_SEARCH_ENGINE?.trim() || 'postgres'
 
 /**

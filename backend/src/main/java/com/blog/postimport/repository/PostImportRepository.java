@@ -41,7 +41,7 @@ public class PostImportRepository {
                 undoneAt == null ? null : undoneAt.toInstant());
     };
 
-    /** Serializes every post import and undo of the whole site until the transaction ends. */
+    /** Serializes every post import of the whole site until the transaction ends. */
     public void lockGlobal() {
         jdbcTemplate.query(
                 "select pg_advisory_xact_lock(hashtextextended(?, 0))", (RowCallbackHandler) rs -> {}, "post-import");

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { PostSummary, SeriesAdmin } from '@/lib/types'
 
@@ -23,7 +23,9 @@ vi.mock('next/navigation', () => ({ redirect, notFound }))
 // The action file is 'use server' and pulls in next/cache; the page only forwards to them.
 vi.mock('../actions', () => ({ saveSeries: vi.fn(), saveSeriesParts: vi.fn(), removeSeries: vi.fn() }))
 
+import { LANGUAGE_NAMES } from '@/components/site/language-names'
 import { ApiError } from '@/lib/api'
+import { saveSeries } from '../actions'
 import EditSeriesPage from './page'
 import { msg } from '@/test/render-intl'
 
@@ -97,6 +99,20 @@ describe('/admin/series/[id]', () => {
       .map((o) => o.textContent)
     // A post that is already a part of this series does not repeat in the "Add post" box.
     expect(options).toEqual(['Post le', `Post khac ${msg('Admin.series.parts.optionOtherSeries', { name: 'Neighbor series' })}`])
+  })
+
+  it('the stored translations are in the form, and saving hands them to the save action', async () => {
+    const translations = { en: { name: 'A translated name', description: null } }
+    vi.mocked(saveSeries).mockResolvedValue({ title: 'A test series', slug: 'a-test-series', description: null, translations })
+    await renderPage(series({ translations }))
+
+    const name = screen.getByLabelText(msg('Admin.topics.manager.translatedNameLabel', { language: LANGUAGE_NAMES.en }))
+    expect(name).toHaveValue('A translated name')
+    await act(async () => {
+      fireEvent.submit(name.closest('form')!)
+    })
+
+    expect(saveSeries).toHaveBeenCalledWith(ID, expect.any(FormData), translations)
   })
 
   it('the top of the page says which series is being edited: the h1 is the same for every series', async () => {

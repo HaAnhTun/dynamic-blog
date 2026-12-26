@@ -161,6 +161,14 @@ describe('Contact inbox page', () => {
     expect(screen.getByRole('link', { name: 'a?cc=x@example.com' })).toHaveAttribute('href', 'mailto:a%3Fcc%3Dx@example.com')
   })
 
+  it('only the @ before the domain stays literal in the mailto link', async () => {
+    apiReturns([message({ email: '"a@b"@example.com' })])
+
+    await renderPage()
+
+    expect(screen.getByRole('link', { name: '"a@b"@example.com' })).toHaveAttribute('href', 'mailto:%22a%40b%22@example.com')
+  })
+
   it('"Mark as read" calls the action with the id, drops the badge and the button, says so, and keeps the delete button', async () => {
     apiReturns([message()])
     await renderPage()

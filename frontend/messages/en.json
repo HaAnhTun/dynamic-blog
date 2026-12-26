@@ -13,6 +13,11 @@
       "admin": "Admin",
       "signingOut": "Signing out…",
       "signOut": "Sign out",
+      "signOutEverywhere": "Sign out everywhere",
+      "signOutEverywhereQuestion": "Sign out of every device, this one included?",
+      "signOutEverywhereConfirm": "Yes, sign out everywhere",
+      "signOutEverywhereCancel": "Cancel",
+      "signOutEverywhereExpired": "Your other devices were not signed out: this session is no longer valid. Sign in again, then retry.",
       "signOutFailed": "Could not sign out. Check your connection and try again."
     },
     "login": {
@@ -259,8 +264,9 @@
       "liked": "Liked the post",
       "unliked": "Like removed",
       "ariaLabel": "Like this post ({n, plural, one {{count} like} other {{count} likes}})",
-      "guestAriaLabel": "Sign in with GitHub to like this post ({n, plural, one {{count} like} other {{count} likes}})",
-      "guestLabel": "Sign in with GitHub to like"
+      "guestAriaLabel": "Sign in with GitHub to like ({n, plural, one {{count} like} other {{count} likes}})",
+      "guestLabel": "Sign in with GitHub to like",
+      "count": "{n, plural, one {{count} like} other {{count} likes}}"
     },
     "bookmarkButton": {
       "label": "Save",
@@ -335,6 +341,7 @@
         "unliked": "Comment like removed"
       },
       "empty": "No comments yet. Be the first.",
+      "emptyReadOnly": "No comments yet.",
       "loadFailed": "Could not load comments.",
       "retry": "Try again",
       "loadMore": "Show more comments",
