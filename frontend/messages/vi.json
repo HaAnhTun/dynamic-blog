@@ -1008,7 +1008,6 @@
             "slug_from_title": "Slug được tạo từ tiêu đề.",
             "featured_ignored": "Khóa “featured” bị bỏ qua: nhập bài không bao giờ đổi bài nổi bật.",
             "status_ignored": "Khóa “status” bị bỏ qua: nhập bài không bao giờ đăng hoặc gỡ bài.",
-            "translation_of_ignored": "Khóa “translation_of” được đọc nhưng chưa được áp dụng: hãy liên kết bản dịch ở mục Bản dịch của trình soạn thảo.",
             "asset_unused": "Bài viết không dùng ảnh {path} nên ảnh này không được lưu.",
             "series_will_be_created": "Series chưa có và sẽ được tạo.",
             "series_ignored_author": "Các khóa series được đọc và kiểm tra nhưng không được dùng: chỉ quản trị viên mới đưa được bài vào series.",

@@ -71,8 +71,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   missing or empty keys keep the stored values, a `tags` line replaces the tags, the language never changes (a different one is an
   error), an unedited or downloaded file is reported as unchanged and writes nothing, and a changed title, description or content keeps
   the replaced text as a revision. A published post is warned about and not ticked; a draft published or a post edited between preview and
-  confirm makes the confirm refuse and ask for a new preview. Not available yet: linking a post with `translation_of` (the key is read
-  and ignored, and the preview shows a note), and undo.
+  confirm makes the confirm refuse and ask for a new preview. Not available yet: undo.
+- **Translation links from the post import.** A `translation_of` line in a post file now links the post to the one with that slug, an
+  existing post or another file of the same import, when the caller may manage it; the preview says that a link will be added, a file
+  that only adds one counts as a change, and a target that cannot be linked (unknown or someone else's slug, the same language, a
+  language the set already has, two different sets, a file with problems or not ticked) is a problem of the file. The template offers
+  the key, and the authoring prompt no longer calls it ignored. See [docs/post-file-format.md](docs/post-file-format.md#translation-links).
 
 - **Article blocks.** Posts can use sixteen native blocks written as `:::name{attributes}` ... `:::` in Markdown: callout, figure, gallery,
   compare (with panes), comparison table, Mermaid diagram, steps, code tabs, details (several with the same `group` open one at a time),

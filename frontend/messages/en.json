@@ -1008,7 +1008,6 @@
             "slug_from_title": "The slug was made from the title.",
             "featured_ignored": "The “featured” key is ignored: an import never changes what is featured.",
             "status_ignored": "The “status” key is ignored: an import never publishes or unpublishes a post.",
-            "translation_of_ignored": "The “translation_of” key is read but not applied yet: link the translation in the Translations panel of the editor.",
             "asset_unused": "The image {path} is not used by the article, so it is not stored.",
             "series_will_be_created": "The series does not exist yet and will be created.",
             "series_ignored_author": "The series keys are read and checked but not used: only an administrator puts a post in a series.",

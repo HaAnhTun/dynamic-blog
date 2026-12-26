@@ -241,7 +241,6 @@ describe('PostImport preview', () => {
             notes: [
               { code: 'language_defaulted', key: null, line: null },
               { code: 'featured_ignored', key: 'featured', line: 4 },
-              { code: 'translation_of_ignored', key: 'translation_of', line: 5 },
               { code: 'slug_from_file_name', key: null, line: null },
               { code: 'tags_will_be_created', key: null, line: null },
               { code: 'published_goes_live', key: null, line: null },
@@ -270,7 +269,6 @@ describe('PostImport preview', () => {
     expect(first.getByText(p('preview.newTags', { names: 'alpha' }))).toBeInTheDocument()
     expect(first.getByText(p('preview.notes.language_defaulted'))).toBeInTheDocument()
     expect(first.getByText(p('preview.notes.featured_ignored'))).toBeInTheDocument()
-    expect(first.getByText(p('preview.notes.translation_of_ignored'))).toBeInTheDocument()
     expect(first.getAllByText(p('preview.notes.slug_from_file_name'))).toHaveLength(1)
     expect(first.getByText(p('preview.notes.other'))).toBeInTheDocument()
     expect(first.getByText(p('preview.ignoredHeading', { count: 3 }))).toBeInTheDocument()

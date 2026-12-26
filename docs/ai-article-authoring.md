@@ -104,7 +104,7 @@ described in [post-file-format.md](post-file-format.md#keys), with the parts of 
 
 Write the front matter as plain text, not YAML: no quotes around a value (a quote would become part of the title), no `[a, b]` lists, no `- item` lines and no value that continues on the next line. A colon inside a value is fine. Every line is `key: value`, or a comment that starts with `#`. Keys are lower case and used once; a key written with capital letters is not recognised and is ignored.
 
-Do not write `status`, `featured` or `translation_of`: they are ignored. An import never publishes anything; the article arrives as a draft.
+Do not write `status` or `featured`: they are ignored. Write `translation_of` only when the author gives you the slug of the post in another language that this article translates, as `translation_of: the-slug`; the import then links the two, and refuses a slug it cannot link. An import never publishes anything; the article arrives as a draft.
 <!-- END FRONT MATTER -->
 
 ### The slug trap
@@ -398,7 +398,7 @@ These import without an error and then look wrong, so the authoring prompt warns
   browser; a reader without JavaScript sees its source.
 - SVG images are not accepted.
 - A package holds one article. There are no translations in a package. The cover image is the one image with its own keys (`cover`, `cover_alt`); it becomes the
-  cover of the article and replaces the cover of an existing article; the translation link of the post file format is not applied yet. A series is joined with the three series keys of the front matter, by an
+  cover of the article and replaces the cover of an existing article; a `translation_of` line links the article to the post it translates ([post file format](post-file-format.md#translation-links)). A series is joined with the three series keys of the front matter, by an
   administrator; the page shows "part n of m" as the rank among the published posts of the language, which equals the declared
   numbers once every part is published.
 - The assistant cannot be checked by the site: the import validates structure, safety and references, not facts.

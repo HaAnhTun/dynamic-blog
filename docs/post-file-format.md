@@ -71,7 +71,7 @@ package after the slug. The [authoring prompt](ai-article-authoring.md#front-mat
 | `tags` | no | Tag names separated by commas, found and created the same way as the category. A comma cannot be part of a tag name: a downloaded file writes it as a space, and the importer recognises that form as the tag already on the post. On an existing post a line with tags replaces the whole set of tags (a tag that is not named is removed from the post); a missing or empty line keeps the stored tags. |
 | `featured` | no | `true` or `false`. Read and ignored: an import never changes what is featured. Any other value is an error. |
 | `status` | no | Read and ignored: an import never publishes or unpublishes a post. |
-| `translation_of` | no | The slug of the post this post translates. It is read and must be usable as a slug, but it is not applied yet (see "Not available yet"). |
+| `translation_of` | no | The slug of the post this post translates. The import links the two (see "Translation links"). A missing or empty line changes nothing: an import never removes a link. |
 | `series` | no | The name of the series the post belongs to, one line. For an **administrator** only: for an author the key is read and checked, then ignored, with a note, and nothing about series is looked up. The series is found by its name, ignoring letter case: its web address (slug) equal to the name written as a slug (so accents and spaces do not matter), or its title or any translated title equal to the name. A post that is already in a series keeps it when the name matches it. A name that matches more than one series is an error, and a name that matches none creates the series (at most 10 per import, once per name even when several files name it). The series needs `series_part`, except for a post that is already in that series. A file never takes a post out of a series. |
 | `series_part` | with `series` | The number of the post in the series, digits only, from 1 to 1000. It is the number the author declared: parts can be imported in any order, one file or many at a time, and the series is put in order by these numbers. Two posts of the same language cannot have the same part in one series (an English and a Vietnamese part 3 can), and an error says so; swapping two parts in one import is an error too. Without `series` it is an error. |
 | `series_description` | no | One line of at most 2000 characters. The import uses it when it creates the series, and it fills the empty description of a series that exists, so the same line can be written in every part and the first part to arrive sets it. A description that is not empty is never changed, and it is ignored with a note. An empty line writes nothing. |
@@ -136,7 +136,7 @@ unless the post already has all those tags.
   publication date and the featured flag never change, the cover changes only when a package brings one (see "ZIP packages"), and a file never takes a post out of a series (see "Series"); a `language` that differs from the post's is an error ("an import
   never changes the language of an existing post"), and the same language is fine. The write goes through the same service as the
   editor, so the same rules apply (for example the search index is updated).
-- **Unchanged.** When every value the file supplies equals the stored one, the file is reported as unchanged and nothing is written: no
+- **Unchanged.** When every value the file supplies equals the stored one and there is no translation link to add, the file is reported as unchanged and nothing is written: no
   write, no revision, no log row, no search re-index. `status` and `featured` are never compared.
 - **Revision.** When the title, the description or the content really changes, the text that is replaced is kept as a revision first,
   and the ten-minute merging of the editor does not swallow it, even when the post was saved a moment ago. A change of the category or
@@ -153,6 +153,32 @@ unless the post already has all those tags.
   meantime (a slug was taken, a post was edited, a draft was published, a "new" file now matches a post), nothing is written and the
   answer is "preview out of date" with a count only; preview again. A file that is unchanged at confirm time is not a conflict: it
   writes nothing.
+
+## Translation links
+
+`translation_of: <slug>` says that the post of the file is a translation of the post with that slug. Only one of the two files needs the
+line; two files that name each other make one link. The link is made after every file of the import is written, in the same all-or-nothing
+step, and the preview says which files add one (`linkWillBeAdded` among the changes). A file that only adds a missing link is a change;
+a link that is already there is none. A draft translation is never shown to readers until it is published.
+
+The target is looked for in this order: among the posts you may manage (an administrator: any post; an author: their own), by their
+current slug, and, when none has it, among the other files of the same import. A file is a target only for a post that does not exist
+yet: an existing post is linked whether or not its own file is ticked. Each of these is a problem of the file that names the target, on
+its `translation_of` line, with one fixed sentence:
+
+| The problem | When |
+|---|---|
+| No post of yours has that slug | The slug is unknown, is an old slug, or belongs to a post you may not manage. The three are not told apart and nothing about that post is said. |
+| A post cannot be a translation of itself | The line names the file's own slug. |
+| A post of another author | For an author, the set of translations of either post holds a post of another author. |
+| The same language | Both posts are in one language. |
+| Two different sets | Both posts already belong to different sets of translations; an import never merges them. |
+| The language is taken | The set of one post already has a post in the language of the other. |
+| The other file | The target is another file of the import that has problems, or (at confirm time) is not ticked. The sentence names it by its position. |
+
+A file whose post is already linked to a published post with that slug is unchanged, even when that post is another author's (an
+administrator made the set): a downloaded file imports back as it is. When the target or the link changes between the preview and the
+confirm, nothing is written and the answer is "preview out of date".
 
 ## ZIP packages
 
@@ -293,8 +319,9 @@ What the download does not carry, and so what an import of it cannot restore:
 - **The featured flag and the featured rank.** The `featured` line is written but ignored by the import, for every role: an import never
   features or unfeatures a post, and it never touches the curated rank. A file that differs from the post only in `featured` is
   unchanged, and the preview shows a note only when the value differs from the post's state.
-- **Unpublished translations.** `translation_of` names one published sibling at most, so a draft translation is not written. And the
-  link is not applied by the import yet (see below).
+- **Unpublished translations.** `translation_of` names one published sibling at most, so a draft translation is not written. On the
+  site the file came from the link is already there; on another site the import makes it when the named post exists or is imported with
+  the file.
 - **A series without a declared part.** A post that an administrator put in a series by hand has no declared part, so no series key is
   written and importing the package leaves the series as it is.
 - **The dates.** The publication date and the other dates of the post are not written, and an import never sets them; the author of an
@@ -306,10 +333,7 @@ What the download does not carry, and so what an import of it cannot restore:
 
 ## Not available yet
 
-This is what the format names but the importer does not do yet. A file that uses it is not harmed: the key is read and ignored.
+This is what the importer does not do yet.
 
-- Linking a post to the post it translates with `translation_of`. The key is read and checked as a slug, the link is not made, and
-  the preview shows a note (`translation_of_ignored`, also for a downloaded file of a post that has a published translation; a note is
-  not a change); use the Translations panel of the editor. Because of that, the link is not part of "unchanged" yet.
 - Undoing an import. The status endpoint reports the last import but never offers an undo yet. A text that an update replaced is
   kept as a revision of the post in the editor.

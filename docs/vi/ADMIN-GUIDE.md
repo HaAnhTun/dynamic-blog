@@ -342,7 +342,7 @@ cho quản trị viên. Định dạng tệp được mô tả ở [post-file-fo
 Nhập bài không bao giờ đăng bài và không bao giờ đổi tác giả, slug, ngôn ngữ, trạng thái hay cờ nổi bật của một bài. Gói ZIP có thể đặt ảnh bìa cho bài, và khi đó ảnh bìa trong gói thay ảnh bìa mà bài đang có (xem bên dưới). Tệp của quản trị viên có thể tạo series theo tên và đưa bài vào phần nó khai (`series`, `series_part`, `series_description`; [post-file-format.md](../post-file-format.md#series)); với tác giả các khoá đó bị bỏ qua. Xem thử và nhập bài bị giới hạn tốc độ (tổng cộng 60 lần
 mỗi 10 phút cho mỗi người, [CONFIGURATION.md](../CONFIGURATION.md)).
 
-1. **Tải tệp mẫu.** Chọn ngôn ngữ bạn viết và bấm **Tải tệp mẫu**. Tệp liệt kê các khoá nó dùng cùng giới hạn (không có `translation_of`, vì import chưa áp dụng khoá này), kèm hướng dẫn cho trợ lý AI
+1. **Tải tệp mẫu.** Chọn ngôn ngữ bạn viết và bấm **Tải tệp mẫu**. Tệp liệt kê các khoá nó dùng cùng giới hạn, kèm hướng dẫn cho trợ lý AI
    (không bịa sự kiện, con số, ngày tháng hay liên kết; chỉ trả về tệp) và một bài ví dụ trung lập. Nút **Tải gói ZIP** của một bài ghi
    cùng định dạng thành một gói ([bên dưới](#tải-một-bài-viết-thành-gói-zip)).
 2. **Chọn các tệp.** Tối đa 20 tệp, mỗi tệp một bài: tệp `.md` tối đa 256 KiB, hoặc gói `.zip` tối đa 4 MiB chứa một bài viết cùng
@@ -405,10 +405,16 @@ không quan trọng), hoặc tạo series khi chưa có. Các phần có thể �
 **Dùng trợ lý AI.** Đưa tệp mẫu cho trợ lý cùng ghi chú của bạn và yêu cầu nó chỉ trả về tệp hoàn chỉnh. Sau đó hãy đọc bản nháp
 trong trình soạn thảo trước khi đăng: việc nhập kiểm tra định dạng, không kiểm tra một khẳng định có đúng hay không.
 
+**Bản dịch.** Dòng `translation_of` ghi slug của một bài khác sẽ liên kết hai bài thành bản dịch của nhau, khi bạn được quản lý bài đó
+(tác giả: bài của mình) hoặc khi bài đó là một tệp khác trong cùng lần nhập; chỉ cần một dòng ở một trong hai tệp. Phần xem thử cho biết
+liên kết sẽ được thêm, và một tệp chỉ thêm liên kết vẫn được tính là một thay đổi. Liên kết được tạo sau khi mọi tệp đã được ghi. Slug
+không tồn tại và bài của người khác nhận cùng một lỗi. Hai bài phải khác ngôn ngữ, nhóm bản dịch chưa được có ngôn ngữ đó, và hai bài
+đang ở hai nhóm riêng không được gộp lại. Tác giả không thể liên kết vào một nhóm có bài của tác giả khác. Nếu bài đích là một tệp có
+lỗi, hoặc bạn không chọn tệp đó, thì tệp nêu nó bị chặn. Nhập bài không bao giờ gỡ liên kết: hãy dùng bảng Bản dịch của trình soạn
+thảo. Chi tiết: [post-file-format.md](../post-file-format.md#translation-links).
+
 **Chưa có.**
 
-- Liên kết một bài với bài mà nó là bản dịch (`translation_of`): khoá được đọc và bỏ qua, và phần xem thử hiện một ghi chú; hãy dùng
-  bảng Bản dịch của trình soạn thảo.
 - Hoàn tác một lần nhập; hãy khôi phục văn bản bị thay từ các phiên bản cũ của bài, và xoá các bản nháp không muốn trong danh sách bài.
 
 ## Nhập gói bài viết có ảnh và các khối

@@ -23,6 +23,7 @@ import com.blog.post.repository.PostRepository;
 import com.blog.post.service.PostCoverService;
 import com.blog.post.service.PostRevisionService;
 import com.blog.post.service.PostService;
+import com.blog.post.service.PostTranslationService;
 import com.blog.postimport.dto.PostAppliedFile;
 import com.blog.postimport.dto.PostApplyResponse;
 import com.blog.postimport.dto.PostArticlePreviewResponse;
@@ -113,7 +114,8 @@ import tools.jackson.databind.node.ObjectNode;
  * leaves out or supplies equal (the update replaces the whole post), so slugs, search indexing, revisions and the rules of the
  * editor apply; the import never publishes, never changes a status, an author, a language or a slug, and never touches
  * {@code featured}. The cover of a ZIP package is the exception that replaces what is there: see below. An administrator's file may also put the post in a series ({@link SeriesService}): see the
- * series paragraph below. Whatever a service throws while writing becomes one stable import error with the file
+ * series paragraph below. {@code translation_of} links the post to the one it translates ({@link TranslationLinks} decides,
+ * the translation service writes, after every file is written). Whatever a service throws while writing becomes one stable import error with the file
  * position only: no message of a service and no database detail reaches the caller or a log line.
  *
  * <p>A file may also be a ZIP package: one article and the images it uses ({@link PostPackage}). The article goes through
@@ -162,6 +164,7 @@ public class PostImportService {
     private final SeriesRepository seriesRepository;
     private final SeriesService seriesService;
     private final PostCoverService postCoverService;
+    private final PostTranslationService translationService;
     private final AuthorQuotaProperties authorQuota;
 
     /** The template of one language; an absent language is the site's default. Not rate limited: it is a static download. */
@@ -181,11 +184,9 @@ public class PostImportService {
         rateLimiter.check(RateLimiter.POST_IMPORT_WRITE, userId);
         List<Upload> uploads = PostUploads.read(files);
         List<ParsedPost> parsed = uploads.stream().map(PostUploads::parse).toList();
-        Preview preview = new Preview(userId, admin, parsed);
-        List<PostPreviewFile> previews = new ArrayList<>();
-        for (int i = 0; i < uploads.size(); i++) {
-            previews.add(preview.file(uploads.get(i), parsed.get(i)));
-        }
+        Plan plan = plan(userId, admin, uploads, parsed, Map.of());
+        Preview preview = plan.preview();
+        List<PostPreviewFile> previews = plan.files();
         PostPreviewResponse response = response(
                 previews,
                 preview.createdCategories.size(),
@@ -198,6 +199,34 @@ public class PostImportService {
                 response.filesWithProblems().size(),
                 response.totalBytes());
         return response;
+    }
+
+    /** What the preview decided about the files, in their order. */
+    private record Plan(Preview preview, List<PostPreviewFile> files) {}
+
+    /**
+     * Judges the files. When one of them names a {@code translation_of} they are judged twice: whether a file can be linked
+     * depends on the files after it too (the target may be one of them), so the links are decided on the first result.
+     *
+     * @param unticked the slugs of the files an apply leaves out, to their positions; empty for a preview
+     */
+    private Plan plan(
+            UUID userId, boolean admin, List<Upload> uploads, List<ParsedPost> parsed, Map<String, Integer> unticked) {
+        Plan first = plan(new Preview(userId, admin, parsed, Map.of()), uploads, parsed);
+        if (parsed.stream().allMatch(file -> file.values().translationOf() == null)) {
+            return first;
+        }
+        Map<Integer, TranslationLinks.Verdict> links =
+                new TranslationLinks(postRepository, userId, admin).judge(first.preview().sources, unticked);
+        return plan(new Preview(userId, admin, parsed, links), uploads, parsed);
+    }
+
+    private static Plan plan(Preview preview, List<Upload> uploads, List<ParsedPost> parsed) {
+        List<PostPreviewFile> files = new ArrayList<>();
+        for (int i = 0; i < uploads.size(); i++) {
+            files.add(preview.file(uploads.get(i), parsed.get(i)));
+        }
+        return new Plan(preview, files);
     }
 
     // --- Apply ---------------------------------------------------------------------------------------------
@@ -229,6 +258,7 @@ public class PostImportService {
             boolean differs,
             PostPreviewChanges changes,
             SeriesJoin series,
+            TranslationLinks.Verdict link,
             UUID seriesBeforeId,
             Integer seriesPositionBefore,
             Integer seriesPartBefore,
@@ -248,10 +278,21 @@ public class PostImportService {
                     .isPresent();
         }
 
-        /** The hash of the stored post, and what the file does with a series when it joins one. */
+        /** The hash of the stored post, and what the file does with a series and with a translation link. */
         private String comparedHash() {
-            return series == null ? stateHash : sha256(stateHash + "|" + series.fingerprint());
+            String compared = series == null ? stateHash : sha256(stateHash + "|" + series.fingerprint());
+            return link == null || link.fingerprint() == null
+                    ? compared
+                    : sha256(compared + "|link:" + link.fingerprint());
         }
+    }
+
+    /** The same for a new post, which has no stored hash: null when it joins no series and names no translation. */
+    private static String newStateHash(SeriesJoin join, TranslationLinks.Verdict link) {
+        if (link == null || link.fingerprint() == null) {
+            return join == null ? null : join.stateHash();
+        }
+        return sha256((join == null ? "" : join.fingerprint()) + "|link:" + link.fingerprint());
     }
 
     /**
@@ -338,6 +379,18 @@ public class PostImportService {
             throw new ApiException(
                     ErrorCode.POST_IMPORT_INVALID_FILE, HttpStatus.BAD_REQUEST, "Select at least one file");
         }
+        // A file that names a translation may name a file that is not ticked: its slug tells which one.
+        Map<String, Integer> unticked = new HashMap<>();
+        if (chosen.stream().anyMatch(file -> file.values().translationOf() != null)) {
+            for (Upload upload : uploads) {
+                if (!manifest.get(upload.position() - 1).selected()) {
+                    String slug = PostUploads.parse(upload).values().slug();
+                    if (slug != null) {
+                        unticked.putIfAbsent(slug, upload.position());
+                    }
+                }
+            }
+        }
         if (!parserProblems.isEmpty()) {
             throw invalid(parserProblems);
         }
@@ -346,7 +399,8 @@ public class PostImportService {
         // permit and must not hold a database connection while it decodes and encodes.
         Map<Integer, Map<String, PreparedUpload>> images = prepareImages(packages, userId);
         return new TransactionTemplate(transactionManager)
-                .execute(status -> write(uploads, manifest, chosenUploads, chosen, packages, images, userId, admin));
+                .execute(status ->
+                        write(uploads, manifest, chosenUploads, chosen, unticked, packages, images, userId, admin));
     }
 
     /** The part of {@link #apply} that writes, in one transaction: everything it decides, it decides under the locks it takes first. */
@@ -355,6 +409,7 @@ public class PostImportService {
             List<PostManifest.Item> manifest,
             List<Upload> chosenUploads,
             List<ParsedPost> chosen,
+            Map<String, Integer> unticked,
             Map<Integer, PostPackageAnalysis.Result> packages,
             Map<Integer, Map<String, PreparedUpload>> images,
             UUID userId,
@@ -367,22 +422,24 @@ public class PostImportService {
         lockSeries(chosen, admin);
         lockMatchedPosts(chosen);
 
-        Preview plan = new Preview(userId, admin, chosen);
+        Plan judged = plan(userId, admin, chosenUploads, chosen, unticked);
+        Preview plan = judged.preview();
         Map<Integer, Planned> planned = new LinkedHashMap<>();
         Map<Integer, Update> unchanged = new HashMap<>();
         List<PostImportProblem> problems = new ArrayList<>();
         int outOfDate = 0;
         for (int i = 0; i < chosen.size(); i++) {
             Upload upload = chosenUploads.get(i);
-            PostPreviewFile file = plan.file(upload, chosen.get(i));
+            PostPreviewFile file = judged.files().get(i);
+            TranslationLinks.Verdict link = plan.links.get(upload.position());
             String state = manifest.get(upload.position() - 1).state();
             Optional<PreviewState> previewed = PreviewState.decode(state);
             Update update = plan.updates.get(upload.position());
             switch (file.state()) {
                 // A file the preview already refused is a problem of the file; one the preview accepted has changed
-                // since.
+                // since. A link to a file that is not ticked is a problem of the selection, whatever the preview said.
                 case PostPreviewFile.ERROR -> {
-                    if (state == null) {
+                    if (state == null || (link != null && link.forSelection())) {
                         problems.addAll(file.problems());
                     } else {
                         outOfDate++;
@@ -393,8 +450,7 @@ public class PostImportService {
                     SeriesJoin join = plan.joins.get(upload.position());
                     if (previewed
                             .filter(decoded -> PreviewState.ACTION_NEW.equals(decoded.action()))
-                            .filter(decoded ->
-                                    Objects.equals(decoded.stateHash(), join == null ? null : join.stateHash()))
+                            .filter(decoded -> Objects.equals(decoded.stateHash(), newStateHash(join, link)))
                             .isPresent()) {
                         planned.put(upload.position(), new Planned(upload, chosen.get(i), file, null));
                     } else {
@@ -428,6 +484,8 @@ public class PostImportService {
         List<PostAppliedFile> applied = new ArrayList<>();
         ArrayNode logItems = JSON.arrayNode();
         ArrayNode logHashes = JSON.arrayNode();
+        Map<Integer, UUID> written = new LinkedHashMap<>();
+        Map<Integer, ObjectNode> items = new HashMap<>();
         int bytes = 0;
         int created = 0;
         int updated = 0;
@@ -502,7 +560,8 @@ public class PostImportService {
                     .orElseThrow(() -> new IllegalStateException("the written post is not readable"));
             item.put("postId", postId.toString());
             item.put("afterHash", PostStateHash.of(stored));
-            item.put("linkCreated", false);
+            written.put(upload.position(), postId);
+            items.put(upload.position(), item);
             logHashes.add(upload.sha256());
             bytes += upload.bytes();
             applied.add(new PostAppliedFile(
@@ -512,17 +571,18 @@ public class PostImportService {
                     postId,
                     slug));
         }
+        linkTranslations(plan, written, items, userId, admin);
         Long importId = null;
-        int written = created + updated;
-        if (written > 0) {
+        int writtenCount = created + updated;
+        if (writtenCount > 0) {
             importId = importRepository.insert(
                     userId,
-                    written,
+                    writtenCount,
                     bytes,
                     objectMapper.writeValueAsString(logHashes),
                     objectMapper.writeValueAsString(logItems));
         }
-        int skipped = uploads.size() - written - unchanged.size();
+        int skipped = uploads.size() - writtenCount - unchanged.size();
         log.info(
                 "post import applied importId={} files={} created={} updated={} unchanged={} skipped={} bytes={}",
                 importId,
@@ -533,6 +593,44 @@ public class PostImportService {
                 skipped,
                 bytes);
         return new PostApplyResponse(importId, List.copyOf(applied), created, updated, unchanged.size(), skipped);
+    }
+
+    /**
+     * Makes the links of the written files, in file order, once every post of the import exists. The log item of the linking
+     * file keeps whether a link was made and which posts it put into a group (those that had none before).
+     */
+    private void linkTranslations(
+            Preview plan, Map<Integer, UUID> written, Map<Integer, ObjectNode> items, UUID userId, boolean admin) {
+        written.forEach((position, postId) -> {
+            ObjectNode item = items.get(position);
+            List<UUID> joined = new ArrayList<>();
+            TranslationLinks.Verdict link = plan.links.get(position);
+            if (link != null && link.add()) {
+                UUID target = link.targetId() != null ? link.targetId() : written.get(link.targetPosition());
+                if (target == null) {
+                    throw dataChanged(position);
+                }
+                UUID group = postRepository.findTranslationGroupId(postId);
+                UUID targetGroup = postRepository.findTranslationGroupId(target);
+                // Another file of this import may have made the link already.
+                if (group == null || !group.equals(targetGroup)) {
+                    guarded(position, false, () -> {
+                        translationService.link(postId, target, userId, admin);
+                        postRepository.flush();
+                        return null;
+                    });
+                    if (group == null) {
+                        joined.add(postId);
+                    }
+                    if (targetGroup == null) {
+                        joined.add(target);
+                    }
+                }
+            }
+            item.put("linkCreated", !joined.isEmpty());
+            ArrayNode linked = item.putArray("linkedPostIds");
+            joined.forEach(id -> linked.add(id.toString()));
+        });
     }
 
     private static void putNullable(ObjectNode item, String name, UUID id) {
@@ -632,7 +730,7 @@ public class PostImportService {
     }
 
     /**
-     * Row locks on the posts the files name by their final slug: the members of their translation groups first, then the posts,
+     * Row locks on the posts the files name, by their final slug and as the post they translate: the members of their translation groups first, then the posts,
      * each in id order, as the translation service takes them. Reads ids only, so that the posts are read afterwards as they are
      * under the locks.
      */
@@ -642,6 +740,10 @@ public class PostImportService {
             String slug = parsed.values().slug();
             if (slug != null) {
                 importRepository.findPostIdBySlug(slug).ifPresent(postIds::add);
+            }
+            String translationOf = parsed.values().translationOf();
+            if (translationOf != null) {
+                importRepository.findPostIdBySlug(translationOf).ifPresent(postIds::add);
             }
         }
         Set<UUID> groups = new TreeSet<>();
@@ -1232,7 +1334,13 @@ public class PostImportService {
         /** The series, as {@code id:...} or by creation key, that a file so far gives a description (the first one to do so). */
         private final Set<String> describedSeries = new HashSet<>();
 
-        Preview(UUID userId, boolean admin, List<ParsedPost> parsed) {
+        /** The verdicts on the translation links, by position; empty on the first of two passes. */
+        private final Map<Integer, TranslationLinks.Verdict> links;
+        /** The files as the link rules see them, in order. */
+        private final List<TranslationLinks.Source> sources = new ArrayList<>();
+
+        Preview(UUID userId, boolean admin, List<ParsedPost> parsed, Map<Integer, TranslationLinks.Verdict> links) {
+            this.links = links;
             this.userId = userId;
             this.admin = admin;
             this.defaultLanguage = languages.defaultLocale();
@@ -1317,14 +1425,18 @@ public class PostImportService {
             List<String> newCategories = new ArrayList<>();
             List<String> newTags = new ArrayList<>();
             List<String> newSeries = new ArrayList<>();
+            TranslationLinks.Verdict link = links.get(parsed.position());
+            if (link != null && link.problem() != null) {
+                problems.add(PostKey.TRANSLATION_OF, parsed.lines().get(PostKey.TRANSLATION_OF), link.problem());
+            }
             int tagCount = 0;
             Update update = null;
             SeriesStep step = target != null || !match.taken()
                     ? series(parsed, target, language, problems, notes)
                     : SeriesStep.NONE;
             if (target != null) {
-                update =
-                        existing(parsed, target, language, storesImages, cover, problems, newCategories, newTags, step);
+                update = existing(
+                        parsed, target, language, storesImages, cover, problems, newCategories, newTags, step, link);
                 checkCaps(parsed, problems, newCategories, newTags);
             } else if (!match.taken()) {
                 String resolveIn = language == null ? defaultLanguage : language;
@@ -1390,6 +1502,14 @@ public class PostImportService {
                 ignoredNotes(parsed, notes, target);
             }
             ignoredKeys(parsed, notes);
+            sources.add(new TranslationLinks.Source(
+                    parsed.position(),
+                    values.slug(),
+                    values.translationOf(),
+                    language,
+                    target,
+                    target != null || !match.taken(),
+                    problems.total > 0 || (target == null && match.taken())));
 
             boolean error = problems.total > 0;
             String state;
@@ -1406,15 +1526,14 @@ public class PostImportService {
             }
             String previewState = null;
             if (PostPreviewFile.NEW.equals(state)) {
-                previewState = PreviewState.forNew(
-                                step.join() == null ? null : step.join().stateHash())
-                        .encode();
+                previewState =
+                        PreviewState.forNew(newStateHash(step.join(), link)).encode();
             } else if (PostPreviewFile.WILL_CHANGE.equals(state)) {
                 previewState = update.previewState();
             }
             PostPreviewChanges changes = null;
             if (!error) {
-                changes = target == null ? newPostChanges(values, tagCount, step) : update.changes();
+                changes = target == null ? newPostChanges(values, tagCount, step, link) : update.changes();
             }
             return new PostPreviewFile(
                     parsed.position(),
@@ -1444,6 +1563,8 @@ public class PostImportService {
          */
         private PostPreviewFile unreadable(Upload upload, ParsedPost parsed) {
             Problems problems = new Problems(parsed);
+            sources.add(new TranslationLinks.Source(
+                    parsed.position(), parsed.values().slug(), null, null, null, false, true));
             return new PostPreviewFile(
                     parsed.position(),
                     upload.fileName(),
@@ -1484,7 +1605,8 @@ public class PostImportService {
                 Problems problems,
                 List<String> newCategories,
                 List<String> newTags,
-                SeriesStep step) {
+                SeriesStep step,
+                TranslationLinks.Verdict link) {
             PostFileValues values = parsed.values();
             UUID categoryBefore =
                     target.getCategory() == null ? null : target.getCategory().getId();
@@ -1591,7 +1713,8 @@ public class PostImportService {
                     coverReplaces = coverChanges;
                 }
             }
-            boolean differs = postChanges || step.join() != null || coverChanges;
+            boolean linkAdded = link != null && link.add();
+            boolean differs = postChanges || step.join() != null || coverChanges || linkAdded;
             PostPreviewChanges changes = new PostPreviewChanges(
                     new Change(cut(target.getTitle()), cut(title)),
                     new Change(cut(target.getExcerpt()), cut(excerpt)),
@@ -1600,7 +1723,7 @@ public class PostImportService {
                     tagsRemoved,
                     tagsKept,
                     !sameContent,
-                    false,
+                    linkAdded,
                     step.change(),
                     step.partChange());
             return new Update(
@@ -1621,6 +1744,7 @@ public class PostImportService {
                     differs,
                     changes,
                     step.join(),
+                    link,
                     target.getSeries() == null ? null : target.getSeries().getId(),
                     target.getSeriesPosition(),
                     target.getSeriesPart(),
@@ -2002,8 +2126,7 @@ public class PostImportService {
 
         /**
          * {@code featured} and {@code status} are parsed and never written. A note only when the file differs from what the post
-         * is (or will be, for a new post: not featured, a draft), so an unedited downloaded file shows none. {@code translation_of}
-         * is a known key that this import does not use either: a note whenever the file gives one.
+         * is (or will be, for a new post: not featured, a draft), so an unedited downloaded file shows none.
          */
         private void ignoredNotes(ParsedPost parsed, List<PostImportNote> notes, Post target) {
             PostFileValues values = parsed.values();
@@ -2021,12 +2144,6 @@ public class PostImportService {
                         PostKey.STATUS.keyName(),
                         parsed.lines().get(PostKey.STATUS)));
             }
-            if (values.translationOf() != null) {
-                notes.add(new PostImportNote(
-                        PostImportNote.TRANSLATION_OF_IGNORED,
-                        PostKey.TRANSLATION_OF.keyName(),
-                        parsed.lines().get(PostKey.TRANSLATION_OF)));
-            }
         }
 
         private void ignoredKeys(ParsedPost parsed, List<PostImportNote> notes) {
@@ -2042,7 +2159,8 @@ public class PostImportService {
             }
         }
 
-        private PostPreviewChanges newPostChanges(PostFileValues values, int tagCount, SeriesStep step) {
+        private PostPreviewChanges newPostChanges(
+                PostFileValues values, int tagCount, SeriesStep step, TranslationLinks.Verdict link) {
             return new PostPreviewChanges(
                     new Change(null, cut(values.title())),
                     new Change(null, cut(values.excerpt())),
@@ -2051,7 +2169,7 @@ public class PostImportService {
                     0,
                     0,
                     true,
-                    false,
+                    link != null && link.add(),
                     step.change(),
                     step.partChange());
         }

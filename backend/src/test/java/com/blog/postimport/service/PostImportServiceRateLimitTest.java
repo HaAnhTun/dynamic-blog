@@ -21,6 +21,7 @@ import com.blog.post.repository.PostRepository;
 import com.blog.post.service.PostCoverService;
 import com.blog.post.service.PostRevisionService;
 import com.blog.post.service.PostService;
+import com.blog.post.service.PostTranslationService;
 import com.blog.postimport.format.PostTemplateGenerator;
 import com.blog.postimport.repository.PostImportRepository;
 import com.blog.series.repository.SeriesRepository;
@@ -72,6 +73,7 @@ class PostImportServiceRateLimitTest {
                 mock(SeriesRepository.class),
                 mock(SeriesService.class),
                 mock(PostCoverService.class),
+                mock(PostTranslationService.class),
                 new AuthorQuotaProperties(10, 30, 30, 1000, 100, DataSize.ofMegabytes(100), 50, 5));
         doThrow(new ApiException(ErrorCode.RATE_LIMITED, HttpStatus.TOO_MANY_REQUESTS, "Too many requests"))
                 .when(rateLimiter)

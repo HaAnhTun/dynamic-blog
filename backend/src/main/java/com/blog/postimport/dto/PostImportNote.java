@@ -17,8 +17,6 @@ public record PostImportNote(String code, String key, Integer line) {
     public static final String FEATURED_IGNORED = "featured_ignored";
     /** The file's {@code status} differs from the post's status; the import never publishes or unpublishes. */
     public static final String STATUS_IGNORED = "status_ignored";
-    /** The file gives a {@code translation_of}: the key is read but this import does not use it. */
-    public static final String TRANSLATION_OF_IGNORED = "translation_of_ignored";
     /** The post is published: the change goes live as soon as it is applied. */
     public static final String PUBLISHED_GOES_LIVE = "published_goes_live";
     /** A key the import does not use: one the format does not know, or {@code cover_alt} without a {@code cover}. */

@@ -758,9 +758,10 @@ describe('the front matter in the authoring prompt', () => {
     expect(frontMatter).toContain('digits only, 1 to 1000')
   })
 
-  it('still tells that status, featured and translation_of are ignored and that nothing is published', () => {
-    expect(frontMatter).toContain('Do not write `status`, `featured` or `translation_of`')
+  it('tells that status and featured are ignored, when to write translation_of and that nothing is published', () => {
+    expect(frontMatter).toContain('Do not write `status` or `featured`')
     expect(frontMatter).toContain('An import never publishes anything')
+    expect(frontMatter).toContain('Write `translation_of` only when the author gives you the slug')
   })
 })
 

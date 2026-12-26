@@ -348,7 +348,7 @@ Importing never publishes anything and never changes a post's author, slug, lang
 per person, [CONFIGURATION.md](CONFIGURATION.md)).
 
 1. **Download the template.** Pick the language you write in and press **Download template**. The file lists the keys it uses with their
-   limits (it leaves out `translation_of`, which the import does not apply yet), carries instructions for an AI assistant (do not invent facts, numbers, dates or links; return only the file) and a
+   limits, carries instructions for an AI assistant (do not invent facts, numbers, dates or links; return only the file) and a
    neutral example post. The **Download ZIP** button of a post writes the same format as a package ([below](#download-a-post-as-a-zip-package)).
 2. **Choose the files.** Up to 20 files, one post per file: `.md` files of at most 256 KiB, or `.zip` packages of at most 4 MiB that
    hold an article with its images ([below](#import-an-article-package-with-images-and-blocks)); 4 MiB in all (choose them or drop
@@ -414,10 +414,16 @@ published. Details and limits: [post-file-format.md](post-file-format.md#series)
 **Using an AI assistant.** Give the template to the assistant with your notes and ask it to return only the finished file. Then read
 the draft in the editor before you publish it: the import checks the format, not whether a statement is true.
 
+**Translations.** A `translation_of` line with the slug of another post links the two as translations, when you may manage that post
+(an author: own posts) or when it is another file of the same import; one line in one of the two files is enough. The preview says that a
+link will be added, and a file that adds nothing but the link counts as a change. The links are made after all the files are written.
+An unknown slug and someone else's post get the same error. The two posts need different languages, the set of translations must not
+already have the language, and two posts that are each in a set of their own are not merged. An author cannot link into a set that
+holds another author's post. A target that is a file with problems, or that you did not tick, stops the file that names it. An import
+never removes a link: use the Translations panel of the editor. Details: [post-file-format.md](post-file-format.md#translation-links).
+
 **Not available yet.**
 
-- Linking a post to the post it translates (`translation_of`): the key is read and ignored, and the preview shows a note; use the
-  Translations panel of the editor.
 - Undoing an import; restore a replaced text from the revisions of the post, and delete unwanted drafts in the post list.
 
 ## Import an article package with images and blocks

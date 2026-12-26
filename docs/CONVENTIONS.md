@@ -210,6 +210,10 @@ Javadoc rules.
 - **Preview writes nothing; apply re-reads.** Preview runs in a read-only transaction. Apply re-parses every file, checks its SHA-256 and
   the previewed state of every post it would write, and writes all or nothing under `lockTranslationWrites()` and then the import
   lock. An import never publishes, never changes an author, `featured` or a rank, and never overwrites a value the file leaves out.
+- **Translation links.** `translation_of` is judged by `TranslationLinks` (own post or own file of the batch, never telling an unknown slug
+  from someone else's post; the same code for preview and apply) and written after all the files through `PostTranslationService.link`,
+  so the group rules stay in one place; the judging mirrors them and must change with them. The preview state covers the target and
+  whether a link is added.
 - **Series from an import (ADMIN only).** The keys `series`, `series_part`, `series_description` create a series by name and join the post
   at its declared part (`posts.series_part`, V41: unique per series and language; `series_position` stays the order key). The service
   resolves the name with `SeriesResolver` (slug or title, the attached series first, ambiguity is a problem), takes the touched series

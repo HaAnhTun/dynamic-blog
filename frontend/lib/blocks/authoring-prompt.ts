@@ -603,7 +603,7 @@ export function frontMatterReference(): string {
     '',
     'Write the front matter as plain text, not YAML: no quotes around a value (a quote would become part of the title), no `[a, b]` lists, no `- item` lines and no value that continues on the next line. A colon inside a value is fine. Every line is `key: value`, or a comment that starts with `#`. Keys are lower case and used once; a key written with capital letters is not recognised and is ignored.',
     '',
-    'Do not write `status`, `featured` or `translation_of`: they are ignored. An import never publishes anything; the article arrives as a draft.',
+    'Do not write `status` or `featured`: they are ignored. Write `translation_of` only when the author gives you the slug of the post in another language that this article translates, as `translation_of: the-slug`; the import then links the two, and refuses a slug it cannot link. An import never publishes anything; the article arrives as a draft.',
   ].join('\n')
 }
 
