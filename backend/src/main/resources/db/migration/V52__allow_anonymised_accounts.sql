@@ -1,4 +1,4 @@
--- V53: an administrator can remove the personal data of a reader account and keep its row, because the comments point at it
+-- V52: an administrator can remove the personal data of a reader account and keep its row, because the comments point at it
 -- (comments.user_id has no cascade) and deleting them would break the threads of other readers. anonymised_at marks such a row.
 -- It has no way to sign in, so the credential constraint of V18 lets it have none, and a second constraint keeps it that way:
 -- a reader, with no email, password, GitHub identity or picture.

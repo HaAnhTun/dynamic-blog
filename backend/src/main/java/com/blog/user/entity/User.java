@@ -69,7 +69,7 @@ public class User {
     private Instant mfaEnrollmentOpenUntil;
 
     /**
-     * When an administrator removed the personal data of this reader account (migration V53); null for a normal account.
+     * When an administrator removed the personal data of this reader account (migration V52); null for a normal account.
      * Written only by AccountAnonymisationService. Such a row cannot sign in; it stays because its comments point at it.
      */
     @Column(name = "anonymised_at", updatable = false)
