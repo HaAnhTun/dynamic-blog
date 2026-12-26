@@ -24,12 +24,15 @@ import com.blog.series.service.SeriesService;
 import com.blog.tag.entity.Tag;
 import com.blog.tag.repository.TagRepository;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -190,25 +193,59 @@ public class PostImportUndoService {
                 .filter(item -> item.created() || item.seriesChanged())
                 .map(Item::postId)
                 .collect(Collectors.toSet());
-        // The drafts that are deleted: what only they show is shown by nothing afterwards.
-        Set<UUID> deleted =
-                items.stream().filter(Item::created).map(Item::postId).collect(Collectors.toSet());
-        return (int) items.stream()
-                .filter(item -> !intact(item, linked, leaving, userId, admin) || imagesStillShown(item, deleted))
-                .count();
+        Set<Item> broken = items.stream()
+                .filter(item -> !intact(item, linked, leaving, userId, admin))
+                .collect(Collectors.toSet());
+        broken.addAll(showingImagesElsewhere(
+                items.stream().filter(item -> !broken.contains(item)).toList(), items));
+        return broken.size();
     }
 
     /**
-     * Whether something that stays shows an image this item's undo would delete: the images and the cover of a created draft,
-     * or the cover the import added to a post. Deleting it would break that text or page for good.
+     * The items whose undo would delete an image that something which stays still shows: the images and the cover of a created
+     * draft, or the cover the import added to a post. Deleting it would break that text or page for good.
+     *
+     * <p>The question reads every post and revision of the site, so it is asked once, with the images of all the items; only when
+     * the answer is yes is it asked again for each, to count them. Both ask with the same posts left out (every draft that goes,
+     * every post that loses its cover), so the parts agree with the whole: what one draft of the import shows of another goes
+     * with it.
      */
-    private boolean imagesStillShown(Item item, Set<UUID> deleted) {
+    private List<Item> showingImagesElsewhere(List<Item> candidates, List<Item> all) {
+        Map<Item, Set<UUID>> images = new LinkedHashMap<>();
+        for (Item item : candidates) {
+            Set<UUID> doomed = imagesDeletedWith(item);
+            if (!doomed.isEmpty()) {
+                images.put(item, doomed);
+            }
+        }
+        if (images.isEmpty()) {
+            return List.of();
+        }
+        Set<UUID> deleted = all.stream().filter(Item::created).map(Item::postId).collect(Collectors.toSet());
+        Set<UUID> owners = all.stream()
+                .filter(item -> item.created() || item.coverAdded())
+                .map(Item::postId)
+                .collect(Collectors.toSet());
+        Predicate<Set<UUID>> shown =
+                ids -> mediaRepository.isShownElsewhere(joined(ids, "|"), joined(deleted, ","), joined(owners, ","));
+        Set<UUID> allImages = images.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
+        if (!shown.test(allImages)) {
+            return List.of();
+        }
+        return images.entrySet().stream()
+                .filter(entry -> shown.test(entry.getValue()))
+                .map(Map.Entry::getKey)
+                .toList();
+    }
+
+    /** The images the undo of this item deletes: those of a created draft with its cover, or the cover the import added. */
+    private Set<UUID> imagesDeletedWith(Item item) {
         if (!item.created() && !item.coverAdded()) {
-            return false;
+            return Set.of();
         }
         Post post = postRepository.findById(item.postId()).orElse(null);
         if (post == null) {
-            return false;
+            return Set.of();
         }
         Set<UUID> images = new LinkedHashSet<>();
         if (post.getCover() != null) {
@@ -219,12 +256,7 @@ public class PostImportUndoService {
                     .findAllByPostIdOrderByCreatedAtDescIdDesc(post.getId())
                     .forEach(image -> images.add(image.getId()));
         }
-        if (images.isEmpty()) {
-            return false;
-        }
-        Set<UUID> owners = new LinkedHashSet<>(deleted);
-        owners.add(post.getId());
-        return mediaRepository.isShownElsewhere(joined(images, "|"), joined(deleted, ","), joined(owners, ","));
+        return images;
     }
 
     private static String joined(Set<UUID> ids, String separator) {

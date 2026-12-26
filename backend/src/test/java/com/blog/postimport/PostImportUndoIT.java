@@ -19,8 +19,10 @@ import com.blog.category.dto.CategoryRequest;
 import com.blog.category.service.CategoryService;
 import com.blog.post.dto.PostCreateRequest;
 import com.blog.post.dto.PostUpdateRequest;
+import com.blog.post.repository.PostRepository;
 import com.blog.post.service.PostService;
 import com.blog.post.service.PostTranslationService;
+import com.blog.postimport.service.PostStateHash;
 import com.blog.series.dto.SeriesRequest;
 import com.blog.series.service.SeriesService;
 import com.blog.support.AbstractIntegrationTest;
@@ -108,6 +110,9 @@ class PostImportUndoIT extends AbstractIntegrationTest {
 
     @Autowired
     private PlatformTransactionManager transactions;
+
+    @Autowired
+    private PostRepository postRepository;
 
     private User adminUser;
     private User authorUser;
@@ -591,6 +596,36 @@ class PostImportUndoIT extends AbstractIntegrationTest {
 
         assertThat(undoable(author)).isFalse();
         assertError(undo(author, importId), 409, "POST_IMPORT_UNDO_CONFLICT");
+    }
+
+    @Test
+    void an_image_that_only_another_draft_of_the_same_import_shows_is_no_reason_to_refuse() throws Exception {
+        long importId = apply(
+                        author,
+                        zipped(
+                                "one.zip",
+                                "![A picture](assets/picture.png)\n",
+                                "title: One " + token,
+                                "slug: one-" + token,
+                                "language: en"),
+                        markdown("two.md", STORED, "title: Two " + token, "slug: two-" + token, "language: en"))
+                .path("importId")
+                .asLong();
+        UUID media = jdbcTemplate.queryForObject(
+                "select id from media where post_id = ?", UUID.class, postId("one-" + token));
+        // No file can name an image that does not exist yet: the second draft and its hash are written as if it had.
+        UUID two = postId("two-" + token);
+        jdbcTemplate.update("update posts set content = ? where id = ?", shows(media), two);
+        String hash = new TransactionTemplate(transactions)
+                .execute(tx -> PostStateHash.of(postRepository.findById(two).orElseThrow()));
+        jdbcTemplate.update(
+                "update post_import_log set items = jsonb_set(items, '{1,afterHash}', to_jsonb(cast(? as text))) where id = ?",
+                hash,
+                importId);
+
+        assertThat(undoable(author)).isTrue();
+        undo(author, importId).andExpect(status().isOk());
+        assertThat(count("select count(*) from media where id = ?", media)).isZero();
     }
 
     // --- What stays possible -------------------------------------------------------------------------------
