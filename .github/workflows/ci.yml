@@ -391,11 +391,12 @@ jobs:
           cd frontend && E2E_SEARCH_ENGINE=meilisearch npx playwright test e2e/search-meili.spec.ts
       # pseudo-locale.spec.ts needs every message accented and longer (i18n/pseudo.ts). The variable is read when a page is rendered and
       # `next start` drops the prerendered pages, so the build of the step above is served again, without a second build.
+      # ss and not lsof: Next names its process "next-server (v16...)", and lsof leaves out a process with a bracket in its name.
       - name: Pseudo-locale layout
         working-directory: frontend
         run: |
-          kill $(lsof -t -i tcp:3100 -s tcp:LISTEN)
-          for i in $(seq 1 30); do lsof -t -i tcp:3100 -s tcp:LISTEN > /dev/null || break; sleep 1; done
+          kill "$(ss -Hltnp 'sport = :3100' | grep -o 'pid=[0-9]*' | head -n 1 | cut -d= -f2)"
+          for i in $(seq 1 30); do [ -z "$(ss -Hltn 'sport = :3100')" ] && break; sleep 1; done
           API_BASE_URL=http://localhost:8081 NEXT_PUBLIC_SITE_URL=http://localhost:3100 CLIENT_IP_TOKEN=ci-throw-away-client-ip-token \
             PSEUDO_LOCALE=1 nohup npx next start -p 3100 -H localhost > ../frontend-pseudo.log 2>&1 &
           for i in $(seq 1 60); do curl -fsS http://localhost:3100/ > /dev/null 2>&1 && break; sleep 2; done
