@@ -25,18 +25,22 @@ class GlobalExceptionHandlerLogTest {
     private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
     private final Logger logger = (Logger) LoggerFactory.getLogger(GlobalExceptionHandler.class);
     private ListAppender<ILoggingEvent> appender;
+    private Level previousLevel;
 
     @BeforeEach
     void capture() {
         appender = new ListAppender<>();
         appender.start();
         logger.addAppender(appender);
+        previousLevel = logger.getLevel();
         logger.setLevel(Level.INFO);
     }
 
     @AfterEach
     void release() {
         logger.detachAppender(appender);
+        // The logger is shared by every class of the run: left at INFO, it hides the DEBUG lines a later class looks for.
+        logger.setLevel(previousLevel);
     }
 
     @Test
