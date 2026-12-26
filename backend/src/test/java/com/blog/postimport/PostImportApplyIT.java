@@ -245,7 +245,7 @@ class PostImportApplyIT extends AbstractIntegrationTest {
         assertThat(last.path("created").asInt()).isEqualTo(1);
         assertThat(last.path("updated").asInt()).isZero();
         assertThat(last.path("undone").asBoolean()).isFalse();
-        assertThat(last.path("undoable").asBoolean()).isFalse();
+        assertThat(last.path("undoable").asBoolean()).isTrue();
         assertThat(last.path("createdAt").asString()).isNotEmpty();
         // Nobody else sees it.
         assertThat(data(statusCall(otherAuthor)).path("lastImport").isNull()).isTrue();

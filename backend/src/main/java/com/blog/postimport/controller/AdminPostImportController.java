@@ -8,7 +8,9 @@ import com.blog.postimport.dto.PostApplyResponse;
 import com.blog.postimport.dto.PostArticlePreviewResponse;
 import com.blog.postimport.dto.PostImportStatusResponse;
 import com.blog.postimport.dto.PostPreviewResponse;
+import com.blog.postimport.dto.PostUndoResponse;
 import com.blog.postimport.service.PostImportService;
+import com.blog.postimport.service.PostImportUndoService;
 import com.blog.siteimport.dto.MarkdownDownload;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -50,6 +52,7 @@ public class AdminPostImportController {
     private static final Logger log = LoggerFactory.getLogger(AdminPostImportController.class);
 
     private final PostImportService postImportService;
+    private final PostImportUndoService postImportUndoService;
 
     @GetMapping("/template")
     public ResponseEntity<String> template(@RequestParam(name = "language", required = false) String language) {
@@ -93,7 +96,15 @@ public class AdminPostImportController {
     /** The caller's own latest import; never anybody else's. */
     @GetMapping("/status")
     public ApiResponse<PostImportStatusResponse> status() {
-        return ApiResponse.of(postImportService.status(AuthenticatedUser.requireUserId()));
+        return ApiResponse.of(
+                postImportService.status(AuthenticatedUser.requireUserId(), AuthenticatedUser.hasRole("ADMIN")));
+    }
+
+    /** Undoes the caller's own latest import, named by its id so that an import the caller has not seen is never undone. */
+    @PostMapping("/undo")
+    public ApiResponse<PostUndoResponse> undo(@RequestParam("importId") long importId) {
+        return ApiResponse.of(postImportUndoService.undo(
+                importId, AuthenticatedUser.requireUserId(), AuthenticatedUser.hasRole("ADMIN")));
     }
 
     /**

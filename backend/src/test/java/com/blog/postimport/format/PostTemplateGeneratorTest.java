@@ -132,16 +132,15 @@ class PostTemplateGeneratorTest {
         assertThat(PostKey.values())
                 .filteredOn(key -> key != PostKey.FEATURED
                         && key != PostKey.STATUS
-                        && key != PostKey.TRANSLATION_OF
                         && key != PostKey.COVER
                         && key != PostKey.COVER_ALT)
                 .allSatisfy(key -> assertThat(template).contains("\n" + key.keyName() + ":"));
     }
 
     @Test
-    void translation_of_is_not_offered_while_the_import_does_not_link_translations() {
-        assertThat(generator.template("en")).doesNotContain("translation_of");
-        assertThat(generator.template("vi")).doesNotContain("translation_of");
+    void translation_of_is_offered_empty_so_that_no_link_is_asked_for() {
+        assertThat(generator.template("en")).contains("\ntranslation_of:\n");
+        assertThat(generator.template("vi")).contains("\ntranslation_of:\n");
     }
 
     @Test

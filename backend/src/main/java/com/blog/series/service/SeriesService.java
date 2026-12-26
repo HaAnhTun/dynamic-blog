@@ -42,7 +42,8 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * The series table keeps only the title, slug and description; membership, position and the declared part live on posts and
  * are written ONLY in {@link #setPosts} ("detach the whole series, then assign 1..n" in one transaction, declared parts kept
- * for the posts that stay) and in {@link #placeByPart} (the import puts one post at the number its author declared).
+ * for the posts that stay), in {@link #placeByPart} (the import puts one post at the number its author declared) and in
+ * {@link #restorePlaces} (the undo of an import puts posts back where they were).
  * Updating a post does not touch them (read-only columns on the entity), so the post editor, a seed script or a stale tab
  * can never detach a post from a series by accident. The position is the order key; the declared part is only a number the
  * author promised, unique per series and language.
@@ -315,11 +316,87 @@ public class SeriesService {
         }
         int highest =
                 members.stream().mapToInt(SeriesMemberRow::getPosition).max().orElse(0);
-        postRepository.shiftSeriesPositions(seriesId, Math.max(highest, others.size() + 1));
+        insert(seriesId, postId, part, others, at, highest);
+    }
+
+    /** Puts the post after the first {@code at} of the other members and renumbers the series 1..n. */
+    private void insert(
+            UUID seriesId, UUID postId, Integer part, List<SeriesMemberRow> others, int at, int highestPosition) {
+        postRepository.shiftSeriesPositions(seriesId, Math.max(highestPosition, others.size() + 1));
         for (int i = 0; i < others.size(); i++) {
             postRepository.setSeriesPosition(others.get(i).getId(), i < at ? i + 1 : i + 2);
         }
         postRepository.assignToSeriesAtPart(postId, seriesId, at + 1, part);
+    }
+
+    /**
+     * Where a post stood before an import moved it; a null series means it was in none.
+     *
+     * @param orderBefore the members of that series in their order before the import, this post among them
+     * @param position the number it had
+     */
+    public record Place(UUID postId, UUID seriesId, List<UUID> orderBefore, Integer position, Integer part) {}
+
+    /**
+     * Puts posts back where they stood before an import (its undo). All of them leave their series first, so that no declared
+     * part is held by one that is about to move; then each returns after the nearest member that was before it and is in the
+     * series, first when none is, in the order they had. The old position number alone says nothing: the import and later writes
+     * renumber. It is used again when it still falls between the neighbours, else the series is renumbered. The declared parts
+     * of the other members are not touched. The caller holds the translation-writes lock, the import-wide lock and the series
+     * locks, and has checked that the old parts are free.
+     *
+     * @throws ApiException 404 {@code SERIES_NOT_FOUND}
+     */
+    @Transactional
+    public void restorePlaces(List<Place> places) {
+        if (places.isEmpty()) {
+            return;
+        }
+        postRepository.lockTranslationWrites();
+        List<UUID> returnedTo = places.stream()
+                .map(Place::seriesId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .sorted()
+                .toList();
+        returnedTo.forEach(this::lock);
+        List<UUID> postIds = places.stream().map(Place::postId).toList();
+        // Before anything is written: the series they leave, the series they return to.
+        searchOutbox.publishedPostsAndTheirSeries(postIds);
+        for (UUID seriesId : returnedTo) {
+            searchOutbox.enqueue(DocType.SERIES, seriesId);
+            searchOutbox.publishedPostsInSeries(seriesId);
+        }
+        postIds.forEach(postRepository::leaveSeries);
+        // Earliest first, so that each finds the ones that were before it.
+        places.stream()
+                .filter(place -> place.seriesId() != null)
+                .sorted(Comparator.comparingInt(
+                        (Place place) -> place.orderBefore().indexOf(place.postId())))
+                .forEach(this::putBack);
+    }
+
+    private void putBack(Place place) {
+        List<SeriesMemberRow> members = postRepository.findSeriesMembers(place.seriesId());
+        List<UUID> now = members.stream().map(SeriesMemberRow::getId).toList();
+        int at = 0;
+        for (int i = place.orderBefore().indexOf(place.postId()) - 1; i >= 0; i--) {
+            int found = now.indexOf(place.orderBefore().get(i));
+            if (found >= 0) {
+                at = found + 1;
+                break;
+            }
+        }
+        int position = place.position();
+        int low = at == 0 ? 0 : members.get(at - 1).getPosition();
+        int high = at == members.size() ? Integer.MAX_VALUE : members.get(at).getPosition();
+        if (position > low && position < high) {
+            postRepository.assignToSeriesAtPart(place.postId(), place.seriesId(), position, place.part());
+            return;
+        }
+        int highest =
+                members.stream().mapToInt(SeriesMemberRow::getPosition).max().orElse(0);
+        insert(place.seriesId(), place.postId(), place.part(), members, at, highest);
     }
 
     /**

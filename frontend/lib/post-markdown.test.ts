@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { translatorFor } from '@/test/intl'
 import type { Post } from './types'
@@ -51,6 +53,48 @@ function parseLikeSeedTool(text: string): { meta: Record<string, string>; body: 
   }
   return { meta, body }
 }
+
+/**
+ * Posts and the exact file the download writes for each, shared with the backend: `PostRoundTripFixtureTest.java` reads the same
+ * file and holds the Java parser and writer to it, so the two sides of the round trip cannot drift apart.
+ */
+const ROUND_TRIP = JSON.parse(readFileSync(resolve(__dirname, '../../fixtures/post-roundtrip/cases.json'), 'utf8')) as {
+  cases: {
+    name: string
+    file: string
+    post: {
+      title: string
+      slug: string
+      language: string
+      excerpt: string | null
+      category: string | null
+      tags: string[]
+      featured: boolean
+      status: Post['status']
+      translations: { language: string; slug: string; status: Post['status'] }[]
+      content: string
+    }
+  }[]
+}
+
+describe('toSeedMarkdown: the round-trip fixture the Java parser also reads', () => {
+  it('has the cases', () => {
+    expect(ROUND_TRIP.cases.length).toBeGreaterThanOrEqual(8)
+  })
+
+  it.each(ROUND_TRIP.cases)('$name', ({ post: fixture, file }) => {
+    const written = toSeedMarkdown(
+      post({
+        ...fixture,
+        category: fixture.category === null ? null : { id: 'c1', name: fixture.category, slug: 'c1', description: null },
+        tags: fixture.tags.map((name, index) => ({ id: `t${index}`, name, slug: `t${index}` })),
+        translations: fixture.translations.map((sibling) => ({ ...sibling, title: sibling.slug })),
+      }),
+    )
+
+    expect(written).toBe(file)
+  })
+})
 
 describe('toSeedMarkdown: the seed tool format', () => {
   it('all five fields the seed tool requires, status for information, then the body verbatim', () => {

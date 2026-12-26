@@ -303,8 +303,8 @@ them, so a caller over its own limit does not use up a turn of the shared one.
 | `app.rate-limit.setup.per-minute` | 120 | **Wrong** first-run setup codes for the whole process, counted after the comparison. A right code is never counted, so this cannot keep the owner from claiming; beyond it a wrong code is answered 429 instead of 403. (Before this release it was 10 and counted every attempt before the code was looked at.) |
 | `app.rate-limit.setup-client.per-minute` | 5 | First-run setup attempts from one client address, every attempt counted, checked first. |
 | `app.rate-limit.site-content-write.per-ten-minutes` | 60 | Site content saves, restores, imports and the sample content load, per admin. |
-| `app.rate-limit.post-import-write.per-ten-minutes` | 60 | Post import previews and applies together, per person (admin or author). Counted apart from the site content writes and the article previews. |
-| `app.rate-limit.article-preview.per-ten-minutes` | 300 | Article previews of the post import page (one call per importable file of a preview, one per article it opens), per person (admin or author). Counted apart from the previews and applies, so checking many files never uses them up. |
+| `app.rate-limit.post-import-write.per-ten-minutes` | 60 | Post import previews, applies and undos together, per person (admin or author). Counted apart from the site content writes and the article previews. |
+| `app.rate-limit.article-preview.per-ten-minutes` | 300 | Article previews of the post import page (one call per importable file of a preview, one per article it opens), per person (admin or author). Counted apart from the previews, applies and undos, so checking many files never uses them up. |
 | `app.rate-limit.mfa-step-up.per-ten-minutes` | 10 | Changes of two-step verification (enroll, replace, regenerate, turn off) and the administrator's reset of an author, per user. |
 | `app.rate-limit.password-change.per-ten-minutes` | 5 | Password changes, every attempt counted, per user. |
 | `app.rate-limit.post-write.per-ten-minutes` | 60 | Creating a post and saving one, together, per AUTHOR. An administrator is not counted. |

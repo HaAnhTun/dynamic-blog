@@ -20,6 +20,8 @@ public interface PostRevisionRepository extends JpaRepository<PostRevision, UUID
     /** Whether the post has any revision written after {@code since}: the window that coalesces consecutive saves. */
     boolean existsByPostIdAndCreatedAtAfter(UUID postId, Instant since);
 
+    boolean existsByPostId(UUID postId);
+
     /** The history list, newest first: a projection, which reads no revision's content. */
     @Query("""
             select new com.blog.post.dto.PostRevisionSummaryResponse(r.id, r.title, r.createdAt)

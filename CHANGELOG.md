@@ -71,8 +71,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   missing or empty keys keep the stored values, a `tags` line replaces the tags, the language never changes (a different one is an
   error), an unedited or downloaded file is reported as unchanged and writes nothing, and a changed title, description or content keeps
   the replaced text as a revision. A published post is warned about and not ticked; a draft published or a post edited between preview and
-  confirm makes the confirm refuse and ask for a new preview. Not available yet: linking a post with `translation_of` (the key is read
-  and ignored, and the preview shows a note), and undo.
+  confirm makes the confirm refuse and ask for a new preview.
+- **Undo of the last post import.** `POST /api/v1/admin/post-import/undo?importId=` takes back the caller's latest import, all
+  or nothing: new drafts are deleted, updated posts get their text (from the recorded revision), category, tags and series place back,
+  and the links it made are removed. A created draft is deleted for good, with its images. It is refused with a count when anything was
+  changed since, when something to restore is gone, when the import replaced a cover or when something else shows an image it would
+  delete. The status now says whether it can be undone. Imports made before this release cannot be undone.
+  The import page offers **Undo this import** when it can, asks first and says what stays. See [docs/post-file-format.md](docs/post-file-format.md#undoing-an-import).
+- **Translation links from the post import.** A `translation_of` line in a post file now links the post to the one with that slug, an
+  existing post or another file of the same import, when the caller may manage it; the preview says that a link will be added, a file
+  that only adds one counts as a change, and a target that cannot be linked (unknown or someone else's slug, the same language, a
+  language the set already has, two different sets, a file with problems or not ticked) is a problem of the file. The template offers
+  the key, and the authoring prompt no longer calls it ignored. See [docs/post-file-format.md](docs/post-file-format.md#translation-links).
 
 - **Article blocks.** Posts can use sixteen native blocks written as `:::name{attributes}` ... `:::` in Markdown: callout, figure, gallery,
   compare (with panes), comparison table, Mermaid diagram, steps, code tabs, details (several with the same `group` open one at a time),
@@ -283,7 +293,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   and a tighter one, in a zone `blog_forms` of its own, for the newsletter paths and the admin sign-in. Copy the new lines into your
   own file.
 - **The documentation matches the code again.** Corrected statements on the second step after a promotion, post lists, size limits, the
-  About page, database roles, CI, the languages and the post import (which has no undo yet), and no more pointers to files that are
+  About page, database roles, CI, the languages and the post import, and no more pointers to files that are
   not part of this repository. The Markdown download of a post no longer names such a script in its comment line.
 - **Role changes want a second proof.** A role change to or from ADMIN, and a change that makes a reader an author (in `/admin/users`
   or by approving an application), needs a sign-in from the last 10 minutes and the acting administrator's own code
@@ -462,6 +472,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   footer.
 - **`next build` no longer warns that `metadataBase` is not set.** The site-wide share card is a plain route handler now, at the same
   `/opengraph-image` address; admin and first-run pages, which are behind a sign-in and not indexed, carry no share image any more.
+- **The Markdown download writes an empty value as `key:`**, without a space after the colon, as the ZIP package does.
 - **A site without a GitHub OAuth App shows no sign-in that leads to an error.** The sign-in links, the invitation to comment and the
   guest save button are gone there, the like button shows only the count, and `/login` says that sign-in is not enabled.
 - **The guest like link can be found by the words on it.** Its accessible name did not contain the text it showed (WCAG 2.5.3). The

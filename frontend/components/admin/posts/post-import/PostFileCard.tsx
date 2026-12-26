@@ -30,7 +30,6 @@ const NOTE_CODES: readonly string[] = [
   'category_missing',
   'featured_ignored',
   'status_ignored',
-  'translation_of_ignored',
   'asset_unused',
   'series_will_be_created',
   'series_ignored_author',
