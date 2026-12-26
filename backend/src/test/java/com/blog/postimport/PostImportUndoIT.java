@@ -439,6 +439,29 @@ class PostImportUndoIT extends AbstractIntegrationTest {
         assertThat(row(theirs).get("content")).isEqualTo(NEW);
     }
 
+    @Test
+    void an_author_who_linked_as_an_administrator_cannot_take_apart_a_set_with_anothers_post() throws Exception {
+        UUID theirs = create(authorUser, "theirs-" + token, "en", null, Set.of());
+        long importId = apply(
+                        admin,
+                        markdown(
+                                "m.md",
+                                STORED,
+                                "title: Mine " + token,
+                                "slug: mine-" + token,
+                                "language: vi",
+                                "translation_of: theirs-" + token))
+                .path("importId")
+                .asLong();
+        auth.setRole(adminUser.getId(), UserRole.AUTHOR);
+        String demoted =
+                auth.bearerFor(userRepository.findById(adminUser.getId()).orElseThrow());
+
+        assertThat(undoable(demoted)).isFalse();
+        assertError(undo(demoted, importId), 409, "POST_IMPORT_UNDO_CONFLICT");
+        assertThat(row(theirs).get("translation_group_id")).isNotNull();
+    }
+
     // --- No values ---------------------------------------------------------------------------------------------
 
     @Test

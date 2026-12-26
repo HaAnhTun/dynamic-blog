@@ -24,6 +24,8 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -220,17 +222,26 @@ class PostImportLinkIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void itself_and_the_same_language_are_problems() throws Exception {
+    void an_unknown_slug_is_the_same_problem_for_an_administrator() throws Exception {
+        assertThat(problem(admin, post("a-" + token, "vi", "nobody-" + token))).isEqualTo(UNKNOWN);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void itself_and_the_same_language_are_problems(boolean asAdmin) throws Exception {
+        String caller = asAdmin ? admin : author;
         create(authorUser, "base-" + token, "en");
 
-        assertThat(problem(author, post("a-" + token, "vi", "a-" + token)))
+        assertThat(problem(caller, post("a-" + token, "vi", "a-" + token)))
                 .isEqualTo("a post cannot be a translation of itself");
-        assertThat(problem(author, post("a-" + token, "en", "base-" + token)))
+        assertThat(problem(caller, post("a-" + token, "en", "base-" + token)))
                 .isEqualTo("both posts are in the same language");
     }
 
-    @Test
-    void a_group_that_has_the_language_and_two_different_groups_are_problems() throws Exception {
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void a_group_that_has_the_language_and_two_different_groups_are_problems(boolean asAdmin) throws Exception {
+        String caller = asAdmin ? admin : author;
         UUID en = create(authorUser, "en-" + token, "en");
         UUID vi = create(authorUser, "vi-" + token, "vi");
         UUID en2 = create(authorUser, "en2-" + token, "en");
@@ -238,9 +249,9 @@ class PostImportLinkIT extends AbstractIntegrationTest {
         translationService.link(en, vi, authorUser.getId(), false);
         translationService.link(en2, vi2, authorUser.getId(), false);
 
-        assertThat(problem(author, post("new-" + token, "vi", "en-" + token)))
+        assertThat(problem(caller, post("new-" + token, "vi", "en-" + token)))
                 .isEqualTo("the other translations already have a post in this language");
-        assertThat(problem(author, post("vi2-" + token, "vi", "en-" + token)))
+        assertThat(problem(caller, post("vi2-" + token, "vi", "en-" + token)))
                 .isEqualTo("both posts already belong to different sets of translations");
     }
 
@@ -274,10 +285,13 @@ class PostImportLinkIT extends AbstractIntegrationTest {
                 .isEqualTo("the other translations already have a post in this language");
     }
 
-    @Test
-    void a_target_file_with_problems_is_a_problem_of_the_linking_file_and_so_on_along_the_chain() throws Exception {
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void a_target_file_with_problems_is_a_problem_of_the_linking_file_and_so_on_along_the_chain(boolean asAdmin)
+            throws Exception {
+        String caller = asAdmin ? admin : author;
         JsonNode files = preview(
-                        author, post("a-" + token, "vi", "b-" + token), post("b-" + token, "en", "nobody-" + token))
+                        caller, post("a-" + token, "vi", "b-" + token), post("b-" + token, "en", "nobody-" + token))
                 .path("files");
 
         assertThat(files.get(0).path("state").asString()).isEqualTo("error");
