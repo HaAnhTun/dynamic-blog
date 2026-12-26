@@ -100,6 +100,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Security
 
+- **The style sheet of a diagram cannot load from another address in three more ways:** a `url(` put together by the cleaning itself,
+  a `url(` that only the end of the sheet closes, and `image-set()` with a plain string.
+- **The two runtime images are scanned in CI, and take the fixed Alpine packages.** The last stage of both Dockerfiles runs
+  `apk upgrade`, because the base images are rebuilt less often than Alpine fixes its packages; Trivy fails CI on a HIGH or CRITICAL
+  finding with a fix in either image. Until now only the backend image was scanned, and only at a release.
+- **Next.js 16.4.6 fixes seven moderate advisories**, among them responses forwarded to another client on a self-hosted site and a
+  bypass of the SVG check of the image optimizer. With `mermaid` 12.2.0 (KaTeX) and a fixed `postcss-selector-parser` for the
+  typography plugin, `npm audit` reports nothing at all.
 - **Spring Boot 4.1.4 fixes two critical advisories:** a possible authorization bypass by path normalization in Boot's security support
   (CVE-2026-59414) and Tomcat's CVE-2026-118028. It manages versions of Tomcat, Jackson and the PostgreSQL driver at least as new as
   the four that were pinned by hand, so those pins are gone.
@@ -267,6 +275,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **Node.js 26 in the frontend image and in CI** (the LTS line since October 2026; Node 22 ends in April 2027). Development still works
+  from 20.9 on. The JDK stays 25, the LTS line.
+- **Meilisearch v1.60.1.** The optional search engine moves from v1.54.3. Its data directory is not read by the new version: remove the
+  volume and rebuild the index ([docs/UPGRADING.md](docs/UPGRADING.md)); PostgreSQL is the source of truth, so nothing is lost.
 - **The documentation matches the code again.** Corrected statements on the second step after a promotion, post lists, size limits, the
   About page, database roles, CI, the languages and the post import (which has no undo yet), and no more pointers to files that are
   not part of this repository. The Markdown download of a post no longer names such a script in its comment line.
