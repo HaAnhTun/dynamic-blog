@@ -267,6 +267,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **A few busy clients can no longer shut everybody out of search.** Once 80 percent of the whole-site search ceiling is used in a
+  minute, only a client that asked for little of its own allowance is still served. The ceiling itself is unchanged. See
+  [docs/SECURITY.md](docs/SECURITY.md#what-is-not-protected).
 - **The contact form answers without waiting for the mail server.** The copy to `CONTACT_RECIPIENT` is sent from a thread of its own.
   A copy that cannot be queued or sent is logged by message id; the message itself is stored first, as before. See
   [docs/CONFIGURATION.md](docs/CONFIGURATION.md#contact-form).

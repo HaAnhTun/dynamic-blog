@@ -588,7 +588,7 @@ counted per `/64` (a provider gives one customer a whole `/64`), and an IPv4-map
 | Site content writes (save, import, avatar) | 60 per 10 minutes | admin |
 | Post import (previews and applies together) | 60 per 10 minutes | admin or author |
 | Search reindex | 3 per 10 minutes | admin |
-| Search requests | 120 per minute per client address (checked first), then 1200 per minute | client address, the whole backend |
+| Search requests | 120 per minute per client address (checked first), then 1200 per minute, the last 20 percent kept for addresses that have asked for little | client address, the whole backend |
 | Images read from the database at once, to be served (`GET /api/v1/media/<id>.<ext>`; a `304` reads no bytes) | 8; a ninth waits 2 seconds and then gets 503 `MEDIA_BUSY`, which Next shows as a 502 that is never cached. Each read holds the whole image (up to 4 MiB) in the heap, so 8 is at most 32 MB | the whole backend |
 
 The maps behind the client-address and email-address limits are bounded, because the caller chooses those keys: each holds at
@@ -1255,6 +1255,10 @@ Be honest about the limits when you decide how to run a site.
   reaches one can use it up and deny the feature (the contact form, newsletter signups, newsletter confirmations or search) to
   everybody for as long as it keeps trying; the alternative is an unbounded mail or search flood. A CDN or WAF rate rule in front of the
   proxy is the defence in depth.
+- **Search keeps a part of its ceiling for light callers.** Once 960 of the 1200 searches of a minute are used, only an address that
+  used at most 12 of its own 120 in that minute is still served, so a handful of busy addresses cannot shut the readers out (about ten
+  used to be enough). The ceiling is not raised and nothing is answered above it. A crowd of many addresses that each ask for little
+  can still fill it.
 - **Unsubscribing has no whole-site ceiling, on purpose.** An unsubscribe must be honored (the one-click requests of mail providers
   too), so no flood of invalid tokens may use up a shared budget. What still limits it: 40 per hour per client address, shared with
   confirmations, and 20 per hour per subscriber. A crowd cannot block other readers' unsubscribes by sending stray tokens, but it can

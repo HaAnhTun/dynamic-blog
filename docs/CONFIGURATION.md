@@ -299,7 +299,7 @@ them, so a caller over its own limit does not use up a turn of the shared one.
 | `app.rate-limit.login-client.per-ten-minutes` | 20 | Admin password sign-in attempts from one client address, every attempt counted (wrong or right), before the password is checked. Twice the frontend's own limit (10, which a success clears). |
 | `app.rate-limit.mfa-client.per-ten-minutes` | 20 | The second step of a sign-in (verifying a code, beginning and confirming an enrollment) from one client address, every attempt counted (wrong or right). Twice the frontend's own limit (10, which a success clears). The guarantee against guessing a code is the per-account counter, not this one. |
 | `app.rate-limit.refresh-client.per-ten-minutes` | 60 | Session refreshes from one client address. A signed-in reader refreshes once per 15 minutes. |
-| `app.rate-limit.search.per-minute` | 1200 | `GET /api/v1/search`, whole process. |
+| `app.rate-limit.search.per-minute` | 1200 | `GET /api/v1/search`, whole process. Once 80 percent is used, only an address that used at most 10 percent of `search-client` in the minute is served. |
 | `app.rate-limit.search-client.per-minute` | 120 | Searches from one client address, checked before the whole-process count above. The same number as the frontend's per-IP limit. |
 | `app.rate-limit.search-reindex.per-ten-minutes` | 3 | Index rebuilds per admin, dry runs included. |
 | `app.rate-limit.setup.per-minute` | 120 | **Wrong** first-run setup codes for the whole process, counted after the comparison. A right code is never counted, so this cannot keep the owner from claiming; beyond it a wrong code is answered 429 instead of 403. (Before this release it was 10 and counted every attempt before the code was looked at.) |

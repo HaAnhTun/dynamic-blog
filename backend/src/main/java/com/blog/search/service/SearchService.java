@@ -69,7 +69,8 @@ public class SearchService {
      * @param client   where the request comes from (ClientAddressResolver); counted per address before the shared ceiling
      * @throws ApiException 400 {@code VALIDATION_ERROR} when {@code q} is longer than 200 code points after sanitizing,
      *                      {@code type} is unknown, a filter is given without {@code type=post}, or there are more than 5
-     *                      distinct tags; 429 {@code RATE_LIMITED} when this client address or the shared ceiling is exceeded
+     *                      distinct tags; 429 {@code RATE_LIMITED} when this client address or the shared ceiling is exceeded, the reserved part of
+     *                      it included (RateLimiter.checkWithReserve)
      */
     public SearchResponse search(
             String q,
@@ -98,11 +99,11 @@ public class SearchService {
         if (text.isEmpty() && !filtered) {
             return new SearchResponse(text, properties.engine(), false, List.of());
         }
-        // This client address first: a caller over its own quota is refused before it spends a turn of the shared
-        // ceiling,
-        // so a few callers cannot use up the ceiling alone.
-        rateLimiter.check(RateLimiter.SEARCH_CLIENT, client.key());
-        rateLimiter.check(RateLimiter.SEARCH, RateLimiter.SEARCH_GLOBAL_KEY);
+        // This client address first, then the shared ceiling, whose last part is kept for callers who asked for little:
+        // a
+        // few heavy callers cannot use up the ceiling alone and shut the readers out.
+        rateLimiter.checkWithReserve(
+                RateLimiter.SEARCH_CLIENT, client.key(), RateLimiter.SEARCH, RateLimiter.SEARCH_GLOBAL_KEY);
 
         int perGroup = Math.clamp(
                 limit == null ? (scope == null ? GROUP_LIMIT_ALL : GROUP_LIMIT_TYPE) : limit, 1, GROUP_LIMIT_TYPE);

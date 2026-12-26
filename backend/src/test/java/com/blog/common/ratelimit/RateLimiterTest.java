@@ -5,9 +5,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.blog.common.exception.ApiException;
 import com.blog.common.exception.ErrorCode;
+import com.blog.support.RateLimitTestProperties;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
@@ -740,5 +742,73 @@ class RateLimiterTest {
         // One author's limit is not another's.
         assertThat(allowed(limiter, RateLimiter.TAXONOMY_CREATE, UUID.randomUUID()))
                 .isTrue();
+    }
+
+    /** A ceiling of 10 (open up to 8) and 20 a minute for one caller (light: at most 2 of them). */
+    private RateLimiter search() {
+        return new RateLimiter(
+                RateLimitTestProperties.with(Map.of("search.per-minute", "10", "search-client.per-minute", "20")),
+                nanos::get,
+                100);
+    }
+
+    private static boolean searched(RateLimiter limiter, String address) {
+        try {
+            limiter.checkWithReserve(RateLimiter.SEARCH_CLIENT, address, RateLimiter.SEARCH, RateLimiter.GLOBAL_KEY);
+            return true;
+        } catch (ApiException e) {
+            assertThat(e.getCode()).isEqualTo(ErrorCode.RATE_LIMITED);
+            assertThat(e.getStatus()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
+            return false;
+        }
+    }
+
+    private static int searched(RateLimiter limiter, String address, int attempts) {
+        int served = 0;
+        for (int i = 0; i < attempts; i++) {
+            served += searched(limiter, address) ? 1 : 0;
+        }
+        return served;
+    }
+
+    @Test
+    void once_the_ceiling_is_mostly_used_only_a_light_caller_still_gets_a_turn() {
+        RateLimiter limiter = search();
+
+        // Two heavy callers use up the open part.
+        assertThat(searched(limiter, "heavy-1", 4)).isEqualTo(4);
+        assertThat(searched(limiter, "heavy-2", 4)).isEqualTo(4);
+
+        assertThat(searched(limiter, "heavy-1")).isFalse();
+        assertThat(searched(limiter, "heavy-2")).isFalse();
+        // Somebody who has asked for little is served out of what is left, until they are no longer light.
+        assertThat(searched(limiter, "reader", 3)).isEqualTo(2);
+        // And never above the ceiling: 8 + 2 are used.
+        assertThat(searched(limiter, "another-reader")).isFalse();
+
+        advance(Duration.ofMinutes(1));
+        assertThat(searched(limiter, "heavy-1")).isTrue();
+    }
+
+    @Test
+    void below_the_reserve_a_heavy_caller_is_served_up_to_its_own_quota() {
+        RateLimiter limiter = search();
+
+        assertThat(searched(limiter, "alone", 12)).isEqualTo(8);
+    }
+
+    @Test
+    void a_caller_over_its_own_quota_spends_no_turn_of_the_shared_ceiling() {
+        RateLimiter limiter = new RateLimiter(
+                RateLimitTestProperties.with(Map.of("search.per-minute", "10", "search-client.per-minute", "2")),
+                nanos::get,
+                100);
+
+        assertThat(searched(limiter, "greedy", 30)).isEqualTo(2);
+        // The 28 refused attempts took nothing: the other eight turns are all still there.
+        for (int i = 0; i < 8; i++) {
+            assertThat(searched(limiter, "reader-" + i)).as("reader %s", i).isTrue();
+        }
+        assertThat(searched(limiter, "reader-9")).isFalse();
     }
 }
