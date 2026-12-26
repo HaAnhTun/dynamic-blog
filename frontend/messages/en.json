@@ -785,7 +785,6 @@
       "empty": "No posts yet.",
       "partLabel": "Part {number}/{total}",
       "sectionNav": {
-        "label": "Browse posts by",
         "latest": "Latest",
         "series": "Series",
         "topics": "Topics",

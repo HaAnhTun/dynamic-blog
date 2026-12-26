@@ -394,14 +394,13 @@ describe('/writing', () => {
     })
   })
 
-  it('renders inside the frame with "Latest" as the current Explore row, and no section nav row of its own', async () => {
+  it('renders inside the frame with "Latest" as the current Explore row', async () => {
     respond({ totalPages: 1, items: [summary(1)] })
 
     render(await WritingIndex(props()))
 
     expect(lastBrowseFrameCall()?.current).toEqual({ key: 'latest', exact: true })
     expect(screen.getByTestId('browse-frame')).toContainElement(screen.getByRole('heading', { level: 1 }))
-    expect(screen.queryByRole('navigation', { name: msg('Site.listing.sectionNav.label') })).not.toBeInTheDocument()
   })
 
   describe('"Discover" block', () => {

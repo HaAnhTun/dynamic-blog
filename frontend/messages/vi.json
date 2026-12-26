@@ -785,7 +785,6 @@
       "empty": "Chưa có bài viết nào.",
       "partLabel": "Phần {number}/{total}",
       "sectionNav": {
-        "label": "Xem bài viết theo",
         "latest": "Mới nhất",
         "series": "Series",
         "topics": "Chủ đề",

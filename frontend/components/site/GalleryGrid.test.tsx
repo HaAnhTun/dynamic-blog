@@ -114,37 +114,32 @@ describe('GalleryGrid', () => {
     expect(classesOf(img)).toContain('object-cover')
     // `fill`: the image covers the whole square cell, the cell decides the size and not the image.
     expect(img.style.position).toBe('absolute')
-    expect(img).toHaveAttribute('sizes', tileSizes(p.image, 'wide'))
+    expect(img).toHaveAttribute('sizes', tileSizes(p.image, 'browse'))
     // The grid does not compete for bandwidth with the top of the page unless asked otherwise.
     expect(img).toHaveAttribute('loading', 'lazy')
     expect(img).not.toHaveAttribute('fetchpriority')
 
-    rerender(<GalleryGrid photos={[p]} width="prose" />)
-    expect(container.querySelector('img')).toHaveAttribute('sizes', tileSizes(p.image, 'prose'))
+    rerender(<GalleryGrid photos={[p]} width="band" />)
+    expect(container.querySelector('img')).toHaveAttribute('sizes', tileSizes(p.image, 'band'))
   })
 
   it('sizes multiplies the cell width by the width/height ratio (clamped 1–2.5): a wide image cropped by object-cover shrinks by height', () => {
     // A 20rem cell with a 4:3 image needs a ~27rem wide version; sizes = the cell width (the earlier version) made a 2× screen get a
     // 640w file for a 318px cell and scale the image up 1.3–1.6 times.
-    expect(tileSizes({ width: 1600, height: 1200 }, 'wide')).toBe('(min-width: 640px) 27rem, 44vw')
-    expect(tileSizes({ width: 1600, height: 1000 }, 'wide')).toBe('(min-width: 640px) 32rem, 53vw')
-    expect(tileSizes({ width: 1600, height: 1200 }, 'prose')).toBe('(min-width: 640px) 20rem, 44vw')
+    expect(tileSizes({ width: 1600, height: 1200 }, 'band')).toBe('(min-width: 1024px) 19rem, (min-width: 640px) 27rem, 44vw')
+    expect(tileSizes({ width: 1600, height: 1000 }, 'band')).toBe('(min-width: 1024px) 22.5rem, (min-width: 640px) 32rem, 53vw')
     // Square and portrait: the width is the limit, keep the cell width.
-    expect(tileSizes({ width: 1200, height: 1200 }, 'wide')).toBe('(min-width: 640px) 20rem, 33vw')
-    expect(tileSizes({ width: 1800, height: 2400 }, 'wide')).toBe('(min-width: 640px) 20rem, 33vw')
-    expect(tileSizes({ width: 1800, height: 2400 }, 'prose')).toBe('(min-width: 640px) 15rem, 33vw')
+    expect(tileSizes({ width: 1200, height: 1200 }, 'band')).toBe('(min-width: 1024px) 14rem, (min-width: 640px) 20rem, 33vw')
+    expect(tileSizes({ width: 1800, height: 2400 }, 'band')).toBe('(min-width: 1024px) 14rem, (min-width: 640px) 20rem, 33vw')
     // Panorama: ceiling 2.5, not pulled to the 3840w version. A broken size: treated as square, not NaN.
-    expect(tileSizes({ width: 6000, height: 1000 }, 'wide')).toBe('(min-width: 640px) 50rem, 83vw')
-    expect(tileSizes({ width: 0, height: 0 }, 'wide')).toBe('(min-width: 640px) 20rem, 33vw')
-    // column (the text column of /about): ~12.7rem from 1024px, as wide as wide when the page is one column.
-    expect(tileSizes({ width: 1200, height: 1200 }, 'column')).toBe('(min-width: 1024px) 13rem, (min-width: 640px) 20rem, 33vw')
-    expect(tileSizes({ width: 1600, height: 1200 }, 'column')).toBe('(min-width: 1024px) 17rem, (min-width: 640px) 27rem, 44vw')
+    expect(tileSizes({ width: 6000, height: 1000 }, 'band')).toBe('(min-width: 1024px) 35rem, (min-width: 640px) 50rem, 83vw')
+    expect(tileSizes({ width: 0, height: 0 }, 'band')).toBe('(min-width: 1024px) 14rem, (min-width: 640px) 20rem, 33vw')
 
     // Each cell follows its own image.
-    const { container } = render(<GalleryGrid photos={[photo(1), photo(2, { width: 1800, height: 2400 })]} />)
+    const { container } = render(<GalleryGrid photos={[photo(1), photo(2, { width: 1800, height: 2400 })]} width="band" />)
     const [landscape, portrait] = Array.from(container.querySelectorAll('img'))
-    expect(landscape).toHaveAttribute('sizes', '(min-width: 640px) 27rem, 44vw')
-    expect(portrait).toHaveAttribute('sizes', '(min-width: 640px) 20rem, 33vw')
+    expect(landscape).toHaveAttribute('sizes', '(min-width: 1024px) 19rem, (min-width: 640px) 27rem, 44vw')
+    expect(portrait).toHaveAttribute('sizes', '(min-width: 1024px) 14rem, (min-width: 640px) 20rem, 33vw')
   })
 
   it('browse and band: the exact sizes strings, the clauses from the LARGEST min-width to the smallest', () => {
@@ -168,7 +163,7 @@ describe('GalleryGrid', () => {
     expect(tileSizes({ width: 0, height: 0 }, 'band')).toBe('(min-width: 1024px) 14rem, (min-width: 640px) 20rem, 33vw')
 
     // Clause-order pin: the browser takes the first matching clause, so a smaller min-width before a larger one would win everywhere.
-    for (const width of ['browse', 'band', 'column'] as const) {
+    for (const width of ['browse', 'band'] as const) {
       const mins = [...tileSizes(square, width).matchAll(/min-width: (\d+)px/g)].map((m) => Number(m[1]))
       expect(mins, width).toEqual([...mins].sort((a, b) => b - a))
     }

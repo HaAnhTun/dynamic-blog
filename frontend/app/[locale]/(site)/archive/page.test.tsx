@@ -263,7 +263,6 @@ describe('/archive', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(msg('Site.footer.links.archive'))
     expect(lastBrowseFrameCall()?.current).toEqual({ key: 'archive', exact: true })
     expect(screen.getByTestId('browse-frame')).toContainElement(screen.getByRole('heading', { level: 1 }))
-    expect(screen.queryByRole('navigation', { name: msg('Site.listing.sectionNav.label') })).not.toBeInTheDocument()
     expect(container.querySelector('main')).toBeNull()
     const levels = [...container.querySelectorAll('h1,h2,h3,h4,h5,h6')].map((h) => Number(h.tagName[1]))
     expect(levels).toEqual([1, 2, 2])

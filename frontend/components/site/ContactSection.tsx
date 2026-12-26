@@ -113,7 +113,7 @@ export function ContactSection({
 
   if (bare) return <section aria-labelledby="lien-he">{content}</section>
   return (
-    <Container as="section" labelledBy="lien-he" className={BAND}>
+    <Container as="section" labelledBy="lien-he" width="reader" className={BAND}>
       {content}
     </Container>
   )

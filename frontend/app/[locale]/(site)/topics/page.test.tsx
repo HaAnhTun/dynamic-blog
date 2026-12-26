@@ -105,7 +105,6 @@ describe('/topics', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(msg('Site.footer.links.topics'))
     expect(lastBrowseFrameCall()?.current).toEqual({ key: 'topics', exact: true })
     expect(screen.getByTestId('browse-frame')).toContainElement(screen.getByRole('heading', { level: 1 }))
-    expect(screen.queryByRole('navigation', { name: msg('Site.listing.sectionNav.label') })).not.toBeInTheDocument()
     expect(container.querySelector('main')).toBeNull()
   })
 
