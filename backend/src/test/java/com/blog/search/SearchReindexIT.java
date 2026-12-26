@@ -31,7 +31,7 @@ import com.blog.search.service.SearchMetrics;
 import com.blog.search.service.SearchReindexService;
 import com.blog.search.service.SearchService;
 import com.blog.search.service.SearchStatusService;
-import com.blog.search.service.StaticSearchContent;
+import com.blog.search.service.SiteSearchContent;
 import com.blog.search.sync.ReconcileReport;
 import com.blog.search.sync.SearchMaintenanceLock;
 import com.blog.search.sync.SearchOutboxRepository;
@@ -89,7 +89,7 @@ class SearchReindexIT extends MeiliIntegrationTest {
     private SearchDocumentSource source;
 
     @Autowired
-    private StaticSearchContent staticContent;
+    private SiteSearchContent siteContent;
 
     @Autowired
     private SearchReconciler reconciler;
@@ -454,7 +454,7 @@ class SearchReindexIT extends MeiliIntegrationTest {
      * read).
      */
     private SearchDocumentSource sourceWithHook(Runnable hook) {
-        return new SearchDocumentSource(jdbcTemplate, staticContent) {
+        return new SearchDocumentSource(jdbcTemplate, siteContent) {
             @Override
             public void forEachBatch(int batchSize, Consumer<List<SearchDocument>> sink) {
                 AtomicBoolean ran = new AtomicBoolean();

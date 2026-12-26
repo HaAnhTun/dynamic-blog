@@ -436,6 +436,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Search finds your case studies and your name.** It searched the packaged examples and the placeholder owner name even after you
+  had saved your own. With Meilisearch, new case studies appear after the hourly reconciliation or a reindex.
 - **The category cards of the Topics page are two a row at most.** With three, a description ran about 40 characters a line on a
   wide screen.
 - **An unknown file address such as `/foo.png` shows the full 404 page.** It answered 404 with a bare page, without the header and

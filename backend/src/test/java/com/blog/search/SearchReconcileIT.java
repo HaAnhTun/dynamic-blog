@@ -10,7 +10,7 @@ import com.blog.search.index.SearchIndexer;
 import com.blog.search.meili.MeiliHttpClient;
 import com.blog.search.meili.MeiliKeys;
 import com.blog.search.service.SearchMetrics;
-import com.blog.search.service.StaticSearchContent;
+import com.blog.search.service.SiteSearchContent;
 import com.blog.search.sync.ReconcileReport;
 import com.blog.search.sync.ReconcileReport.Outcome;
 import com.blog.search.sync.SearchOutbox;
@@ -51,7 +51,7 @@ class SearchReconcileIT extends MeiliIntegrationTest {
     private SearchDocumentSource source;
 
     @Autowired
-    private StaticSearchContent staticContent;
+    private SiteSearchContent siteContent;
 
     @Autowired
     private SearchOutbox outbox;
@@ -169,7 +169,7 @@ class SearchReconcileIT extends MeiliIntegrationTest {
         // An edit finished right after this run read the DB (and before it re-reads): the version it just wrote is
         // stale.
         AtomicBoolean edited = new AtomicBoolean();
-        SearchDocumentSource racing = new SearchDocumentSource(jdbcTemplate, staticContent) {
+        SearchDocumentSource racing = new SearchDocumentSource(jdbcTemplate, siteContent) {
             @Override
             public List<SearchDocument> load(DocType type, Collection<UUID> ids) {
                 if (ids.contains(post) && edited.compareAndSet(false, true)) {

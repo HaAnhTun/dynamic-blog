@@ -8,7 +8,7 @@ import com.blog.search.index.SearchDocuments;
 import com.blog.search.index.SearchIndexer;
 import com.blog.search.meili.MeiliException;
 import com.blog.search.service.SearchMetrics;
-import com.blog.search.service.StaticSearchContent;
+import com.blog.search.service.SiteSearchContent;
 import com.blog.search.sync.SearchOutboxRepository.Claimed;
 import java.time.Clock;
 import java.time.Duration;
@@ -58,7 +58,7 @@ public class SearchOutboxWorker {
 
     private final SearchOutboxRepository repository;
     private final SearchDocumentSource source;
-    private final StaticSearchContent staticContent;
+    private final SiteSearchContent siteContent;
     private final SearchIndexer indexer;
     private final SearchMetrics metrics;
     private final TransactionTemplate transaction;
@@ -69,7 +69,7 @@ public class SearchOutboxWorker {
     public SearchOutboxWorker(
             SearchOutboxRepository repository,
             SearchDocumentSource source,
-            StaticSearchContent staticContent,
+            SiteSearchContent siteContent,
             SearchIndexer indexer,
             SearchProperties properties,
             SearchMetrics metrics,
@@ -77,7 +77,7 @@ public class SearchOutboxWorker {
             Clock clock) {
         this.repository = repository;
         this.source = source;
-        this.staticContent = staticContent;
+        this.siteContent = siteContent;
         this.indexer = indexer;
         this.metrics = metrics;
         this.transaction = new TransactionTemplate(transactionManager);
@@ -277,11 +277,11 @@ public class SearchOutboxWorker {
         }
         Set<String> slugs = rows.stream().map(Claimed::sourceId).collect(Collectors.toSet());
         return type == DocType.CASE_STUDY
-                ? staticContent.caseStudies().stream()
+                ? siteContent.caseStudies().stream()
                         .filter(study -> slugs.contains(study.slug()))
                         .map(SearchDocuments::caseStudy)
                         .toList()
-                : staticContent.pages().stream()
+                : siteContent.pages().stream()
                         .filter(page -> slugs.contains(page.slug()))
                         .map(SearchDocuments::page)
                         .toList();

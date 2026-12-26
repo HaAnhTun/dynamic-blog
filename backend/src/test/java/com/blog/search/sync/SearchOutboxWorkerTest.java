@@ -20,6 +20,7 @@ import com.blog.search.index.SearchDocuments;
 import com.blog.search.index.SearchIndexer;
 import com.blog.search.meili.MeiliException;
 import com.blog.search.service.SearchMetrics;
+import com.blog.search.service.SiteSearchContent;
 import com.blog.search.service.StaticSearchContent;
 import com.blog.search.sync.SearchOutboxRepository.Claimed;
 import com.blog.search.sync.SearchOutboxWorker.RunSummary;
@@ -41,13 +42,13 @@ class SearchOutboxWorkerTest {
     private static final String INDEX = "content_v1";
 
     private final SearchOutboxRepository repository = mock(SearchOutboxRepository.class);
-    private final StaticSearchContent staticContent = mock(StaticSearchContent.class);
+    private final SiteSearchContent siteContent = mock(SiteSearchContent.class);
     private final SearchIndexer indexer = mock(SearchIndexer.class);
     private final Clock clock = Clock.fixed(Instant.parse("2026-10-11T08:00:00Z"), ZoneOffset.UTC);
     private final SearchOutboxWorker worker = new SearchOutboxWorker(
             repository,
             mock(SearchDocumentSource.class),
-            staticContent,
+            siteContent,
             indexer,
             new SearchProperties(
                     SearchProperties.Engine.POSTGRES,
@@ -65,7 +66,7 @@ class SearchOutboxWorkerTest {
     @Test
     void failed_batch_task_resends_document_by_document_and_only_broken_documents_row_fails() {
         List<StaticSearchContent.Page> pages = List.of(page("a"), page("b"), page("c"));
-        when(staticContent.pages()).thenReturn(pages);
+        when(siteContent.pages()).thenReturn(pages);
         List<SearchDocument> documents =
                 pages.stream().map(SearchDocuments::page).toList();
         when(repository.claim(any(), any(), anyInt()))
@@ -99,7 +100,7 @@ class SearchOutboxWorkerTest {
 
     @Test
     void failed_delete_batch_is_not_resent_document_by_document() {
-        when(staticContent.pages()).thenReturn(List.of());
+        when(siteContent.pages()).thenReturn(List.of());
         when(repository.claim(any(), any(), anyInt()))
                 .thenReturn(List.of(
                         new Claimed(1, DocType.PAGE, "gone-a", 0, null),
