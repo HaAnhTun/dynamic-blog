@@ -1132,15 +1132,24 @@ encrypt copies kept off the host ([Backup and restore](BACKUP-AND-RESTORE.md#tak
 ## Erasing a reader account
 
 On a request, an administrator uses **Anonymise** on the reader's row of `/admin/users` (`POST /api/v1/admin/users/{id}/anonymise`,
-ADMIN only, after retyping the login). It applies to accounts with the role `USER`; an author or administrator is made a reader first.
+ADMIN only, after retyping the login). It applies to accounts with the role `USER`; an author or administrator is made a reader first,
+and the site owner's account is refused whatever its role.
 
 - **Removed for good:** the name, the GitHub id, login and avatar, the public profile and its handle, every session, the account's
-  likes, saved posts and notifications (received and caused), its author applications and any two-step data.
-- **Kept:** the comments, with their text, under the name "Deleted account" (the public pages say it in the reader's language), so
-  that other people's threads stay whole. The text of a comment is not examined: if it names the person, hide or delete it on the
-  Comments page. The posts of a former author stay, under the same neutral name.
-- The row cannot sign in. The same person signing in with GitHub again gets a new, empty account, which also means that anonymising
-  a suspended account forgets the suspension.
+  likes, saved posts and own notifications, the notifications others have about its likes, its author applications and any two-step
+  data, and the **text of its hidden and deleted comments** (overwritten with `[…]`; comments keep no earlier versions, and the text is
+  copied nowhere else).
+- **Kept, and may still name the person, so check by hand:**
+  - **Visible comments**, with their text, under the name "Deleted account" (the public pages say it in the reader's language), so
+    that other people's threads stay whole. Hide or delete one on the Comments page and then call the action again (the API), which
+    overwrites its text.
+  - **The posts of a former author**, published ones under the same neutral name, and their **drafts, earlier versions and deleted
+    posts**, with the images in them. Nothing in their text or file names is examined.
+  - The notifications other people have about its comments and replies, which show the neutral name.
+- The row cannot sign in, and is set active. The same person signing in with GitHub again gets a new, empty account, which also means
+  that anonymising a suspended account lifts the suspension.
+- A write of the account that is under way (a comment, a like, a saved post, an application) finishes first and is erased with the
+  rest, or is refused.
 - It does not reach backups, the newsletter (an address is removed with its unsubscribe link) or the contact inbox, and it does not
   take back copies others already have (a search engine, a feed reader).
 

@@ -3,6 +3,7 @@ package com.blog.user;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -11,22 +12,32 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import com.blog.auth.dto.RefreshRequest;
 import com.blog.auth.dto.TokenResponse;
 import com.blog.auth.entity.FirstFactor;
+import com.blog.auth.oauth.GithubProfile;
 import com.blog.auth.service.AuthService;
 import com.blog.comment.CommentFixtures;
 import com.blog.comment.CommentFixtures.Post;
 import com.blog.comment.CommentFixtures.Reader;
 import com.blog.common.exception.ApiException;
 import com.blog.common.exception.ErrorCode;
+import com.blog.common.security.SeedAdmin;
 import com.blog.support.AbstractIntegrationTest;
 import com.blog.support.AuthTestSupport;
 import com.blog.user.entity.User;
 import com.blog.user.entity.UserRole;
 import com.blog.user.entity.UserStatus;
+import com.blog.user.repository.UserRepository;
+import com.blog.user.service.AccountAnonymisationService;
 import com.blog.user.service.GithubAccountService;
 import com.blog.user.service.GithubAccountService.UserLogin;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +47,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -63,6 +76,15 @@ class AccountAnonymisationIT extends AbstractIntegrationTest {
 
     @Autowired
     private AuthService authService;
+
+    @Autowired
+    private PlatformTransactionManager transactions;
+
+    @Autowired
+    private AccountAnonymisationService service;
+
+    @Autowired
+    private UserRepository users;
 
     private CommentFixtures f;
     private String admin;
@@ -132,7 +154,8 @@ class AccountAnonymisationIT extends AbstractIntegrationTest {
         assertThat(count("comment_likes", "user_id", user.getId())).isEqualTo(1);
         assertThat(count("post_bookmarks", "user_id", user.getId())).isEqualTo(1);
         assertThat(count("notifications", "recipient_id", user.getId())).isPositive();
-        assertThat(count("notifications", "actor_id", user.getId())).isPositive();
+        assertThat(likeNotificationsBy(user.getId())).isPositive();
+        assertThat(commentNotificationsBy(user.getId())).isPositive();
         assertThat(count("author_applications", "user_id", user.getId())).isEqualTo(1);
         TokenResponse session = auth.unverifiedSession(user);
         String slug = user.getPublicSlug();
@@ -159,13 +182,14 @@ class AccountAnonymisationIT extends AbstractIntegrationTest {
             {"comment_likes", "user_id"},
             {"post_bookmarks", "user_id"},
             {"notifications", "recipient_id"},
-            {"notifications", "actor_id"},
             {"author_applications", "user_id"}
         }) {
             assertThat(count(gone[0], gone[1], user.getId()))
                     .as(gone[0] + "." + gone[1])
                     .isZero();
         }
+        assertThat(likeNotificationsBy(user.getId())).isZero();
+        assertThat(commentNotificationsBy(user.getId())).isPositive();
 
         // The session is over, the old address is nobody's, and both comments are still there.
         assertThat(call(get("/api/v1/auth/me"), "Bearer " + session.accessToken())
@@ -202,8 +226,7 @@ class AccountAnonymisationIT extends AbstractIntegrationTest {
         assertThat(author.path("profileSlug").isNull()).isTrue();
 
         // Signing in with GitHub again is a new, empty account.
-        UserLogin again = githubAccountService.recordLogin(
-                new com.blog.auth.oauth.GithubProfile(githubId, login, "Person " + login, null));
+        UserLogin again = githubAccountService.recordLogin(new GithubProfile(githubId, login, "Person " + login, null));
         assertThat(again.created()).isTrue();
         assertThat(again.userId()).isNotEqualTo(user.getId());
         assertThat(count("comments", "user_id", again.userId())).isZero();
@@ -297,5 +320,257 @@ class AccountAnonymisationIT extends AbstractIntegrationTest {
                 .isInstanceOfSatisfying(
                         ApiException.class, e -> assertThat(e.getCode()).isEqualTo(ErrorCode.INVALID_CREDENTIALS));
         assertThat(count("refresh_tokens", "user_id", user.getId())).isZero();
+    }
+
+    private int likeNotificationsBy(UUID actor) {
+        return jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM notifications WHERE actor_id = ? AND type IN ('POST_LIKED', 'COMMENT_LIKED')",
+                Integer.class,
+                actor);
+    }
+
+    private int commentNotificationsBy(UUID actor) {
+        return jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM notifications WHERE actor_id = ? AND type IN ('POST_COMMENTED', 'COMMENT_REPLIED')",
+                Integer.class,
+                actor);
+    }
+
+    private TransactionTemplate tx() {
+        return new TransactionTemplate(transactions);
+    }
+
+    /** Runs the call while the anonymisation is written but not committed, and returns its answer after the commit. */
+    private int whileErasing(UUID id, Callable<Integer> request) throws Exception {
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            Future<Integer> answer = tx().execute(status -> {
+                service.anonymise(SeedAdmin.ID, id);
+                Future<Integer> running = pool.submit(request);
+                pause();
+                return running;
+            });
+            return answer.get(60, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    /** Long enough for a request on another thread to reach the lock it has to wait for. */
+    private static void pause() {
+        try {
+            Thread.sleep(1200);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private JsonNode postsFound(String words) throws Exception {
+        return body(call(get("/api/v1/search").param("q", words).param("type", "post"), null))
+                .path("data")
+                .path("groups");
+    }
+
+    private String contentOf(UUID comment) {
+        return jdbcTemplate.queryForObject("SELECT content FROM comments WHERE id = ?", String.class, comment);
+    }
+
+    @Test
+    void the_site_owner_is_protected_from_another_administrator_whatever_its_role() {
+        User second = auth.createAccount("xoa-chu-site-" + f.suffix + "@blog.local", UserRole.ADMIN);
+        // Rolled back: the owner's row is shared by the whole suite.
+        tx().executeWithoutResult(status -> {
+            status.setRollbackOnly();
+            jdbcTemplate.update("UPDATE users SET role = 'USER' WHERE id = ?", SeedAdmin.ID);
+
+            assertThatThrownBy(() -> service.anonymise(second.getId(), SeedAdmin.ID))
+                    .isInstanceOfSatisfying(
+                            ApiException.class, e -> assertThat(e.getCode()).isEqualTo(ErrorCode.SITE_OWNER_PROTECTED));
+        });
+    }
+
+    @Test
+    void the_posts_of_a_suspended_former_author_are_found_by_search_again() throws Exception {
+        Reader author = f.author("xoa-tac-gia-bi-khoa");
+        String word = "zebrafinch" + f.suffix;
+        f.publishedPostBy(author.bearer(), word);
+        auth.setRole(author.id(), UserRole.USER);
+        assertThat(postsFound(word)).as("control").isNotEmpty();
+        auth.setStatus(author.id(), UserStatus.SUSPENDED);
+        assertThat(postsFound(word)).as("control: suspended").isEmpty();
+
+        assertThat(call(post(path(author.id())), admin).getStatus()).isEqualTo(200);
+
+        assertThat(row(author.id()).get("status")).isEqualTo("ACTIVE");
+        assertThat(postsFound(word)).isNotEmpty();
+    }
+
+    @Test
+    void an_administrator_demoted_while_waiting_for_the_roster_erases_nothing() throws Exception {
+        User second = auth.createAccount("xoa-bi-ha-quyen-" + f.suffix + "@blog.local", UserRole.ADMIN);
+        String bearer = auth.bearerFor(second);
+        User target = auth.createReader(auth.nextGithubId(), "xoa-doi-cho-" + f.suffix);
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            Future<Integer> answer = tx().execute(status -> {
+                users.lockAdminRoster();
+                Future<Integer> running = pool.submit(
+                        () -> call(post(path(target.getId())), bearer).getStatus());
+                pause();
+                jdbcTemplate.update("UPDATE users SET role = 'USER' WHERE id = ?", second.getId());
+                return running;
+            });
+            assertThat(answer.get(60, TimeUnit.SECONDS)).isEqualTo(403);
+        } finally {
+            pool.shutdownNow();
+        }
+        assertThat(row(target.getId()).get("anonymised_at")).isNull();
+    }
+
+    @Test
+    void an_application_sent_while_the_account_is_erased_leaves_no_text() throws Exception {
+        User user = auth.createReader(auth.nextGithubId(), "xoa-don-cung-luc-" + f.suffix);
+        String bearer = auth.bearerFor(user);
+
+        int answer = whileErasing(
+                user.getId(),
+                () -> call(
+                                post("/api/v1/me/author-application")
+                                        .contentType(APPLICATION_JSON)
+                                        .content("{\"motivation\":\"I am Jane and this is my life\"}"),
+                                bearer)
+                        .getStatus());
+
+        assertThat(answer).isEqualTo(401);
+        assertThat(count("author_applications", "user_id", user.getId())).isZero();
+    }
+
+    @Test
+    void a_saved_post_a_like_or_a_comment_sent_while_the_account_is_erased_leaves_nothing() throws Exception {
+        Post post = f.publishedPost("Post written to while the account is erased");
+        Map<String, Supplier<MockHttpServletRequestBuilder>> writes = Map.of(
+                "post_bookmarks", () -> put("/api/v1/me/bookmarks/" + post.slug()),
+                "post_likes", () -> put("/api/v1/posts/" + post.slug() + "/like"),
+                "comments",
+                        () -> post("/api/v1/posts/" + post.slug() + "/comments")
+                                .contentType(APPLICATION_JSON)
+                                .content("{\"content\":\"My name is Jane\"}"));
+        for (Map.Entry<String, Supplier<MockHttpServletRequestBuilder>> write : writes.entrySet()) {
+            User user = auth.createReader(
+                    auth.nextGithubId(), "xoa-ghi-" + write.getKey().replace('_', '-') + "-" + f.suffix);
+            String bearer = auth.bearerFor(user);
+
+            int answer = whileErasing(
+                    user.getId(), () -> call(write.getValue().get(), bearer).getStatus());
+
+            assertThat(answer).as(write.getKey()).isEqualTo(401);
+            assertThat(count(write.getKey(), "user_id", user.getId()))
+                    .as(write.getKey())
+                    .isZero();
+        }
+    }
+
+    @Test
+    void the_text_of_a_hidden_or_deleted_comment_is_overwritten_and_a_visible_one_stays() throws Exception {
+        Post post = f.publishedPost("Post with comments of every status");
+        User user = auth.createReader(auth.nextGithubId(), "xoa-binh-luan-" + f.suffix);
+        Reader reader = asReader(user);
+        UUID visible = f.createdId(f.create(reader, post, "A visible remark"));
+        UUID hidden = f.createdId(f.create(reader, post, "My address is in here"));
+        UUID deleted = f.createdId(f.create(reader, post, "My phone number is in here"));
+        f.setCommentStatus(hidden, "HIDDEN");
+        assertThat(call(delete("/api/v1/comments/" + deleted), reader.bearer()).getStatus())
+                .isEqualTo(204);
+
+        assertThat(call(post(path(user.getId())), admin).getStatus()).isEqualTo(200);
+
+        assertThat(contentOf(hidden)).isEqualTo("[\u2026]");
+        assertThat(contentOf(deleted)).isEqualTo("[\u2026]");
+        assertThat(contentOf(visible)).isEqualTo("A visible remark");
+        assertThat(jdbcTemplate.queryForList(
+                        "SELECT status FROM comments WHERE user_id = ? ORDER BY created_at",
+                        String.class,
+                        user.getId()))
+                .containsExactly("VISIBLE", "HIDDEN", "DELETED");
+    }
+
+    @Test
+    void a_reply_keeps_the_notification_of_the_person_it_answered() throws Exception {
+        Post post = f.publishedPost("Post with a question");
+        Reader other = f.reader("xoa-nguoi-hoi");
+        User user = auth.createReader(auth.nextGithubId(), "xoa-nguoi-tra-loi-" + f.suffix);
+        UUID root = f.createdId(f.create(other, post, "A question for all"));
+        f.createdId(f.reply(asReader(user), root, "An answer that stays"));
+        assertThat(count("notifications", "recipient_id", other.id())).isEqualTo(1);
+
+        assertThat(call(post(path(user.getId())), admin).getStatus()).isEqualTo(200);
+
+        assertThat(count("notifications", "recipient_id", other.id())).isEqualTo(1);
+    }
+
+    @Test
+    void a_second_call_removes_again_what_is_there() throws Exception {
+        Post post = f.publishedPost("Post saved after the erase");
+        User user = auth.createReader(auth.nextGithubId(), "xoa-lan-hai-" + f.suffix);
+        assertThat(call(post(path(user.getId())), admin).getStatus()).isEqualTo(200);
+        jdbcTemplate.update("INSERT INTO post_bookmarks (user_id, post_id) VALUES (?, ?)", user.getId(), post.id());
+
+        assertThat(call(post(path(user.getId())), admin).getStatus()).isEqualTo(200);
+
+        assertThat(count("post_bookmarks", "user_id", user.getId())).isZero();
+    }
+
+    @Test
+    void a_refresh_or_a_sign_in_at_the_same_moment_gets_nothing_of_the_erased_account() throws Exception {
+        User user = auth.createReader(auth.nextGithubId(), "xoa-lam-moi-" + f.suffix);
+        TokenResponse session = auth.unverifiedSession(user);
+        int refresh = whileErasing(
+                user.getId(),
+                () -> call(
+                                post("/api/v1/auth/refresh")
+                                        .contentType(APPLICATION_JSON)
+                                        .content(objectMapper.writeValueAsString(
+                                                new RefreshRequest(session.refreshToken()))),
+                                null)
+                        .getStatus());
+        assertThat(refresh).isEqualTo(401);
+        assertThat(count("refresh_tokens", "user_id", user.getId())).isZero();
+
+        User second = auth.createReader(auth.nextGithubId(), "xoa-dang-nhap-cung-luc-" + f.suffix);
+        UUID[] made = new UUID[1];
+        whileErasing(second.getId(), () -> {
+            made[0] = githubAccountService
+                    .recordLogin(new GithubProfile(second.getGithubId(), second.getGithubLogin(), "Name", null))
+                    .userId();
+            return 0;
+        });
+        assertThat(made[0]).isNotNull().isNotEqualTo(second.getId());
+        assertThat(row(second.getId()).get("github_id")).isNull();
+        assertThat(row(second.getId()).get("display_name")).isEqualTo("Deleted account");
+    }
+
+    @Test
+    void a_new_sign_in_of_the_same_person_reaches_nothing_of_the_old_account() throws Exception {
+        Post post = f.publishedPost("Post with the old comment");
+        long githubId = auth.nextGithubId();
+        User user = auth.createReader(githubId, "xoa-tro-lai-" + f.suffix);
+        UUID comment = f.createdId(f.create(asReader(user), post, "The old comment"));
+        assertThat(call(post(path(user.getId())), admin).getStatus()).isEqualTo(200);
+
+        UUID again = githubAccountService
+                .recordLogin(new GithubProfile(githubId, user.getGithubLogin(), "Name", null))
+                .userId();
+        String bearer = auth.bearerFor(users.findById(again).orElseThrow());
+
+        assertThat(call(get("/api/v1/users/" + row(again).get("public_slug")), null)
+                        .getStatus())
+                .isEqualTo(404);
+        assertThat(call(delete("/api/v1/comments/" + comment), bearer).getStatus())
+                .isEqualTo(403);
+        assertThat(body(call(get("/api/v1/posts/" + post.slug() + "/comments"), bearer))
+                        .toString())
+                .contains("The old comment")
+                .doesNotContain("\"mine\":true");
     }
 }

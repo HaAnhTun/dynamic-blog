@@ -62,7 +62,7 @@ public class AuthorApplicationService {
      */
     @Transactional(readOnly = true)
     public MyAuthorApplicationResponse mine() {
-        UUID me = currentUserService.requireActive();
+        UUID me = currentUserService.requireActiveToRead();
         AuthorApplication latest = applicationRepository
                 .findFirstByUserIdOrderByCreatedAtDescIdDesc(me)
                 .orElse(null);

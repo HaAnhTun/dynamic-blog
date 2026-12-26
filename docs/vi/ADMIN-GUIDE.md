@@ -510,9 +510,10 @@ có một liên kết **Tải gói ZIP**.
   nhập kế tiếp có thể đăng ký lại. Nó không áp dụng cho quản trị viên khác: đó là việc của người quản lý máy chủ. **Phiên đăng nhập** trên
   một dòng liệt kê những nơi tài khoản đó đang đăng nhập (lúc bắt đầu và lần dùng gần nhất, không có thiết bị hay địa chỉ) và kết thúc
   được từng phiên: trình duyệt đó bị đăng xuất ngay và người đó đăng nhập lại. **Ẩn danh hoá** trên dòng của một độc giả dành cho người yêu cầu
-  xoá dữ liệu: sau khi bạn gõ lại tên đăng nhập, tên, tài khoản GitHub, ảnh, trang hồ sơ, các phiên, lượt thích, bài đã lưu và thông báo
-  của họ bị xoá vĩnh viễn, còn bình luận ở lại dưới tên "Tài khoản đã xoá" ([Bảo mật](../SECURITY.md#erasing-a-reader-account), tiếng
-  Anh). Hãy đổi một tác giả thành độc giả trước.
+  xoá dữ liệu: sau khi bạn gõ lại tên đăng nhập, tên, tài khoản GitHub, ảnh, trang hồ sơ, các phiên, lượt thích, bài đã lưu, thông báo và
+  nội dung các bình luận đang ẩn hoặc đã xoá của họ bị xoá vĩnh viễn ([Bảo mật](../SECURITY.md#erasing-a-reader-account), tiếng Anh).
+  **Hãy tự kiểm tra phần còn lại:** bình luận đang hiển thị giữ nguyên nội dung, trong đó có thể nêu tên người đó; bài viết của một người
+  từng là tác giả vẫn còn, cùng bản nháp, các phiên bản cũ và bài đã xoá. Hãy đổi một tác giả thành độc giả trước.
   Đổi vai trò lên hoặc xuống quản trị viên, hoặc biến một độc giả thành tác giả, cũng hỏi **mã của chính bạn** (từ ứng dụng xác thực
   hoặc một mã khôi phục) và một lần đăng nhập trong 10 phút gần nhất: nếu trang bảo đăng nhập lại thì đăng nhập rồi làm lại. Nâng ai đó
   lên quản trị viên sẽ xoá ứng dụng xác thực của họ: ở lần đăng nhập sau họ thiết lập lại bằng mã đăng ký lấy từ máy chủ

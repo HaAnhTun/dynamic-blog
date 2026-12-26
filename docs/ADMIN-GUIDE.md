@@ -519,9 +519,10 @@ back as the same post. There is nothing new to learn. The button is under **Down
   the next sign-in can enrol again. It does not work on another admin: that is the server owner's job. **Sessions** on a row lists
   where that account is signed in (start and last use, no device or address) and ends any one of them: that browser is signed out at
   once and the person signs in again. **Anonymise** on a reader's row is for somebody who asks to have their data removed: after
-  you retype the login, the name, GitHub account, picture, profile, sessions, likes, saved posts and notifications are removed for
-  good, and the comments stay under "Deleted account" ([Security](SECURITY.md#erasing-a-reader-account)). Make an author a reader
-  first.
+  you retype the login, the name, GitHub account, picture, profile, sessions, likes, saved posts, notifications and the text of
+  their hidden or deleted comments are removed for good ([Security](SECURITY.md#erasing-a-reader-account)). **Check by hand what
+  stays:** visible comments keep their text, which may name the person; the posts of a former author stay, with drafts, earlier
+  versions and deleted posts. Make an author a reader first.
   A role change to or from admin, or a reader becoming an author, also asks for **your own code** (from the authenticator app, or a
   recovery code) and a sign-in from the last 10 minutes: if the page asks you to sign in again, do, then repeat the change.
   Promoting someone to admin removes their authenticator: at their next sign-in they set one up again with the enrollment code from

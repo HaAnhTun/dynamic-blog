@@ -26,6 +26,27 @@ public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificat
     @Query("select u.status from User u where u.id = :id")
     Optional<UserStatus> findStatusById(UUID id);
 
+    /**
+     * The state a reader write depends on, in one statement: {@code ACTIVE}, {@code SUSPENDED} or {@code ANONYMISED}; empty
+     * when there is no such account. FOR KEY SHARE, held to the end of the writer's transaction: the UPDATE that erases an
+     * account changes key columns and so takes FOR UPDATE, which makes a write and an anonymisation of the same account run
+     * one entirely before the other. It conflicts with no other lock taken on the row, and a write takes it first, before
+     * any other row or advisory lock (the foreign-key checks of its inserts take the same lock later anyway). Only inside a
+     * read-write transaction.
+     */
+    @Query(
+            value = "SELECT CASE WHEN anonymised_at IS NULL THEN status ELSE 'ANONYMISED' END FROM users "
+                    + "WHERE id = :id FOR KEY SHARE",
+            nativeQuery = true)
+    Optional<String> lockStateForWrite(UUID id);
+
+    /** {@link #lockStateForWrite} without the lock, for a read-only transaction. */
+    @Query(
+            value =
+                    "SELECT CASE WHEN anonymised_at IS NULL THEN status ELSE 'ANONYMISED' END FROM users WHERE id = :id",
+            nativeQuery = true)
+    Optional<String> findState(UUID id);
+
     /** Only the role: to learn why a suspension changed no row. Empty when there is no such account. */
     @Query("select u.role from User u where u.id = :id")
     Optional<UserRole> findRoleById(UUID id);

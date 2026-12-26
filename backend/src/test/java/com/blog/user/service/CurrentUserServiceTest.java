@@ -7,7 +7,6 @@ import static org.mockito.Mockito.when;
 
 import com.blog.common.exception.ApiException;
 import com.blog.common.exception.ErrorCode;
-import com.blog.user.entity.UserStatus;
 import com.blog.user.repository.UserRepository;
 import java.util.Optional;
 import java.util.UUID;
@@ -54,7 +53,7 @@ class CurrentUserServiceTest {
     @Test
     void active_account_returns_the_id_taken_from_the_token() {
         UUID id = signedIn();
-        when(userRepository.findStatusById(id)).thenReturn(Optional.of(UserStatus.ACTIVE));
+        when(userRepository.lockStateForWrite(id)).thenReturn(Optional.of("ACTIVE"));
 
         assertThat(currentUserService.requireActive()).isEqualTo(id);
     }
@@ -62,7 +61,7 @@ class CurrentUserServiceTest {
     @Test
     void suspended_account_gets_403_USER_SUSPENDED_even_though_token_is_still_valid() {
         UUID id = signedIn();
-        when(userRepository.findStatusById(id)).thenReturn(Optional.of(UserStatus.SUSPENDED));
+        when(userRepository.lockStateForWrite(id)).thenReturn(Optional.of("SUSPENDED"));
 
         assertThatThrownBy(() -> currentUserService.requireActive())
                 .isInstanceOf(ApiException.class)
@@ -73,12 +72,32 @@ class CurrentUserServiceTest {
     @Test
     void account_no_longer_in_db_gets_401_UNAUTHENTICATED() {
         UUID id = signedIn();
-        when(userRepository.findStatusById(id)).thenReturn(Optional.empty());
+        when(userRepository.lockStateForWrite(id)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> currentUserService.requireActive())
                 .isInstanceOf(ApiException.class)
                 .hasFieldOrPropertyWithValue("code", ErrorCode.UNAUTHENTICATED)
                 .hasFieldOrPropertyWithValue("status", HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void anonymised_account_gets_the_401_of_an_account_that_is_gone() {
+        UUID id = signedIn();
+        when(userRepository.lockStateForWrite(id)).thenReturn(Optional.of("ANONYMISED"));
+
+        assertThatThrownBy(() -> currentUserService.requireActive())
+                .isInstanceOf(ApiException.class)
+                .hasFieldOrPropertyWithValue("code", ErrorCode.UNAUTHENTICATED);
+    }
+
+    @Test
+    void a_read_asks_without_the_lock_and_answers_the_same() {
+        UUID id = signedIn();
+        when(userRepository.findState(id)).thenReturn(Optional.of("SUSPENDED"));
+
+        assertThatThrownBy(() -> currentUserService.requireActiveToRead())
+                .isInstanceOf(ApiException.class)
+                .hasFieldOrPropertyWithValue("code", ErrorCode.USER_SUSPENDED);
     }
 
     @Test

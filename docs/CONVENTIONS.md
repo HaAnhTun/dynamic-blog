@@ -492,7 +492,8 @@ changed: every phone rule is an unprefixed utility that an `sm:` utility overrid
 - **The personal data of a reader is removed in one place** (`AccountAnonymisationService`, `docs/SECURITY.md`, "Erasing a reader
   account"). A new table or `users` column that says something about a reader belongs in its list, with a line in
   `AccountAnonymisationIT`. An anonymised row (`anonymised_at`) never signs in: `AuthService`'s gate refuses it, it has no profile,
-  and nobody gives it a role.
+  and nobody gives it a role. A write by a reader starts with `CurrentUserService.requireActive()` in its read-write transaction,
+  before any other lock (it holds the account row, so it cannot slip past an erase); a read-only one uses `requireActiveToRead()`.
 - The frozen ArchUnit lines of `AdminPasswordFromEnvironment` name its constructor signature: when its parameters change, the stored
   line changes with them (it is the same debt, not a new violation).
 
