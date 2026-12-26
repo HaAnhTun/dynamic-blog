@@ -1,7 +1,7 @@
 /**
- * The share card, drawn once and used by both `opengraph-image` routes.
+ * The share card, drawn once and used by both share-card routes.
  *
- * It exists because the alternative is two renderers. app/opengraph-image.tsx carried the
+ * It exists because the alternative is two renderers. app/opengraph-image/route.tsx carried the
  * site-wide card and said so in its own comment: a per-article version "would be better
  * still and is a deliberate non-goal for now — it is a second renderer to keep in step with
  * this one". That objection is correct and this module is the answer to it rather than a

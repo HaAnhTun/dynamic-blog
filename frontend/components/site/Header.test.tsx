@@ -1163,7 +1163,7 @@ describe('Footer', () => {
 
 describe('Container', () => {
   it('owns one horizontal gutter at every width', () => {
-    const { container } = render(<Container>x</Container>)
+    const { container } = render(<Container width="reader">x</Container>)
     const el = container.firstElementChild!
 
     // px-4 is the 16px minimum the brief requires at 360px; sm:px-6 widens it once
@@ -1172,15 +1172,15 @@ describe('Container', () => {
     expect(el.className).toMatch(/\bsm:px-6\b/)
   })
 
-  it('defaults to the wide measure and switches to the prose measure on request', () => {
-    const wide = render(<Container>x</Container>).container.firstElementChild!
-    expect(wide.className).toMatch(/\bmax-w-5xl\b/)
+  it('takes the frame measure or the prose measure, as asked', () => {
+    const frame = render(<Container width="reader">x</Container>).container.firstElementChild!
+    expect(frame.className).toContain('max-w-[87.5rem]')
 
     const prose = render(<Container width="prose">x</Container>).container.firstElementChild!
     expect(prose.className).toMatch(/\bmax-w-3xl\b/)
-    // Not both: a container carrying max-w-3xl and max-w-5xl is a coin toss decided
+    // Not both: a container carrying two max widths is a coin toss decided
     // by the order Tailwind happens to emit them in.
-    expect(prose.className).not.toMatch(/\bmax-w-5xl\b/)
+    expect(prose.className).not.toContain('max-w-[87.5rem]')
   })
 
   it('renders the element it is asked for, keeping the gutter', () => {

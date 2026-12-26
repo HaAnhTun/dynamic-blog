@@ -89,6 +89,8 @@ vi.mock('@/lib/api', async (importOriginal) => ({
  * on the page must be that module's threshold, not a copy inside the test.
  */
 vi.mock('@/lib/series', () => ({ getSeries: vi.fn(), getSeriesList: vi.fn() }))
+const { signupOpen } = vi.hoisted(() => ({ signupOpen: vi.fn(async () => true) }))
+vi.mock('@/lib/newsletter-signup', () => ({ isNewsletterSignupOpen: signupOpen }))
 /**
  * The site content, as test/intl-setup.tsx gives it (the packaged defaults, no network), but as a spy so the hero cases can give
  * the owner a profile picture; `mockReset` in `afterEach` puts the default implementation back.
@@ -455,6 +457,22 @@ describe('PostPage', () => {
     const mod = await import('./page')
 
     expect(mod).not.toHaveProperty('dynamicParams')
+  })
+})
+
+describe('PostPage and the newsletter sign-up', () => {
+  it('links to /newsletter only while sign-up is open', async () => {
+    vi.mocked(getPost).mockResolvedValue(post)
+    const newsletterLinks = async () => {
+      const { container, unmount } = render(await renderPage(props(post.slug)))
+      const count = container.querySelectorAll('a[href="/newsletter"]').length
+      unmount()
+      return count
+    }
+
+    expect(await newsletterLinks()).toBeGreaterThan(0)
+    signupOpen.mockResolvedValueOnce(false)
+    expect(await newsletterLinks()).toBe(0)
   })
 })
 

@@ -163,6 +163,7 @@
       "page": {
         "title": "Newsletter",
         "intro": "Whenever there is a new post, you get a short email: the title, a few lines of description and a link to the post. No other mail.",
+        "unavailable": "Newsletter sign-up is not available on this site.",
         "privacyHeading": "About your address",
         "privacyStored": "The blog only stores your email address, its status (pending or confirmed) and which posts were sent to it.",
         "privacyDoubleOptIn": "Two-step signup: you only receive posts after you click the link in the confirmation email.",
@@ -785,7 +786,6 @@
       "empty": "No posts yet.",
       "partLabel": "Part {number}/{total}",
       "sectionNav": {
-        "label": "Browse posts by",
         "latest": "Latest",
         "series": "Series",
         "topics": "Topics",

@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import { ArchiveIcon, LayersIcon, NewspaperIcon, TagsIcon, type IconProps } from '@/components/icons'
 
-/** The four ways to view posts. The page placing this nav says which one it is. */
+/** The four ways to view posts: the Explore group of the sidebar, the left rail of an article and the search palette. */
 export type WritingSection = 'latest' | 'series' | 'topics' | 'archive'
 
 export const WRITING_SECTIONS: readonly {

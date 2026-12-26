@@ -108,12 +108,9 @@ export type PageMetadataInput = {
   /**
    * Where `og:image` comes from.
    *
-   * `'site'` (the default) restates the site-wide card from app/opengraph-image.tsx. It has
-   * to be restated: the file convention only fills `openGraph.images` when the segment did
-   * not declare the key itself — resolve-metadata.js:148-149, `if (openGraph &&
-   * !source?.openGraph?.hasOwnProperty('images'))` — and a page that sets any `openGraph`
-   * at all without `images` would otherwise share a blank 1200x630 panel under a
-   * `summary_large_image` card.
+   * `'site'` (the default) restates the site-wide card from app/opengraph-image/route.tsx. It has
+   * to be restated: a page's `openGraph` object REPLACES the one of the root metadata, images included, and a page that sets any
+   * `openGraph` at all without `images` would otherwise share a blank 1200x630 panel under a `summary_large_image` card.
    *
    * `'colocated'` OMITS the key so that a colocated `opengraph-image.tsx` in the route's own
    * folder supplies the image instead. It is the same `hasOwnProperty` gate read the other
@@ -150,7 +147,7 @@ export async function feedTitle(locale: Locale, scope?: string): Promise<string>
 }
 
 /**
- * The site's shared share card (app/opengraph-image.tsx), with size and alt.
+ * The site's shared share card (app/opengraph-image/route.tsx), with size and alt.
  *
  * The earlier version was just the `OG_IMAGE` string, so every non-post page (/, /writing, /start-here,
  * /series, /topics, /archive, /gallery…) emitted og:image without og:image:width/height/alt, while

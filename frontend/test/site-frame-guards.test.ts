@@ -4,12 +4,11 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 /**
- * Usage guards of the site frame (spec 8, tickets T11). They read source files, not rendered output, and keep three things true
- * while the deprecated aliases of Container, GalleryGrid and the writing section nav still exist:
+ * Usage guards of the site frame (spec 8, tickets T11). They read source files, not rendered output, and keep these true:
  *
  * - the page-only markers of the first redesign (the `:has()` widening) are gone from every source file and E2E spec;
  * - every BROWSE page renders through `BrowseFrame`, every CARD page through `CARD_PAGE`;
- * - no converted page uses `width="wide"`, `WritingSectionNav` or `SPLIT_ROW`, so the follow-up cleanup can delete them safely.
+ * - no converted page uses the removed `frame` prop of Container, and every Container there says its width.
  */
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const SITE = 'app/[locale]/(site)'
@@ -145,17 +144,14 @@ function containerTags(source: string): string[] {
   return tags
 }
 
-describe('the deprecated aliases are not used by a converted page', () => {
+describe('Containers of a converted page', () => {
   it.each(CONVERTED.map((file) => [file] as const))('%s', (file) => {
     expect(existsSync(join(ROOT, file)), file).toBe(true)
     const source = read(file)
-    expect(source, 'width="wide" is the deprecated 1024px width').not.toMatch(/width=["']wide["']|width:\s*['"]wide['"]/)
-    expect(source, 'WritingSectionNav is replaced by the sidebar Explore group').not.toMatch(/\bWritingSectionNav\b/)
-    expect(source, 'SPLIT_ROW is replaced by cards').not.toMatch(/\bSPLIT_ROW\b/)
     expect(source, 'the `frame` prop of Container is gone').not.toMatch(/<Container\b[^>]*\sframe[\s/>]/)
   })
 
-  // Container still defaults to the deprecated `wide`, so a converted page that forgets `width` would silently stay 1024px.
+  // Also a type error (the prop is required); kept because it reads the source of every converted page.
   it.each(CONVERTED.map((file) => [file] as const))('%s gives every Container an explicit width', (file) => {
     const missing = containerTags(code(file)).filter((tag) => !/\swidth=/.test(tag))
     expect(missing).toEqual([])

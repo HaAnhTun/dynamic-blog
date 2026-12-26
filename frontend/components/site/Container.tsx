@@ -5,12 +5,9 @@ import { FRAME_MAX } from './reader/reader-layout'
  * `prose` is the reading measure (max-w-3xl) for the CARD pages (login, newsletter, errors…) and article bodies. `reader`
  * (1400px, FRAME_MAX) is the width of the site frame: the header and footer Containers, the SHOWCASE bands of the home and
  * about pages and the discovery bands use it, so they share one edge with `main` (SITE_MAIN). `bare` has no max width and no
- * gutter: for a child that supplies its own (a full-bleed band, a page grid).
- *
- * `wide` (max-w-5xl, 1024px) is DEPRECATED: it is the width of the pages that have not moved into the frame yet and is
- * deleted together with SPLIT_ROW once the last of them has.
+ * gutter: for a child that supplies its own (a full-bleed band, a page grid). There is no default: every caller says which.
  */
-export type ContainerWidth = 'prose' | 'wide' | 'reader' | 'bare'
+export type ContainerWidth = 'prose' | 'reader' | 'bare'
 
 /** Deliberately a closed set. Container exists so that the gutter is written once;
  *  letting callers pass an arbitrary tag invites one of them to pass `main`, and
@@ -19,7 +16,6 @@ export type ContainerElement = 'div' | 'section' | 'article' | 'header' | 'foote
 
 const MAX_WIDTH: Record<ContainerWidth, string> = {
   prose: 'max-w-3xl',
-  wide: 'max-w-5xl', // deprecated
   reader: FRAME_MAX,
   bare: '',
 }
@@ -27,23 +23,9 @@ const MAX_WIDTH: Record<ContainerWidth, string> = {
 /** The horizontal gutter, at least 16px at every width; `bare` has none. */
 const GUTTER: Record<ContainerWidth, string> = {
   prose: 'px-4 sm:px-6',
-  wide: 'px-4 sm:px-6',
   reader: 'px-4 sm:px-6',
   bare: '',
 }
-
-/**
- * @deprecated Only /case-studies still uses it; deleted with the page's move to the frame.
- *
- * A two-column row for text pages built in the `wide` frame (/case-studies): from lg, the section label
- * (h2) takes the left third, the content the right two thirds. The text stays at a readable line length
- * (~620px in a 1024px frame), while the frame fills both edges — instead of a single max-w-prose column pushed to the
- * left with almost a third of the right side empty. Below lg it is one column like every text page: title on top,
- * content below.
- *
- * No alignment included: the user chooses (the text rows of /case-studies align on baseline, `lg:items-baseline`).
- */
-export const SPLIT_ROW = 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-x-12'
 
 /**
  * The one owner of the horizontal gutter and the max width.
@@ -59,13 +41,13 @@ export const SPLIT_ROW = 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:
  * shrinks to its content and `mx-auto` then centres a narrow column.
  */
 export function Container({
-  width = 'wide',
+  width,
   as: Tag = 'div',
   className = '',
   labelledBy,
   children,
 }: {
-  width?: ContainerWidth
+  width: ContainerWidth
   as?: ContainerElement
   className?: string
   /**

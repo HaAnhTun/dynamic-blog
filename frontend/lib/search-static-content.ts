@@ -10,7 +10,8 @@ function viTranslator(namespace: string): Translator {
 }
 
 /**
- * The search content only the frontend knows: static pages, case studies and the site owner's identity.
+ * The search content only the frontend knows: static pages, and the packaged case studies and owner name. For the last two the
+ * backend searches the site content saved in its database instead, once there is one (`SiteSearchContent`).
  * The backend searches these types too (both engines), but the backend image cannot see `frontend/`, so the JSON version
  * of this function's output is committed at `backend/src/main/resources/search/static-content.json`. The source remains the packaged
  * defaults and the catalogs: `npm run search:export` rewrites the JSON, and the test of the same name fails when the JSON drifts from the source.

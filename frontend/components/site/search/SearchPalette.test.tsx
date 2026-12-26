@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SuggestResponse } from '@/lib/search-contract'
 import { RECENT_KEY } from './recent-searches'
+import { NewsletterOpenProvider } from '../NewsletterOpen'
 import { SearchPalette } from './SearchPalette'
 import { DEBOUNCE_MS } from './useSuggest'
 import { msg } from '@/test/render-intl'
@@ -367,5 +368,19 @@ describe('SearchPalette', () => {
     open()
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect(screen.queryByRole('group', { name: msg('Site.palette.sections.recent') })).toBeNull()
+  })
+})
+
+describe('SearchPalette while the newsletter sign-up is closed', () => {
+  it('quick navigation has no newsletter page', () => {
+    render(
+      <NewsletterOpenProvider open={false}>
+        <SearchPalette onClosed={vi.fn()} siteName={site.name} galleryLead={null} />
+      </NewsletterOpenProvider>,
+    )
+
+    const hrefs = screen.getAllByRole('option').map((option) => option.getAttribute('href'))
+    expect(hrefs).toContain('/gallery')
+    expect(hrefs).not.toContain('/newsletter')
   })
 })

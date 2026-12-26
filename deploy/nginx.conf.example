@@ -89,11 +89,13 @@ server {
 
 # Request limits and a small cache, per client address (outside every server block). `$binary_remote_addr` is the address nginx sees:
 # with Cloudflare in front it is Cloudflare's, so restore the reader's with `set_real_ip_from` and `real_ip_header CF-Connecting-IP`
-# first or every reader shares one limit. Pages and static files get a roomy allowance (a page loads dozens of files at once); the
-# expensive reads (pictures, share cards, feeds, the sitemap) a tighter one. 429 instead of nginx's default 503. Next limits the same
-# paths per address too (docs/SECURITY.md, "Rate limits"), but only nginx stops a request before it costs Next anything.
+# first or every reader shares one limit. Pages and the admin get a roomy allowance (a page loads dozens of files at once); the
+# expensive reads (pictures, share cards, feeds, the sitemap) a tighter one, and so do the newsletter and the admin sign-in, in a zone
+# of their own so that pictures do not use up their allowance. 429 instead of nginx's default 503. Next limits the same paths per
+# address too (docs/SECURITY.md, "Rate limits"), but only nginx stops a request before it costs Next anything.
 limit_req_zone $binary_remote_addr zone=blog_pages:10m rate=20r/s;
 limit_req_zone $binary_remote_addr zone=blog_heavy:10m rate=5r/s;
+limit_req_zone $binary_remote_addr zone=blog_forms:10m rate=5r/s;
 limit_req_status 429;
 
 # Pictures are the same for every reader: an hour in this cache turns a flood of requests for one picture into one request to Next
@@ -139,7 +141,9 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
+    # The same allowance as the pages: editing and uploading send one request at a time.
     location /admin/ {
+        limit_req zone=blog_pages burst=100 nodelay;
         client_max_body_size 6m;
         proxy_pass http://127.0.0.1:3000;
         proxy_set_header Host $host;
@@ -157,9 +161,11 @@ server {
     }
 
     # The newsletter tokens and anything typed into the admin login form are in query strings, which the server-level
-    # access_log above already keeps out. This location only keeps the 1 MB limit for them: a regular expression location
-    # wins over the prefix `/admin/` above, so /admin/login does not get its 6 MB.
+    # access_log above already keeps out. This location keeps the 1 MB limit for them (a regular expression location wins over
+    # the prefix `/admin/` above, so /admin/login does not get its 6 MB) and limits the rate tighter than a page: a person sends
+    # a few of these, and each can start a mail or a password check.
     location ~ ^/(([a-z][a-z]/)?(newsletter|api/newsletter)/|admin/login) {
+        limit_req zone=blog_forms burst=20 nodelay;
         proxy_pass http://127.0.0.1:3000;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;

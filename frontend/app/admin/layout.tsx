@@ -51,8 +51,7 @@ import { siteUrlObject } from '@/lib/site'
  * fix.
  */
 export const metadata: Metadata = {
-  // The site-wide share image (app/opengraph-image.tsx) is attached to every route under app/, admin included, and Next warns at
-  // build time when it has no origin to resolve it against. The public site gets it from the [locale] layout.
+  // The origin any relative metadata URL of an admin page resolves against. The public site gets it from the [locale] layout.
   metadataBase: siteUrlObject(),
   /**
    * `follow: false`, unlike `/search?q=`, which is `follow: true`.

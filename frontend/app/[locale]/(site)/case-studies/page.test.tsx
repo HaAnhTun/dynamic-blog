@@ -94,7 +94,6 @@ describe('/case-studies', () => {
   it('does not import the hairline row pattern any more', () => {
     const source = readFileSync(join(routeDir(join(process.cwd(), 'app'), '/case-studies')!, 'page.tsx'), 'utf8')
 
-    expect(source).not.toContain('SPLIT_ROW')
     expect(source).not.toContain('border-t')
   })
 

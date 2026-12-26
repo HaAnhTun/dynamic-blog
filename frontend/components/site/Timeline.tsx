@@ -83,7 +83,7 @@ export function Timeline({
 
   if (bare) return <section aria-labelledby="chang-duong">{content}</section>
   return (
-    <Container as="section" labelledBy="chang-duong" className={BAND}>
+    <Container as="section" labelledBy="chang-duong" width="reader" className={BAND}>
       {content}
     </Container>
   )
