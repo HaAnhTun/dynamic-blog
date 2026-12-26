@@ -289,8 +289,8 @@ export type UserProfile = {
   githubLogin: string | null
   avatarUrl: string | null
   siteOwner: boolean
-  /** ISO-8601 instant when the account was created. */
-  joinedAt: string
+  /** ISO-8601 instant when the account was created; null for a reader (the date is for the site owner and authors). */
+  joinedAt: string | null
   publishedPosts: number
 }
 

@@ -28,6 +28,12 @@ public interface CommentRepository extends JpaRepository<Comment, UUID> {
                    OR EXISTS (SELECT 1 FROM comments r WHERE r.parent_id = c.id AND r.status = 'VISIBLE'))
             """;
 
+    /** Whether a comment of this account shows to readers: VISIBLE, on a published post. For the public profile. */
+    @Query("select count(c) > 0 from Comment c where c.author.id = :userId "
+            + "and c.status = com.blog.comment.entity.CommentStatus.VISIBLE "
+            + "and c.post.status = com.blog.post.entity.PostStatus.PUBLISHED")
+    boolean existsShownByAuthor(UUID userId);
+
     /**
      * Ids of the displayable root comments of the first page, oldest first by {@code (created_at, id)}. The caller
      * asks for one extra row to learn whether a next page exists. Ids only: the entities are loaded with their

@@ -1043,6 +1043,10 @@ closed differs between the image and a plain `next start`:
 
 ## What is public and what is not
 
+- **A public profile is only for somebody who already shows in public.** `/u/<slug>` answers for the site owner, an account with a
+  published post and an account with a visible comment on a published post; every other slug, a signed-in reader who never
+  commented included, gets the same 404 as an unknown one. A slug follows from a GitHub login, so otherwise it would tell whether
+  that user ever signed in here. The join date is given for the site owner and authors only.
 - **A draft or private data is never in a public response.** Public lists, details, search, feeds and the sitemap return published
   posts only; `translations` of a post lists published siblings only; public categories and tags are those with published posts.
 - **Authors** are exposed as `displayName`, `githubLogin`, `avatarUrl`, `siteOwner` and a profile slug: never an id, email or role.

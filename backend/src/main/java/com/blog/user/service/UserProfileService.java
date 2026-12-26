@@ -1,5 +1,6 @@
 package com.blog.user.service;
 
+import com.blog.comment.service.CommentService;
 import com.blog.common.exception.ApiException;
 import com.blog.common.exception.ErrorCode;
 import com.blog.common.security.SeedAdmin;
@@ -14,7 +15,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** The public profile by slug. */
+/**
+ * The public profile by slug. A profile exists only for somebody who already shows in public: the site owner, an account
+ * with a published post, or one with a comment that readers can see. A slug follows from a GitHub login, so without this
+ * the address alone would tell whether a GitHub user ever signed in here.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -22,10 +27,14 @@ public class UserProfileService {
 
     private final UserRepository userRepository;
     private final PostRepository postRepository;
+    private final CommentService commentService;
 
     /**
-     * @throws ApiException 404 {@code USER_NOT_FOUND}, the same body for a malformed slug (no SQL run), an unknown slug
-     *                      and a suspended account: the asker cannot tell a suspended person from a nonexistent one
+     * The join date is given for the site owner and for authors (a published post) only.
+     *
+     * @throws ApiException 404 {@code USER_NOT_FOUND}, the same body for a malformed slug (no SQL run), an unknown slug,
+     *                      a suspended account and an account that shows nowhere in public: the asker cannot tell them
+     *                      apart
      */
     public UserProfileResponse get(String slug) {
         if (!PublicSlugs.isWellFormed(slug)) {
@@ -35,13 +44,18 @@ public class UserProfileService {
                 .findByPublicSlugAndStatus(slug, UserStatus.ACTIVE)
                 .orElseThrow(this::notFound);
         long published = postRepository.countByAuthorIdAndStatus(user.getId(), PostStatus.PUBLISHED);
+        boolean siteOwner = SeedAdmin.ID.equals(user.getId());
+        boolean author = siteOwner || published > 0;
+        if (!author && !commentService.hasShownComment(user.getId())) {
+            throw notFound();
+        }
         return new UserProfileResponse(
                 user.getPublicSlug(),
                 user.getDisplayName(),
                 user.getGithubLogin(),
                 user.getAvatarUrl(),
-                SeedAdmin.ID.equals(user.getId()),
-                user.getCreatedAt(),
+                siteOwner,
+                author ? user.getCreatedAt() : null,
                 published);
     }
 

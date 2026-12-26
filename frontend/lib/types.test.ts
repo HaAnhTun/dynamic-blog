@@ -90,7 +90,7 @@ describe('lib/types: the contract with the backend', () => {
       githubLogin: string | null
       avatarUrl: string | null
       siteOwner: boolean
-      joinedAt: string
+      joinedAt: string | null
       publishedPosts: number
     }>()
   })

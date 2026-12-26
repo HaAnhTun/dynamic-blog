@@ -188,6 +188,12 @@ class SecurityMatrixIT extends AbstractIntegrationTest {
                 loginUser.getId());
 
         published = fixtures.publishedPost("Post of the permission matrix");
+        // A reader has a public profile only while a comment of theirs shows.
+        fixtures.createdId(fixtures.create(
+                new CommentFixtures.Reader(
+                        reader.getId(), auth.bearerFor(reader), reader.getGithubLogin(), reader.getDisplayName()),
+                fixtures.publishedPost("Post with the comment of the matrix reader"),
+                "A comment"));
         Post moved = fixtures.publishedPost("Slug-change post of the matrix");
         renameSlug(moved, moved.slug() + "-moi");
         movedSlug = moved.slug();

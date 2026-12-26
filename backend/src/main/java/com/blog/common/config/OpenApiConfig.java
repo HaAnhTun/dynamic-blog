@@ -546,16 +546,18 @@ public class OpenApiConfig {
                     "GET /api/v1/users/{slug}",
                     new Described(
                             "A public profile",
-                            "Any account that is not suspended, by its public slug: the `profileSlug` of post and comment "
-                                    + "authors. The slug is chosen when the account is created and never changes, also when "
+                            "An account that already shows in public, by its public slug (the `profileSlug` of post and "
+                                    + "comment authors): the site owner, an account with a published post, or one with a "
+                                    + "visible comment on a published post, and never a suspended one. The slug is chosen when the account is created and never changes, also when "
                                     + "the GitHub login does. Only what comments and author lines already show, plus "
-                                    + "`joinedAt` (when the account was created) and `publishedPosts` (published posts only); "
+                                    + "`publishedPosts` (published posts only) and, for the site owner and accounts with "
+                                    + "a published post, `joinedAt` (when the account was created; else null); "
                                     + "never an email, a role, a status or an id. `siteOwner` marks the site owner's account. "
                                     + "The account's posts are `GET /api/v1/posts?author={slug}`.",
                             Map.of(
                                     404,
-                                    "`USER_NOT_FOUND`: the same answer for an unknown or malformed slug and for a "
-                                            + "suspended account."))),
+                                    "`USER_NOT_FOUND`: the same answer for an unknown or malformed slug, a suspended "
+                                            + "account and an account that shows nowhere in public."))),
             entry(
                     "GET /api/v1/posts/search",
                     new Described(
@@ -1595,7 +1597,7 @@ public class OpenApiConfig {
                         + "(`GET /api/v1/users/{slug}`), null for a suspended account, which has none; a comment author's "
                         + "`profileSlug` follows the same rule.");
         // The public profile.
-        shape(schemas, "UserProfileResponse", openapi31, Map.of(), "githubLogin", "avatarUrl");
+        shape(schemas, "UserProfileResponse", openapi31, Map.of(), "githubLogin", "avatarUrl", "joinedAt");
         // Author applications, as the applicant sees them and as the admin sees them.
         List<String> applicationStatus = names(AuthorApplicationStatus.values());
         shape(
