@@ -84,6 +84,8 @@ public class OpenApiConfig {
     private static final Set<String> TOKEN_REQUIRED = Set.of(
             "GET /api/v1/auth/me",
             "POST /api/v1/auth/sessions/revoke-all",
+            "GET /api/v1/auth/sessions",
+            "DELETE /api/v1/auth/sessions/{id}",
             "GET /api/v1/me/mfa",
             "POST /api/v1/me/mfa/enroll/begin",
             "POST /api/v1/me/mfa/enroll/confirm",
@@ -461,6 +463,80 @@ public class OpenApiConfig {
                                     403,
                                     "Not returned by this call: a suspended account can still end its own sessions."))),
             entry(
+                    "GET /api/v1/auth/sessions",
+                    new Described(
+                            "The caller's sessions",
+                            "Any signed-in account. One entry per sign-in that is still live, the one used last first. "
+                                    + "`id` is not the `sid` of a token; `current` marks the session of this request. No "
+                                    + "address or device is recorded.",
+                            Map.of(
+                                    401,
+                                    UNAUTHENTICATED,
+                                    403,
+                                    "Not returned by this call: a suspended account can still see its own sessions."))),
+            entry(
+                    "DELETE /api/v1/auth/sessions/{id}",
+                    new Described(
+                            "End one of the caller's sessions",
+                            "Its refresh token and its access tokens stop working at once; the other sessions stay. "
+                                    + "Ending the current one signs the caller out.",
+                            Map.of(
+                                    400,
+                                    "`VALIDATION_ERROR`: malformed id.",
+                                    401,
+                                    UNAUTHENTICATED,
+                                    403,
+                                    "Not returned by this call: a suspended account can still end its own sessions.",
+                                    404,
+                                    "`SESSION_NOT_FOUND`: the caller has no such live session."))),
+            entry(
+                    "POST /api/v1/admin/users/{id}/anonymise",
+                    new Described(
+                            "Anonymise a reader account",
+                            "ADMIN only, for good. The name, the GitHub identity, the picture, the public handle, the "
+                                    + "sessions, likes, saved posts, notifications and author applications of an account "
+                                    + "with role USER go; its comments stay under a neutral name. A later GitHub sign-in "
+                                    + "of the same person is a new account. Calling it again changes nothing.",
+                            Map.of(
+                                    400,
+                                    "`VALIDATION_ERROR`: malformed id.",
+                                    401,
+                                    UNAUTHENTICATED,
+                                    403,
+                                    NOT_ADMIN,
+                                    404,
+                                    "`USER_NOT_FOUND`: no such account.",
+                                    409,
+                                    "`USER_NOT_ANONYMISABLE`: an ADMIN or AUTHOR account: change its role first."))),
+            entry(
+                    "GET /api/v1/admin/users/{id}/sessions",
+                    new Described(
+                            "Sessions of an account",
+                            "ADMIN only. The live sessions of the account, as `GET /api/v1/auth/sessions` gives them.",
+                            Map.of(
+                                    400,
+                                    "`VALIDATION_ERROR`: malformed id.",
+                                    401,
+                                    UNAUTHENTICATED,
+                                    403,
+                                    NOT_ADMIN,
+                                    404,
+                                    "`USER_NOT_FOUND`: no such account."))),
+            entry(
+                    "DELETE /api/v1/admin/users/{id}/sessions/{sessionId}",
+                    new Described(
+                            "End one session of an account",
+                            "ADMIN only. The refresh token and the access tokens of that session stop working at once.",
+                            Map.of(
+                                    400,
+                                    "`VALIDATION_ERROR`: malformed id.",
+                                    401,
+                                    UNAUTHENTICATED,
+                                    403,
+                                    NOT_ADMIN,
+                                    404,
+                                    "`SESSION_NOT_FOUND`: that account has no such live session."))),
+            entry(
                     "GET /api/v1/auth/me",
                     new Described(
                             "The signed-in account",
@@ -489,16 +565,18 @@ public class OpenApiConfig {
                     "GET /api/v1/users/{slug}",
                     new Described(
                             "A public profile",
-                            "Any account that is not suspended, by its public slug: the `profileSlug` of post and comment "
-                                    + "authors. The slug is chosen when the account is created and never changes, also when "
+                            "An account that already shows in public, by its public slug (the `profileSlug` of post and "
+                                    + "comment authors): the site owner, an account with a published post, or one with a "
+                                    + "visible comment on a published post, and never a suspended one. The slug is chosen when the account is created and never changes, also when "
                                     + "the GitHub login does. Only what comments and author lines already show, plus "
-                                    + "`joinedAt` (when the account was created) and `publishedPosts` (published posts only); "
+                                    + "`publishedPosts` (published posts only) and, for the site owner and accounts with "
+                                    + "a published post, `joinedAt` (when the account was created; else null); "
                                     + "never an email, a role, a status or an id. `siteOwner` marks the site owner's account. "
                                     + "The account's posts are `GET /api/v1/posts?author={slug}`.",
                             Map.of(
                                     404,
-                                    "`USER_NOT_FOUND`: the same answer for an unknown or malformed slug and for a "
-                                            + "suspended account."))),
+                                    "`USER_NOT_FOUND`: the same answer for an unknown or malformed slug, a suspended "
+                                            + "account and an account that shows nowhere in public."))),
             entry(
                     "GET /api/v1/posts/search",
                     new Described(
@@ -1545,7 +1623,7 @@ public class OpenApiConfig {
                         + "(`GET /api/v1/users/{slug}`), null for a suspended account, which has none; a comment author's "
                         + "`profileSlug` follows the same rule.");
         // The public profile.
-        shape(schemas, "UserProfileResponse", openapi31, Map.of(), "githubLogin", "avatarUrl");
+        shape(schemas, "UserProfileResponse", openapi31, Map.of(), "githubLogin", "avatarUrl", "joinedAt");
         // Author applications, as the applicant sees them and as the admin sees them.
         List<String> applicationStatus = names(AuthorApplicationStatus.values());
         shape(

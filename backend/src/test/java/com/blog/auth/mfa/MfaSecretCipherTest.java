@@ -111,6 +111,36 @@ class MfaSecretCipherTest {
     }
 
     @Test
+    void during_a_rotation_the_stored_id_picks_the_key_and_new_secrets_use_the_current_one() {
+        MfaSecretCipher old = new MfaSecretCipher(key(2));
+        MfaSecretCipher rotating = new MfaSecretCipher(key(1), key(2));
+        byte[] writtenBefore = old.encrypt(USER, Purpose.ACTIVE, SECRET);
+
+        assertThat(rotating.decrypt(USER, Purpose.ACTIVE, writtenBefore, old.keyId()))
+                .isEqualTo(SECRET);
+        byte[] writtenNow = rotating.encrypt(USER, Purpose.ACTIVE, SECRET);
+        assertThat(rotating.keyId()).isEqualTo(cipher.keyId());
+        assertThat(cipher.decrypt(USER, Purpose.ACTIVE, writtenNow)).isEqualTo(SECRET);
+        assertThat(rotating.decrypt(USER, Purpose.ACTIVE, writtenNow, rotating.keyId()))
+                .isEqualTo(SECRET);
+    }
+
+    @Test
+    void a_row_of_neither_key_is_undecryptable() {
+        MfaSecretCipher rotating = new MfaSecretCipher(key(1), key(2));
+        byte[] third = new MfaSecretCipher(key(3)).encrypt(USER, Purpose.ACTIVE, SECRET);
+
+        for (Short id : new Short[] {MfaSecretCipher.fingerprint(key(3)), null}) {
+            assertThatThrownBy(() -> rotating.decrypt(USER, Purpose.ACTIVE, third, id))
+                    .isInstanceOf(MfaSecretCipher.UndecryptableException.class);
+        }
+        // Without a rotation only the current id is read.
+        byte[] old = new MfaSecretCipher(key(2)).encrypt(USER, Purpose.ACTIVE, SECRET);
+        assertThatThrownBy(() -> cipher.decrypt(USER, Purpose.ACTIVE, old, MfaSecretCipher.fingerprint(key(2))))
+                .isInstanceOf(MfaSecretCipher.UndecryptableException.class);
+    }
+
+    @Test
     void a_key_of_the_wrong_length_is_rejected() {
         assertThatThrownBy(() -> new MfaSecretCipher(new byte[16])).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new MfaSecretCipher(new byte[33])).isInstanceOf(IllegalArgumentException.class);
@@ -134,13 +164,15 @@ class MfaSecretCipherTest {
                 java.time.Duration.ofMinutes(10),
                 "enrollment-token-0123456789abcdef",
                 "owner@example.test",
-                "reset-token-0123456789abcdefghij");
+                "reset-token-0123456789abcdefghij",
+                Base64.getEncoder().encodeToString(key(8)));
 
         assertThat(properties.toString())
                 .doesNotContain(key)
                 .doesNotContain("enrollment-token")
                 .doesNotContain("owner@example.test")
-                .doesNotContain("reset-token");
+                .doesNotContain("reset-token")
+                .doesNotContain(Base64.getEncoder().encodeToString(key(8)));
     }
 
     @Test

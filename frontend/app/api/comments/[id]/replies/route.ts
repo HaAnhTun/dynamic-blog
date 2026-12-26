@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server'
 import { commentApiPath, forwardWrite } from '@/lib/bff-route'
+import { clearProfileOfWriter } from '@/lib/profile-cache'
 
 /**
  * POST /api/comments/<id>/replies: reply to a top-level comment.
@@ -12,5 +13,7 @@ type Context = RouteContext<'/api/comments/[id]/replies'>
 
 export async function POST(request: NextRequest, ctx: Context): Promise<Response> {
   const comment = commentApiPath((await ctx.params).id)
-  return forwardWrite(request, comment === null ? null : `${comment}/replies`, 'POST', { forwardBody: true })
+  const response = await forwardWrite(request, comment === null ? null : `${comment}/replies`, 'POST', { forwardBody: true })
+  await clearProfileOfWriter(response)
+  return response
 }

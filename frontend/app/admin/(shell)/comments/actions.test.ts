@@ -1,6 +1,4 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 // Spies via vi.hoisted (same mould as topics/actions.test.ts): the vi.mock factory runs before every const.
@@ -24,6 +22,8 @@ vi.mock('@/lib/admin-api', async () => {
     },
   }
 })
+const { revalidateTag, updateTag } = vi.hoisted(() => ({ revalidateTag: vi.fn(), updateTag: vi.fn() }))
+vi.mock('next/cache', () => ({ revalidateTag, updateTag, revalidatePath: vi.fn(), refresh: vi.fn() }))
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   redirect,
@@ -88,13 +88,28 @@ describe('comment moderation actions', () => {
     log.mockRestore()
   })
 
-  it('refreshes no cache: comments are not in cached public data', () => {
-    // Reads the source rather than spying on next/cache: if the file does not import next/cache any spy is "never
-    // called", and the test would stay green even if someone added updateTag through another module.
-    const source = readFileSync(fileURLToPath(new URL('./actions.ts', import.meta.url)), 'utf8')
+  it('hide, show again and delete clear the cached profiles: whether one exists depends on visible comments', async () => {
+    api.setCommentStatus.mockResolvedValue(comment)
+    api.deleteAdminComment.mockResolvedValue(null)
 
-    expect(source).not.toMatch(/from 'next\/cache'/)
-    expect(source).not.toMatch(/\b(updateTag|revalidateTag|revalidatePath|refresh)\(/)
-    expect(source.trimStart().startsWith("'use server'")).toBe(true)
+    for (const moderate of [hideComment, restoreComment, deleteComment]) {
+      revalidateTag.mockClear()
+      await moderate(ID)
+      // `expire: 1` and not `updateTag`: the entry is gone a second later, and the page the administrator is on is not rendered
+      // again (a row would leave the filtered list under the focus of the button just pressed).
+      expect(revalidateTag.mock.calls).toEqual([['users', { expire: 1 }]])
+    }
+    expect(updateTag).not.toHaveBeenCalled()
+  })
+
+  it('a refused change clears nothing', async () => {
+    api.setCommentStatus.mockRejectedValue(new ApiError(409, 'RESOURCE_CONFLICT', 'A deleted comment cannot be hidden'))
+    api.deleteAdminComment.mockRejectedValue(new ApiError(404, 'COMMENT_NOT_FOUND', 'Comment not found: x'))
+
+    await hideComment(ID)
+    await restoreComment(ID)
+    await deleteComment(ID)
+
+    expect(revalidateTag).not.toHaveBeenCalled()
   })
 })

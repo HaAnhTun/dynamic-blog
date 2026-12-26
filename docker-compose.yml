@@ -163,6 +163,8 @@ services:
       # verification secrets; the backend refuses to start without it. Backend only: the frontend never reads it. A database dump
       # does not contain it, so back it up on its own (docs/BACKUP-AND-RESTORE.md).
       MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?set MFA_ENCRYPTION_KEY in .env — see .env.example}
+      # Optional, only while that key is being changed: the key it replaced (docs/CONFIGURATION.md, "Changing MFA_ENCRYPTION_KEY").
+      MFA_ENCRYPTION_KEY_PREVIOUS: ${MFA_ENCRYPTION_KEY_PREVIOUS:-}
       # Optional operator settings of two-step verification (docs/CONFIGURATION.md): the enrollment code of an install that already
       # has an administrator, and the one-off reset of one administrator's second step.
       MFA_ENROLLMENT_TOKEN: ${MFA_ENROLLMENT_TOKEN:-}

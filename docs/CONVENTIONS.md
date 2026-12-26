@@ -48,10 +48,10 @@ Javadoc rules.
   text (`VisiblePost.content`). That is at most 50 posts per request (`MAX_POST_PAGE_SIZE`) behind the search limits, and it is the only
   such read; the PostgreSQL search and every other list read `PostCard`. Do not copy the pattern.
 - Existing violations are frozen in `backend/src/test/resources/archunit_store` and may only shrink; a new violation fails the
-  build. Do not add to the store by hand. Current frozen debt: 6 uses of an entity type by 4 admin or media controllers
-  (`AdminAuthorApplicationController`, `AdminCommentController`, `AdminUserController`, `MediaController`) and 13 direct
-  repository uses outside the service layer (`GithubLoginSuccessHandler`, `AdminPasswordFromEnvironment`,
-  `DevCredentialWarning`, `PostAccessPolicy`).
+  build. Do not add to the store by hand. The frozen debt is paid: every file of the store is empty, so any violation is new.
+- A controller may not name an entity, an enum of an `entity` package included. A query parameter that filters by one arrives
+  as a `String` and the service that owns the type reads it with `EnumParameter.parse` (400 `VALIDATION_ERROR` as before); the
+  controller documents the values with `@Schema(allowableValues = ...)`.
 
 ## Design guidance (reviewed, not enforced)
 
@@ -479,7 +479,8 @@ changed: every phone rule is an unprefixed utility that an `sm:` utility overrid
   recent sign-in first, then the acting administrator's own code through `MfaService.requireActorCode`, inside the transaction that holds
   the roster lock and lists `MfaRejection` in `noRollbackFor`. A promotion to ADMIN deletes the enrollment of the promoted account.
 - **Secrets at rest.** A TOTP secret is encrypted only through `MfaSecretCipher` (AES-256-GCM, `MFA_ENCRYPTION_KEY`, the account id and the
-  purpose are authenticated data). Recovery codes, challenges and refresh tokens are stored as SHA-256 hashes only.
+  purpose are authenticated data). Recovery codes, challenges and refresh tokens are stored as SHA-256 hashes only. Read a stored
+  secret with the `decrypt` that takes the row's key id (a rotation holds two keys); `MfaKeyRotation` writes the old rows again.
 - **Never in a log, an exception message, a response (except the one call that shows it once) or test output:** the TOTP code, the secret
   in any form, a recovery code, the challenge, the enrollment code or token, the `otpauth://` link, the encryption key. Log lines carry
   the `userId` and a stable vocabulary (`docs/SECURITY.md`, "Audit events").
@@ -488,6 +489,10 @@ changed: every phone rule is an unprefixed utility that an `sm:` utility overrid
   and `MfaChallengeRepository`, never "load, set, save". Every second-step check of an account runs the reserve-then-verify sequence
   of `MfaVerifier` in one transaction, taking the locks in the order `users`, `user_mfa`, `mfa_challenge`.
 - **New account passwords** go through `PasswordPolicy`, the one policy of setup, `ADMIN_PASSWORD` and the password change.
+- **The personal data of a reader is removed in one place** (`AccountAnonymisationService`, `docs/SECURITY.md`, "Erasing a reader
+  account"). A new table or `users` column that says something about a reader belongs in its list, with a line in
+  `AccountAnonymisationIT`. An anonymised row (`anonymised_at`) never signs in: `AuthService`'s gate refuses it, it has no profile,
+  and nobody gives it a role.
 - The frozen ArchUnit lines of `AdminPasswordFromEnvironment` name its constructor signature: when its parameters change, the stored
   line changes with them (it is the same debt, not a new violation).
 
@@ -590,6 +595,9 @@ Each rule has a guard that fails when it is broken; the table of commands is in 
 
 ## 12. Availability and caching (frontend, the one Next process)
 
+- **A stored backend answer is not replaced by a later 404.** Next stores only a 200 from `fetch`, so when a public thing can
+  disappear (a profile whose last visible comment goes), the change that removes it must revalidate its tag; waiting for the
+  revalidate time shows it for ever (`lib/profile-cache.ts`).
 One Node process serves every public page, the admin shell and the route handlers, so what one request can cost, and what Next keeps on
 disk, is a security matter (`docs/SECURITY.md`, "What is not protected").
 

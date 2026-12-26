@@ -17,6 +17,7 @@ import com.blog.common.exception.ErrorCode;
 import com.blog.common.ratelimit.RateLimiter;
 import com.blog.fixtures.vi.ContentFilenameVi;
 import com.blog.media.config.MediaProperties;
+import com.blog.media.dto.ServedMedia;
 import com.blog.media.entity.Media;
 import com.blog.media.entity.MediaContent;
 import com.blog.media.repository.MediaContentRepository;
@@ -412,6 +413,8 @@ class MediaServiceTest {
 
         assertThat(service.findForServing(jpegId, "jpg")).isSameAs(jpeg);
         assertThat(service.findForServing(pngId, "png")).isSameAs(png);
+        assertThat(service.headersForServing(pngId, "png"))
+                .isEqualTo(new ServedMedia(png.getContentType(), png.getSha256()));
         // One URL per image, so exactly one cache key: a suffix that does not match the type is 404, not an image with
         // the wrong Content-Type.
         assertRejected(() -> service.findForServing(jpegId, "png"), ErrorCode.MEDIA_NOT_FOUND, 404);

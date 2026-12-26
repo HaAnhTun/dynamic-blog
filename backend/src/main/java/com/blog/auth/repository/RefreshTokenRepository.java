@@ -121,6 +121,14 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID
     List<RefreshToken> findLiveBySessionId(UUID sessionId, UUID userId, Instant now);
 
     /**
+     * The live refresh token of every login session of this person, the one renewed last first: rotation revokes the old
+     * token as it issues the next one, so a session has one. For the session list (SessionService).
+     */
+    @Query("select rt from RefreshToken rt where rt.user.id = :userId "
+            + "and rt.revokedAt is null and rt.expiresAt > :now order by rt.createdAt desc, rt.id")
+    List<RefreshToken> findLiveForUser(UUID userId, Instant now);
+
+    /**
      * Ends the expiry of one token (never extends it). Reuse detection calls it on the reused token itself, so each
      * token triggers only once (RefreshTokenService.rotate).
      */

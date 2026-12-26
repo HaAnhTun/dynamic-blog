@@ -2,6 +2,7 @@ package com.blog.auth.repository;
 
 import com.blog.auth.entity.UserMfa;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -118,6 +119,36 @@ public interface MfaRepository extends JpaRepository<UserMfa, UUID> {
                     + "AND pending_secret_cipher = :readPending",
             nativeQuery = true)
     int swapReplacement(UUID userId, byte[] readPending, byte[] cipher, short keyId, long step, Instant now);
+
+    /** The rows that hold a secret, active or pending, written with the key of this fingerprint. */
+    @Query(value = "SELECT * FROM user_mfa WHERE key_id = :keyId OR pending_key_id = :keyId", nativeQuery = true)
+    List<UserMfa> findByKey(short keyId);
+
+    /** How many rows hold a secret written with any other key than this one. */
+    @Query(
+            value = "SELECT count(*) FROM user_mfa WHERE key_id <> :keyId "
+                    + "OR (pending_key_id IS NOT NULL AND pending_key_id <> :keyId)",
+            nativeQuery = true)
+    long countOfOtherKeys(short keyId);
+
+    /**
+     * Writes the secret again under another key. Conditional on the exact ciphertext that was read, so a secret that was
+     * replaced meanwhile (a new enrollment, another instance) is never overwritten with a stale one.
+     */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(
+            value = "UPDATE user_mfa SET secret_cipher = :fresh, key_id = :freshKeyId "
+                    + "WHERE user_id = :userId AND key_id = :readKeyId AND secret_cipher = :read",
+            nativeQuery = true)
+    int rewrapSecret(UUID userId, byte[] read, short readKeyId, byte[] fresh, short freshKeyId);
+
+    /** {@link #rewrapSecret} for the replacement secret that waits for its first code. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(
+            value = "UPDATE user_mfa SET pending_secret_cipher = :fresh, pending_key_id = :freshKeyId "
+                    + "WHERE user_id = :userId AND pending_key_id = :readKeyId AND pending_secret_cipher = :read",
+            nativeQuery = true)
+    int rewrapPendingSecret(UUID userId, byte[] read, short readKeyId, byte[] fresh, short freshKeyId);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from UserMfa m where m.userId = :userId")

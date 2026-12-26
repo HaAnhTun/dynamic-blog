@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -29,7 +28,6 @@ import java.time.ZoneOffset;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InOrder;
 import org.springframework.http.HttpStatus;
 
 /**
@@ -147,27 +145,27 @@ class SearchServiceTest {
     }
 
     @Test
-    void a_search_is_counted_against_its_client_address_before_the_shared_ceiling() {
+    void a_search_is_counted_against_its_client_address_and_the_shared_ceiling_with_its_reserve() {
         when(postgres.search(any())).thenReturn(PG_GROUPS);
 
         service(Engine.POSTGRES).search("spring", "all", null, 0, 10, null, null, null, CLIENT);
 
-        InOrder order = inOrder(rateLimiter);
-        order.verify(rateLimiter).check(RateLimiter.SEARCH_CLIENT, CLIENT.key());
-        order.verify(rateLimiter).check(RateLimiter.SEARCH, RateLimiter.SEARCH_GLOBAL_KEY);
+        verify(rateLimiter)
+                .checkWithReserve(
+                        RateLimiter.SEARCH_CLIENT, CLIENT.key(), RateLimiter.SEARCH, RateLimiter.SEARCH_GLOBAL_KEY);
     }
 
     @Test
-    void a_client_address_over_its_own_quota_is_429_and_does_not_spend_a_turn_of_the_shared_ceiling() {
+    void a_search_over_a_limit_is_429_and_reaches_no_engine() {
         doThrow(new ApiException(ErrorCode.RATE_LIMITED, HttpStatus.TOO_MANY_REQUESTS, "slow down"))
                 .when(rateLimiter)
-                .check(RateLimiter.SEARCH_CLIENT, CLIENT.key());
+                .checkWithReserve(
+                        RateLimiter.SEARCH_CLIENT, CLIENT.key(), RateLimiter.SEARCH, RateLimiter.SEARCH_GLOBAL_KEY);
 
         assertThatThrownBy(
                         () -> service(Engine.POSTGRES).search("spring", "all", null, 0, 10, null, null, null, CLIENT))
                 .isInstanceOfSatisfying(
                         ApiException.class, e -> assertThat(e.getCode()).isEqualTo(ErrorCode.RATE_LIMITED));
-        verify(rateLimiter, never()).check(RateLimiter.SEARCH, RateLimiter.SEARCH_GLOBAL_KEY);
         verifyNoInteractions(meili, postgres);
     }
 

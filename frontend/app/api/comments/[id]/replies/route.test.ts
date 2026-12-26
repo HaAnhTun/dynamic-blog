@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 import { POST } from './route'
 
@@ -7,6 +7,9 @@ import { POST } from './route'
  * The route handler is called directly with a NextRequest and context; the fetch to the backend is fake. Each test uses its own
  * refresh token: the memo in lib/session-refresh.ts survives across tests.
  */
+
+const { revalidateTag } = vi.hoisted(() => ({ revalidateTag: vi.fn() }))
+vi.mock('next/cache', () => ({ revalidateTag }))
 
 const ORIGIN = 'http://localhost:3000'
 const PARENT = '0b9a5a4e-7c1d-4f7e-8f52-3c1e2d9a6b10'
@@ -202,5 +205,27 @@ describe('POST /api/comments/[id]/replies (auth required)', () => {
     const cookies = res.headers.getSetCookie()
     expect(cookies.find((c) => c.startsWith('access_token='))).toContain(ROTATED)
     expect(cookies.find((c) => c.startsWith('refresh_token='))).toContain('r-rotated')
+  })
+})
+
+describe('the profile of the writer', () => {
+  beforeEach(() => revalidateTag.mockClear())
+
+  it('a new reply clears the cached profile of that one person, at once', async () => {
+    backend(() =>
+      Response.json({ data: { id: 'c9', author: { displayName: 'Alice', profileSlug: 'alice-nguyen' } } }, { status: 201 }),
+    )
+
+    await reply()
+
+    expect(revalidateTag.mock.calls).toEqual([['user-alice-nguyen', { expire: 0 }]])
+  })
+
+  it('a refused reply clears nothing', async () => {
+    backend(() => apiError(422, 'COMMENT_LIMIT_REACHED'))
+
+    await reply()
+
+    expect(revalidateTag).not.toHaveBeenCalled()
   })
 })

@@ -345,6 +345,13 @@ describe('reading the payload by the contract', () => {
     expect(parsePublicComment(comment('b'))?.author).not.toHaveProperty('profileSlug')
     expect(parsePublicComment(comment('d', { author: { ...base, profileSlug: null } }))?.author).toEqual(base)
     expect(parsePublicComment({ ...comment('c'), author: { ...base, profileSlug: 7 } })).toBeNull()
+    // `anonymised` is carried only when true; a wrong type is a contract mismatch too.
+    expect(parsePublicComment(comment('e', { author: { ...base, anonymised: true } }))?.author).toEqual({
+      ...base,
+      anonymised: true,
+    })
+    expect(parsePublicComment(comment('f', { author: { ...base, anonymised: false } }))?.author).toEqual(base)
+    expect(parsePublicComment({ ...comment('g'), author: { ...base, anonymised: 'yes' } })).toBeNull()
   })
 
   it('a backend without siteOwner (not restarted after the upgrade): missing gives false, the comment is still readable', () => {

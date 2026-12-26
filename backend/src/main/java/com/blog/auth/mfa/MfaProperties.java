@@ -9,10 +9,10 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 /**
  * Two-step verification, bound from {@code app.mfa.*}.
  *
- * The four strings that can be secrets ({@code encryptionKey}, {@code enrollmentToken}, {@code resetEmail},
- * {@code resetToken}) are kept as strings and only checked by the methods below, like {@code SetupProperties}: if a bad
+ * The five strings that can be secrets ({@code encryptionKey}, {@code enrollmentToken}, {@code resetEmail},
+ * {@code resetToken}, {@code previousEncryptionKey}) are kept as strings and only checked by the methods below, like {@code SetupProperties}: if a bad
  * value broke the binding of the whole record, Boot's startup failure message would print the values of the properties
- * being bound. {@link #toString()} hides all four.
+ * being bound. {@link #toString()} hides all five.
  *
  * @param encryptionKey   {@code MFA_ENCRYPTION_KEY}: base64 of exactly 32 bytes, the AES-256-GCM key that protects the
  *                        TOTP secrets at rest ({@link MfaSecretCipher}). Required in every mode
@@ -25,6 +25,8 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  *                        install; empty means "generate a code file" ({@code MfaEnrollmentCodeStore})
  * @param resetEmail      {@code MFA_RESET_EMAIL}: the admin whose second step the operator resets at startup
  * @param resetToken      {@code MFA_RESET_TOKEN}: makes one reset apply once per distinct value
+ * @param previousEncryptionKey {@code MFA_ENCRYPTION_KEY_PREVIOUS}: the key that {@code encryptionKey} replaced, while a
+ *                        rotation is under way ({@code MfaKeyRotation}); empty otherwise. Only ever used to decrypt
  */
 @ConfigurationProperties("app.mfa")
 public record MfaProperties(
@@ -34,7 +36,8 @@ public record MfaProperties(
         @DefaultValue("10m") Duration reauthWindow,
         String enrollmentToken,
         String resetEmail,
-        String resetToken) {
+        String resetToken,
+        String previousEncryptionKey) {
 
     /** The throw-away key of {@code application-dev.yml} and the test configuration: recognised, never derived from. */
     public static final String DEV_ENCRYPTION_KEY = "kKTD05O9CzY77GBpadFxIY3buL3OixPWeQpATErrgxM=";
@@ -68,7 +71,7 @@ public record MfaProperties(
     public String toString() {
         return "MfaProperties[encryptionKey=<hidden>, issuer=" + issuer + ", challengeTtl=" + challengeTtl
                 + ", reauthWindow=" + reauthWindow + ", enrollmentToken=<hidden>, resetEmail=<hidden>,"
-                + " resetToken=<hidden>]";
+                + " resetToken=<hidden>, previousEncryptionKey=<hidden>]";
     }
 
     /**
@@ -81,21 +84,34 @@ public record MfaProperties(
         return requireKeyBytes(encryptionKey);
     }
 
+    /**
+     * @return the 32 bytes of {@code MFA_ENCRYPTION_KEY_PREVIOUS}; null when it is blank
+     * @throws IllegalStateException when it is set and is not base64 of exactly 32 bytes; never with a value in the message
+     */
+    public byte[] previousKeyBytes() {
+        return previousEncryptionKey == null || previousEncryptionKey.isBlank()
+                ? null
+                : decodeKey("MFA_ENCRYPTION_KEY_PREVIOUS", previousEncryptionKey);
+    }
+
     /** The same rule for a value that is not (yet) in a record: static so a test needs no context. */
     public static byte[] requireKeyBytes(String configured) {
         if (configured == null || configured.isBlank()) {
             throw new IllegalStateException(MISSING_KEY_MESSAGE);
         }
+        return decodeKey("MFA_ENCRYPTION_KEY", configured);
+    }
+
+    private static byte[] decodeKey(String name, String configured) {
         byte[] key;
         try {
             key = Base64.getDecoder().decode(configured.strip());
         } catch (IllegalArgumentException e) {
-            throw new IllegalStateException(
-                    "MFA_ENCRYPTION_KEY is not valid base64. Generate one with: openssl rand -base64 32");
+            throw new IllegalStateException(name + " is not valid base64. Generate one with: openssl rand -base64 32");
         }
         if (key.length != KEY_BYTES) {
-            throw new IllegalStateException("MFA_ENCRYPTION_KEY decodes to " + key.length + " bytes; AES-256 needs "
-                    + KEY_BYTES + ". Generate one with: openssl rand -base64 32");
+            throw new IllegalStateException(name + " decodes to " + key.length + " bytes; AES-256 needs " + KEY_BYTES
+                    + ". Generate one with: openssl rand -base64 32");
         }
         return key;
     }

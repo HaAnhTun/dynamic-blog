@@ -382,7 +382,8 @@
         "delete": "Delete",
         "deleteConfirm": "Delete this comment?",
         "deleting": "Deleting…",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "deletedAccount": "Deleted account"
       }
     },
     "footer": {
@@ -900,7 +901,9 @@
         "MFA_CODE_INVALID": "That code is not valid. Check the code and try again.",
         "MFA_RATE_LIMITED": "Too many tries. Wait a little and try again.",
         "MFA_FROZEN": "Two-step verification is locked after too many wrong codes. The server owner has to reset it.",
-        "REAUTHENTICATION_REQUIRED": "For your safety, sign in again (sign out, then sign in), then repeat this."
+        "REAUTHENTICATION_REQUIRED": "For your safety, sign in again (sign out, then sign in), then repeat this.",
+        "SESSION_NOT_FOUND": "That session has already ended.",
+        "USER_NOT_ANONYMISABLE": "Only reader accounts can be anonymised. Change the role first."
       },
       "serverError": "The server ran into an error. Try again later.",
       "unreachable": "Could not reach the server. Try again later.",
@@ -1559,7 +1562,9 @@
         "sessionExpired": "Your session has expired. Sign in again.",
         "unreachable": "Could not reach the server",
         "failed": "That did not work. Try again in a moment."
-      }
+      },
+      "sessionsTitle": "Sessions",
+      "sessionsLead": "Everywhere this account is signed in now. Ending a session signs that browser out at once; to leave this one, use Sign out. Times are in UTC."
     },
     "common": {
       "noAccess": {
@@ -1919,7 +1924,8 @@
           "suspended": "Suspended <bdi>{handle}</bdi>.",
           "unsuspended": "Unsuspended <bdi>{handle}</bdi>.",
           "roleChanged": "Changed the role of <bdi>{handle}</bdi> to {role}.",
-          "mfaReset": "Reset two-step verification for <bdi>{handle}</bdi>."
+          "mfaReset": "Reset two-step verification for <bdi>{handle}</bdi>.",
+          "anonymised": "Anonymised <bdi>{handle}</bdi>."
         },
         "you": "You",
         "suspend": "Suspend",
@@ -1935,7 +1941,18 @@
         "resetMfaConfirm": "<strong>Reset two-step verification for <bdi>{handle}</bdi>?</strong> Their authenticator and recovery codes are removed and they are signed out. Enter your own code to confirm.",
         "resetMfaCode": "Your code (authenticator or recovery)",
         "resetMfaSubmit": "Reset",
-        "resetMfaWorking": "Resetting…"
+        "resetMfaWorking": "Resetting…",
+        "sessions": "Sessions",
+        "sessionsHeading": "Sessions of <bdi>{handle}</bdi>",
+        "sessionsLead": "Ending a session signs that browser out at once. Times are in UTC.",
+        "sessionsLoading": "Loading sessions…",
+        "close": "Close",
+        "anonymise": "Anonymise",
+        "anonymiseConfirm": "<strong>Anonymise <bdi>{handle}</bdi>?</strong> Their name, GitHub account, picture, profile, sessions, likes, saved posts and notifications are removed for good. Their comments stay under a neutral name. If they sign in again they get a new, empty account.",
+        "anonymiseSuspended": "This also forgets the suspension: a new sign-in is not blocked.",
+        "anonymiseSubmit": "Anonymise for good",
+        "anonymising": "Anonymising…",
+        "anonymisedName": "Deleted account"
       },
       "roleChange": {
         "title": "<strong>Change the role of <bdi>{handle}</bdi>?</strong>",
@@ -2756,6 +2773,15 @@
         "skipped": "Already there and left unchanged: {skipped, plural, one {# item} other {# items}}.",
         "unreachable": "Could not reach the server. Check your connection and try again."
       }
+    },
+    "sessions": {
+      "started": "Signed in {date}",
+      "lastUsed": "Last used {date}",
+      "current": "This session",
+      "secondStep": "Two-step verified",
+      "end": "End",
+      "ended": "Session ended.",
+      "none": "No live sessions."
     }
   },
   "Language": {

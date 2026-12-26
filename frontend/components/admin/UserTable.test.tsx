@@ -17,6 +17,9 @@ const onSuspend = vi.fn()
 const onUnsuspend = vi.fn()
 const onChangeRole = vi.fn()
 const onResetMfa = vi.fn()
+const onListSessions = vi.fn()
+const onEndSession = vi.fn()
+const onAnonymise = vi.fn()
 
 afterEach(() => vi.clearAllMocks())
 
@@ -30,6 +33,8 @@ const suspendName = (handle: string) => `${T('suspend')} ${handle}`
 const unsuspendName = (handle: string) => `${T('unsuspend')} ${handle}`
 const roleButtonName = (handle: string) => `${T('changeRole')} ${handle}`
 const resetMfaName = (handle: string) => `${T('resetMfa')} ${handle}`
+const sessionsButtonName = (handle: string) => `${T('sessions')} ${handle}`
+const anonymiseName = (handle: string) => `${T('anonymise')} ${handle}`
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const startsWith = (text: string) => new RegExp(`^${escapeRegExp(text)}`)
 const STALE_NOTICE = msg('Admin.common.staleList.notice', { count: 1, unit: 'user', kept: 'undo' })
@@ -71,6 +76,9 @@ function renderTable(
       onUnsuspend={onUnsuspend}
       onChangeRole={onChangeRole}
       onResetMfa={onResetMfa}
+      onListSessions={onListSessions}
+      onEndSession={onEndSession}
+      onAnonymise={onAnonymise}
     />,
   )
 }
@@ -179,12 +187,26 @@ describe('UserTable: rendering', () => {
       within(rowOf(name))
         .queryAllByRole('button')
         .map((b) => b.textContent)
-    expect(buttons('Octo Cat')).toEqual([suspendName('@octocat'), roleButtonName('@octocat')])
-    expect(buttons('Locked Out')).toEqual([unsuspendName('@spammer'), roleButtonName('@spammer')])
+    expect(buttons('Octo Cat')).toEqual([
+      suspendName('@octocat'),
+      roleButtonName('@octocat'),
+      sessionsButtonName('@octocat'),
+      anonymiseName('@octocat'),
+    ])
+    expect(buttons('Locked Out')).toEqual([
+      unsuspendName('@spammer'),
+      roleButtonName('@spammer'),
+      sessionsButtonName('@spammer'),
+      anonymiseName('@spammer'),
+    ])
     // An author can have lost the device of their two-step verification: only that row has the reset.
-    expect(buttons(msg('Site.authorBox.eyebrow'))).toEqual([roleButtonName('@writer'), resetMfaName('@writer')])
+    expect(buttons(msg('Site.authorBox.eyebrow'))).toEqual([
+      roleButtonName('@writer'),
+      sessionsButtonName('@writer'),
+      resetMfaName('@writer'),
+    ])
     // Another admin (selfId here is "self-demoted"): can have the role changed, the backend keeps the last admin.
-    expect(buttons(msg('Site.comments.item.ownerBadge'))).toEqual([roleButtonName('@owner')])
+    expect(buttons(msg('Site.comments.item.ownerBadge'))).toEqual([roleButtonName('@owner'), sessionsButtonName('@owner')])
     expect(buttons('Myself')).toEqual([])
     expect(within(rowOf('Myself')).getByText(msg('Admin.users.table.you'))).toBeInTheDocument()
   })
@@ -203,6 +225,9 @@ describe('UserTable: fresh data from the server', () => {
       onUnsuspend,
       onChangeRole,
       onResetMfa,
+      onListSessions,
+      onEndSession,
+      onAnonymise,
     }
     const { rerender } = render(<UserTable users={users} {...props} />)
 
@@ -370,7 +395,7 @@ describe('UserTable: change role (retyping the login is required to confirm)', (
         .getAllByRole('button')
         .map((b) => b.textContent),
       // The reader became an author: the suspend button is gone and the two-step reset appears.
-    ).toEqual([roleButtonName('@octocat'), resetMfaName('@octocat')])
+    ).toEqual([roleButtonName('@octocat'), sessionsButtonName('@octocat'), resetMfaName('@octocat')])
     expect(screen.getByRole('button', { name: roleButtonName('@octocat') })).toHaveFocus()
     expect(screen.getByRole('status')).toHaveTextContent(
       plain('Admin.users.table.notice.roleChanged', { handle: '@octocat', role: role('AUTHOR') }),
@@ -571,6 +596,9 @@ describe('UserTable: row leaves the current filter', () => {
       onUnsuspend,
       onChangeRole,
       onResetMfa,
+      onListSessions,
+      onEndSession,
+      onAnonymise,
     }
     const other = user({ id: 'u2', displayName: 'Someone Else', githubLogin: 'other', status: 'SUSPENDED' })
     const { rerender } = render(<UserTable users={[user({ status: 'SUSPENDED' }), other]} {...props} />)
@@ -597,6 +625,9 @@ describe('UserTable: row leaves the current filter', () => {
       onUnsuspend,
       onChangeRole,
       onResetMfa,
+      onListSessions,
+      onEndSession,
+      onAnonymise,
     }
     const other = user({ id: 'u2', displayName: 'Someone Else', githubLogin: 'other', status: 'SUSPENDED' })
     const { rerender } = render(<UserTable users={[user({ status: 'SUSPENDED' }), other]} {...props} />)
@@ -673,5 +704,100 @@ describe("UserTable: reset an author's two-step verification", () => {
     expect(screen.queryByRole('group', { name: plain('Admin.users.table.resetMfaConfirm', { handle: '@writer' }) })).toBeNull()
     expect(onResetMfa).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: resetMfaName('@writer') })).toHaveFocus()
+  })
+})
+
+describe('UserTable sessions', () => {
+  const SESSION = {
+    id: '11111111-1111-3111-8111-111111111111',
+    current: false,
+    startedAt: '2026-10-02T19:00:00Z',
+    lastUsedAt: '2026-10-05T08:30:00Z',
+    expiresAt: '2026-11-02T19:00:00Z',
+    secondStepVerified: false,
+  }
+  const sessionsPanel = () =>
+    screen.getByRole('group', { name: plain('Admin.users.table.sessionsHeading', { handle: '@octocat' }) })
+
+  it('loads the sessions of the row when opened, ends one for that account, and closes back to the button', async () => {
+    onListSessions.mockResolvedValue([SESSION])
+    onEndSession.mockResolvedValue({ done: true })
+    renderTable([user()])
+
+    await click(screen.getByRole('button', { name: sessionsButtonName('@octocat') }))
+
+    expect(onListSessions).toHaveBeenCalledExactlyOnceWith(user().id)
+    const end = within(sessionsPanel()).getByRole('button', { name: new RegExp(`^${msg('Admin.sessions.end')} `) })
+    await click(end)
+    expect(onEndSession).toHaveBeenCalledExactlyOnceWith(user().id, SESSION.id)
+    expect(within(sessionsPanel()).getByText(msg('Admin.sessions.none'))).toBeInTheDocument()
+    // Opening and ending did not load the list twice.
+    expect(onListSessions).toHaveBeenCalledOnce()
+
+    await click(within(sessionsPanel()).getByRole('button', { name: T('close') }))
+    expect(screen.queryByRole('group')).toBeNull()
+    expect(screen.getByRole('button', { name: sessionsButtonName('@octocat') })).toHaveFocus()
+  })
+
+  it('says why when the list cannot be read', async () => {
+    onListSessions.mockResolvedValue({ error: msg('Errors.admin.codes.USER_NOT_FOUND') })
+    renderTable([user()])
+
+    await click(screen.getByRole('button', { name: sessionsButtonName('@octocat') }))
+
+    expect(within(sessionsPanel()).getByRole('alert')).toHaveTextContent(msg('Errors.admin.codes.USER_NOT_FOUND'))
+  })
+
+  it('offers no sessions button on the own row: that list is on the Security page', () => {
+    renderTable([user({ id: SELF })])
+
+    expect(screen.queryByRole('button', { name: sessionsButtonName('@octocat') })).toBeNull()
+  })
+})
+
+describe('UserTable anonymise', () => {
+  const erased = () =>
+    user({ displayName: 'Deleted account', githubLogin: null, avatarUrl: null, lastLoginAt: null, anonymised: true })
+  const anonymisePanel = () =>
+    screen.getByRole('group', { name: plain('Admin.users.table.anonymiseConfirm', { handle: '@octocat' }) })
+
+  it('asks to retype the login, anonymises that account, and leaves a row nothing can be done to', async () => {
+    onAnonymise.mockResolvedValue(erased())
+    renderTable([user()])
+
+    await click(screen.getByRole('button', { name: anonymiseName('@octocat') }))
+    const submit = () => within(anonymisePanel()).getByRole('button', { name: T('anonymiseSubmit') })
+    await click(submit())
+    expect(onAnonymise).not.toHaveBeenCalled()
+    fireEvent.change(within(anonymisePanel()).getByRole('textbox'), { target: { value: 'OctoCat' } })
+    await click(submit())
+
+    expect(onAnonymise).toHaveBeenCalledExactlyOnceWith(user().id)
+    const row = rowOf(T('anonymisedName'))
+    expect(within(row).queryAllByRole('button')).toHaveLength(0)
+    expect(within(row).queryByText('@octocat')).toBeNull()
+    expect(screen.getByRole('status')).toHaveTextContent(plain('Admin.users.table.notice.anonymised', { handle: '@octocat' }))
+    // The button that had the focus is gone with the others: the focus is on the row's name, not lost.
+    expect(within(row).getByText(T('anonymisedName'))).toHaveFocus()
+  })
+
+  it('a refusal keeps the panel and shows the sentence; Cancel returns to the button', async () => {
+    onAnonymise.mockResolvedValue({ error: msg('Errors.admin.codes.USER_NOT_ANONYMISABLE') })
+    renderTable([user()])
+    await click(screen.getByRole('button', { name: anonymiseName('@octocat') }))
+    fireEvent.change(within(anonymisePanel()).getByRole('textbox'), { target: { value: 'octocat' } })
+
+    await click(within(anonymisePanel()).getByRole('button', { name: T('anonymiseSubmit') }))
+
+    expect(within(anonymisePanel()).getByRole('alert')).toHaveTextContent(msg('Errors.admin.codes.USER_NOT_ANONYMISABLE'))
+    await click(within(anonymisePanel()).getByRole('button', { name: T('cancel') }))
+    expect(screen.getByRole('button', { name: anonymiseName('@octocat') })).toHaveFocus()
+  })
+
+  it('is offered for readers only, and never for an anonymised row', () => {
+    renderTable([user({ role: 'AUTHOR' }), erased()].map((account, index) => ({ ...account, id: `row-${index}` })))
+
+    expect(screen.queryByRole('button', { name: anonymiseName('@octocat') })).toBeNull()
+    expect(within(rowOf(T('anonymisedName'))).queryAllByRole('button')).toHaveLength(0)
   })
 })

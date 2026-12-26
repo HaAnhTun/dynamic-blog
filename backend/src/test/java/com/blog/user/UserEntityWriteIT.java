@@ -15,6 +15,7 @@ import com.blog.user.entity.User;
 import com.blog.user.entity.UserRole;
 import com.blog.user.entity.UserStatus;
 import com.blog.user.repository.UserRepository;
+import com.blog.user.service.StoredPasswordService;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -102,7 +103,7 @@ class UserEntityWriteIT extends AbstractIntegrationTest {
                 .when(racing)
                 .findByEmail(email);
         AdminPasswordFromEnvironment runner = new AdminPasswordFromEnvironment(
-                racing,
+                new StoredPasswordService(racing),
                 passwordEncoder,
                 adminProperties(email, NEW_PASSWORD),
                 refreshTokenService,

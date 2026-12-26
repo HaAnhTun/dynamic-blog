@@ -85,7 +85,7 @@ filter, and none of it blocks publishing.
 ## Security: two-step verification and your password
 
 `/admin/security` (admins and authors) shows whether two-step verification is on and how many recovery codes are left, and lets you
-manage it. Everything on this page except "Sign out everywhere" needs a sign-in **from the last 10 minutes**: when it says "sign in
+manage it. Everything on this page except the sessions and "Sign out everywhere" needs a sign-in **from the last 10 minutes**: when it says "sign in
 again to continue", sign in again and you return here.
 
 - **First enrollment of an admin.** After the password (or GitHub), the enrollment page has a **Show the setup key** button. It shows
@@ -109,6 +109,9 @@ again to continue", sign in again and you return here.
 - **How long you stay signed in.** An admin or author session ends after 7 days without use and, however active you were, 30 days
   after you signed in; then you sign in again, with a new code if you use two-step verification. The server owner can change both
   limits ([Configuration](CONFIGURATION.md)). A reader's session does not have a fixed end.
+- **Sessions** lists where your account is signed in now: when each session began and was last used, whether it passed two-step
+  verification, and which one is this browser. **End** signs that browser out at once. No device or address is recorded, so go by the
+  times; if in doubt, use "Sign out everywhere".
 - **Sign out everywhere** ends every session of your account, this one included. It asks "Sign out of every device?" first, then takes you to the sign-in page. The account menu on the public site has it too, for every account, readers included.
 - If the sign-in page says the server could not end your session after you signed out, the backend was not reachable at that
   moment: you are signed out on this device, but the session stays valid until it expires. Sign in again and use "Sign out
@@ -513,7 +516,12 @@ back as the same post. There is nothing new to learn. The button is under **Down
   suspended user can no longer comment or like and is signed out on the next page load; nothing is deleted, and a suspended
   author's posts leave the search results. For an author who lost the device **and** the recovery codes, "Reset two-step
   verification" on the row (it asks for your own code and a recent sign-in) removes the author's enrollment and signs the author out;
-  the next sign-in can enrol again. It does not work on another admin: that is the server owner's job.
+  the next sign-in can enrol again. It does not work on another admin: that is the server owner's job. **Sessions** on a row lists
+  where that account is signed in (start and last use, no device or address) and ends any one of them: that browser is signed out at
+  once and the person signs in again. **Anonymise** on a reader's row is for somebody who asks to have their data removed: after
+  you retype the login, the name, GitHub account, picture, profile, sessions, likes, saved posts and notifications are removed for
+  good, and the comments stay under "Deleted account" ([Security](SECURITY.md#erasing-a-reader-account)). Make an author a reader
+  first.
   A role change to or from admin, or a reader becoming an author, also asks for **your own code** (from the authenticator app, or a
   recovery code) and a sign-in from the last 10 minutes: if the page asks you to sign in again, do, then repeat the change.
   Promoting someone to admin removes their authenticator: at their next sign-in they set one up again with the enrollment code from
@@ -585,7 +593,7 @@ blog does not send an answer.
 **Retention and erasing one person's data.** A message is personal data, so it is not kept for ever: a nightly job deletes the messages
 older than `CONTACT_RETENTION_DAYS` days (365 by default), read or not; set it to `0` to keep every message until you delete it. To erase
 one person's data sooner, delete their messages here, remove their newsletter address by following the unsubscribe link of any mail (or
-ask them to), and, for a reader account, ask the site owner: there is no self-service deletion of an account today.
+ask them to), and, for a reader account, use **Anonymise** on the Users page: there is no self-service deletion of an account today.
 
 ## Analytics and privacy
 

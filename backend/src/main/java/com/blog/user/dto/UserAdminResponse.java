@@ -12,6 +12,7 @@ import java.util.UUID;
  * @param role        {@code ADMIN}, {@code AUTHOR} or {@code USER}; only USER can be suspended
  * @param status      {@code ACTIVE} or {@code SUSPENDED}
  * @param lastLoginAt the latest GitHub login; null when they never logged in with GitHub
+ * @param anonymised  the personal data was removed: the row only holds the comments, and nothing can be done to it
  */
 public record UserAdminResponse(
         UUID id,
@@ -21,7 +22,8 @@ public record UserAdminResponse(
         String role,
         String status,
         Instant createdAt,
-        Instant lastLoginAt) {
+        Instant lastLoginAt,
+        boolean anonymised) {
 
     public static UserAdminResponse from(User user) {
         return new UserAdminResponse(
@@ -32,6 +34,7 @@ public record UserAdminResponse(
                 user.getRole().name(),
                 user.getStatus().name(),
                 user.getCreatedAt(),
-                user.getLastLoginAt());
+                user.getLastLoginAt(),
+                user.getAnonymisedAt() != null);
     }
 }

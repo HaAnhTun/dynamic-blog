@@ -197,13 +197,15 @@ class UserPublicProfileIT extends AbstractIntegrationTest {
             throws Exception {
         long githubId = auth.nextGithubId();
         User reader = auth.createReader(githubId, "ho-so-doc-gia-" + f.suffix);
+        commented(reader);
         JsonNode readerProfile = profile200(reader.getPublicSlug(), reader.getId(), null);
         assertThat(readerProfile.path("slug").asString()).isEqualTo(reader.getPublicSlug());
         assertThat(readerProfile.path("displayName").asString()).isEqualTo(reader.getDisplayName());
         assertThat(readerProfile.path("githubLogin").asString()).isEqualTo(reader.getGithubLogin());
         assertThat(readerProfile.path("avatarUrl").asString()).isEqualTo(reader.getAvatarUrl());
         assertThat(readerProfile.path("siteOwner").asBoolean()).isFalse();
-        assertThat(Instant.parse(readerProfile.path("joinedAt").asString())).isEqualTo(createdAt(reader.getId()));
+        // The join date is for authors and the site owner: a reader shows only what their comment shows already.
+        assertThat(readerProfile.path("joinedAt").isNull()).isTrue();
         assertThat(readerProfile.path("publishedPosts").asLong()).isZero();
 
         // An author with only a password: no login, no avatar; only PUBLISHED posts are counted.
@@ -221,12 +223,14 @@ class UserPublicProfileIT extends AbstractIntegrationTest {
         assertThat(authorProfile.path("avatarUrl").isNull()).isTrue();
         assertThat(authorProfile.path("siteOwner").asBoolean()).isFalse();
         assertThat(authorProfile.path("publishedPosts").asLong()).isEqualTo(2);
+        assertThat(Instant.parse(authorProfile.path("joinedAt").asString())).isEqualTo(createdAt(author.id()));
 
         // The site owner: the seed row is shared, so the expected values are read from the DB.
         Map<String, Object> seed =
                 jdbcTemplate.queryForMap("SELECT public_slug, email FROM users WHERE id = ?", SeedAdmin.ID);
         JsonNode ownerProfile = profile200((String) seed.get("public_slug"), SeedAdmin.ID, (String) seed.get("email"));
         assertThat(ownerProfile.path("siteOwner").asBoolean()).isTrue();
+        assertThat(Instant.parse(ownerProfile.path("joinedAt").asString())).isEqualTo(createdAt(SeedAdmin.ID));
         assertThat(ownerProfile.path("publishedPosts").asLong())
                 .isEqualTo(jdbcTemplate.queryForObject(
                         "SELECT count(*) FROM posts WHERE author_id = ? AND status = 'PUBLISHED'",
@@ -237,10 +241,17 @@ class UserPublicProfileIT extends AbstractIntegrationTest {
     @Test
     void unknown_malformed_slug_and_suspended_person_give_the_same_404_USER_NOT_FOUND_and_malformed_slug_runs_no_sql()
             throws Exception {
-        User suspended = auth.createReader(auth.nextGithubId(), "ho-so-bi-khoa-" + f.suffix, UserStatus.SUSPENDED);
+        User suspended = auth.createReader(auth.nextGithubId(), "ho-so-bi-khoa-" + f.suffix);
+        commented(suspended);
+        auth.setStatus(suspended.getId(), UserStatus.SUSPENDED);
+        // Signed in once and nothing else: whether such an account exists is not public (the same answer).
+        User silent = auth.createReader(auth.nextGithubId(), "ho-so-im-lang-" + f.suffix);
+        User authorWithoutPost = auth.createAuthor("ho-so-chua-viet-" + f.suffix + "@blog.local");
         List<String> bodies = new ArrayList<>();
         bodies.add(notFound(USERS + "khong-co-ai-" + f.suffix));
         bodies.add(notFound(USERS + suspended.getPublicSlug()));
+        bodies.add(notFound(USERS + silent.getPublicSlug()));
+        bodies.add(notFound(USERS + authorWithoutPost.getPublicSlug()));
         for (String malformed :
                 List.of("Hoa-Hong", "a--b", "-a", "a-", "a_b", IdentityViNames.O_HORN, "x".repeat(65))) {
             long statements = statementsFor(() -> bodies.add(notFound(USERS + malformed)));
@@ -257,6 +268,30 @@ class UserPublicProfileIT extends AbstractIntegrationTest {
         // Control: unsuspending brings the profile back, with the same old slug.
         auth.setStatus(suspended.getId(), UserStatus.ACTIVE);
         mockMvc.perform(get(USERS + suspended.getPublicSlug())).andExpect(status().isOk());
+    }
+
+    @Test
+    void a_reader_has_a_profile_only_while_a_comment_of_theirs_shows_on_a_published_post() throws Exception {
+        Reader author = f.author("ho-so-bai-go");
+        Post post = f.publishedPostBy(author.bearer(), "Post whose comment counts");
+        User reader = auth.createReader(auth.nextGithubId(), "ho-so-binh-luan-" + f.suffix);
+        String profile = USERS + reader.getPublicSlug();
+        notFound(profile);
+
+        UUID comment = f.createdId(f.create(asReader(reader), post, "Hi"));
+        mockMvc.perform(get(profile)).andExpect(status().isOk());
+
+        f.setCommentStatus(comment, "HIDDEN");
+        notFound(profile);
+        f.setCommentStatus(comment, "VISIBLE");
+        mockMvc.perform(get(profile)).andExpect(status().isOk());
+        f.setCommentStatus(comment, "DELETED");
+        notFound(profile);
+
+        f.setCommentStatus(comment, "VISIBLE");
+        // A comment on a post that no reader can open shows nobody.
+        f.unpublish(post);
+        notFound(profile);
     }
 
     // --- GET /api/v1/posts?author= -----------------------------------------------------------------------
@@ -359,6 +394,16 @@ class UserPublicProfileIT extends AbstractIntegrationTest {
 
     private String slugOf(UUID userId) {
         return jdbcTemplate.queryForObject("SELECT public_slug FROM users WHERE id = ?", String.class, userId);
+    }
+
+    private Reader asReader(User user) {
+        return new Reader(user.getId(), auth.bearerFor(user), user.getGithubLogin(), user.getDisplayName());
+    }
+
+    /** A visible comment on a published post: what makes a reader show in public. */
+    private void commented(User reader) throws Exception {
+        Post post = f.publishedPost("Post for a profile comment of " + reader.getPublicSlug());
+        f.createdId(f.create(asReader(reader), post, "Hello"));
     }
 
     private Instant createdAt(UUID userId) {

@@ -68,6 +68,13 @@ public class User {
     @Column(name = "mfa_enrollment_open_until", updatable = false)
     private Instant mfaEnrollmentOpenUntil;
 
+    /**
+     * When an administrator removed the personal data of this reader account (migration V52); null for a normal account.
+     * Written only by AccountAnonymisationService. Such a row cannot sign in; it stays because its comments point at it.
+     */
+    @Column(name = "anonymised_at", updatable = false)
+    private Instant anonymisedAt;
+
     /** Numeric id of the GitHub account: the reader's immutable identifier. The login can change, the id cannot. */
     @Column(name = "github_id", unique = true, updatable = false)
     private Long githubId;

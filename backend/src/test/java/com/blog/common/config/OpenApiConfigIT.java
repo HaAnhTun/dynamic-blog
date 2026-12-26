@@ -379,7 +379,7 @@ class OpenApiConfigIT extends AbstractIntegrationTest {
         // The public author of a post, author applications.
         assertThat(nullable("PostAuthorResponse")).containsExactlyInAnyOrder("githubLogin", "avatarUrl", "profileSlug");
         // Public profile.
-        assertThat(nullable("UserProfileResponse")).containsExactlyInAnyOrder("githubLogin", "avatarUrl");
+        assertThat(nullable("UserProfileResponse")).containsExactlyInAnyOrder("githubLogin", "avatarUrl", "joinedAt");
         assertThat(nullable("AuthorApplicationResponse")).containsExactlyInAnyOrder("motivation", "decidedAt");
         assertThat(nullable("MyAuthorApplicationResponse")).containsExactlyInAnyOrder("application", "reapplyAfter");
         assertThat(nullable("AuthorApplicationAdminResponse")).containsExactlyInAnyOrder("motivation", "decidedAt");
@@ -1078,6 +1078,10 @@ class OpenApiConfigIT extends AbstractIntegrationTest {
         Reader author = f.author("tai-lieu-ho-so-tac-gia");
         String authorSlug =
                 jdbcTemplate.queryForObject("SELECT public_slug FROM users WHERE id = ?", String.class, author.id());
+        f.publishedPostBy(author.bearer(), "Post that makes the profile of its author");
+        Reader commenter =
+                new Reader(reader.getId(), auth.bearerFor(reader), reader.getGithubLogin(), reader.getDisplayName());
+        f.createdId(f.create(commenter, f.publishedPost("Post with the reader's comment"), "Hello"));
         documented(mockMvc.perform(get("/api/v1/users/" + reader.getPublicSlug())), "GET", PROFILE, 200);
         JsonNode passwordOnly = documented(mockMvc.perform(get("/api/v1/users/" + authorSlug)), "GET", PROFILE, 200);
         assertThat(passwordOnly.path("data").path("githubLogin").isNull()).isTrue();

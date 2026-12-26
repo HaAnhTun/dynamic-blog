@@ -103,3 +103,17 @@ describe('CommentItem: link to the author profile', () => {
     expect(screen.queryAllByRole('link')).toHaveLength(0)
   })
 })
+
+describe('CommentItem: an anonymised account', () => {
+  it('shows a translated label instead of the stored name, with no link and no login', () => {
+    mount(
+      comment({
+        author: { displayName: 'Deleted account', githubLogin: null, avatarUrl: null, siteOwner: false, anonymised: true },
+      }),
+    )
+
+    const article = screen.getByRole('article', { name: msg('Site.comments.item.deletedAccount') })
+    expect(within(article).queryAllByRole('link')).toHaveLength(0)
+    expect(within(article).getByText('Great post.')).toBeInTheDocument()
+  })
+})

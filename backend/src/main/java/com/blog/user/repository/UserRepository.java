@@ -40,9 +40,14 @@ public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificat
      */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(
-            value = "UPDATE users SET status = :status, updated_at = now() WHERE id = :id AND role = 'USER'",
+            value = "UPDATE users SET status = :status, updated_at = now() WHERE id = :id AND role = 'USER' "
+                    + "AND anonymised_at IS NULL",
             nativeQuery = true)
     int setStatusIfReader(UUID id, String status);
+
+    /** Whether the personal data of this account was removed (AccountAnonymisationService). False for no such account. */
+    @Query("select count(u) > 0 from User u where u.id = :id and u.anonymisedAt is not null")
+    boolean isAnonymised(UUID id);
 
     /** The current role, status and token cut-off, for every request carrying an access token (CurrentAccessJwtConverter). */
     @Query(

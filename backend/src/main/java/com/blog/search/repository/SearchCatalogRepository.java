@@ -53,7 +53,7 @@ public class SearchCatalogRepository {
             select u.id, u.display_name, u.avatar_url, u.public_slug
             from users u
             join posts p on p.author_id = u.id
-            where p.status = 'PUBLISHED' and u.status = 'ACTIVE'%s
+            where p.status = 'PUBLISHED' and u.status = 'ACTIVE' and u.anonymised_at is null%s
             group by u.id, u.display_name, u.avatar_url, u.public_slug
             order by max(p.published_at) desc nulls last, u.public_slug""";
 

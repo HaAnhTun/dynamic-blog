@@ -9,6 +9,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Anonymise a reader account.** On request an administrator removes a reader's name, GitHub identity, picture, profile, sessions,
+  likes, saved posts and notifications from the Users page; their comments stay under a neutral name. Migration `V52`. See
+  [docs/SECURITY.md](docs/SECURITY.md#erasing-a-reader-account).
+- **See and end sessions.** `/admin/security` lists where your account is signed in and ends any other session; the Users page does
+  the same for any account, and every signed-in account can use `GET` and `DELETE /api/v1/auth/sessions`. No device or address is
+  recorded. See [docs/SECURITY.md](docs/SECURITY.md).
+- **`MFA_ENCRYPTION_KEY` can be changed without losing enrollments.** Put the old key in `MFA_ENCRYPTION_KEY_PREVIOUS` for one
+  start: the stored two-step secrets are written again with the new one. See
+  [docs/CONFIGURATION.md](docs/CONFIGURATION.md#changing-mfa_encryption_key).
 - **Sign out everywhere for readers.** The account menu of the public site offers it next to Sign out: it asks first, ends every session
   of the account, this one included, and clears what the browser keeps about the person. A session that is already dead is not
   reported as done. See [docs/SECURITY.md](docs/SECURITY.md).
@@ -292,6 +301,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **The nginx example limits the admin and the newsletter too.** `deploy/nginx.conf.example` now has a `limit_req` for `/admin/`
   and a tighter one, in a zone `blog_forms` of its own, for the newsletter paths and the admin sign-in. Copy the new lines into your
   own file.
+- **A public profile exists only for somebody who already shows in public:** the site owner, an author with a published post or a
+  person with a visible comment. Everybody else gets the same 404 as an unknown address, and the join date is shown for authors and
+  the owner only (`joinedAt` is null for a reader). Writing, deleting, hiding or showing a comment refreshes the cached
+  profile at once.
+- **A few busy clients can no longer shut everybody out of search.** Once 80 percent of the whole-site search ceiling is used in a
+  minute, only a client that asked for little of its own allowance is still served. The ceiling itself is unchanged. See
+  [docs/SECURITY.md](docs/SECURITY.md#what-is-not-protected).
+- **The contact form answers without waiting for the mail server.** The copy to `CONTACT_RECIPIENT` is sent from a thread of its own.
+  A copy that cannot be queued or sent is logged by message id; the message itself is stored first, as before. See
+  [docs/CONFIGURATION.md](docs/CONFIGURATION.md#contact-form).
 - **The documentation matches the code again.** Corrected statements on the second step after a promotion, post lists, size limits, the
   About page, database roles, CI, the languages and the post import, and no more pointers to files that are
   not part of this repository. The Markdown download of a post no longer names such a script in its comment line.

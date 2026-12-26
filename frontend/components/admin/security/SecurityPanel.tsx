@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { GitHubLoginLink } from '@/components/site/GitHubLoginLink'
 import type { AdminRole } from '@/lib/admin-role'
 import { adminLoginPath } from '@/lib/return-to'
@@ -18,14 +18,22 @@ import SignOutEverywhere from './SignOutEverywhere'
 const SECURITY_PATH = '/admin/security'
 
 /**
- * The Security page: two-step verification, the password, and "Sign out everywhere". It holds the one thing the three share: the
- * "sign in again" banner. Every change needs a sign-in within the last ten minutes; when the backend says it is too old, the
+ * The Security page: two-step verification, the password and "Sign out everywhere", with what the page passes as children (the
+ * sessions) before the last one. It holds the one thing the first two share: the "sign in again" banner. Every change needs a sign-in within the last ten minutes; when the backend says it is too old, the
  * section keeps what the person typed and the banner offers the sign-in that returns here. An account with a password signs in with it;
  * a GitHub account (an author) signs in with GitHub again.
  *
  * A session that is gone altogether goes to the sign-in.
  */
-export default function SecurityPanel({ status, role }: { status: MfaStatus; role: AdminRole | null }) {
+export default function SecurityPanel({
+  status,
+  role,
+  children,
+}: {
+  status: MfaStatus
+  role: AdminRole | null
+  children?: ReactNode
+}) {
   const t = useTranslations('Admin.security')
   const router = useRouter()
   const [reauthenticate, setReauthenticate] = useState(false)
@@ -56,6 +64,7 @@ export default function SecurityPanel({ status, role }: { status: MfaStatus; rol
       )}
       <MfaSection status={status} role={role} onRefused={refused} />
       <PasswordForm status={status} onRefused={refused} />
+      {children}
       <SignOutEverywhere />
     </div>
   )

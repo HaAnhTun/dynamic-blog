@@ -11,6 +11,7 @@ import com.blog.auth.service.MfaService;
 import com.blog.auth.service.RefreshTokenService;
 import com.blog.user.entity.User;
 import com.blog.user.repository.UserRepository;
+import com.blog.user.service.StoredPasswordService;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
@@ -33,13 +34,20 @@ class AdminPasswordFromEnvironmentOrderTest {
 
     private AdminPasswordFromEnvironment runner(String password) {
         return new AdminPasswordFromEnvironment(
-                users, encoder, new AdminAccountProperties(EMAIL, password, null), refreshTokens, policy, mfa);
+                new StoredPasswordService(users),
+                encoder,
+                new AdminAccountProperties(EMAIL, password, null),
+                refreshTokens,
+                policy,
+                mfa);
     }
 
     private User admin() {
         User admin = new User();
+        admin.setId(java.util.UUID.randomUUID());
         admin.setPasswordHash("stored-hash");
         when(users.findByEmail(EMAIL)).thenReturn(Optional.of(admin));
+        when(users.findById(admin.getId())).thenReturn(Optional.of(admin));
         return admin;
     }
 
@@ -74,7 +82,6 @@ class AdminPasswordFromEnvironmentOrderTest {
     @Test
     void a_value_that_meets_the_policy_is_applied() {
         User admin = admin();
-        admin.setId(java.util.UUID.randomUUID());
         when(encoder.matches("plum-tractor-violin-9", "stored-hash")).thenReturn(false);
         when(encoder.encode("plum-tractor-violin-9")).thenReturn("new-hash");
 

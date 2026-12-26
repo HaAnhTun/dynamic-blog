@@ -2,11 +2,11 @@ package com.blog.comment.controller;
 
 import com.blog.comment.dto.CommentAdminResponse;
 import com.blog.comment.dto.CommentStatusRequest;
-import com.blog.comment.entity.CommentStatus;
 import com.blog.comment.service.CommentModerationService;
 import com.blog.common.response.ApiResponse;
 import com.blog.common.response.PageMeta;
 import com.blog.common.response.PagedResponse;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -42,7 +42,7 @@ public class AdminCommentController {
      */
     @GetMapping
     public PagedResponse<CommentAdminResponse> list(
-            @RequestParam(required = false) CommentStatus status,
+            @RequestParam(required = false) @Schema(allowableValues = {"VISIBLE", "HIDDEN", "DELETED"}) String status,
             @RequestParam(required = false) String q,
             @RequestParam(required = false) UUID postId,
             @RequestParam(defaultValue = "0") int page,

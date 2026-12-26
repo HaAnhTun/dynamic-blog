@@ -3,17 +3,23 @@ package com.blog.auth.controller;
 import com.blog.auth.dto.CurrentUserResponse;
 import com.blog.auth.dto.LoginRequest;
 import com.blog.auth.dto.RefreshRequest;
+import com.blog.auth.dto.SessionResponse;
 import com.blog.auth.dto.TokenResponse;
 import com.blog.auth.service.AuthService;
 import com.blog.auth.service.FirstFactorResult;
+import com.blog.auth.service.SessionService;
 import com.blog.common.ratelimit.ClientAddressResolver;
 import com.blog.common.response.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,6 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
+    private final SessionService sessionService;
     private final ClientAddressResolver clientAddresses;
 
     /**
@@ -62,6 +69,19 @@ public class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void signOutEverywhere() {
         authService.signOutEverywhere();
+    }
+
+    /** The caller's own sessions. Any signed-in account. */
+    @GetMapping("/sessions")
+    public ApiResponse<List<SessionResponse>> sessions() {
+        return ApiResponse.of(sessionService.listOwn());
+    }
+
+    /** Ends one session of the caller; ending the current one signs out. 404 {@code SESSION_NOT_FOUND}. */
+    @DeleteMapping("/sessions/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void endSession(@PathVariable UUID id) {
+        sessionService.endOwn(id);
     }
 
     @GetMapping("/me")

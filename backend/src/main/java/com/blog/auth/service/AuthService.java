@@ -160,6 +160,19 @@ public class AuthService {
     }
 
     /**
+     * The GitHub side of the gate: the account that the OAuth flow found or created is read again here, then takes the
+     * same path as a password sign-in ({@link #completeFirstFactor}).
+     *
+     * @throws IllegalStateException when the account is gone
+     */
+    public FirstFactorResult completeGithubSignIn(UUID userId) {
+        User user = userRepository
+                .findById(userId)
+                .orElseThrow(() -> new IllegalStateException("The account of this GitHub login no longer exists"));
+        return completeFirstFactor(user, FirstFactor.GITHUB);
+    }
+
+    /**
      * The one gate between "this person proved who they are" and "this person has a session": password login and GitHub
      * login both end here. It replaces the two direct calls that used to hand out tokens, so there is no path to a
      * session that skips whatever the gate decides.
@@ -200,6 +213,10 @@ public class AuthService {
                         ErrorCode.INVALID_CREDENTIALS, HttpStatus.UNAUTHORIZED, SAME_MESSAGE_FOR_BOTH));
         if (access.status() == UserStatus.SUSPENDED) {
             throw CurrentUserService.suspended();
+        }
+        // A sign-in that was under way while an administrator anonymised the account gets nothing.
+        if (userRepository.isAnonymised(user.getId())) {
+            throw new ApiException(ErrorCode.INVALID_CREDENTIALS, HttpStatus.UNAUTHORIZED, SAME_MESSAGE_FOR_BOTH);
         }
         if (!mfaPolicy.required(access.role(), user.getId())) {
             return new FirstFactorResult.Session(issueSession(user, SessionProof.firstFactor(Instant.now())));

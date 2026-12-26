@@ -25,6 +25,7 @@ report a vulnerability, read [the policy](../SECURITY.md) at the root of the rep
 - [Caching, and a CDN in front](#caching-and-a-cdn-in-front)
 - [What is public and what is not](#what-is-public-and-what-is-not)
 - [Data the site stores](#data-the-site-stores)
+- [Erasing a reader account](#erasing-a-reader-account)
 - [Rotating `JWT_SECRET` and ending sessions](#rotating-jwt_secret-and-ending-sessions)
 - [Startup refusals](#startup-refusals)
 - [Supply chain: what the build trusts](#supply-chain-what-the-build-trusts)
@@ -113,6 +114,13 @@ report a vulnerability, read [the policy](../SECURITY.md) at the root of the rep
   revoked anyway. The `sid` is required and is checked against the **subject** of the token: a token without one is refused (401), and so
   is a token whose `sid` names a session of another account, however good its signature. A holder of `JWT_SECRET` alone therefore
   cannot mint a working token: it must name a live session of the very account, a random UUID that only that session's holder sees.
+- **Sessions can be listed and ended one at a time.** `GET` and `DELETE /api/v1/auth/sessions[/{id}]` act on the caller's own
+  sessions (any signed-in account); `GET` and `DELETE /api/v1/admin/users/{id}/sessions[/{sessionId}]` let an administrator do the same
+  for any account (ADMIN only, no step-up, like a suspension). Ending a session revokes its refresh token, so its access token is
+  refused at the next request, and leaves the other sessions alone. A list shows when a session began, when it last renewed its
+  token, when it ends and whether a second step was verified; no address or device is recorded. The id in the list is a hash of the
+  session id and not the `sid` itself, so that only the holder of a session knows its `sid`. `/admin/security` and the Users page
+  have the buttons; a reader has the API only.
 - **Sign out everywhere in the browser.** Readers, authors and administrators have it in the account menu of the site, authors and
   administrators also on `/admin/security`. It asks first, then calls `revoke-all` and clears the cookies of this browser. In the
   account menu a request that fails keeps the session, and a session that is already dead (401) is not reported as done: the menu
@@ -342,8 +350,11 @@ base32 key and an `otpauth://` link; there is no QR image.
   column, fails to decrypt. The key is not derived from `JWT_SECRET` (rotating that after a leak must not lock everybody out, and a JWT
   leak must not decrypt seeds) and is not stored in the database (a dump would then carry the key next to the ciphertext). **A database
   backup does not contain the key: keep a copy outside the server.** A row that cannot be decrypted is logged at ERROR and answers like
-  a wrong code. Changing the key makes every enrolled account need [the reset](#when-the-phone-or-the-codes-are-lost); a rotation with
-  a second, previous key is not part of this release.
+  a wrong code. The key can be changed without losing an enrollment: for one start the old key goes in `MFA_ENCRYPTION_KEY_PREVIOUS`, the
+  stored key fingerprint picks which key reads a row, everything new is written with the current key, and a startup step writes the
+  old rows again, each only if it still holds the exact ciphertext that was read, and logs counts only
+  ([Configuration](CONFIGURATION.md#changing-mfa_encryption_key)). Changed without the old key, every enrolled account needs
+  [the reset](#when-the-phone-or-the-codes-are-lost).
 - **Enrollment cannot be hijacked.** An admin without an authenticator is enrolled at sign-in. `enroll/begin` stores a PENDING secret
   and changes nothing else (abandoning it locks nobody out); `enroll/confirm` activates it, writes the recovery codes, ends every other
   session of the account and signs the new one in. A stranger who holds only the password must not be able to enrol an authenticator of
@@ -398,7 +409,7 @@ The person who controls the server can always reset two-step verification; nobod
 
    The next sign-in is an enrollment. The last two statements matter: the bump ends the access tokens already issued, and the
    consumed challenges stop a leaked password from finishing a sign-in that was started before the reset.
-5. **`MFA_ENCRYPTION_KEY` lost or changed.** The ciphertexts cannot be read; every enrolled account answers `MFA_CODE_INVALID` and the
+5. **`MFA_ENCRYPTION_KEY` lost, or changed without `MFA_ENCRYPTION_KEY_PREVIOUS`.** The ciphertexts cannot be read; every enrolled account answers `MFA_CODE_INVALID` and the
    log has `mfa secret undecryptable`. Recovery codes are hashed, not encrypted, so a person who kept them can still sign in with one and
    replace the authenticator (path 1); for everyone else use path 3 or 4. Put the saved key back first if you still have it.
 6. **The second step is frozen, or the owner is being kept rate-limited:** change `ADMIN_PASSWORD` (a real change clears the counters
@@ -490,6 +501,10 @@ counts towards the limit of Next. The limit is per address, so attempts from ver
 
 The newsletter, its confirmation mail and the copy of a contact message go out through one place (`SmtpMailTransport`), and only with
 `NEWSLETTER_TRANSPORT=smtp` ([Startup refusals](#startup-refusals) lists what that needs).
+
+- **A visitor never waits for the mail server.** The copy of a contact message is sent from one thread of its own with a line of 100
+  copies (`BackgroundContactCopyQueue`), so a slow or hung mail server cannot hold the request threads. What does not fit, or is left
+  when the backend stops, is logged by message id and stays in the inbox.
 
 - **The connection is encrypted.** STARTTLS is on and required (port 587), or implicit TLS is chosen with `SMTP_PROTOCOL=smtps` (port 465);
   both check that the server certificate matches `SMTP_HOST`. `SMTP_STARTTLS=false` is refused for a host that is not on this machine,
@@ -584,7 +599,7 @@ counted per `/64` (a provider gives one customer a whole `/64`), and an IPv4-map
 | Site content writes (save, import, avatar) | 60 per 10 minutes | admin |
 | Post import (previews, applies and undos together) | 60 per 10 minutes | admin or author |
 | Search reindex | 3 per 10 minutes | admin |
-| Search requests | 120 per minute per client address (checked first), then 1200 per minute | client address, the whole backend |
+| Search requests | 120 per minute per client address (checked first), then 1200 per minute, the last 20 percent kept for addresses that have asked for little | client address, the whole backend |
 | Images read from the database at once, to be served (`GET /api/v1/media/<id>.<ext>`; a `304` reads no bytes) | 8; a ninth waits 2 seconds and then gets 503 `MEDIA_BUSY`, which Next shows as a 502 that is never cached. Each read holds the whole image (up to 4 MiB) in the heap, so 8 is at most 32 MB | the whole backend |
 
 The maps behind the client-address and email-address limits are bounded, because the caller chooses those keys: each holds at
@@ -1029,6 +1044,10 @@ closed differs between the image and a plain `next start`:
 
 ## What is public and what is not
 
+- **A public profile is only for somebody who already shows in public.** `/u/<slug>` answers for the site owner, an account with a
+  published post and an account with a visible comment on a published post; every other slug, a signed-in reader who never
+  commented included, gets the same 404 as an unknown one. A slug follows from a GitHub login, so otherwise it would tell whether
+  that user ever signed in here. The join date is given for the site owner and authors only.
 - **A draft or private data is never in a public response.** Public lists, details, search, feeds and the sitemap return published
   posts only; `translations` of a post lists published siblings only; public categories and tags are those with published posts.
 - **Authors** are exposed as `displayName`, `githubLogin`, `avatarUrl`, `siteOwner` and a profile slug: never an id, email or role.
@@ -1064,7 +1083,7 @@ closed differs between the image and a plain `next start`:
 
 | Data | Notes |
 |---|---|
-| Reader accounts | GitHub numeric id, login, display name and avatar URL. No email, no password |
+| Reader accounts | GitHub numeric id, login, display name and avatar URL. No email, no password. An administrator removes them on request ([below](#erasing-a-reader-account)) |
 | Admin accounts | email and an Argon2id hash |
 | Two-step verification | `user_mfa`: the TOTP secret **encrypted** (AES-256-GCM, key `MFA_ENCRYPTION_KEY`, which is not in the database), a fingerprint of the key, the last used 30-second step, the failure counter and its lock. `user_mfa_recovery_code`: the SHA-256 of each recovery code and when it was used. `mfa_challenge`: the SHA-256 of each sign-in challenge, its purpose, attempts and expiry (deleted a day after it expires). Two columns of `refresh_tokens`: `authenticated_at` and `mfa_verified_at`. Never a plain secret, code or challenge |
 | Comments, likes, saved posts, notifications | tied to the account |
@@ -1106,9 +1125,24 @@ The site keeps four things in the visitor's browser, all in storage that only th
 Details of the statistics, the newsletter and the contact form, including the retention of each table, are in
 [CONFIGURATION.md](CONFIGURATION.md) and [ADMIN-GUIDE.md](ADMIN-GUIDE.md) (["Contact messages"](ADMIN-GUIDE.md#contact-messages) says how to
 erase one person's data: delete their messages in the inbox and their address through the unsubscribe link; a reader account has no
-self-service deletion, an administrator removes it on request). A database dump contains this data, and the admin password hash: protect backups like `.env`.
+self-service deletion, an administrator anonymises it on request, below). A database dump contains this data, and the admin password hash: protect backups like `.env`.
 The documented backup script makes the folder 0700 and each dump 0600 (a test runs it under the umask of a cron job) and tells you to
 encrypt copies kept off the host ([Backup and restore](BACKUP-AND-RESTORE.md#take-a-backup)).
+
+## Erasing a reader account
+
+On a request, an administrator uses **Anonymise** on the reader's row of `/admin/users` (`POST /api/v1/admin/users/{id}/anonymise`,
+ADMIN only, after retyping the login). It applies to accounts with the role `USER`; an author or administrator is made a reader first.
+
+- **Removed for good:** the name, the GitHub id, login and avatar, the public profile and its handle, every session, the account's
+  likes, saved posts and notifications (received and caused), its author applications and any two-step data.
+- **Kept:** the comments, with their text, under the name "Deleted account" (the public pages say it in the reader's language), so
+  that other people's threads stay whole. The text of a comment is not examined: if it names the person, hide or delete it on the
+  Comments page. The posts of a former author stay, under the same neutral name.
+- The row cannot sign in. The same person signing in with GitHub again gets a new, empty account, which also means that anonymising
+  a suspended account forgets the suspension.
+- It does not reach backups, the newsletter (an address is removed with its unsubscribe link) or the contact inbox, and it does not
+  take back copies others already have (a search engine, a feed reader).
 
 ## Rotating `JWT_SECRET` and ending sessions
 
@@ -1251,6 +1285,10 @@ Be honest about the limits when you decide how to run a site.
   reaches one can use it up and deny the feature (the contact form, newsletter signups, newsletter confirmations or search) to
   everybody for as long as it keeps trying; the alternative is an unbounded mail or search flood. A CDN or WAF rate rule in front of the
   proxy is the defence in depth.
+- **Search keeps a part of its ceiling for light callers.** Once 960 of the 1200 searches of a minute are used, only an address that
+  used at most 12 of its own 120 in that minute is still served, so a handful of busy addresses cannot shut the readers out (about ten
+  used to be enough). The ceiling is not raised and nothing is answered above it. A crowd of many addresses that each ask for little
+  can still fill it.
 - **Unsubscribing has no whole-site ceiling, on purpose.** An unsubscribe must be honored (the one-click requests of mail providers
   too), so no flood of invalid tokens may use up a shared budget. What still limits it: 40 per hour per client address, shared with
   confirmations, and 20 per hour per subscriber. A crowd cannot block other readers' unsubscribes by sending stray tokens, but it can
@@ -1303,8 +1341,9 @@ Be honest about the limits when you decide how to run a site.
     current step refuses many correctly typed codes).
   - 6.4.1: the generated enrollment code has no time expiry (it is a proof of server access, deleted after each enrollment).
   - 7.5.1: GitHub may approve a fresh sign-in silently, and a session younger than 10 minutes can still change two-step verification.
-  - 7.4.5 and 7.5.2 (an administrator ending or listing another person's sessions) stay open. An absolute session lifetime exists for
-    ADMIN and AUTHOR sessions (30 days) and not for readers, whose session slides for as long as it is used.
+  - 7.4.5 and 7.5.2: sessions can be listed and ended, by the person and by an administrator; ending one asks for no second proof.
+    An absolute session lifetime exists for ADMIN and AUTHOR sessions (30 days) and not for readers, whose session slides for as long
+    as it is used.
   - Two-step verification does not defend against a leaked `JWT_SECRET` together with a read of the database: a token must name a
     live session of its own account (`sid`), and the session ids are in `refresh_tokens`. The secret alone is not enough, since the
     ids are random UUIDs that only the holder of a session sees. Rotate the secret after a leak.

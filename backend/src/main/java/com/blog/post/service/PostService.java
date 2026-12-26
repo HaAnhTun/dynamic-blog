@@ -539,6 +539,11 @@ public class PostService {
         }
     }
 
+    /** Whether {@code userId} wrote this post: the ownership rule of {@code PostAccessPolicy}. False for no such post. */
+    public boolean isAuthoredBy(UUID postId, UUID userId) {
+        return postRepository.findAuthorIdById(postId).map(userId::equals).orElse(false);
+    }
+
     public PostResponse getById(UUID postId) {
         return toResponse(getEntityById(postId));
     }

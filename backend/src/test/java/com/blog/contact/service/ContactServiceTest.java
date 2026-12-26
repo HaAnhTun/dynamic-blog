@@ -2,6 +2,7 @@ package com.blog.contact.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
@@ -38,6 +39,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -68,6 +71,12 @@ class ContactServiceTest {
     private final ContactMessageRepository repository = mock(ContactMessageRepository.class);
     private final List<MailMessage> sent = new ArrayList<>();
     private MailTransport transport = sent::add;
+    /** Runs the copy at once; a test about the thread itself puts the real queue here. */
+    private ContactCopyQueue queue = task -> {
+        task.run();
+        return true;
+    };
+
     private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
     private final Languages languages = new Languages(new I18nProperties(List.of("vi", "en"), "vi"));
     /** The real limiter with the real defaults; a test that needs another limit builds its own. */
@@ -105,6 +114,7 @@ class ContactServiceTest {
         return new ContactService(
                 repository,
                 message -> transport.send(message),
+                queue,
                 languages,
                 limiter,
                 clock,
@@ -196,7 +206,7 @@ class ContactServiceTest {
             ContactMessageRepository fresh = mock(ContactMessageRepository.class);
             when(fresh.insertUnlessLimited(any(), any(), any(), any(), any(), any(), any(), any(), anyInt()))
                     .thenReturn(true);
-            new ContactService(fresh, sent::add, languages, limiter, clock, new ContactProperties(""))
+            new ContactService(fresh, sent::add, queue, languages, limiter, clock, new ContactProperties(""))
                     .submit(request(NAME, EMAIL, subject, TEXT, null), CLIENT);
             ArgumentCaptor<String> stored = ArgumentCaptor.forClass(String.class);
             verify(fresh)
@@ -428,6 +438,49 @@ class ContactServiceTest {
         assertThat(logs.list.stream().filter(e -> e.getLevel() == Level.WARN).map(ILoggingEvent::getFormattedMessage))
                 .containsExactly("contact mail not sent: id=" + stored.id() + " code=UNEXPECTED");
         LogAssertions.assertNoValues(logs.list, NAME, EMAIL, TEXT);
+    }
+
+    @Test
+    void the_answer_does_not_wait_for_the_mail_server_and_the_copy_is_still_sent() throws Exception {
+        CountDownLatch release = new CountDownLatch(1);
+        CountDownLatch delivered = new CountDownLatch(1);
+        transport = message -> {
+            try {
+                release.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            sent.add(message);
+            delivered.countDown();
+        };
+        BackgroundContactCopyQueue background = new BackgroundContactCopyQueue();
+        queue = background;
+        try {
+            assertTimeoutPreemptively(
+                    Duration.ofSeconds(5), () -> service(RECIPIENT).submit(valid(), CLIENT));
+            assertThat(sent).isEmpty();
+
+            release.countDown();
+
+            assertThat(delivered.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(sent).hasSize(1);
+        } finally {
+            release.countDown();
+            background.destroy();
+        }
+    }
+
+    @Test
+    void a_copy_that_does_not_fit_in_the_line_is_dropped_with_the_id_only() {
+        queue = task -> false;
+
+        service(RECIPIENT).submit(valid(), CLIENT);
+
+        Stored stored = stored();
+        assertThat(sent).isEmpty();
+        assertThat(logs.list.stream().filter(e -> e.getLevel() == Level.WARN).map(ILoggingEvent::getFormattedMessage))
+                .containsExactly("contact mail not sent: id=" + stored.id() + " code=QUEUE_FULL");
+        LogAssertions.assertNoValues(logs.list, NAME, EMAIL, TEXT, RECIPIENT);
     }
 
     @Test

@@ -77,8 +77,8 @@ test.describe('Public profile', () => {
       'href',
       `https://github.com/${login}`,
     )
-    await expect(main.getByText(JOINED_TEXT)).toBeVisible()
-    // A reader with no posts yet: no author label, no posts section, no comment history.
+    // A reader with no posts yet: no join date, no author label, no posts section, no comment history.
+    await expect(main.getByText(JOINED_TEXT)).toHaveCount(0)
     await expect(main.getByText(msg('Site.authorBox.eyebrow'), { exact: true })).toHaveCount(0)
     await expect(main.getByRole('region', { name: msg('Site.about.readNextLinks.writing') })).toHaveCount(0)
     await expect(main).not.toContainText(text)
@@ -102,7 +102,14 @@ test.describe('Public profile', () => {
     expect(Object.keys(data).sort()).toEqual(
       ['avatarUrl', 'displayName', 'githubLogin', 'joinedAt', 'publishedPosts', 'siteOwner', 'slug'].sort(),
     )
-    expect(data).toMatchObject({ slug: profileSlug, displayName: name, githubLogin: login, siteOwner: false, publishedPosts: 0 })
+    expect(data).toMatchObject({
+      slug: profileSlug,
+      displayName: name,
+      githubLogin: login,
+      siteOwner: false,
+      joinedAt: null,
+      publishedPosts: 0,
+    })
   })
 
   test("the site owner's name in a comment leads to /about; the owner's /u/<slug> redirects to /about", async ({

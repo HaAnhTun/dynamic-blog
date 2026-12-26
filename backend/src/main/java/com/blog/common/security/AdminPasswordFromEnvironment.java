@@ -2,8 +2,8 @@ package com.blog.common.security;
 
 import com.blog.auth.service.MfaService;
 import com.blog.auth.service.RefreshTokenService;
-import com.blog.user.entity.User;
-import com.blog.user.repository.UserRepository;
+import com.blog.user.dto.StoredPassword;
+import com.blog.user.service.StoredPasswordService;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -76,7 +76,7 @@ public class AdminPasswordFromEnvironment implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(AdminPasswordFromEnvironment.class);
 
-    private final UserRepository userRepository;
+    private final StoredPasswordService storedPasswords;
     private final PasswordEncoder passwordEncoder;
     private final AdminAccountProperties properties;
     private final RefreshTokenService refreshTokenService;
@@ -99,7 +99,7 @@ public class AdminPasswordFromEnvironment implements ApplicationRunner {
                     + "this code is being deployed deliberately.");
         }
 
-        User admin = userRepository.findByEmail(properties.email()).orElse(null);
+        StoredPassword admin = storedPasswords.findByEmail(properties.email()).orElse(null);
         if (admin == null) {
             // Not fatal. The seed migration creates this account, so its absence means
             // somebody has deliberately removed it, and refusing to boot over a password
@@ -109,7 +109,7 @@ public class AdminPasswordFromEnvironment implements ApplicationRunner {
             return;
         }
 
-        if (passwordEncoder.matches(password, admin.getPasswordHash())) {
+        if (passwordEncoder.matches(password, admin.passwordHash())) {
             // Already correct. Say nothing: a line on every restart saying "no change" is
             // noise that trains an operator to skip the startup log. The one exception is a password the policy of
             // this release would refuse (PasswordPolicy): it keeps working, because refusing to start would lock an
@@ -130,21 +130,20 @@ public class AdminPasswordFromEnvironment implements ApplicationRunner {
                     + "policy (" + violation + "). Refusing to start rather than apply it.");
         });
 
-        admin.setPasswordHash(passwordEncoder.encode(password));
-        userRepository.save(admin);
+        storedPasswords.replace(admin.userId(), passwordEncoder.encode(password));
         // The password really just changed: every open session of this account, including that of someone who knew the
         // old password, dies at the next refresh; every access token already held is rejected at once
         // (tokens_valid_after). Same
         // transaction as the hash write. A restart with that same password already stopped above, so nobody is signed
         // out.
         Instant now = Instant.now();
-        int revoked = refreshTokenService.revokeAllSessions(admin.getId(), now);
+        int revoked = refreshTokenService.revokeAllSessions(admin.userId(), now);
         // A real change is also the owner's answer to a second step that someone keeps locked or has frozen: the
         // counters
         // and the lock of the account go with the sessions and the pending challenges.
-        mfaService.clearSecondStepLock(admin.getId());
+        mfaService.clearSecondStepLock(admin.userId());
         // The value is never logged, here or anywhere. A startup log is the one place a
         // credential survives log rotation and ends up in a support ticket.
-        log.info("Applied ADMIN_PASSWORD to userId={}; {} refresh token(s) revoked.", admin.getId(), revoked);
+        log.info("Applied ADMIN_PASSWORD to userId={}; {} refresh token(s) revoked.", admin.userId(), revoked);
     }
 }

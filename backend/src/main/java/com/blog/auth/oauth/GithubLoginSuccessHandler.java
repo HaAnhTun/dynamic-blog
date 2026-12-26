@@ -1,11 +1,8 @@
 package com.blog.auth.oauth;
 
-import com.blog.auth.entity.FirstFactor;
 import com.blog.auth.service.AuthService;
 import com.blog.auth.service.FirstFactorResult;
 import com.blog.common.response.ApiResponse;
-import com.blog.user.entity.User;
-import com.blog.user.repository.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -38,7 +35,6 @@ public class GithubLoginSuccessHandler implements AuthenticationSuccessHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GithubLoginSuccessHandler.class);
 
-    private final UserRepository userRepository;
     private final AuthService authService;
     private final ObjectMapper objectMapper;
 
@@ -51,10 +47,7 @@ public class GithubLoginSuccessHandler implements AuthenticationSuccessHandler {
         }
         FirstFactorResult result;
         try {
-            User user = userRepository
-                    .findById(principal.userId())
-                    .orElseThrow(() -> new IllegalStateException("The account of this GitHub login no longer exists"));
-            result = authService.completeFirstFactor(user, FirstFactor.GITHUB);
+            result = authService.completeGithubSignIn(principal.userId());
         } catch (RuntimeException e) {
             // An error here (the DB not answering while issuing the refresh token) also goes through the failure
             // handler: this method runs inside the login filter's try block, so a thrown AuthenticationException

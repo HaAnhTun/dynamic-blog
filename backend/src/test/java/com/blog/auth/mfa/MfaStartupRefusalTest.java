@@ -46,7 +46,7 @@ class MfaStartupRefusalTest {
     }
 
     private static MfaProperties properties(String key) {
-        return new MfaProperties(key, "Blog", Duration.ofMinutes(5), Duration.ofMinutes(10), null, null, null);
+        return new MfaProperties(key, "Blog", Duration.ofMinutes(5), Duration.ofMinutes(10), null, null, null, null);
     }
 
     private static SecurityProperties security(String jwtSecret) {
@@ -191,6 +191,48 @@ class MfaStartupRefusalTest {
                 .doesNotThrowAnyException();
     }
 
+    private MfaSecretCipher rotating(String key, String previous) {
+        MfaProperties configured = new MfaProperties(
+                key, "Blog", Duration.ofMinutes(5), Duration.ofMinutes(10), null, null, null, previous);
+        return new MfaConfig().mfaSecretCipher(configured, security(JWT), mode(false));
+    }
+
+    @Test
+    void a_previous_key_is_accepted_the_development_key_too_and_blank_means_none() {
+        assertThat(rotating(key(3), key(4)).previousKeyId()).contains(MfaSecretCipher.fingerprint(bytes(key(4))));
+        // Rotating away from the public development key is a reason to use the previous key, so it is not refused
+        // there.
+        assertThat(rotating(key(3), DEV).previousKeyId()).isPresent();
+        assertThat(rotating(key(3), " ").previousKeyId()).isEmpty();
+        assertThat(rotating(key(3), null).previousKeyId()).isEmpty();
+    }
+
+    @Test
+    void a_previous_key_that_cannot_be_told_from_the_current_one_refuses_to_start_without_printing_it() {
+        assertThatThrownBy(() -> rotating(key(3), key(3)))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("MFA_ENCRYPTION_KEY_PREVIOUS")
+                .hasMessageNotContaining(key(3));
+    }
+
+    @Test
+    void a_previous_key_of_the_wrong_shape_refuses_naming_its_own_variable() {
+        String sixteen = Base64.getEncoder().encodeToString(new byte[16]);
+
+        assertThatThrownBy(() -> rotating(key(3), sixteen))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("MFA_ENCRYPTION_KEY_PREVIOUS decodes to 16 bytes")
+                .hasMessageNotContaining(sixteen);
+        assertThatThrownBy(() -> rotating(key(3), "not base64 !!!"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("MFA_ENCRYPTION_KEY_PREVIOUS is not valid base64")
+                .hasMessageNotContaining("!!!");
+    }
+
+    private static byte[] bytes(String key) {
+        return Base64.getDecoder().decode(key);
+    }
+
     @Configuration(proxyBeanMethods = false)
     static class Beans {
         @Bean
@@ -202,6 +244,7 @@ class MfaStartupRefusalTest {
                                     "Blog",
                                     Duration.ofMinutes(5),
                                     Duration.ofMinutes(10),
+                                    null,
                                     null,
                                     null,
                                     null),

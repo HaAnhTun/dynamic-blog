@@ -2,8 +2,9 @@ import { screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { msg, renderWithIntl } from '@/test/render-intl'
 
-const { getMfaStatus, adminRole, redirect, router } = vi.hoisted(() => ({
+const { getMfaStatus, listMySessions, adminRole, redirect, router } = vi.hoisted(() => ({
   getMfaStatus: vi.fn(),
+  listMySessions: vi.fn(),
   adminRole: vi.fn(async (): Promise<string | null> => 'ADMIN'),
   redirect: vi.fn((url: string) => {
     throw Object.assign(new Error('NEXT_REDIRECT'), { digest: `NEXT_REDIRECT;replace;${url};307;` })
@@ -12,6 +13,7 @@ const { getMfaStatus, adminRole, redirect, router } = vi.hoisted(() => ({
 }))
 vi.mock('@/lib/admin-api', () => ({
   getMfaStatus,
+  listMySessions,
   SessionExpiredError: class SessionExpiredError extends Error {},
 }))
 vi.mock('@/lib/admin-role', () => ({ adminRole }))
@@ -32,6 +34,8 @@ const STATUS = {
 
 beforeEach(() => {
   getMfaStatus.mockReset()
+  listMySessions.mockReset()
+  listMySessions.mockResolvedValue([])
   adminRole.mockReset()
   adminRole.mockResolvedValue('ADMIN')
   redirect.mockClear()
@@ -42,7 +46,7 @@ describe('Admin Security page', () => {
     await expect(generateMetadata()).resolves.toEqual({ title: t('title') })
   })
 
-  it('shows the heading, the lead and the three cards from the status of the backend', async () => {
+  it('shows the heading, the lead and the cards from the backend', async () => {
     getMfaStatus.mockResolvedValue(STATUS)
 
     renderWithIntl(await SecurityPage())
@@ -51,6 +55,7 @@ describe('Admin Security page', () => {
     expect(screen.getByText(t('lead'))).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: t('mfaTitle') })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: t('password.title') })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: t('sessionsTitle') })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: t('signOutEverywhere') })).toBeInTheDocument()
     expect(screen.getByText(t('recoveryLeft', { count: 10 }))).toBeInTheDocument()
   })

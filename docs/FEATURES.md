@@ -25,7 +25,7 @@ A self-hostable, bilingual (English and Vietnamese) blog engine for one person o
 - `/random`: opens a random post.
 - Newsletter (`/newsletter`, link in the footer; V7c, section 15).
 - Contact form: a visitor sends a name, email, optional subject and a message; it is stored (V42), optionally mailed to `CONTACT_RECIPIENT`, and read in the ADMIN-only inbox `/api/v1/admin/contact/messages`.
-- A public profile `/u/<slug>` for each person (section 16); the site owner (the first admin account) is redirected to `/about`.
+- A public profile `/u/<slug>` for each person who already shows in public (section 16); the site owner (the first admin account) is redirected to `/about`.
 - A sticky header that hides on scroll down and shows on scroll up; a "Back to top" button on long pages (section 16).
 - Light/dark theme, its own icon set, cover art generated from the slug, responsive.
 
@@ -59,7 +59,7 @@ A self-hostable, bilingual (English and Vietnamese) blog engine for one person o
 ## 4. Admin / CMS (`/admin`, needs an ADMIN sign-in; AUTHOR since V7a, section 13)
 
 - Sign in, sign out, refresh token. A session that expires mid-use is handled correctly and does not break a Server Action.
-- **Two-step verification** (TOTP, RFC 6238): mandatory for admins, optional for authors. An authenticator app, ten single-use recovery codes, a forced enrollment at the first sign-in after an upgrade, replace and regenerate in `/admin/security` (which also has Sign out everywhere), a password change that signs other devices out, a reset of an author from the Users page, and an operator reset for a lost phone ([SECURITY.md](SECURITY.md#two-step-verification-and-recovery)).
+- **Two-step verification** (TOTP, RFC 6238): mandatory for admins, optional for authors. An authenticator app, ten single-use recovery codes, a forced enrollment at the first sign-in after an upgrade, replace and regenerate in `/admin/security` (which also has Sign out everywhere), a password change that signs other devices out, a list of the live sessions with a button that ends one (yours in `/admin/security`, another account's from the Users page), the anonymisation of a reader account on request (the comments stay), a reset of an author from the Users page, and an operator reset for a lost phone ([SECURITY.md](SECURITY.md#two-step-verification-and-recovery)).
 - The interface was redesigned in an editorial (Ghost) style for every screen.
 - Dashboard, with a **Needs attention** section.
 - **Settings** (`/admin/settings`, ADMIN only): the site name, profile, About, skills, timeline, contact and other owner content, per language, with a Markdown import and a sample content loader (section 21).
@@ -226,12 +226,13 @@ Stored data and privacy: [backend/README.md](../backend/README.md#analytics), [b
   - An icon with text (the text is hidden below `sm`, the accessible name stays); clicking it goes to the top of the page and then puts focus on `#main-content`.
 - **Public profile `/u/<slug>`** (migration `V32`, `users.public_slug`):
   - `public_slug` is a unique handle that never changes, even when the GitHub login changes. Existing accounts are filled from the GitHub login, or from the display name if there is none; new people get a slug at their first GitHub sign-in, under an advisory lock.
-  - `GET /api/v1/users/{slug}` returns only the name, GitHub login, avatar, site-owner flag, join date and number of published posts; no email, role, status or id. A missing slug, a malformed one or a person who is suspended all give an identical 404. `GET /api/v1/posts` gains an `author` filter; `profileSlug` is on the author of a post and of a comment (null for a suspended person, so there is no link).
-  - The `/u/<slug>` page: avatar, name, GitHub, an "Author" badge, join date, published posts with pagination. The site owner is redirected to `/about`; reader profiles are `noindex`. Author profiles are in the sitemap and the `author.url` of the post JSON-LD points to them.
+  - A profile exists only for the site owner, an account with a published post, or an account with a visible comment on a published post. Signing in with GitHub alone makes none.
+  - `GET /api/v1/users/{slug}` returns only the name, GitHub login, avatar, site-owner flag, number of published posts and, for the site owner and authors only, the join date; no email, role, status or id. A missing slug, a malformed one, a person who is suspended and one who shows nowhere in public all give an identical 404. `GET /api/v1/posts` gains an `author` filter; `profileSlug` is on the author of a post and of a comment (null for a suspended person, so there is no link).
+  - The `/u/<slug>` page: avatar, name, GitHub; for an author also an "Author" badge, join date and published posts with pagination. The site owner is redirected to `/about`; reader profiles are `noindex`. Author profiles are in the sitemap and the `author.url` of the post JSON-LD points to them.
   - The name and avatar in comments and in the author box at the end of a post link to the profile (the author line at the top of the post does not). Suspending or unsuspending an account refreshes the `users` tag; the profile cache also carries the `posts` tag.
 - **Site owner avatar in the author box**: if the site owner has not set `profile.avatar`, the GitHub image of the site owner's account is used (when linked through `ADMIN_GITHUB_ID`); still no initial-letter circle.
 - **New E2E:** `e2e/scroll-ui.spec.ts`, `e2e/profile.spec.ts`.
-- **Privacy note:** the public profile exposes the GitHub login and avatar of a reader at `/u/<slug>`, which were visible before only in comments. The page is `noindex` and outside the sitemap for readers, and a suspended person's profile is a 404.
+- **Privacy note:** the public profile exposes the GitHub login and avatar of a reader at `/u/<slug>`, which were visible before only in comments. The page is `noindex` and outside the sitemap for readers, a suspended person's profile is a 404, and so is the profile of somebody with no visible comment and no post, so the address does not tell whether a GitHub user ever signed in. The frontend renders the page for each request and caches the backend answer behind it for 300 seconds. Only a found profile is stored, never a 404; because a stored one is not replaced by a later 404, writing, deleting, hiding or showing a comment clears it (`frontend/lib/profile-cache.ts`, and the moderation actions).
 
 ## 17. V8a: quick search panel (Ctrl/⌘+K)
 

@@ -1,7 +1,7 @@
 package com.blog.common.security;
 
-import com.blog.user.entity.User;
-import com.blog.user.repository.UserRepository;
+import com.blog.user.dto.StoredPassword;
+import com.blog.user.service.StoredPasswordService;
 import java.util.LinkedHashSet;
 import java.util.Optional;
 import java.util.Set;
@@ -41,7 +41,7 @@ public class DevCredentialWarning implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DevCredentialWarning.class);
 
-    private final UserRepository userRepository;
+    private final StoredPasswordService storedPasswords;
     private final PasswordEncoder passwordEncoder;
     private final AdminAccountProperties properties;
     private final ProductionMode productionMode;
@@ -81,8 +81,10 @@ public class DevCredentialWarning implements ApplicationRunner {
         }
         emails.add(SeedAdmin.EMAIL);
         for (String email : emails) {
-            String hash =
-                    userRepository.findByEmail(email).map(User::getPasswordHash).orElse(null);
+            String hash = storedPasswords
+                    .findByEmail(email)
+                    .map(StoredPassword::passwordHash)
+                    .orElse(null);
             // A GitHub-only account has no hash: there is no password to try.
             if (hash != null && passwordEncoder.matches(SeedAdmin.DEV_PASSWORD, hash)) {
                 return Optional.of(

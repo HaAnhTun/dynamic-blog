@@ -270,6 +270,8 @@ export type CommentStatus = 'VISIBLE' | 'HIDDEN' | 'DELETED'
  * If the backend does not have this field yet, the payload reader (comment-state.ts) fills in false.
  *
  * `profileSlug`: as in `PostAuthor`; when missing, the writer's name does not become a link.
+ *
+ * `anonymised`: an administrator removed the account's personal data; the page shows its own label instead of `displayName`.
  */
 export type CommentAuthor = {
   displayName: string
@@ -277,6 +279,7 @@ export type CommentAuthor = {
   avatarUrl: string | null
   siteOwner: boolean
   profileSlug?: string | null
+  anonymised?: boolean
 }
 
 /**
@@ -289,8 +292,8 @@ export type UserProfile = {
   githubLogin: string | null
   avatarUrl: string | null
   siteOwner: boolean
-  /** ISO-8601 instant when the account was created. */
-  joinedAt: string
+  /** ISO-8601 instant when the account was created; null for a reader (the date is for the site owner and authors). */
+  joinedAt: string | null
   publishedPosts: number
 }
 
@@ -356,6 +359,16 @@ export type MfaStatus = {
   passwordManagedByEnvironment: boolean
 }
 
+/** `SessionResponse`: one signed-in session of an account. `id` names it for ending; it is not the `sid` of a token. */
+export type Session = {
+  id: string
+  current: boolean
+  startedAt: string
+  lastUsedAt: string
+  expiresAt: string
+  secondStepVerified: boolean
+}
+
 /** `UserAdminResponse`: has no email. */
 export type AdminUser = {
   id: string
@@ -366,6 +379,8 @@ export type AdminUser = {
   status: UserStatus
   createdAt: string
   lastLoginAt: string | null
+  /** The personal data was removed: the row only holds the comments. Missing from an older backend. */
+  anonymised?: boolean
 }
 
 /* Applications to become an author. */
