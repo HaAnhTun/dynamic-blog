@@ -292,6 +292,7 @@ its next refresh after its refresh token is revoked. These revoke refresh tokens
 | `POST /api/v1/auth/refresh` | the token it was given (rotation) |
 | `POST /api/v1/auth/logout` | the token it was given |
 | Suspending a reader | every live token of that reader |
+| Anonymising a reader (`POST /api/v1/admin/users/{id}/anonymise`) | every token of that account (the rows are deleted) |
 | A role change, by hand or by approving an author application ([Roles](#roles)) | every live token of that account |
 | Enrolling, replacing or turning off an authenticator, and a password change | every live token of that account; the caller is answered with a new session that keeps its original `authenticated_at` |
 | `POST /api/v1/auth/sessions/revoke-all` ("sign out everywhere") | every live token of the caller, the calling session included |

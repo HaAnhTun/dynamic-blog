@@ -6,6 +6,7 @@ import { Avatar } from '@/components/site/Avatar'
 import { formatDate } from '@/lib/date'
 import { asLocale } from '@/lib/format'
 import type { AdminUser, Session, UserRole, UserStatus } from '@/lib/types'
+import { AnonymisePanel } from './AnonymisePanel'
 import { MfaResetPanel } from './MfaResetPanel'
 import { ErrorAlert, ToneBadge } from './primitives'
 import { RoleChangePanel } from './RoleChangePanel'
@@ -48,6 +49,8 @@ export type UserTableProps = {
   /** The live sessions of an account, and the end of one of them. */
   onListSessions: (id: string) => Promise<Session[] | { error: string }>
   onEndSession: (id: string, sessionId: string) => Promise<EndSessionOutcome>
+  /** Removes the personal data of a reader account for good. */
+  onAnonymise: (id: string) => Promise<Outcome>
 }
 
 /** Column count: the confirmation row and the error row span the full table width. */
@@ -60,7 +63,7 @@ const ROW_DANGER = button(
   'text-red-700 hover:bg-red-50 hover:text-red-800 aria-disabled:cursor-wait aria-disabled:opacity-60',
 )
 
-type Notice = { kind: 'suspended' | 'unsuspended' | 'roleChanged' | 'mfaReset'; handle: string; role?: string }
+type Notice = { kind: 'suspended' | 'unsuspended' | 'roleChanged' | 'mfaReset' | 'anonymised'; handle: string; role?: string }
 
 /** How an account is referred to in buttons and questions: "@login" like on GitHub, or the display name when there is none. */
 function handleOf(user: AdminUser): string {
@@ -69,7 +72,8 @@ function handleOf(user: AdminUser): string {
 
 /**
  * The table of the Users page: who has an account, role, status,
- * join date, last login; suspend / unsuspend readers, change roles and end sessions right on the row.
+ * join date, last login; suspend / unsuspend readers, change roles, end sessions and anonymise a reader right on the row.
+ * An anonymised row has no buttons: nothing can be done to it.
  *
  * The row of the logged-in person never has buttons. Suspend / unsuspend only on USER-role rows;
  * the change-role button on every other row, through RoleChangePanel (retype the login to confirm). Suspending logs
@@ -90,6 +94,7 @@ export default function UserTable({
   onResetMfa,
   onListSessions,
   onEndSession,
+  onAnonymise,
 }: UserTableProps) {
   const t = useTranslations('Admin.users.table')
   const [rows, setRows] = useState(users)
@@ -163,6 +168,7 @@ export default function UserTable({
               onResetMfa={onResetMfa}
               onListSessions={onListSessions}
               onEndSession={onEndSession}
+              onAnonymise={onAnonymise}
               onChanged={replace}
               announce={setNotice}
             />
@@ -191,11 +197,11 @@ export default function UserTable({
   )
 }
 
-/** The panel currently open under a row: suspend, change role, reset two-step verification (confirmations), or the sessions. */
-type Panel = 'suspend' | 'role' | 'mfa' | 'sessions'
+/** The panel currently open under a row: suspend, change role, reset two-step verification, anonymise (confirmations), or sessions. */
+type Panel = 'suspend' | 'role' | 'mfa' | 'sessions' | 'anonymise'
 
 /** Where focus must go after the next render of the row; null leaves it alone. */
-type FocusTarget = 'suspend' | 'unsuspend' | 'cancel' | 'role' | 'mfa' | 'sessions' | null
+type FocusTarget = 'suspend' | 'unsuspend' | 'cancel' | 'role' | 'mfa' | 'sessions' | 'anonymise' | 'name' | null
 
 function UserRow({
   user,
@@ -207,9 +213,13 @@ function UserRow({
   onResetMfa,
   onListSessions,
   onEndSession,
+  onAnonymise,
   onChanged,
   announce,
-}: Pick<UserTableProps, 'onSuspend' | 'onUnsuspend' | 'onChangeRole' | 'onResetMfa' | 'onListSessions' | 'onEndSession'> & {
+}: Pick<
+  UserTableProps,
+  'onSuspend' | 'onUnsuspend' | 'onChangeRole' | 'onResetMfa' | 'onListSessions' | 'onEndSession' | 'onAnonymise'
+> & {
   user: AdminUser
   self: boolean
   first: boolean
@@ -227,10 +237,13 @@ function UserRow({
   const roleButton = useRef<HTMLButtonElement>(null)
   const mfaButton = useRef<HTMLButtonElement>(null)
   const sessionsButton = useRef<HTMLButtonElement>(null)
+  const anonymiseButton = useRef<HTMLButtonElement>(null)
+  const nameText = useRef<HTMLElement>(null)
   const cancelButton = useRef<HTMLButtonElement>(null)
   const confirmGroup = useRef<HTMLDivElement>(null)
   const roleGroup = useRef<HTMLDivElement>(null)
   const mfaGroup = useRef<HTMLDivElement>(null)
+  const anonymiseGroup = useRef<HTMLDivElement>(null)
   // Remember the KIND of target, not the element: the button to focus only exists after the next render (see CommentModeration).
   const focusNext = useRef<FocusTarget>(null)
 
@@ -245,10 +258,13 @@ function UserRow({
       role: roleButton,
       mfa: mfaButton,
       sessions: sessionsButton,
+      anonymise: anonymiseButton,
+      name: nameText,
     }[target].current
     element?.focus()
-  }, [user.status, user.role, panel])
+  }, [user.status, user.role, user.anonymised, panel])
 
+  const name = user.anonymised ? t('anonymisedName') : user.displayName
   const handle = handleOf(user)
   const look = userStatusLook(user.status, tStatuses)
   const promptId = `${id}-prompt`
@@ -312,6 +328,21 @@ function UserRow({
     )
   }
 
+  function anonymise() {
+    announce(null)
+    void action.run(
+      () => onAnonymise(user.id),
+      (updated) => {
+        if (updated === null) return
+        // Every button of the row goes with this change: the focus moves to the row's name.
+        if (focusStayedIn(anonymiseGroup.current)) focusNext.current = 'name'
+        setPanel(null)
+        onChanged(updated)
+        announce({ kind: 'anonymised', handle })
+      },
+    )
+  }
+
   function unsuspend(origin: HTMLButtonElement) {
     announce(null)
     void action.run(
@@ -336,11 +367,13 @@ function UserRow({
       >
         <td className="py-3.5 pr-4">
           <div className="flex items-start gap-3">
-            <Avatar name={user.displayName} src={user.avatarUrl} size={32} />
+            <Avatar name={name} src={user.avatarUrl} size={32} />
             <div className="min-w-0">
               <p className="flex flex-wrap items-center gap-x-2">
                 {/* <bdi>: a right-to-left name does not reorder the text around it. */}
-                <bdi className="font-medium text-slate-900 [overflow-wrap:anywhere]">{user.displayName}</bdi>
+                <bdi ref={nameText} tabIndex={-1} className="font-medium text-slate-900 [overflow-wrap:anywhere]">
+                  {name}
+                </bdi>
                 {self && (
                   <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 text-[12px] leading-5 font-medium text-slate-600">
                     {t('you')}
@@ -364,7 +397,7 @@ function UserRow({
           <LastLogin iso={user.lastLoginAt} />
         </td>
         <td className="py-3 text-right">
-          {!self && panel === null && (
+          {!self && !user.anonymised && panel === null && (
             // Narrow column (w-28): the two buttons stack, so they do not widen the table on a phone.
             <div className="flex flex-col items-end gap-1">
               {reader && user.status === 'ACTIVE' && (
@@ -403,6 +436,17 @@ function UserRow({
               >
                 {t('sessions')} <span className="sr-only">{handle}</span>
               </button>
+              {reader && (
+                <button
+                  ref={anonymiseButton}
+                  type="button"
+                  aria-disabled={busy}
+                  onClick={() => open('anonymise')}
+                  className={ROW_DANGER}
+                >
+                  {t('anonymise')} <span className="sr-only">{handle}</span>
+                </button>
+              )}
               {/* Only an author can have lost a device that an administrator may reset: an administrator's own is the server owner's. */}
               {user.role === 'AUTHOR' && (
                 <button ref={mfaButton} type="button" aria-disabled={busy} onClick={() => open('mfa')} className={ROW_BUTTON}>
@@ -439,6 +483,22 @@ function UserRow({
               pending={action.pending}
               error={action.error}
               onConfirm={resetMfa}
+              onCancel={close}
+            />
+          </td>
+        </tr>
+      )}
+
+      {panel === 'anonymise' && (
+        <tr>
+          <td colSpan={COLUMNS} className="pb-4">
+            <AnonymisePanel
+              ref={anonymiseGroup}
+              user={user}
+              handle={handle}
+              pending={action.pending}
+              error={action.error}
+              onConfirm={anonymise}
               onCancel={close}
             />
           </td>

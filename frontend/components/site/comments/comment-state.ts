@@ -219,22 +219,31 @@ function isCount(value: unknown): value is number {
  * The author, or undefined when the contract is broken (null is a valid value for a placeholder, so it is not used).
  * A missing `siteOwner` means the backend has no site owner label yet: false, nobody is the site owner.
  * `profileSlug`: missing means the backend has no public profile yet, null means the author is locked; either way it is absent
- * altogether, and the name does not become a link.
+ * altogether, and the name does not become a link. `anonymised` is kept only when true.
  */
 function parseAuthor(value: unknown): CommentAuthor | undefined {
   if (!isRecord(value)) return undefined
   const { displayName, githubLogin, avatarUrl, profileSlug } = value
   const siteOwner = sinceV6(value.siteOwner, isBoolean, false)
+  const anonymised = sinceV6(value.anonymised, isBoolean, false)
   if (
     typeof displayName !== 'string' ||
     !isNullableString(githubLogin) ||
     !isNullableString(avatarUrl) ||
     siteOwner === undefined ||
+    anonymised === undefined ||
     (profileSlug !== undefined && !isNullableString(profileSlug))
   ) {
     return undefined
   }
-  return { displayName, githubLogin, avatarUrl, siteOwner, ...(typeof profileSlug === 'string' ? { profileSlug } : {}) }
+  return {
+    displayName,
+    githubLogin,
+    avatarUrl,
+    siteOwner,
+    ...(typeof profileSlug === 'string' ? { profileSlug } : {}),
+    ...(anonymised ? { anonymised } : {}),
+  }
 }
 
 /** One newer field: missing gives `fallback` (the earlier version's value); present it must pass `check`, otherwise undefined. */

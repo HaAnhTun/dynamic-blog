@@ -25,6 +25,7 @@ report a vulnerability, read [the policy](../SECURITY.md) at the root of the rep
 - [Caching, and a CDN in front](#caching-and-a-cdn-in-front)
 - [What is public and what is not](#what-is-public-and-what-is-not)
 - [Data the site stores](#data-the-site-stores)
+- [Erasing a reader account](#erasing-a-reader-account)
 - [Rotating `JWT_SECRET` and ending sessions](#rotating-jwt_secret-and-ending-sessions)
 - [Startup refusals](#startup-refusals)
 - [Supply chain: what the build trusts](#supply-chain-what-the-build-trusts)
@@ -1082,7 +1083,7 @@ closed differs between the image and a plain `next start`:
 
 | Data | Notes |
 |---|---|
-| Reader accounts | GitHub numeric id, login, display name and avatar URL. No email, no password |
+| Reader accounts | GitHub numeric id, login, display name and avatar URL. No email, no password. An administrator removes them on request ([below](#erasing-a-reader-account)) |
 | Admin accounts | email and an Argon2id hash |
 | Two-step verification | `user_mfa`: the TOTP secret **encrypted** (AES-256-GCM, key `MFA_ENCRYPTION_KEY`, which is not in the database), a fingerprint of the key, the last used 30-second step, the failure counter and its lock. `user_mfa_recovery_code`: the SHA-256 of each recovery code and when it was used. `mfa_challenge`: the SHA-256 of each sign-in challenge, its purpose, attempts and expiry (deleted a day after it expires). Two columns of `refresh_tokens`: `authenticated_at` and `mfa_verified_at`. Never a plain secret, code or challenge |
 | Comments, likes, saved posts, notifications | tied to the account |
@@ -1124,9 +1125,24 @@ The site keeps four things in the visitor's browser, all in storage that only th
 Details of the statistics, the newsletter and the contact form, including the retention of each table, are in
 [CONFIGURATION.md](CONFIGURATION.md) and [ADMIN-GUIDE.md](ADMIN-GUIDE.md) (["Contact messages"](ADMIN-GUIDE.md#contact-messages) says how to
 erase one person's data: delete their messages in the inbox and their address through the unsubscribe link; a reader account has no
-self-service deletion, an administrator removes it on request). A database dump contains this data, and the admin password hash: protect backups like `.env`.
+self-service deletion, an administrator anonymises it on request, below). A database dump contains this data, and the admin password hash: protect backups like `.env`.
 The documented backup script makes the folder 0700 and each dump 0600 (a test runs it under the umask of a cron job) and tells you to
 encrypt copies kept off the host ([Backup and restore](BACKUP-AND-RESTORE.md#take-a-backup)).
+
+## Erasing a reader account
+
+On a request, an administrator uses **Anonymise** on the reader's row of `/admin/users` (`POST /api/v1/admin/users/{id}/anonymise`,
+ADMIN only, after retyping the login). It applies to accounts with the role `USER`; an author or administrator is made a reader first.
+
+- **Removed for good:** the name, the GitHub id, login and avatar, the public profile and its handle, every session, the account's
+  likes, saved posts and notifications (received and caused), its author applications and any two-step data.
+- **Kept:** the comments, with their text, under the name "Deleted account" (the public pages say it in the reader's language), so
+  that other people's threads stay whole. The text of a comment is not examined: if it names the person, hide or delete it on the
+  Comments page. The posts of a former author stay, under the same neutral name.
+- The row cannot sign in. The same person signing in with GitHub again gets a new, empty account, which also means that anonymising
+  a suspended account forgets the suspension.
+- It does not reach backups, the newsletter (an address is removed with its unsubscribe link) or the contact inbox, and it does not
+  take back copies others already have (a search engine, a feed reader).
 
 ## Rotating `JWT_SECRET` and ending sessions
 

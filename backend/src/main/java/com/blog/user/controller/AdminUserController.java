@@ -11,6 +11,7 @@ import com.blog.common.response.PagedResponse;
 import com.blog.user.dto.UserAdminResponse;
 import com.blog.user.dto.UserRoleRequest;
 import com.blog.user.dto.UserStatusRequest;
+import com.blog.user.service.AccountAnonymisationService;
 import com.blog.user.service.AdminUserService;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -42,6 +43,7 @@ public class AdminUserController {
     private final AdminUserService adminUserService;
     private final AccountSecurityService accountSecurityService;
     private final SessionService sessionService;
+    private final AccountAnonymisationService anonymisationService;
 
     /** Newest first. An empty {@code role} or {@code status} means no filter; an unknown value is 400. */
     @GetMapping
@@ -86,6 +88,15 @@ public class AdminUserController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void endSession(@PathVariable UUID id, @PathVariable UUID sessionId) {
         sessionService.endOf(id, sessionId);
+    }
+
+    /**
+     * Removes the personal data of a reader account and keeps its comments, for good. 409 {@code USER_NOT_ANONYMISABLE}
+     * for an ADMIN or AUTHOR. The caller is taken from the token.
+     */
+    @PostMapping("/{id}/anonymise")
+    public ApiResponse<UserAdminResponse> anonymise(@PathVariable UUID id) {
+        return ApiResponse.of(anonymisationService.anonymise(AuthenticatedUser.requireUserId(), id));
     }
 
     /**

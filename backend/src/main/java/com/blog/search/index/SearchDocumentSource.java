@@ -75,7 +75,7 @@ public class SearchDocumentSource {
                    (select array_agg(distinct p.language order by p.language) from posts p
                     where p.author_id = u.id and p.status = 'PUBLISHED') as languages
             from users u
-            where u.status = 'ACTIVE'
+            where u.status = 'ACTIVE' and u.anonymised_at is null
               and exists (select 1 from posts p where p.author_id = u.id and p.status = 'PUBLISHED')%s""";
 
     private final NamedParameterJdbcTemplate jdbc;

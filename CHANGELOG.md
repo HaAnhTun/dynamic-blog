@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Anonymise a reader account.** On request an administrator removes a reader's name, GitHub identity, picture, profile, sessions,
+  likes, saved posts and notifications from the Users page; their comments stay under a neutral name. Migration `V53`. See
+  [docs/SECURITY.md](docs/SECURITY.md#erasing-a-reader-account).
 - **See and end sessions.** `/admin/security` lists where your account is signed in and ends any other session; the Users page does
   the same for any account, and every signed-in account can use `GET` and `DELETE /api/v1/auth/sessions`. No device or address is
   recorded. See [docs/SECURITY.md](docs/SECURITY.md).

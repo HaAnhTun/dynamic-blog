@@ -214,6 +214,10 @@ public class AuthService {
         if (access.status() == UserStatus.SUSPENDED) {
             throw CurrentUserService.suspended();
         }
+        // A sign-in that was under way while an administrator anonymised the account gets nothing.
+        if (userRepository.isAnonymised(user.getId())) {
+            throw new ApiException(ErrorCode.INVALID_CREDENTIALS, HttpStatus.UNAUTHORIZED, SAME_MESSAGE_FOR_BOTH);
+        }
         if (!mfaPolicy.required(access.role(), user.getId())) {
             return new FirstFactorResult.Session(issueSession(user, SessionProof.firstFactor(Instant.now())));
         }

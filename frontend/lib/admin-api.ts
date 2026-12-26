@@ -524,6 +524,14 @@ export async function getMfaStatus(): Promise<MfaStatus> {
   return (await adminBody<MfaStatus>('/api/v1/me/mfa')).data
 }
 
+/**
+ * Removes the personal data of a reader account for good; its comments stay (`POST /admin/users/{id}/anonymise`, ADMIN only).
+ * 409 `USER_NOT_ANONYMISABLE` for an ADMIN or AUTHOR, 404 `USER_NOT_FOUND`.
+ */
+export async function anonymiseAccount(id: string): Promise<AdminUser> {
+  return (await adminBody<AdminUser>(`${adminUser(id)}/anonymise`, { method: 'POST' })).data
+}
+
 /** The signed-in account's own live sessions (`GET /auth/sessions`), the one used last first. */
 export async function listMySessions(): Promise<Session[]> {
   return (await adminBody<Session[]>('/api/v1/auth/sessions')).data

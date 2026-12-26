@@ -17,7 +17,7 @@ import { accessCookieName } from '@/lib/auth-cookies'
 import { asLocale, lowerCase } from '@/lib/format'
 import { subjectOf } from '@/lib/jwt'
 import type { AdminUser, Page } from '@/lib/types'
-import { changeUserRole, endSession, resetUserMfa, suspendUser, unsuspendUser, userSessions } from './actions'
+import { anonymiseUser, changeUserRole, endSession, resetUserMfa, suspendUser, unsuspendUser, userSessions } from './actions'
 import {
   ROLE_FILTERS,
   USER_PAGE_SIZE,
@@ -34,8 +34,8 @@ import {
 
 /*
  * The Users page: minimal management — see who has an account, the
- * role, the status; suspend and unsuspend readers, change role (UserTable). No profile editing, no account
- * deletion (deferred).
+ * role, the status; suspend and unsuspend readers, change role, end sessions, anonymise a reader on request (UserTable).
+ * No profile editing; an account is never deleted, because its comments point at it.
  */
 
 /**
@@ -213,6 +213,7 @@ export default async function AdminUsersPage({
             onResetMfa={resetUserMfa}
             onListSessions={userSessions}
             onEndSession={endSession}
+            onAnonymise={anonymiseUser}
           />
         )}
       </div>

@@ -498,7 +498,10 @@ có một liên kết **Tải gói ZIP**.
   bước" trên dòng của họ (hỏi mã của chính bạn và cần một lần đăng nhập gần đây) xoá lần đăng ký của tác giả và đăng xuất họ; lần đăng
   nhập kế tiếp có thể đăng ký lại. Nó không áp dụng cho quản trị viên khác: đó là việc của người quản lý máy chủ. **Phiên đăng nhập** trên
   một dòng liệt kê những nơi tài khoản đó đang đăng nhập (lúc bắt đầu và lần dùng gần nhất, không có thiết bị hay địa chỉ) và kết thúc
-  được từng phiên: trình duyệt đó bị đăng xuất ngay và người đó đăng nhập lại.
+  được từng phiên: trình duyệt đó bị đăng xuất ngay và người đó đăng nhập lại. **Ẩn danh hoá** trên dòng của một độc giả dành cho người yêu cầu
+  xoá dữ liệu: sau khi bạn gõ lại tên đăng nhập, tên, tài khoản GitHub, ảnh, trang hồ sơ, các phiên, lượt thích, bài đã lưu và thông báo
+  của họ bị xoá vĩnh viễn, còn bình luận ở lại dưới tên "Tài khoản đã xoá" ([Bảo mật](../SECURITY.md#erasing-a-reader-account), tiếng
+  Anh). Hãy đổi một tác giả thành độc giả trước.
   Đổi vai trò lên hoặc xuống quản trị viên, hoặc biến một độc giả thành tác giả, cũng hỏi **mã của chính bạn** (từ ứng dụng xác thực
   hoặc một mã khôi phục) và một lần đăng nhập trong 10 phút gần nhất: nếu trang bảo đăng nhập lại thì đăng nhập rồi làm lại. Nâng ai đó
   lên quản trị viên sẽ xoá ứng dụng xác thực của họ: ở lần đăng nhập sau họ thiết lập lại bằng mã đăng ký lấy từ máy chủ
@@ -570,7 +573,7 @@ làm, blog không gửi câu trả lời.
 **Thời hạn lưu và xoá dữ liệu của một người.** Tin nhắn là dữ liệu cá nhân nên không được giữ mãi: mỗi đêm một tác vụ xoá các tin cũ hơn
 `CONTACT_RETENTION_DAYS` ngày (mặc định 365), đã đọc hay chưa; đặt `0` để giữ mọi tin cho tới khi bạn xoá. Để xoá dữ liệu của một người
 sớm hơn, xoá các tin của họ ở đây, gỡ địa chỉ nhận bài qua email của họ bằng liên kết huỷ đăng ký trong bất kỳ thư nào (hoặc nhờ họ làm),
-và với một tài khoản độc giả thì nhờ chủ site: hiện chưa có chức năng tự xoá tài khoản.
+và với một tài khoản độc giả thì dùng **Ẩn danh hoá** ở trang Người dùng: hiện chưa có chức năng tự xoá tài khoản.
 
 ## Thống kê và quyền riêng tư
 

@@ -381,7 +381,8 @@
         "delete": "Delete",
         "deleteConfirm": "Delete this comment?",
         "deleting": "Deleting…",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "deletedAccount": "Deleted account"
       }
     },
     "footer": {
@@ -901,7 +902,8 @@
         "MFA_RATE_LIMITED": "Too many tries. Wait a little and try again.",
         "MFA_FROZEN": "Two-step verification is locked after too many wrong codes. The server owner has to reset it.",
         "REAUTHENTICATION_REQUIRED": "For your safety, sign in again (sign out, then sign in), then repeat this.",
-        "SESSION_NOT_FOUND": "That session has already ended."
+        "SESSION_NOT_FOUND": "That session has already ended.",
+        "USER_NOT_ANONYMISABLE": "Only reader accounts can be anonymised. Change the role first."
       },
       "serverError": "The server ran into an error. Try again later.",
       "unreachable": "Could not reach the server. Try again later.",
@@ -1907,7 +1909,8 @@
           "suspended": "Suspended <bdi>{handle}</bdi>.",
           "unsuspended": "Unsuspended <bdi>{handle}</bdi>.",
           "roleChanged": "Changed the role of <bdi>{handle}</bdi> to {role}.",
-          "mfaReset": "Reset two-step verification for <bdi>{handle}</bdi>."
+          "mfaReset": "Reset two-step verification for <bdi>{handle}</bdi>.",
+          "anonymised": "Anonymised <bdi>{handle}</bdi>."
         },
         "you": "You",
         "suspend": "Suspend",
@@ -1928,7 +1931,13 @@
         "sessionsHeading": "Sessions of <bdi>{handle}</bdi>",
         "sessionsLead": "Ending a session signs that browser out at once. Times are in UTC.",
         "sessionsLoading": "Loading sessions…",
-        "close": "Close"
+        "close": "Close",
+        "anonymise": "Anonymise",
+        "anonymiseConfirm": "<strong>Anonymise <bdi>{handle}</bdi>?</strong> Their name, GitHub account, picture, profile, sessions, likes, saved posts and notifications are removed for good. Their comments stay under a neutral name. If they sign in again they get a new, empty account.",
+        "anonymiseSuspended": "This also forgets the suspension: a new sign-in is not blocked.",
+        "anonymiseSubmit": "Anonymise for good",
+        "anonymising": "Anonymising…",
+        "anonymisedName": "Deleted account"
       },
       "roleChange": {
         "title": "<strong>Change the role of <bdi>{handle}</bdi>?</strong>",

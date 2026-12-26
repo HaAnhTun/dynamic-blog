@@ -490,6 +490,25 @@ public class OpenApiConfig {
                                     404,
                                     "`SESSION_NOT_FOUND`: the caller has no such live session."))),
             entry(
+                    "POST /api/v1/admin/users/{id}/anonymise",
+                    new Described(
+                            "Anonymise a reader account",
+                            "ADMIN only, for good. The name, the GitHub identity, the picture, the public handle, the "
+                                    + "sessions, likes, saved posts, notifications and author applications of an account "
+                                    + "with role USER go; its comments stay under a neutral name. A later GitHub sign-in "
+                                    + "of the same person is a new account. Calling it again changes nothing.",
+                            Map.of(
+                                    400,
+                                    "`VALIDATION_ERROR`: malformed id.",
+                                    401,
+                                    UNAUTHENTICATED,
+                                    403,
+                                    NOT_ADMIN,
+                                    404,
+                                    "`USER_NOT_FOUND`: no such account.",
+                                    409,
+                                    "`USER_NOT_ANONYMISABLE`: an ADMIN or AUTHOR account: change its role first."))),
+            entry(
                     "GET /api/v1/admin/users/{id}/sessions",
                     new Described(
                             "Sessions of an account",

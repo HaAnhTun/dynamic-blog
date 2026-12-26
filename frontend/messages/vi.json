@@ -381,7 +381,8 @@
         "delete": "Xoá",
         "deleteConfirm": "Xoá bình luận này?",
         "deleting": "Đang xoá…",
-        "cancel": "Huỷ"
+        "cancel": "Huỷ",
+        "deletedAccount": "Tài khoản đã xoá"
       }
     },
     "footer": {
@@ -901,7 +902,8 @@
         "MFA_RATE_LIMITED": "Bạn thử quá nhiều lần. Đợi một lát rồi thử lại.",
         "MFA_FROZEN": "Xác minh hai bước đã bị khóa vì nhập sai quá nhiều lần. Chủ máy chủ cần đặt lại.",
         "REAUTHENTICATION_REQUIRED": "Vì an toàn, hãy đăng nhập lại (đăng xuất rồi đăng nhập), rồi làm lại thao tác này.",
-        "SESSION_NOT_FOUND": "Phiên đó đã kết thúc rồi."
+        "SESSION_NOT_FOUND": "Phiên đó đã kết thúc rồi.",
+        "USER_NOT_ANONYMISABLE": "Chỉ ẩn danh hoá được tài khoản độc giả. Hãy đổi vai trò trước."
       },
       "serverError": "Máy chủ gặp lỗi, thử lại sau.",
       "unreachable": "Không kết nối được máy chủ, thử lại sau.",
@@ -1907,7 +1909,8 @@
           "suspended": "Đã tạm khoá <bdi>{handle}</bdi>.",
           "unsuspended": "Đã mở khoá <bdi>{handle}</bdi>.",
           "roleChanged": "Đã đổi vai trò của <bdi>{handle}</bdi> thành {role}.",
-          "mfaReset": "Đã đặt lại xác minh hai bước của <bdi>{handle}</bdi>."
+          "mfaReset": "Đã đặt lại xác minh hai bước của <bdi>{handle}</bdi>.",
+          "anonymised": "Đã ẩn danh hoá <bdi>{handle}</bdi>."
         },
         "you": "Bạn",
         "suspend": "Tạm khoá",
@@ -1928,7 +1931,13 @@
         "sessionsHeading": "Phiên đăng nhập của <bdi>{handle}</bdi>",
         "sessionsLead": "Kết thúc một phiên sẽ đăng xuất trình duyệt đó ngay. Giờ tính theo UTC.",
         "sessionsLoading": "Đang tải các phiên…",
-        "close": "Đóng"
+        "close": "Đóng",
+        "anonymise": "Ẩn danh hoá",
+        "anonymiseConfirm": "<strong>Ẩn danh hoá <bdi>{handle}</bdi>?</strong> Tên, tài khoản GitHub, ảnh, trang hồ sơ, các phiên đăng nhập, lượt thích, bài đã lưu và thông báo của họ bị xoá vĩnh viễn. Bình luận của họ vẫn còn dưới một tên trung tính. Nếu đăng nhập lại, họ có một tài khoản mới, trống.",
+        "anonymiseSuspended": "Việc này cũng làm mất lệnh tạm khoá: lần đăng nhập mới không bị chặn.",
+        "anonymiseSubmit": "Ẩn danh hoá vĩnh viễn",
+        "anonymising": "Đang ẩn danh hoá…",
+        "anonymisedName": "Tài khoản đã xoá"
       },
       "roleChange": {
         "title": "<strong>Đổi vai trò của <bdi>{handle}</bdi>?</strong>",

@@ -545,6 +545,12 @@ class SecurityMatrixIT extends AbstractIntegrationTest {
                         "POST /api/v1/admin/users/{id}/mfa/reset",
                         s -> withJson(post(ADMIN_USERS + s.otherReader() + "/mfa/reset"), "{\"code\":\"123456\"}"),
                         REAUTHENTICATION_REQUIRED),
+                // On an id that is nobody's, so that no account of the table is erased; AccountAnonymisationIT does it
+                // for real.
+                adminOnly(
+                        "POST /api/v1/admin/users/{id}/anonymise",
+                        s -> post(ADMIN_USERS + UUID.randomUUID() + "/anonymise"),
+                        error(404, "USER_NOT_FOUND")),
                 adminOnly(
                         "GET /api/v1/admin/users/{id}/sessions",
                         s -> get(ADMIN_USERS + s.otherReader() + "/sessions"),

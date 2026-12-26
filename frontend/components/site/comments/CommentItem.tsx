@@ -148,11 +148,13 @@ export function CommentItem({
   }
 
   const href = profileHref(author)
+  // The stored name of an anonymised account is a neutral English one: the reader sees it in their own language.
+  const name = author.anonymised ? t('deletedAccount') : author.displayName
   const who = (
     <>
-      <Avatar name={author.displayName} src={author.avatarUrl} size={reply ? 28 : 32} className="absolute top-0.5 left-0" />
+      <Avatar name={name} src={author.avatarUrl} size={reply ? 28 : 32} className="absolute top-0.5 left-0" />
       <bdi id={nameId} className={`[overflow-wrap:anywhere] ${href === null ? NAME : ''}`.trim()}>
-        {author.displayName}
+        {name}
       </bdi>
     </>
   )
@@ -225,7 +227,7 @@ export function CommentItem({
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
               {likes !== null ? (
                 <CommentLikeButton
-                  authorName={author.displayName}
+                  authorName={name}
                   count={likes}
                   liked={comment.likedByMe}
                   interactive={canLike}

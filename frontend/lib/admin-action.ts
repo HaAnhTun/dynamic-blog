@@ -46,6 +46,7 @@ const KNOWN_CODES: readonly string[] = [
   'COMMENT_NOT_FOUND',
   'USER_NOT_FOUND',
   'SESSION_NOT_FOUND',
+  'USER_NOT_ANONYMISABLE',
   // The backend returns this code for an account that is not a USER, and for the logged-in user themselves (nobody
   // locks themselves out). The users page has no button for either, so it is only met when the role has just changed.
   'USER_NOT_SUSPENDABLE',

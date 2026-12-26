@@ -2,7 +2,7 @@
 
 import { updateTag } from 'next/cache'
 import { runAdminAction } from '@/lib/admin-action'
-import { endUserSession, listUserSessions, resetAuthorMfa, setUserRole, setUserStatus } from '@/lib/admin-api'
+import { anonymiseAccount, endUserSession, listUserSessions, resetAuthorMfa, setUserRole, setUserStatus } from '@/lib/admin-api'
 import type { AdminUser, Session, UserRole } from '@/lib/types'
 
 /*
@@ -63,4 +63,19 @@ export async function userSessions(id: string): Promise<Session[] | { error: str
 export async function endSession(id: string, sessionId: string): Promise<{ done: true } | { error: string }> {
   const outcome = await runAdminAction(() => endUserSession(id, sessionId))
   return outcome === null ? { done: true } : outcome
+}
+
+/**
+ * Removes the personal data of a reader account for good. Every cached page that could still carry the name is cleared at once:
+ * the profile ('users'), author lines of posts ('posts', a former author keeps their posts) and search. Comments are read without
+ * a cache.
+ */
+export async function anonymiseUser(id: string): Promise<UserOutcome> {
+  const outcome = await runAdminAction(() => anonymiseAccount(id))
+  if (!('error' in outcome)) {
+    updateTag('users')
+    updateTag('posts')
+    updateTag('search')
+  }
+  return outcome
 }

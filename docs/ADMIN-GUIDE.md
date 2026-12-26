@@ -508,7 +508,10 @@ back as the same post. There is nothing new to learn. The button is under **Down
   verification" on the row (it asks for your own code and a recent sign-in) removes the author's enrollment and signs the author out;
   the next sign-in can enrol again. It does not work on another admin: that is the server owner's job. **Sessions** on a row lists
   where that account is signed in (start and last use, no device or address) and ends any one of them: that browser is signed out at
-  once and the person signs in again.
+  once and the person signs in again. **Anonymise** on a reader's row is for somebody who asks to have their data removed: after
+  you retype the login, the name, GitHub account, picture, profile, sessions, likes, saved posts and notifications are removed for
+  good, and the comments stay under "Deleted account" ([Security](SECURITY.md#erasing-a-reader-account)). Make an author a reader
+  first.
   A role change to or from admin, or a reader becoming an author, also asks for **your own code** (from the authenticator app, or a
   recovery code) and a sign-in from the last 10 minutes: if the page asks you to sign in again, do, then repeat the change.
   Promoting someone to admin removes their authenticator: at their next sign-in they set one up again with the enrollment code from
@@ -580,7 +583,7 @@ blog does not send an answer.
 **Retention and erasing one person's data.** A message is personal data, so it is not kept for ever: a nightly job deletes the messages
 older than `CONTACT_RETENTION_DAYS` days (365 by default), read or not; set it to `0` to keep every message until you delete it. To erase
 one person's data sooner, delete their messages here, remove their newsletter address by following the unsubscribe link of any mail (or
-ask them to), and, for a reader account, ask the site owner: there is no self-service deletion of an account today.
+ask them to), and, for a reader account, use **Anonymise** on the Users page: there is no self-service deletion of an account today.
 
 ## Analytics and privacy
 

@@ -477,6 +477,10 @@ changed: every phone rule is an unprefixed utility that an `sm:` utility overrid
   and `MfaChallengeRepository`, never "load, set, save". Every second-step check of an account runs the reserve-then-verify sequence
   of `MfaVerifier` in one transaction, taking the locks in the order `users`, `user_mfa`, `mfa_challenge`.
 - **New account passwords** go through `PasswordPolicy`, the one policy of setup, `ADMIN_PASSWORD` and the password change.
+- **The personal data of a reader is removed in one place** (`AccountAnonymisationService`, `docs/SECURITY.md`, "Erasing a reader
+  account"). A new table or `users` column that says something about a reader belongs in its list, with a line in
+  `AccountAnonymisationIT`. An anonymised row (`anonymised_at`) never signs in: `AuthService`'s gate refuses it, it has no profile,
+  and nobody gives it a role.
 - The frozen ArchUnit lines of `AdminPasswordFromEnvironment` name its constructor signature: when its parameters change, the stored
   line changes with them (it is the same debt, not a new violation).
 
@@ -579,6 +583,9 @@ Each rule has a guard that fails when it is broken; the table of commands is in 
 
 ## 12. Availability and caching (frontend, the one Next process)
 
+- **A stored backend answer is not replaced by a later 404.** Next stores only a 200 from `fetch`, so when a public thing can
+  disappear (a profile whose last visible comment goes), the change that removes it must revalidate its tag; waiting for the
+  revalidate time shows it for ever (`lib/profile-cache.ts`).
 One Node process serves every public page, the admin shell and the route handlers, so what one request can cost, and what Next keeps on
 disk, is a security matter (`docs/SECURITY.md`, "What is not protected").
 

@@ -9,6 +9,7 @@ const api = vi.hoisted(() => ({
   resetAuthorMfa: vi.fn(),
   listUserSessions: vi.fn(),
   endUserSession: vi.fn(),
+  anonymiseAccount: vi.fn(),
 }))
 const { redirect } = vi.hoisted(() => ({
   redirect: vi.fn((url: string) => {
@@ -35,7 +36,7 @@ vi.mock('next/navigation', async (importOriginal) => ({
 import { updateTag } from 'next/cache'
 import { SessionExpiredError } from '@/lib/admin-api'
 import { ApiError } from '@/lib/api'
-import { changeUserRole, endSession, resetUserMfa, suspendUser, unsuspendUser, userSessions } from './actions'
+import { anonymiseUser, changeUserRole, endSession, resetUserMfa, suspendUser, unsuspendUser, userSessions } from './actions'
 import { msg } from '@/test/render-intl'
 
 const ID = '22222222-2222-2222-2222-222222222222'
@@ -173,5 +174,23 @@ describe('session actions', () => {
     api.endUserSession.mockRejectedValueOnce(new ApiError(404, 'SESSION_NOT_FOUND', 'Session not found'))
 
     expect(await endSession(ID, SESSION_ID)).toEqual({ error: msg('Errors.admin.codes.SESSION_NOT_FOUND') })
+  })
+})
+
+describe('anonymise action', () => {
+  it('clears at once every cached page that could still carry the name: profile, author lines, search', async () => {
+    api.anonymiseAccount.mockResolvedValueOnce({ ...user, anonymised: true })
+
+    expect(await anonymiseUser(ID)).toEqual({ ...user, anonymised: true })
+
+    expect(api.anonymiseAccount).toHaveBeenCalledExactlyOnceWith(ID)
+    expect(vi.mocked(updateTag).mock.calls).toEqual([['users'], ['posts'], ['search']])
+  })
+
+  it('a refusal is a sentence and clears nothing', async () => {
+    api.anonymiseAccount.mockRejectedValueOnce(new ApiError(409, 'USER_NOT_ANONYMISABLE', 'Only reader accounts'))
+
+    expect(await anonymiseUser(ID)).toEqual({ error: msg('Errors.admin.codes.USER_NOT_ANONYMISABLE') })
+    expect(updateTag).not.toHaveBeenCalled()
   })
 })

@@ -230,6 +230,7 @@ describe('lib/types: reader account, comments, likes', () => {
       avatarUrl: string | null
       siteOwner: boolean
       profileSlug?: string | null
+      anonymised?: boolean
     }>()
     expectTypeOf<CommentAuthor>().not.toHaveProperty('role')
     expectTypeOf<PublicComment>().toEqualTypeOf<{
@@ -280,6 +281,7 @@ describe('lib/types: reader account, comments, likes', () => {
       status: UserStatus
       createdAt: string
       lastLoginAt: string | null
+      anonymised?: boolean
     }>()
     expectTypeOf<AdminUser>().not.toHaveProperty('email')
   })

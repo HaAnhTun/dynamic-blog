@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { Fragment, type Ref, useEffect, useId, useRef, useState } from 'react'
 import { roleChangeNeedsCode } from '@/lib/role-step-up'
 import type { AdminUser, UserRole } from '@/lib/types'
+import { confirmsAccount } from './confirm-account'
 import { ErrorAlert } from './primitives'
 import { roleLabel, USER_ROLE } from './statuses'
 import { StepUpCodeField } from './StepUpCodeField'
@@ -21,18 +22,6 @@ const RANK: Record<UserRole, number> = { USER: 0, AUTHOR: 1, ADMIN: 2 }
  * ADMIN/AUTHOR token). A promotion says "when signing in again": a USER token is not re-read from the DB, and the /admin
  * shell follows the role in the token.
  */
-
-/** The name printed in HTML with whitespace collapsed; NFC so Vietnamese typed with any input method matches. One leading "@" removed. */
-function clean(text: string): string {
-  return text.normalize('NFC').replace(/\s+/g, ' ').trim().replace(/^@/, '')
-}
-
-/** The login is compared case-insensitively, like GitHub itself; the display name must match letter for letter. */
-function confirms(typed: string, user: AdminUser): boolean {
-  const value = clean(typed)
-  if (value === '') return false
-  return user.githubLogin !== null ? value.toLowerCase() === user.githubLogin.toLowerCase() : value === clean(user.displayName)
-}
 
 /**
  * The role-change confirmation step, under the UserTable row: choose the new role, read the consequence, retype the
@@ -76,7 +65,7 @@ export function RoleChangePanel({
 
   const changed = chosen !== user.role
   const needsCode = roleChangeNeedsCode(user.role, chosen)
-  const ready = changed && confirms(typed, user) && (!needsCode || code.trim() !== '')
+  const ready = changed && confirmsAccount(typed, user) && (!needsCode || code.trim() !== '')
   const promptId = `${id}-prompt`
   const effectId = `${id}-effect`
   const inputId = `${id}-confirm`

@@ -42,6 +42,7 @@ public class UserProfileService {
         }
         User user = userRepository
                 .findByPublicSlugAndStatus(slug, UserStatus.ACTIVE)
+                .filter(found -> found.getAnonymisedAt() == null)
                 .orElseThrow(this::notFound);
         long published = postRepository.countByAuthorIdAndStatus(user.getId(), PostStatus.PUBLISHED);
         boolean siteOwner = SeedAdmin.ID.equals(user.getId());

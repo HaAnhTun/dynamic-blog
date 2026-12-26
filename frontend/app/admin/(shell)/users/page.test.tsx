@@ -29,6 +29,7 @@ vi.mock('./actions', () => ({
   resetUserMfa: vi.fn(),
   userSessions: vi.fn(),
   endSession: vi.fn(),
+  anonymiseUser: vi.fn(),
 }))
 
 import { ApiError } from '@/lib/api'
