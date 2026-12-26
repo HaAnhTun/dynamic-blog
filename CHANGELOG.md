@@ -436,6 +436,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **`next build` no longer warns that `metadataBase` is not set.** The site-wide share card is a plain route handler now, at the same
+  `/opengraph-image` address; admin and first-run pages, which are behind a sign-in and not indexed, carry no share image any more.
 - **A site without a GitHub OAuth App shows no sign-in that leads to an error.** The sign-in links, the invitation to comment and the
   guest save button are gone there, the like button shows only the count, and `/login` says that sign-in is not enabled.
 - **The guest like link can be found by the words on it.** Its accessible name did not contain the text it showed (WCAG 2.5.3). The
