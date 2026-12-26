@@ -16,7 +16,10 @@ import { fileURLToPath } from 'node:url'
 
 export const API = (process.env.E2E_API_URL ?? 'http://localhost:8081').replace(/\/+$/, '')
 export const EMAIL = process.env.E2E_ADMIN_EMAIL ?? 'admin@blog.local'
-export const PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? 'admin12345'
+/** The password of the seeded administrator of a new stack, which e2e-bootstrap.mjs replaces with `PASSWORD`. */
+export const SEED_PASSWORD = 'admin12345'
+/** The suite's password: the same default as e2e/support/env.ts, which says why it is not the seeded one. */
+export const PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? 'e2e-throwaway-stack-passphrase'
 export const STATE_FILE = fileURLToPath(new URL('../e2e/.auth/admin-mfa.json', import.meta.url))
 
 const STEP_SECONDS = 30
@@ -107,8 +110,9 @@ export async function call(method, path, token, body) {
 }
 
 /** The first step: the answer is a `202` with a challenge for an account that needs a second one. */
-export async function login() {
-  const answer = await call('POST', '/api/v1/auth/login', null, { email: EMAIL, password: PASSWORD })
+export async function login(password = PASSWORD) {
+  const answer = await call('POST', '/api/v1/auth/login', null, { email: EMAIL, password })
+  if (answer.status === 401) return null
   if (answer.status !== 202 || typeof answer.data?.challenge !== 'string') {
     throw new Error(`The administrator's password sign-in answered HTTP ${answer.status}; a 202 with a challenge was expected.`)
   }
@@ -139,7 +143,13 @@ export async function completeSecondStep(challenge) {
  * the administrator (or whose file is gone) is reported with the way out, not enrolled here: that is e2e-bootstrap.mjs.
  */
 export async function adminToken() {
-  const { challenge, purpose } = await login()
+  const sign = await login()
+  if (sign === null) {
+    throw new Error(
+      'The administrator\'s password was refused. Run "node scripts/e2e-bootstrap.mjs" first: it sets the suite\'s password.',
+    )
+  }
+  const { challenge, purpose } = sign
   if (purpose !== 'VERIFY') {
     throw new Error('The administrator has no authenticator on this stack yet. Run "node scripts/e2e-bootstrap.mjs" first.')
   }

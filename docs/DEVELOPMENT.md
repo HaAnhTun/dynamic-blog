@@ -502,6 +502,10 @@ stack that asks).
 - On a stack that is already enrolled it reuses the file, signs in with a code, and makes new recovery codes when fewer than eight are
   left (what a full run of the suite can spend; the global setup also tops them up). If the stack is enrolled but the file is gone, it stops with "reset the stack or run the SQL reset in
   [SECURITY.md](SECURITY.md#when-the-phone-or-the-codes-are-lost)": the database of an E2E stack is meant to be thrown away.
+- **The suite's administrator password** is not the seeded `admin12345`: the password policy refuses that value, so
+  `e2e/admin/password.spec.ts`, which changes the password and checks that the other sessions end, could never put it back. The
+  script replaces it on a new stack with `E2E_ADMIN_PASSWORD`, or a throw-away default (`e2e/support/env.ts`). To sign in to an E2E
+  stack by hand, use that value.
 - `node scripts/e2e-bootstrap.mjs --code` prints a fresh code of that authenticator and does nothing else, for a script or a
   manual sign-in (a code works once).
 - **How the suite signs in as the administrator.** Playwright's global setup (`e2e/global-setup.ts`) signs in once through the real

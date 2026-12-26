@@ -11,9 +11,10 @@ import { BASE_URL, MOCK_GITHUB_PORT, MOCK_GITHUB_URL } from './e2e/support/env'
  * - `E2E_BASE_URL`       the frontend production build, default http://localhost:3100
  * - `E2E_API_URL`        the backend of THAT SAME stack, default http://localhost:8081 — the tests read
  *                        before/after figures (views, ordering) and clean up temporary data through this API
- * - `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`  the admin account, the dev environment default. Its second factor is the authenticator that
- *                        `node scripts/e2e-bootstrap.mjs` enrolled and wrote to `e2e/.auth/admin-mfa.json` (run it once per stack, before
- *                        the suite; docs/DEVELOPMENT.md, "E2E")
+ * - `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`  the admin account: the development address, and the password that
+ *                        `node scripts/e2e-bootstrap.mjs` sets on a new stack (e2e/support/env.ts). Its second factor is the authenticator
+ *                        that script enrolled and wrote to `e2e/.auth/admin-mfa.json` (run it once per stack, before the suite;
+ *                        docs/DEVELOPMENT.md, "E2E")
  * - `E2E_PHONE_PHOTO`    path to a real phone photo (portrait JPEG, EXIF Orientation 6, > 4 MB);
  *                        when empty the tests generate a photo with the same traits (e2e/support/photos.ts)
  * - `MOCK_GITHUB_PORT`   the port of the fake GitHub on 127.0.0.1, default 8089; the QA backend must point

@@ -9,7 +9,12 @@ export const BASE_URL = process.env.E2E_BASE_URL ?? 'http://localhost:3100'
 export const API_URL = (process.env.E2E_API_URL ?? 'http://localhost:8081').replace(/\/+$/, '')
 
 export const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? 'admin@blog.local'
-export const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? 'admin12345'
+/**
+ * The administrator's password on an E2E stack. Not the seeded `admin12345`: the password policy refuses that value, so a spec that
+ * changes the password could never put it back. `scripts/e2e-bootstrap.mjs` sets this one on a new stack (the same default is in
+ * scripts/e2e-stack.mjs; test/e2e-totp.test.ts keeps the two in step). A throw-away value of a throw-away stack.
+ */
+export const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? 'e2e-throwaway-stack-passphrase'
 
 /** A real phone photo to upload; null → e2e/support/photos.ts generates a photo with the same characteristics. */
 export const PHONE_PHOTO = process.env.E2E_PHONE_PHOTO?.trim() || null
