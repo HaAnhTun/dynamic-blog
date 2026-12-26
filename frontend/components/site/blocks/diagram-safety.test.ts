@@ -315,6 +315,20 @@ describe('toSafeDrawing: the drawing itself', () => {
     expect(rect.getAttribute('style')).toBe('stroke:red')
   })
 
+  it.each([
+    ['a word put together by a removal', '.a{background:u-moz-bindingrl(https://evil.example/p.png)}'],
+    ['an import put together by a removal', '@imp@import x;ort "https://evil.example/x.css";'],
+    ['a url that the end of the sheet closes', '.a{background:url(https://evil.example/p.png'],
+    ['an image without url()', '.a{background:image-set("https://evil.example/p.png" 1x)}'],
+    ['an image without url(), with a prefix', '.a{background:-webkit-image-set("https://evil.example/p.png" 1x)}'],
+  ])('leaves no address in the style sheet: %s', (_name, sheet) => {
+    const drawing = drawn(svgOf(`<style>.b{fill:url(#local)}${sheet}</style><rect width="1" height="1"></rect>`))
+
+    const css = drawing.querySelector('style')!.textContent!
+    expect(css).toContain('url(#local)')
+    expect(css).not.toMatch(/(url|image-set|image|src)\(\s*['"]?\s*https|@import/i)
+  })
+
   it('keeps no style that positions or loads, on the drawing as on the labels', () => {
     const drawing = drawn(
       svgOf(
