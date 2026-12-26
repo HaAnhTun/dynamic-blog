@@ -1,0 +1,207 @@
+{
+  "about": "Posts and the exact post file the download writes for them. Read by frontend/lib/post-markdown.test.ts (the TypeScript writer must write `file`) and by PostRoundTripFixtureTest.java (the Java parser must read `file` back as the post, and the Java writer must write the same bytes).",
+  "cases": [
+    {
+      "name": "a plain post",
+      "post": {
+        "title": "A plain post",
+        "slug": "a-plain-post",
+        "language": "en",
+        "excerpt": "Why it matters.",
+        "category": "Architecture",
+        "tags": [
+          "AWS",
+          "Queues"
+        ],
+        "featured": false,
+        "status": "DRAFT",
+        "translations": [],
+        "content": "## Intro\n\nOne paragraph.\n"
+      },
+      "file": "---\n# Exported from the admin. \"status\" is informational only: an import never publishes a post.\ntitle: A plain post\nexcerpt: Why it matters.\ncategory: Architecture\ntags: AWS, Queues\nfeatured: false\nstatus: DRAFT\nslug: a-plain-post\nlanguage: en\n---\n\n## Intro\n\nOne paragraph.\n"
+    },
+    {
+      "name": "a body without a final line break gets one",
+      "post": {
+        "title": "A plain post",
+        "slug": "a-plain-post",
+        "language": "en",
+        "excerpt": "Why it matters.",
+        "category": "Architecture",
+        "tags": [
+          "AWS",
+          "Queues"
+        ],
+        "featured": false,
+        "status": "DRAFT",
+        "translations": [],
+        "content": "Ends without a line break"
+      },
+      "file": "---\n# Exported from the admin. \"status\" is informational only: an import never publishes a post.\ntitle: A plain post\nexcerpt: Why it matters.\ncategory: Architecture\ntags: AWS, Queues\nfeatured: false\nstatus: DRAFT\nslug: a-plain-post\nlanguage: en\n---\n\nEnds without a line break\n"
+    },
+    {
+      "name": "three hyphens in a title and a description become a dash",
+      "post": {
+        "title": "Before --- after",
+        "slug": "a-plain-post",
+        "language": "en",
+        "excerpt": "a ---- b",
+        "category": "Architecture",
+        "tags": [
+          "AWS",
+          "Queues"
+        ],
+        "featured": false,
+        "status": "DRAFT",
+        "translations": [],
+        "content": "## Intro\n\nOne paragraph.\n"
+      },
+      "file": "---\n# Exported from the admin. \"status\" is informational only: an import never publishes a post.\ntitle: Before \u2014 after\nexcerpt: a \u2014 b\ncategory: Architecture\ntags: AWS, Queues\nfeatured: false\nstatus: DRAFT\nslug: a-plain-post\nlanguage: en\n---\n\n## Intro\n\nOne paragraph.\n"
+    },
+    {
+      "name": "a comma in a tag name becomes a space",
+      "post": {
+        "title": "A plain post",
+        "slug": "a-plain-post",
+        "language": "en",
+        "excerpt": "Why it matters.",
+        "category": "Architecture",
+        "tags": [
+          "Node.js, Deno",
+          "AWS"
+        ],
+        "featured": false,
+        "status": "DRAFT",
+        "translations": [],
+        "content": "## Intro\n\nOne paragraph.\n"
+      },
+      "file": "---\n# Exported from the admin. \"status\" is informational only: an import never publishes a post.\ntitle: A plain post\nexcerpt: Why it matters.\ncategory: Architecture\ntags: Node.js Deno, AWS\nfeatured: false\nstatus: DRAFT\nslug: a-plain-post\nlanguage: en\n---\n\n## Intro\n\nOne paragraph.\n"
+    },
+    {
+      "name": "a description of several lines is written on one",
+      "post": {
+        "title": "A plain post",
+        "slug": "a-plain-post",
+        "language": "en",
+        "excerpt": "First line\nsecond line\r\n\r\nthird",
+        "category": "Architecture",
+        "tags": [
+          "AWS",
+          "Queues"
+        ],
+        "featured": false,
+        "status": "DRAFT",
+        "translations": [],
+        "content": "## Intro\n\nOne paragraph.\n"
+      },
+      "file": "---\n# Exported from the admin. \"status\" is informational only: an import never publishes a post.\ntitle: A plain post\nexcerpt: First line second line third\ncategory: Architecture\ntags: AWS, Queues\nfeatured: false\nstatus: DRAFT\nslug: a-plain-post\nlanguage: en\n---\n\n## Intro\n\nOne paragraph.\n"
+    },
+    {
+      "name": "CRLF and decomposed characters in the body are written as they are",
+      "post": {
+        "title": "A plain post",
+        "slug": "a-plain-post",
+        "language": "en",
+        "excerpt": "Why it matters.",
+        "category": "Architecture",
+        "tags": [
+          "AWS",
+          "Queues"
+        ],
+        "featured": false,
+        "status": "DRAFT",
+        "translations": [],
+        "content": "line one\r\nline two\r\nCafe\u0301 and a\u030a\n"
+      },
+      "file": "---\n# Exported from the admin. \"status\" is informational only: an import never publishes a post.\ntitle: A plain post\nexcerpt: Why it matters.\ncategory: Architecture\ntags: AWS, Queues\nfeatured: false\nstatus: DRAFT\nslug: a-plain-post\nlanguage: en\n---\n\nline one\r\nline two\r\nCafe\u0301 and a\u030a\n"
+    },
+    {
+      "name": "no category, no tags, no description",
+      "post": {
+        "title": "A plain post",
+        "slug": "a-plain-post",
+        "language": "en",
+        "excerpt": null,
+        "category": null,
+        "tags": [],
+        "featured": false,
+        "status": "DRAFT",
+        "translations": [],
+        "content": "## Intro\n\nOne paragraph.\n"
+      },
+      "file": "---\n# Exported from the admin. \"status\" is informational only: an import never publishes a post.\ntitle: A plain post\nexcerpt:\ncategory:\ntags:\nfeatured: false\nstatus: DRAFT\nslug: a-plain-post\nlanguage: en\n---\n\n## Intro\n\nOne paragraph.\n"
+    },
+    {
+      "name": "a category name in another language of the site",
+      "post": {
+        "title": "A plain post",
+        "slug": "a-plain-post",
+        "language": "en",
+        "excerpt": "Why it matters.",
+        "category": "\u00dcbersicht f\u00fcr Entwickler",
+        "tags": [
+          "\u00c4nderungen"
+        ],
+        "featured": false,
+        "status": "DRAFT",
+        "translations": [],
+        "content": "## Intro\n\nOne paragraph.\n"
+      },
+      "file": "---\n# Exported from the admin. \"status\" is informational only: an import never publishes a post.\ntitle: A plain post\nexcerpt: Why it matters.\ncategory: \u00dcbersicht f\u00fcr Entwickler\ntags: \u00c4nderungen\nfeatured: false\nstatus: DRAFT\nslug: a-plain-post\nlanguage: en\n---\n\n## Intro\n\nOne paragraph.\n"
+    },
+    {
+      "name": "a published, featured post names the first published sibling by language",
+      "post": {
+        "title": "A plain post",
+        "slug": "a-plain-post",
+        "language": "en",
+        "excerpt": "Why it matters.",
+        "category": "Architecture",
+        "tags": [
+          "AWS",
+          "Queues"
+        ],
+        "featured": true,
+        "status": "PUBLISHED",
+        "translations": [
+          {
+            "language": "vi",
+            "slug": "sibling-vi",
+            "status": "PUBLISHED"
+          },
+          {
+            "language": "fr",
+            "slug": "sibling-fr",
+            "status": "PUBLISHED"
+          },
+          {
+            "language": "de",
+            "slug": "sibling-de",
+            "status": "DRAFT"
+          }
+        ],
+        "content": "## Intro\n\nOne paragraph.\n"
+      },
+      "file": "---\n# Exported from the admin. \"status\" is informational only: an import never publishes a post.\ntitle: A plain post\nexcerpt: Why it matters.\ncategory: Architecture\ntags: AWS, Queues\nfeatured: true\nstatus: PUBLISHED\nslug: a-plain-post\nlanguage: en\ntranslation_of: sibling-fr\n---\n\n## Intro\n\nOne paragraph.\n"
+    },
+    {
+      "name": "a body with a horizontal rule and a fenced block of hyphens",
+      "post": {
+        "title": "A plain post",
+        "slug": "a-plain-post",
+        "language": "en",
+        "excerpt": "Why it matters.",
+        "category": "Architecture",
+        "tags": [
+          "AWS",
+          "Queues"
+        ],
+        "featured": false,
+        "status": "DRAFT",
+        "translations": [],
+        "content": "Above\n\n---\n\nBelow\n\n```yaml\n---\nkey: value\n```\n"
+      },
+      "file": "---\n# Exported from the admin. \"status\" is informational only: an import never publishes a post.\ntitle: A plain post\nexcerpt: Why it matters.\ncategory: Architecture\ntags: AWS, Queues\nfeatured: false\nstatus: DRAFT\nslug: a-plain-post\nlanguage: en\n---\n\nAbove\n\n---\n\nBelow\n\n```yaml\n---\nkey: value\n```\n"
+    }
+  ]
+}

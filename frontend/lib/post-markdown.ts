@@ -70,20 +70,22 @@ export function toSeedMarkdown(
   const tags = post.tags
     .map((tag) => oneLine(tag.name).replace(/,/g, ' ').replace(/\s+/g, ' ').trim())
     .filter((name) => name !== '')
+  // An empty value leaves no space after the colon, as the backend writer (`PostMarkdownWriter`) writes it.
+  const line = (key: string, value: string) => (value === '' ? `${key}:` : `${key}: ${value}`)
   const meta = [
     '# Exported from the admin. "status" is informational only: an import never publishes a post.',
-    `title: ${oneLine(post.title)}`,
-    `excerpt: ${post.excerpt === null ? '' : oneLine(post.excerpt)}`,
-    `category: ${post.category === null ? '' : oneLine(post.category.name)}`,
-    `tags: ${tags.join(', ')}`,
-    `featured: ${post.featured === true ? 'true' : 'false'}`,
-    `status: ${oneLine(post.status)}`,
-    `slug: ${oneLine(post.slug)}`,
+    line('title', oneLine(post.title)),
+    line('excerpt', post.excerpt === null ? '' : oneLine(post.excerpt)),
+    line('category', post.category === null ? '' : oneLine(post.category.name)),
+    line('tags', tags.join(', ')),
+    line('featured', post.featured === true ? 'true' : 'false'),
+    line('status', oneLine(post.status)),
+    line('slug', oneLine(post.slug)),
   ]
   // A post from an older backend has no language: no line then, which the import reads as an absent key.
-  if (post.language !== undefined && oneLine(post.language) !== '') meta.push(`language: ${oneLine(post.language)}`)
+  if (post.language !== undefined && oneLine(post.language) !== '') meta.push(line('language', oneLine(post.language)))
   const sibling = publishedSiblingSlug(post.translations)
-  if (sibling !== null) meta.push(`translation_of: ${sibling}`)
+  if (sibling !== null) meta.push(line('translation_of', sibling))
   const body = post.content.endsWith('\n') ? post.content : `${post.content}\n`
   return `---\n${meta.join('\n')}\n---\n\n${body}`
 }

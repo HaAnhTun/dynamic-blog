@@ -445,6 +445,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **The Markdown download writes an empty value as `key:`**, without a space after the colon, as the ZIP package does.
 - **A site without a GitHub OAuth App shows no sign-in that leads to an error.** The sign-in links, the invitation to comment and the
   guest save button are gone there, the like button shows only the count, and `/login` says that sign-in is not enabled.
 - **The guest like link can be found by the words on it.** Its accessible name did not contain the text it showed (WCAG 2.5.3). The

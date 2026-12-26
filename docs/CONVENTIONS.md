@@ -206,7 +206,8 @@ Javadoc rules.
   (`?format=md`, `post-markdown.ts`) writes no series and no cover keys.
 - **Reuse, do not copy.** The strict decoding is `ProfileFile` (the profile import); the editor's rules for a new post are
   `PostService.create`. The frontend writer `frontend/lib/post-markdown.ts` and `PostMarkdownWriter` share one dialect and one normal
-  form (`PostNormalForm`): change them together.
+  form (`PostNormalForm`): change them together. `fixtures/post-roundtrip/cases.json` holds posts and the exact file of each:
+  the TypeScript test and `PostRoundTripFixtureTest` both read it, so a change of the dialect changes the fixture.
 - **Preview writes nothing; apply re-reads.** Preview runs in a read-only transaction. Apply re-parses every file, checks its SHA-256 and
   the previewed state of every post it would write, and writes all or nothing under `lockTranslationWrites()` and then the import
   lock. An import never publishes, never changes an author, `featured` or a rank, and never overwrites a value the file leaves out.
