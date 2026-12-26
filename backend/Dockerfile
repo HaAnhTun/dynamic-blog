@@ -24,7 +24,7 @@ COPY src ./src
 # to be.
 RUN mvn -B -DskipTests package
 
-FROM eclipse-temurin:25-jre-alpine@sha256:b7528962e65d43064d8a8b67ba175367896bc948363ea2d3fcd7f10d34e1f048 AS runtime
+FROM eclipse-temurin:25-jre-alpine@sha256:69c2a26e9894016e274c880fa542956d005b3755f84db765145185e87405bd89 AS runtime
 WORKDIR /app
 
 # Non-root. The JVM needs nothing it writes to outside /tmp, so there is no reason for this
@@ -33,7 +33,11 @@ WORKDIR /app
 # Also removed: the Alpine package manager (so nothing can be installed into a compromised container) and the busybox netcat. The
 # busybox wget stays on purpose, the compose healthcheck of the backend uses it; the JVM has its own networking anyway, so this
 # narrows the toolbox, it does not close it.
+#
+# `apk upgrade` first: the base image is rebuilt less often than Alpine fixes its packages, and the image scan of CI and of the
+# release fails on a HIGH finding that has a fix.
 RUN addgroup -S blog && adduser -S -G blog blog \
+    && apk upgrade --no-cache \
     && apk --purge del apk-tools \
     && rm -f /usr/bin/nc
 

@@ -366,7 +366,7 @@ export const BLOCK_NOTES: readonly string[] = [
  * (strict security level, no error drawing). A test compares it with the installed library, so an upgrade fails there until the
  * census is run again and this list is checked.
  */
-export const MERMAID_VERIFIED_VERSION = '12.1.0'
+export const MERMAID_VERIFIED_VERSION = '12.2.0'
 
 /** A diagram type that drew in the census, with a one-line syntax hint. Free of angle brackets on purpose. */
 export const MERMAID_TYPES: readonly { readonly keyword: string; readonly hint: string }[] = [

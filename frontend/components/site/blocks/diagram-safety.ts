@@ -164,13 +164,26 @@ function cleanStyle(style: string, label: boolean): string {
   return kept.join('; ')
 }
 
-/** The text of a style sheet without anything that loads from another address. */
+/**
+ * The text of a style sheet without anything that loads from another address. The rules run again until nothing changes: what one of
+ * them removes can sit inside the word another one looks for (`u-moz-bindingrl(...)`). Each round that changes something removes
+ * characters or a `url(`, so it ends; a sheet that still changes after the last round is dropped.
+ */
 function cleanStyleSheet(css: string): string {
-  return css
-    .replace(/\\/g, '')
-    .replace(/@import[^;{}]*;?/gi, '')
-    .replace(/url\(\s*(?!['"]?\s*#)[^)]*\)/gi, 'none')
-    .replace(/expression\s*\(|javascript:|vbscript:|-moz-binding|behavior\s*:/gi, '')
+  let text = css
+  for (let round = 0; round < 20; round++) {
+    const cleaned = text
+      .replace(/\\/g, '')
+      .replace(/@import[^;{}]*;?/gi, '')
+      // Without a closing bracket too: the end of a sheet closes an open url(.
+      .replace(/url\(\s*(?!['"]?\s*#)[^)]*\)?/gi, 'none')
+      // These load an address that is a plain string, without url().
+      .replace(/(?:-webkit-)?image-set\s*\([^;{}]*|\b(?:image|src)\s*\([^;{}]*/gi, 'none')
+      .replace(/expression\s*\(|javascript:|vbscript:|data:|-moz-binding|behavior\s*:/gi, '')
+    if (cleaned === text) return cleaned
+    text = cleaned
+  }
+  return ''
 }
 
 function cleanDrawingAttributes(element: Element) {

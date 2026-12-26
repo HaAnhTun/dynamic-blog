@@ -930,7 +930,7 @@ backend does not `depends_on` Meilisearch: it starts even when Meilisearch is do
    `docker-compose.yml`:
 
    ```bash
-   docker run -d --name blog-meilisearch-dev -p 127.0.0.1:7700:7700 --memory 512m      -e MEILI_ENV=production -e MEILI_MASTER_KEY=<key> -e MEILI_NO_ANALYTICS=true      -e MEILI_MAX_INDEXING_MEMORY=268435456 -e MEILI_MAX_INDEXING_THREADS=1      -v blog-meilisearch-dev-data:/meili_data getmeili/meilisearch:v1.54.3
+   docker run -d --name blog-meilisearch-dev -p 127.0.0.1:7700:7700 --memory 512m      -e MEILI_ENV=production -e MEILI_MASTER_KEY=<key> -e MEILI_NO_ANALYTICS=true      -e MEILI_MAX_INDEXING_MEMORY=268435456 -e MEILI_MAX_INDEXING_THREADS=1      -v blog-meilisearch-dev-data:/meili_data getmeili/meilisearch:v1.60.1
    ```
 
 2. Start the backend with `MEILI_MASTER_KEY=<key>` and `MEILI_URL=http://127.0.0.1:7700` in its environment, then, as an ADMIN:
@@ -1331,5 +1331,5 @@ it moves by hand (token expiry, pending retention, retry backoff). `NewsletterCo
 Search (V8b) runs with the outbox worker and the reconciliation schedule off in every context
 (`app.search.worker-enabled=false`, `app.search.reconcile-cron=-`). The shared context has no `MEILI_URL`, so indexing is
 off there. The Meilisearch ITs (`MeiliIntegrationTest` and its subclasses) share one context on their own database and a
-real `getmeili/meilisearch:v1.54.3` Testcontainer (random port, 512 MiB, never the machine's 7700), and call the worker,
+real `getmeili/meilisearch:v1.60.1` Testcontainer (random port, 512 MiB, never the machine's 7700), and call the worker,
 the reconciler and the reindex service directly. `SearchConfigTest` checks the master-key startup rule without a context.

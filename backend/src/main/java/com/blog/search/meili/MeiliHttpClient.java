@@ -309,7 +309,7 @@ public class MeiliHttpClient {
 
     public record DocumentPage(List<JsonNode> results, long total) {}
 
-    /** {@code GET /version} with the indexing key: the engine version, for example {@code 1.54.3}. */
+    /** {@code GET /version} with the indexing key: the engine version, for example {@code 1.60.1}. */
     public String version() {
         JsonNode version = expectOk(
                         send(adminClient, HttpMethod.GET, indexingKey, null, "version", "/version"), "version")

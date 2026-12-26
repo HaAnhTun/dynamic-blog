@@ -33,9 +33,9 @@ jobs:
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22' # same as frontend/Dockerfile
+          node-version: '26' # same as frontend/Dockerfile
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       # --ignore-scripts: the install runs no package script (frontend/lib/supply-chain/lockfile-install-scripts.test.ts). The registry
@@ -60,7 +60,7 @@ jobs:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '25' # <java.version> of backend/pom.xml
@@ -76,7 +76,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.x'
       # Standard library only, no pip install, no network. Exits non-zero when a case fails.
@@ -124,9 +124,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22'
+          node-version: '26'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       # The TypeScript compiler from the frontend dependencies powers the comment-only proof.
@@ -149,12 +149,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22'
+          node-version: '26'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.x'
       # The TypeScript compiler from the frontend dependencies is used by the English guard.
@@ -162,7 +162,7 @@ jobs:
         working-directory: frontend
       # The license check has no network of its own: it reads the POMs of the local Maven repository, and a runner starts with none,
       # which reported every backend dependency as "unknown". Resolving the dependency tree fills the repository first.
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '25' # <java.version> of backend/pom.xml
@@ -205,15 +205,15 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '25' # <java.version> of backend/pom.xml
           cache: maven
           cache-dependency-path: backend/pom.xml
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22'
+          node-version: '26'
       # Trivy reads the dependency tree of pom.xml from the local Maven repository (the remote one rate-limits CI runners),
       # so fill it first.
       - run: mvn -B -ntp dependency:resolve
@@ -241,11 +241,21 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.x'
       - name: Build and start the stack, inspect the containers
         run: CONTAINER_STACK_DOCKER=1 python scripts/test_container_hardening.py
+      # The two images as they run: the Alpine packages and what the frontend tree really contains, which the file scan of the `scan`
+      # job cannot see. Trivy by digest, the same as there; HIGH and CRITICAL findings with a fix fail the step. Each image is an
+      # archive mounted read-only, so the scanner gets no Docker socket.
+      - name: Scan the two runtime images (Trivy)
+        run: |
+          mkdir -p "$RUNNER_TEMP/images"
+          for name in backend frontend; do
+            docker save "blog-engine-$name:local" -o "$RUNNER_TEMP/images/$name.tar"
+            docker run --rm -v "$RUNNER_TEMP/images:/scan:ro" -v "$GITHUB_WORKSPACE/.trivyignore:/config/.trivyignore:ro" aquasec/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222 image --input "/scan/$name.tar" --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --ignorefile /config/.trivyignore --no-progress --timeout 20m
+          done
 
   e2e:
     runs-on: ubuntu-latest
@@ -257,18 +267,18 @@ jobs:
       E2E_BASE_URL: http://localhost:3100
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '25'
           cache: maven
           cache-dependency-path: backend/pom.xml
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22'
+          node-version: '26'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.x'
       # PostgreSQL for the stack, published on the runner's loopback only (the same rule as the recipe in docs/DEVELOPMENT.md). It is
@@ -276,7 +286,7 @@ jobs:
       # The digest is PostgreSQL 18, the one of the compose files (scripts/test_image_pinning.py); no '#' may sit inside the run block.
       - name: Start PostgreSQL
         run: |
-          docker run -d --name blog-pg-e2e -e POSTGRES_DB=blog -e POSTGRES_USER=blog -e POSTGRES_PASSWORD=blog -p 127.0.0.1:15433:5432 postgres@sha256:edb0c08dc33befd0262ab3b5cf1c4f3f8cfd8b09e88c05b45adee29d6761ddb6
+          docker run -d --name blog-pg-e2e -e POSTGRES_DB=blog -e POSTGRES_USER=blog -e POSTGRES_PASSWORD=blog -p 127.0.0.1:15433:5432 postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
           for i in $(seq 1 30); do
             if docker exec blog-pg-e2e pg_isready -U blog -d blog > /dev/null 2>&1; then echo "postgres up after $((i * 2)) s"; exit 0; fi
             sleep 2
@@ -359,7 +369,7 @@ jobs:
         run: npm run e2e
       - name: Upload the report and the logs
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-report
           path: |

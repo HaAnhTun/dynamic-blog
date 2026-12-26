@@ -346,7 +346,7 @@ class SearchReindexIT extends MeiliIntegrationTest {
         JsonNode meili = data.path("meilisearch");
         assertThat(meili.path("configured").asBoolean()).isTrue();
         assertThat(meili.path("reachable").asBoolean()).isTrue();
-        assertThat(meili.path("version").asString()).isEqualTo("1.54.3");
+        assertThat(meili.path("version").asString()).isEqualTo("1.60.1");
         assertThat(meili.path("error").isNull()).isTrue();
         JsonNode index = data.path("index");
         long documents = client.numberOfDocuments(INDEX);
