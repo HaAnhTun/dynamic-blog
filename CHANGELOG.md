@@ -436,6 +436,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **An unknown file address such as `/foo.png` shows the full 404 page.** It answered 404 with a bare page, without the header and
+  footer.
 - **`next build` no longer warns that `metadataBase` is not set.** The site-wide share card is a plain route handler now, at the same
   `/opengraph-image` address; admin and first-run pages, which are behind a sign-in and not indexed, carry no share image any more.
 - **A site without a GitHub OAuth App shows no sign-in that leads to an error.** The sign-in links, the invitation to comment and the

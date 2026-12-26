@@ -222,7 +222,8 @@ The public site is served in two languages, Vietnamese (`vi`) and English (`en`)
 
 - The **default locale has no URL prefix**; the other lives under `/<locale>` (`/en/writing`). `NEXT_PUBLIC_DEFAULT_LOCALE` (build
   time; compose passes `DEFAULT_LOCALE` from `.env`, default `en`) picks which one is unprefixed. `/<default>/...` redirects to the
-  unprefixed URL; an unknown prefix is the 404 page.
+  unprefixed URL; an unknown prefix is the 404 page. A one-segment file address that no file or fixed route answers (`/foo.png`)
+  is rewritten to that page too (`rewrites` in `next.config.ts`), so it keeps the header and footer.
 - There is **no language detection** from `Accept-Language` and no locale cookie on public pages: the language is chosen by link
   (the switcher keeps the current page), so a page is the same for every visitor and stays cacheable. `hreflang` alternates come
   from page metadata and the sitemap, and only for pages that have a real published translation.
