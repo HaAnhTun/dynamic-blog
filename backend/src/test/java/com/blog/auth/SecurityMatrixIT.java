@@ -742,6 +742,11 @@ class SecurityMatrixIT extends AbstractIntegrationTest {
                         error(400, "POST_IMPORT_INVALID_FILE"),
                         error(400, "POST_IMPORT_INVALID_FILE")),
                 cms(
+                        "POST /api/v1/admin/post-import/undo, nothing imported",
+                        s -> post("/api/v1/admin/post-import/undo").param("importId", "1"),
+                        error(404, "POST_IMPORT_NOTHING_TO_UNDO"),
+                        error(404, "POST_IMPORT_NOTHING_TO_UNDO")),
+                cms(
                         "DELETE /api/v1/admin/post-import/preview, no such method",
                         s -> delete("/api/v1/admin/post-import/preview"),
                         error(405, "VALIDATION_ERROR"),

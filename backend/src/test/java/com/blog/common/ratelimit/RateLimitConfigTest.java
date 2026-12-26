@@ -122,7 +122,7 @@ class RateLimitConfigTest {
                     limiter.check(RateLimiter.ARTICLE_PREVIEW, user);
                     assertThatThrownBy(() -> limiter.check(RateLimiter.ARTICLE_PREVIEW, user))
                             .isInstanceOf(ApiException.class);
-                    // The previews and applies of the same person are a different count.
+                    // The previews, applies and undos of the same person are a different count.
                     limiter.check(RateLimiter.POST_IMPORT_WRITE, user);
                 });
     }

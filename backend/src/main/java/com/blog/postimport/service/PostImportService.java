@@ -98,7 +98,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * The post import ({@code docs/post-file-format.md}): the template, the preview, the apply (new posts and updates of existing
- * ones) and the status of the caller's latest import. Open to admins and authors
+ * ones) and the status of the caller's latest import; {@link PostImportUndoService} undoes it. Open to admins and authors
  * ({@code /api/v1/admin/post-import/**} is in SecurityConfig's AUTHOR list), so the service itself decides which posts the caller
  * may manage: an admin any post, an author only the author's own.
  *
@@ -165,6 +165,7 @@ public class PostImportService {
     private final SeriesService seriesService;
     private final PostCoverService postCoverService;
     private final PostTranslationService translationService;
+    private final PostImportUndoService undoService;
     private final AuthorQuotaProperties authorQuota;
 
     /** The template of one language; an absent language is the site's default. Not rate limited: it is a static download. */
@@ -175,7 +176,7 @@ public class PostImportService {
 
     /**
      * What importing the files would do. Writes nothing; problems of a file are part of the answer, not an error. Counts as one
-     * use of the post import bucket, like an apply.
+     * use of the post import bucket, like an apply or an undo.
      *
      * @param admin whether the caller is an admin (any post may be managed) or an author (own posts only)
      */
@@ -515,6 +516,8 @@ public class PostImportService {
                 attachImages(one, postId, userId, packages, images);
                 replaceCover(one, postId, userId, packages, images);
                 item.put("action", ACTION_CREATED);
+                item.put("coverAdded", false);
+                item.put("coverReplaced", false);
                 item.putNull("previousRevisionId");
                 item.putNull("previousCategoryId");
                 item.putArray("previousTagIds");
@@ -530,9 +533,13 @@ public class PostImportService {
                     content = storeImages(one, update.postId(), content, userId, packages, images);
                 }
                 UUID revisionId = updateOne(plan, one, userId, createdCategories, createdTags, content);
+                UUID coverBefore = coverIdOf(update.postId());
                 if (update.coverChanges()) {
                     replaceCover(one, update.postId(), userId, packages, images);
                 }
+                UUID coverAfter = coverIdOf(update.postId());
+                item.put("coverAdded", coverBefore == null && coverAfter != null);
+                item.put("coverReplaced", coverBefore != null && !coverBefore.equals(coverAfter));
                 postId = update.postId();
                 slug = update.slug();
                 item.put("action", ACTION_UPDATED);
@@ -555,11 +562,7 @@ public class PostImportService {
             }
             putNullable(item, "seriesId", joined);
             item.put("seriesCreated", seriesCreated);
-            Post stored = postRepository
-                    .findById(postId)
-                    .orElseThrow(() -> new IllegalStateException("the written post is not readable"));
             item.put("postId", postId.toString());
-            item.put("afterHash", PostStateHash.of(stored));
             written.put(upload.position(), postId);
             items.put(upload.position(), item);
             logHashes.add(upload.sha256());
@@ -572,6 +575,7 @@ public class PostImportService {
                     slug));
         }
         linkTranslations(plan, written, items, userId, admin);
+        recordResult(written, items);
         Long importId = null;
         int writtenCount = created + updated;
         if (writtenCount > 0) {
@@ -631,6 +635,56 @@ public class PostImportService {
             ArrayNode linked = item.putArray("linkedPostIds");
             joined.forEach(id -> linked.add(id.toString()));
         });
+    }
+
+    /**
+     * What the undo compares: the state of every written post once ALL files are written (a later file may renumber the series
+     * an earlier one joined, or join its set of translations).
+     */
+    private void recordResult(Map<Integer, UUID> written, Map<Integer, ObjectNode> items) {
+        postRepository.flush();
+        written.forEach((position, postId) -> {
+            ObjectNode item = items.get(position);
+            Post stored = readable(postId);
+            item.put("afterHash", PostStateHash.of(stored));
+            UUID seriesNow =
+                    stored.getSeries() == null ? null : stored.getSeries().getId();
+            boolean moved = ACTION_UPDATED.equals(item.path("action").asString())
+                    && !(Objects.equals(text(item, "previousSeriesId"), seriesNow == null ? null : seriesNow.toString())
+                            && Objects.equals(
+                                    item.path("previousSeriesPart").isNull()
+                                            ? null
+                                            : item.path("previousSeriesPart").asInt(),
+                                    stored.getSeriesPart()));
+            item.put("seriesChanged", moved);
+            ArrayNode group = item.putArray("groupPostIds");
+            UUID groupId = postRepository.findTranslationGroupId(postId);
+            if (groupId != null) {
+                postRepository
+                        .findByTranslationGroupId(groupId)
+                        .forEach(member -> group.add(member.getId().toString()));
+            }
+            ArrayNode media = item.putArray("mediaIds");
+            mediaRepository
+                    .findAllByPostIdOrderByCreatedAtDescIdDesc(postId)
+                    .forEach(image -> media.add(image.getId().toString()));
+            item.put("undoVersion", PostImportUndoService.LOG_VERSION);
+        });
+    }
+
+    private static String text(ObjectNode item, String name) {
+        return item.path(name).isNull() ? null : item.path(name).asString();
+    }
+
+    private Post readable(UUID postId) {
+        return postRepository
+                .findById(postId)
+                .orElseThrow(() -> new IllegalStateException("the written post is not readable"));
+    }
+
+    private UUID coverIdOf(UUID postId) {
+        Media cover = readable(postId).getCover();
+        return cover == null ? null : cover.getId();
     }
 
     private static void putNullable(ObjectNode item, String name, UUID id) {
@@ -1180,13 +1234,15 @@ public class PostImportService {
 
     /** The caller's own newest import, never anybody else's. */
     @Transactional(readOnly = true)
-    public PostImportStatusResponse status(UUID userId) {
-        return new PostImportStatusResponse(
-                importRepository.findLatestOf(userId).map(this::lastImport).orElse(null));
+    public PostImportStatusResponse status(UUID userId, boolean admin) {
+        return new PostImportStatusResponse(importRepository
+                .findLatestOf(userId)
+                .map(row -> lastImport(row, userId, admin))
+                .orElse(null));
     }
 
-    /** {@code undoable} is false until the undo exists. */
-    private LastPostImport lastImport(LogRow row) {
+    /** {@code undoable} is what {@link PostImportUndoService#undo} would answer right now. */
+    private LastPostImport lastImport(LogRow row, UUID userId, boolean admin) {
         int created = 0;
         int updated = 0;
         try {
@@ -1201,7 +1257,14 @@ public class PostImportService {
         } catch (JacksonException e) {
             log.warn("post import log row {} has unreadable items", row.id());
         }
-        return new LastPostImport(row.id(), row.createdAt(), row.fileCount(), created, updated, row.undone(), false);
+        return new LastPostImport(
+                row.id(),
+                row.createdAt(),
+                row.fileCount(),
+                created,
+                updated,
+                row.undone(),
+                undoService.undoable(row, userId, admin));
     }
 
     // --- Errors --------------------------------------------------------------------------------------------

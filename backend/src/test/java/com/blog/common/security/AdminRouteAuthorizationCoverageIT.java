@@ -66,6 +66,7 @@ class AdminRouteAuthorizationCoverageIT extends AbstractIntegrationTest {
             Map.entry("POST " + ADMIN + "/post-import/preview", Scope.OWN_POSTS_IN_SERVICE),
             Map.entry("POST " + ADMIN + "/post-import/article-preview", Scope.OWN_POSTS_IN_SERVICE),
             Map.entry("POST " + ADMIN + "/post-import/apply", Scope.OWN_POSTS_IN_SERVICE),
+            Map.entry("POST " + ADMIN + "/post-import/undo", Scope.OWN_POSTS_IN_SERVICE),
             Map.entry("GET " + ADMIN + "/tags", Scope.SHARED_POOL),
             Map.entry("POST " + ADMIN + "/tags", Scope.SHARED_POOL),
             Map.entry("GET " + ADMIN + "/categories", Scope.SHARED_POOL),

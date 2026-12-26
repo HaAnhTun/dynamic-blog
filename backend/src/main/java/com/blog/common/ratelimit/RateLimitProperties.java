@@ -197,7 +197,7 @@ public record RateLimitProperties(
     }
 
     /**
-     * @param perTenMinutes post import previews and applies combined, by one person (admin or author), in any ten
+     * @param perTenMinutes post import previews, applies and undos combined, by one person (admin or author), in any ten
      *                      minutes; a separate count from {@link SiteContentWrite}
      */
     public record PostImportWrite(@DefaultValue("60") int perTenMinutes) {

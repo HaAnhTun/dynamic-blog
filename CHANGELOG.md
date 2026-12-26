@@ -71,7 +71,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   missing or empty keys keep the stored values, a `tags` line replaces the tags, the language never changes (a different one is an
   error), an unedited or downloaded file is reported as unchanged and writes nothing, and a changed title, description or content keeps
   the replaced text as a revision. A published post is warned about and not ticked; a draft published or a post edited between preview and
-  confirm makes the confirm refuse and ask for a new preview. Not available yet: undo.
+  confirm makes the confirm refuse and ask for a new preview.
+- **Undo of the last post import (API).** `POST /api/v1/admin/post-import/undo?importId=` takes back the caller's latest import, all
+  or nothing: new drafts are deleted, updated posts get their text (from the recorded revision), category, tags and series place back,
+  and the links it made are removed. It is refused with a count when anything was changed since, when something to restore is gone or
+  when the import replaced a cover. The status now says whether it can be undone. Imports made before this release cannot be undone.
+  The import page has no button yet. See [docs/post-file-format.md](docs/post-file-format.md#undoing-an-import).
 - **Translation links from the post import.** A `translation_of` line in a post file now links the post to the one with that slug, an
   existing post or another file of the same import, when the caller may manage it; the preview says that a link will be added, a file
   that only adds one counts as a change, and a target that cannot be linked (unknown or someone else's slug, the same language, a
@@ -272,7 +277,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - **The documentation matches the code again.** Corrected statements on the second step after a promotion, post lists, size limits, the
-  About page, database roles, CI, the languages and the post import (which has no undo yet), and no more pointers to files that are
+  About page, database roles, CI, the languages and the post import, and no more pointers to files that are
   not part of this repository. The Markdown download of a post no longer names such a script in its comment line.
 - **Role changes want a second proof.** A role change to or from ADMIN, and a change that makes a reader an author (in `/admin/users`
   or by approving an application), needs a sign-in from the last 10 minutes and the acting administrator's own code

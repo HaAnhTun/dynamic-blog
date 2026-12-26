@@ -140,7 +140,7 @@ unless the post already has all those tags.
   write, no revision, no log row, no search re-index. `status` and `featured` are never compared.
 - **Revision.** When the title, the description or the content really changes, the text that is replaced is kept as a revision first,
   and the ten-minute merging of the editor does not swallow it, even when the post was saved a moment ago. A change of the category or
-  of the tags alone records no revision. The revision is a way back in the editor's history; the import has no undo yet.
+  of the tags alone records no revision. The revision is a way back in the editor's history; [undoing the import](#undoing-an-import) uses it.
 - **Published posts.** A change to a published post goes live as soon as it is applied (the import does not unpublish it first and
   does not queue a newsletter). The preview warns about it and does not tick the file on its own; ticking it is the decision.
 - **Same file twice.** The second time every value the file supplies equals the stored one in the normal form of the download, so the
@@ -331,9 +331,27 @@ What the download does not carry, and so what an import of it cannot restore:
 - **A rename.** The slug line identifies the post. Editing the slug line of a downloaded file creates a new draft with that slug and
   leaves the original post as it is.
 
-## Not available yet
+## Undoing an import
 
-This is what the importer does not do yet.
+`POST /api/v1/admin/post-import/undo?importId=` takes back your **latest** import, the one the status reports, once. The status says
+whether it can be undone now (`undoable`). The import page has no button for it yet.
 
-- Undoing an import. The status endpoint reports the last import but never offers an undo yet. A text that an update replaced is
-  kept as a revision of the post in the editor.
+It is all or nothing. Undo removes the translation links the import made, deletes the drafts it created (with their images and cover),
+and puts each updated post back: its title, description and text from the revision the import recorded (the imported text stays as a
+newer revision), its category and tags, its series, position and part, and it removes a cover the import added to a post that had none.
+
+It stays: the categories, tags and series the import created, a series description it filled, and the images it added to the text of a
+post that existed (the revision of the imported text shows them).
+
+It is refused as a whole, with the number of posts that stand in the way and nothing else, when:
+
+- a written post is not as the import left it: edited, published, unpublished, deleted, moved in a series, given another cover or
+  translation;
+- a created draft has been worked on: a revision, an uploaded image or a translation since;
+- something to put back is gone: the recorded revision (a post keeps its 20 newest), the previous category, a previous tag, the previous
+  series, or the previous part of that series is taken by another post;
+- the import **replaced** the cover of a post: the old image was deleted when it did, so it cannot come back;
+- you may no longer change one of the posts (an author: own posts);
+- the import was made by an earlier release of the software, which did not record enough to undo it.
+
+A newer import of yours, or an undo already done, also refuses; the import before is never offered.

@@ -344,7 +344,7 @@ the site and is for admins only. The file format is documented in [post-file-for
 | `ADMIN` | Yes. New posts are drafts that belong to the admin. A file can also update any post; the author of an updated post does not change. |
 | `USER` (reader), anonymous | No. The backend refuses with 403 and 401. |
 
-Importing never publishes anything and never changes a post's author, slug, language, status or featured flag. A ZIP package can set the cover of a post, and then the cover of the package replaces the one the post has (see below). An administrator's file can create a series by name and join a post at the part it declares (`series`, `series_part`, `series_description`; [post-file-format.md](post-file-format.md#series)); for an author those keys are ignored. Previews and imports are rate limited (60 together per 10 minutes
+Importing never publishes anything and never changes a post's author, slug, language, status or featured flag. A ZIP package can set the cover of a post, and then the cover of the package replaces the one the post has (see below). An administrator's file can create a series by name and join a post at the part it declares (`series`, `series_part`, `series_description`; [post-file-format.md](post-file-format.md#series)); for an author those keys are ignored. Previews, imports and undos are rate limited (60 together per 10 minutes
 per person, [CONFIGURATION.md](CONFIGURATION.md)).
 
 1. **Download the template.** Pick the language you write in and press **Download template**. The file lists the keys it uses with their
@@ -422,9 +422,11 @@ already have the language, and two posts that are each in a set of their own are
 holds another author's post. A target that is a file with problems, or that you did not tick, stops the file that names it. An import
 never removes a link: use the Translations panel of the editor. Details: [post-file-format.md](post-file-format.md#translation-links).
 
-**Not available yet.**
-
-- Undoing an import; restore a replaced text from the revisions of the post, and delete unwanted drafts in the post list.
+**Undoing an import.** The backend can undo your latest import, all of it or nothing, as long as nothing it wrote was changed since:
+new drafts are deleted, updated posts get back their earlier text, category, tags and series place, and the translation links it made
+are removed. An import that replaced a cover cannot be undone. The import page has no button for it yet (the API is in
+[post-file-format.md](post-file-format.md#undoing-an-import)); until then restore a replaced text from the revisions of the post, and
+delete unwanted drafts in the post list.
 
 ## Import an article package with images and blocks
 

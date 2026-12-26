@@ -339,7 +339,7 @@ cho quản trị viên. Định dạng tệp được mô tả ở [post-file-fo
 | `ADMIN` (quản trị viên) | Được. Bài mới là bản nháp thuộc về quản trị viên. Một tệp cũng có thể cập nhật mọi bài; tác giả của bài được cập nhật không đổi. |
 | `USER` (độc giả), khách | Không. Backend từ chối với 403 và 401. |
 
-Nhập bài không bao giờ đăng bài và không bao giờ đổi tác giả, slug, ngôn ngữ, trạng thái hay cờ nổi bật của một bài. Gói ZIP có thể đặt ảnh bìa cho bài, và khi đó ảnh bìa trong gói thay ảnh bìa mà bài đang có (xem bên dưới). Tệp của quản trị viên có thể tạo series theo tên và đưa bài vào phần nó khai (`series`, `series_part`, `series_description`; [post-file-format.md](../post-file-format.md#series)); với tác giả các khoá đó bị bỏ qua. Xem thử và nhập bài bị giới hạn tốc độ (tổng cộng 60 lần
+Nhập bài không bao giờ đăng bài và không bao giờ đổi tác giả, slug, ngôn ngữ, trạng thái hay cờ nổi bật của một bài. Gói ZIP có thể đặt ảnh bìa cho bài, và khi đó ảnh bìa trong gói thay ảnh bìa mà bài đang có (xem bên dưới). Tệp của quản trị viên có thể tạo series theo tên và đưa bài vào phần nó khai (`series`, `series_part`, `series_description`; [post-file-format.md](../post-file-format.md#series)); với tác giả các khoá đó bị bỏ qua. Xem thử, nhập bài và hoàn tác bị giới hạn tốc độ (tổng cộng 60 lần
 mỗi 10 phút cho mỗi người, [CONFIGURATION.md](../CONFIGURATION.md)).
 
 1. **Tải tệp mẫu.** Chọn ngôn ngữ bạn viết và bấm **Tải tệp mẫu**. Tệp liệt kê các khoá nó dùng cùng giới hạn, kèm hướng dẫn cho trợ lý AI
@@ -413,9 +413,11 @@ không tồn tại và bài của người khác nhận cùng một lỗi. Hai b
 lỗi, hoặc bạn không chọn tệp đó, thì tệp nêu nó bị chặn. Nhập bài không bao giờ gỡ liên kết: hãy dùng bảng Bản dịch của trình soạn
 thảo. Chi tiết: [post-file-format.md](../post-file-format.md#translation-links).
 
-**Chưa có.**
-
-- Hoàn tác một lần nhập; hãy khôi phục văn bản bị thay từ các phiên bản cũ của bài, và xoá các bản nháp không muốn trong danh sách bài.
+**Hoàn tác một lần nhập.** Backend có thể hoàn tác lần nhập gần nhất của bạn, được cả hoặc không gì cả, khi những gì nó đã ghi chưa bị
+đổi: bản nháp mới bị xoá, bài được cập nhật lấy lại văn bản, chuyên mục, thẻ và vị trí trong series như trước, và các liên kết bản dịch
+do nó tạo bị gỡ. Lần nhập đã thay ảnh bìa thì không hoàn tác được. Trang nhập bài chưa có nút cho việc này (API được mô tả trong
+[post-file-format.md](../post-file-format.md#undoing-an-import)); trong lúc đó hãy khôi phục văn bản bị thay từ các phiên bản cũ của
+bài, và xoá các bản nháp không muốn trong danh sách bài.
 
 ## Nhập gói bài viết có ảnh và các khối
 

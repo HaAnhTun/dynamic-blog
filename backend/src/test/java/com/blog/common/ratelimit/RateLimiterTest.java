@@ -211,7 +211,7 @@ class RateLimiterTest {
         assertThat(allowedCount(limiter, RateLimiter.ARTICLE_PREVIEW, user, 310))
                 .isEqualTo(300);
 
-        // Previewing many files leaves the previews and applies of the same person untouched.
+        // Previewing many files leaves the previews, applies and undos of the same person untouched.
         assertThat(allowedCount(limiter, RateLimiter.POST_IMPORT_WRITE, user, 70))
                 .isEqualTo(60);
         assertThat(allowedCount(limiter, RateLimiter.ARTICLE_PREVIEW, user, 1)).isZero();
