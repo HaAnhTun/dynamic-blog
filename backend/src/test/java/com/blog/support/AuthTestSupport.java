@@ -20,6 +20,7 @@ import com.blog.user.service.PublicSlugs;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -150,11 +151,7 @@ public class AuthTestSupport {
      */
     public EnrolledAccount enroll(User user) {
         EnrolledAccount known = ENROLLED.get(user.getId());
-        boolean rowExists = Boolean.TRUE.equals(jdbcTemplate.queryForObject(
-                "SELECT EXISTS (SELECT 1 FROM user_mfa WHERE user_id = ? AND status = 'ACTIVE')",
-                Boolean.class,
-                user.getId()));
-        if (known != null && rowExists) {
+        if (known != null && holds(user.getId(), known.secret())) {
             resetSecondStep(user.getId());
             return known;
         }
@@ -177,6 +174,26 @@ public class AuthTestSupport {
         EnrolledAccount enrolled = new EnrolledAccount(user, secret, codes);
         ENROLLED.put(user.getId(), enrolled);
         return enrolled;
+    }
+
+    /**
+     * Whether this database holds that very secret for the account. The seeded admin has the same id in every database of the
+     * run, so a secret remembered from a class with a database of its own is not the one of the shared database.
+     */
+    private boolean holds(UUID userId, byte[] secret) {
+        return jdbcTemplate
+                .queryForList(
+                        "SELECT secret_cipher FROM user_mfa WHERE user_id = ? AND status = 'ACTIVE'",
+                        byte[].class,
+                        userId)
+                .stream()
+                .anyMatch(stored -> {
+                    try {
+                        return Arrays.equals(secret, mfaCipher.decrypt(userId, MfaSecretCipher.Purpose.ACTIVE, stored));
+                    } catch (MfaSecretCipher.UndecryptableException otherKey) {
+                        return false;
+                    }
+                });
     }
 
     /**
