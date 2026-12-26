@@ -3,11 +3,11 @@ package com.blog.author.controller;
 import com.blog.auth.support.AuthenticatedUser;
 import com.blog.author.dto.AuthorApplicationAdminResponse;
 import com.blog.author.dto.AuthorApplicationApproveRequest;
-import com.blog.author.entity.AuthorApplicationStatus;
 import com.blog.author.service.AuthorApplicationService;
 import com.blog.common.response.ApiResponse;
 import com.blog.common.response.PageMeta;
 import com.blog.common.response.PagedResponse;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -34,7 +34,8 @@ public class AdminAuthorApplicationController {
     /** Defaults to the waiting queue ({@code PENDING}); an unknown value is a 400. */
     @GetMapping
     public PagedResponse<AuthorApplicationAdminResponse> list(
-            @RequestParam(defaultValue = "PENDING") AuthorApplicationStatus status,
+            @RequestParam(defaultValue = "PENDING") @Schema(allowableValues = {"PENDING", "APPROVED", "REJECTED"})
+                    String status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         Page<AuthorApplicationAdminResponse> result = authorApplicationService.list(status, page, size);

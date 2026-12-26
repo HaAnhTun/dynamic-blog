@@ -1,11 +1,10 @@
 package com.blog.post.security;
 
 import com.blog.auth.support.AuthenticatedUser;
-import com.blog.post.repository.PostRepository;
+import com.blog.post.service.PostService;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * The ownership half of the admin-post authorization rule.
@@ -42,7 +41,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class PostAccessPolicy {
 
-    private final PostRepository postRepository;
+    private final PostService postService;
 
     /**
      * True only when the authenticated caller is the post's author.
@@ -50,13 +49,12 @@ public class PostAccessPolicy {
      * Deliberately knows nothing about roles. The caller composes it with the role check, so
      * this method answering "false" for an ADMIN is correct and expected.
      */
-    @Transactional(readOnly = true)
     public boolean isOwner(UUID postId) {
         if (postId == null) {
             return false;
         }
         return AuthenticatedUser.currentUserId()
-                .flatMap(actor -> postRepository.findAuthorIdById(postId).map(actor::equals))
+                .map(actor -> postService.isAuthoredBy(postId, actor))
                 .orElse(false);
     }
 }

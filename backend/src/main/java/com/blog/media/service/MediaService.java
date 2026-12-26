@@ -7,6 +7,7 @@ import com.blog.common.ratelimit.RateLimiter;
 import com.blog.common.text.UserText;
 import com.blog.media.config.MediaProperties;
 import com.blog.media.dto.MediaUsageResponse;
+import com.blog.media.dto.ServedMedia;
 import com.blog.media.entity.Media;
 import com.blog.media.entity.MediaContent;
 import com.blog.media.repository.MediaContentRepository;
@@ -384,6 +385,12 @@ public class MediaService {
                 .findById(id)
                 .filter(media -> media.extension().equals(extension))
                 .orElseThrow(() -> notFound(id));
+    }
+
+    /** {@link #findForServing} as the public route needs it: the stored type and the checksum, never the entity. */
+    public ServedMedia headersForServing(UUID id, String extension) {
+        Media media = findForServing(id, extension);
+        return new ServedMedia(media.getContentType(), media.getSha256());
     }
 
     /**

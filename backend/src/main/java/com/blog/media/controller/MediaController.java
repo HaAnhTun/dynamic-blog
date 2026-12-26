@@ -1,6 +1,6 @@
 package com.blog.media.controller;
 
-import com.blog.media.entity.Media;
+import com.blog.media.dto.ServedMedia;
 import com.blog.media.service.MediaService;
 import java.time.Duration;
 import java.util.UUID;
@@ -47,9 +47,9 @@ public class MediaController {
      */
     @GetMapping("/{id}.{ext:jpg|png}")
     public ResponseEntity<byte[]> serve(@PathVariable UUID id, @PathVariable String ext, WebRequest request) {
-        Media media = mediaService.findForServing(id, ext);
+        ServedMedia media = mediaService.headersForServing(id, ext);
         // Strong ETag: the sha256 of exactly the bytes being served.
-        String etag = "\"" + media.getSha256() + "\"";
+        String etag = "\"" + media.sha256() + "\"";
         if (request.checkNotModified(etag)) {
             // checkNotModified already set 304 and the ETag; RFC 9110 section 15.4.5 requires a 304 to also carry the
             // Cache-Control that the 200 would have sent, so the cache extends the copy it holds instead of treating it
@@ -62,7 +62,7 @@ public class MediaController {
         return ResponseEntity.ok()
                 // Taken from the stored type (only jpeg/png, the V11 CHECK), never from what the client declared at
                 // upload.
-                .contentType(MediaType.parseMediaType(media.getContentType()))
+                .contentType(MediaType.parseMediaType(media.contentType()))
                 .contentLength(data.length)
                 .eTag(etag)
                 .cacheControl(IMMUTABLE)

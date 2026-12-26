@@ -18,6 +18,7 @@ import ch.qos.logback.core.read.ListAppender;
 import com.blog.auth.oauth.GithubOAuthProperties;
 import com.blog.user.entity.User;
 import com.blog.user.repository.UserRepository;
+import com.blog.user.service.StoredPasswordService;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
@@ -114,7 +115,7 @@ class DevCredentialWarningTest {
 
         for (String siteUrl : new String[] {null, "", "http://localhost:3000"}) {
             DevCredentialWarning closed = new DevCredentialWarning(
-                    users,
+                    new StoredPasswordService(users),
                     encoder,
                     new AdminAccountProperties(SeedAdmin.EMAIL, null, null),
                     new ProductionMode(new GithubOAuthProperties(null, null, null, siteUrl, null), false));
@@ -186,7 +187,7 @@ class DevCredentialWarningTest {
 
     private DevCredentialWarning guard(String adminEmail, String siteUrl) {
         return new DevCredentialWarning(
-                users,
+                new StoredPasswordService(users),
                 encoder,
                 new AdminAccountProperties(adminEmail, null, null),
                 new ProductionMode(new GithubOAuthProperties(null, null, null, siteUrl, null), true));

@@ -9,9 +9,8 @@ import com.blog.common.response.PagedResponse;
 import com.blog.user.dto.UserAdminResponse;
 import com.blog.user.dto.UserRoleRequest;
 import com.blog.user.dto.UserStatusRequest;
-import com.blog.user.entity.UserRole;
-import com.blog.user.entity.UserStatus;
 import com.blog.user.service.AdminUserService;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -43,8 +42,8 @@ public class AdminUserController {
     @GetMapping
     public PagedResponse<UserAdminResponse> list(
             @RequestParam(required = false) String q,
-            @RequestParam(required = false) UserRole role,
-            @RequestParam(required = false) UserStatus status,
+            @RequestParam(required = false) @Schema(allowableValues = {"ADMIN", "AUTHOR", "USER"}) String role,
+            @RequestParam(required = false) @Schema(allowableValues = {"ACTIVE", "SUSPENDED"}) String status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         Page<UserAdminResponse> result = adminUserService.list(q, role, status, page, size);

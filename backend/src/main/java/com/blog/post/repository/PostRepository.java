@@ -38,7 +38,7 @@ public interface PostRepository extends JpaRepository<Post, UUID>, JpaSpecificat
     long countByAuthorIdAndStatus(UUID authorId, PostStatus status);
 
     /**
-     * The author's id alone, for the ownership check in {@code PostAccessPolicy}.
+     * The author's id alone, for the ownership check of {@code PostAccessPolicy} (PostService).
      *
      * A projection rather than loading the entity, for two reasons. It runs on every write to
      * every post, so it should be one cheap indexed read and nothing else. And {@code author}

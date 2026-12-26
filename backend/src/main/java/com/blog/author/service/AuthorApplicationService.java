@@ -12,6 +12,7 @@ import com.blog.common.exception.ApiException;
 import com.blog.common.exception.ErrorCode;
 import com.blog.common.ratelimit.RateLimiter;
 import com.blog.common.text.UserText;
+import com.blog.common.util.EnumParameter;
 import com.blog.user.entity.UserRole;
 import com.blog.user.repository.UserRepository;
 import com.blog.user.service.CurrentUserService;
@@ -116,13 +117,14 @@ public class AuthorApplicationService {
      * @param size clamped to 1..100
      */
     @Transactional(readOnly = true)
-    public Page<AuthorApplicationAdminResponse> list(AuthorApplicationStatus status, int page, int size) {
-        Sort order = status == AuthorApplicationStatus.PENDING
+    public Page<AuthorApplicationAdminResponse> list(String status, int page, int size) {
+        AuthorApplicationStatus wanted = EnumParameter.parse(AuthorApplicationStatus.class, "status", status);
+        Sort order = wanted == AuthorApplicationStatus.PENDING
                 ? Sort.by(Sort.Order.asc("createdAt"), Sort.Order.asc("id"))
                 : Sort.by(Sort.Order.desc("decidedAt"), Sort.Order.desc("id"));
         return applicationRepository
                 .findByStatus(
-                        status,
+                        wanted,
                         PageRequest.of(Math.clamp(page, 0, MAX_PAGE), Math.clamp(size, 1, MAX_PAGE_SIZE), order))
                 .map(AuthorApplicationAdminResponse::from);
     }

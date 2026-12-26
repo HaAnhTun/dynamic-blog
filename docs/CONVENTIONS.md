@@ -48,10 +48,10 @@ Javadoc rules.
   text (`VisiblePost.content`). That is at most 50 posts per request (`MAX_POST_PAGE_SIZE`) behind the search limits, and it is the only
   such read; the PostgreSQL search and every other list read `PostCard`. Do not copy the pattern.
 - Existing violations are frozen in `backend/src/test/resources/archunit_store` and may only shrink; a new violation fails the
-  build. Do not add to the store by hand. Current frozen debt: 6 uses of an entity type by 4 admin or media controllers
-  (`AdminAuthorApplicationController`, `AdminCommentController`, `AdminUserController`, `MediaController`) and 13 direct
-  repository uses outside the service layer (`GithubLoginSuccessHandler`, `AdminPasswordFromEnvironment`,
-  `DevCredentialWarning`, `PostAccessPolicy`).
+  build. Do not add to the store by hand. The frozen debt is paid: every file of the store is empty, so any violation is new.
+- A controller may not name an entity, an enum of an `entity` package included. A query parameter that filters by one arrives
+  as a `String` and the service that owns the type reads it with `EnumParameter.parse` (400 `VALIDATION_ERROR` as before); the
+  controller documents the values with `@Schema(allowableValues = ...)`.
 
 ## Design guidance (reviewed, not enforced)
 
