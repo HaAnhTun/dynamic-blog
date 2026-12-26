@@ -15,6 +15,17 @@ async function renderFooter(locale: Locale, data = NO_CONTACT) {
   return renderWithIntl(await Footer({ data }), { locale })
 }
 
+describe('Footer while the newsletter sign-up is closed', () => {
+  it('has no link to /newsletter, and keeps the other links of the column', async () => {
+    setTestLocale('en')
+    renderWithIntl(await Footer({ data: NO_CONTACT, newsletter: false }), { locale: 'en' })
+
+    const nav = screen.getByRole('navigation', { name: msg('Site.footer.navLabel', undefined, 'en') })
+    expect(within(nav).queryByRole('link', { name: msg('Site.footer.links.newsletter', undefined, 'en') })).toBeNull()
+    expect(within(nav).getByRole('link', { name: 'RSS' })).toBeInTheDocument()
+  })
+})
+
 describe('Footer in English', () => {
   it('shows the English labels and links the pages under /en', async () => {
     await renderFooter('en')

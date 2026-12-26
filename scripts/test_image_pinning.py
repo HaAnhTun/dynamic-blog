@@ -188,6 +188,16 @@ class ImagePinning(unittest.TestCase):
             self.assertTrue(digests.get(image), f"{image} is named nowhere with a digest: {digests}")
         self.assertEqual([], drift(digests))
 
+    def test_ci_scans_both_runtime_images(self):
+        # The file scan of the `scan` job sees neither the Alpine packages nor what the built frontend image really contains.
+        workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        step = workflow.split("- name: Scan the two runtime images (Trivy)", 1)
+        self.assertEqual(2, len(step), "ci.yml has no scan of the runtime images")
+        block = step[1].split("\n  e2e:", 1)[0]
+        self.assertIn("for name in backend frontend; do", block)
+        for option in ("--severity HIGH,CRITICAL", "--ignore-unfixed", "--exit-code 1"):
+            self.assertIn(option, block)
+
     def write(self, name, text):
         directory = Path(tempfile.mkdtemp())
         path = directory / name

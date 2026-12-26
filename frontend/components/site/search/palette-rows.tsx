@@ -44,7 +44,7 @@ export type PaletteSection = { id: string; label: string | null; rows: PaletteRo
 
 const plain = (text: string): Segment[] => [{ text, match: false }]
 
-/** The icon by page, chosen the same way WritingSectionNav chooses for the indexes of the writing section. */
+/** The icon by page, the same as writing-sections.ts for the indexes of the writing section. */
 const PAGE_ICONS: Record<string, ReactNode> = {
   '/writing': <NewspaperIcon />,
   '/start-here': <StarIcon />,

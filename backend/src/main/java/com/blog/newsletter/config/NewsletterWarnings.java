@@ -1,7 +1,7 @@
 package com.blog.newsletter.config;
 
 import com.blog.common.security.ProductionMode;
-import com.blog.newsletter.config.NewsletterProperties.Transport;
+import com.blog.newsletter.service.NewsletterSignup;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,7 +25,7 @@ public class NewsletterWarnings implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        if (!productionMode.active() || properties.transport() != Transport.LOG) {
+        if (NewsletterSignup.isOpen(properties, productionMode)) {
             return;
         }
         log.warn("NEWSLETTER_TRANSPORT is log while SITE_URL is a public address: signups are accepted but no mail is "

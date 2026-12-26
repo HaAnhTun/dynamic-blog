@@ -10,8 +10,9 @@ import { readZipEntries } from '../support/zip'
  * The post import (/admin/posts/import): from the posts list to the page, upload one file that brings a NEW category and a NEW tag,
  * read the preview (a new post, the names that will be created, nothing written yet), confirm, find the imported DRAFT in the posts
  * list, open it in the editor and download its ZIP package, whose article carries the slug and the language, then upload that package
- * again: the preview calls it unchanged. Only the main journey: every edge
- * case (errors, updates, translations) lives at the lower seams. Desktop only: nothing here depends on the viewport.
+ * again: the preview calls it unchanged. The second journey imports a file and undoes the import from the page: the draft is gone and
+ * the button with it, while the category and the tag the import created stay. Only the main journeys: every edge
+ * case (errors, updates, translations, refused undos) lives at the lower seams. Desktop only: nothing here depends on the viewport.
  *
  * The test leaves the site as it found it: the imported post is deleted at the end, then the category and the tag the import created
  * (the import itself never deletes them), also when the run fails half way. An imported post is a draft, so no public page or cache
@@ -159,6 +160,61 @@ test('upload a post file with a new category and tag, preview, confirm, open the
     await expect(again).toContainText(msg(`${P}.preview.state.unchanged`))
     await expect(packageBox).toBeDisabled()
     await expect(packageBox).not.toBeChecked()
+  } finally {
+    await removeCreated(backend, title, categoryName, tagName)
+  }
+})
+
+test('import a post file, then undo the import from the page: the draft is gone', async ({ adminPage: page, backend }) => {
+  test.setTimeout(120_000)
+  const marker = `${Date.now()}-${randomUUID().slice(0, 6)}`
+  const title = `E2E undo ${marker}`
+  const slug = `e2e-undo-${marker}`
+  const fileName = `${slug}.md`
+  const categoryName = `E2E undo category ${marker}`
+  const tagName = `e2e undo tag ${marker}`
+  const file = [
+    '---',
+    `title: ${title}`,
+    `slug: ${slug}`,
+    `language: ${E2E_LOCALE}`,
+    `category: ${categoryName}`,
+    `tags: ${tagName}`,
+    '---',
+    '',
+    `A paragraph of the post the E2E suite imports and takes back (${marker}).`,
+    '',
+  ].join('\n')
+
+  try {
+    await page.goto('/admin/posts/import')
+    await page
+      .locator('input[type="file"]')
+      .setInputFiles({ name: fileName, mimeType: 'text/markdown', buffer: Buffer.from(file, 'utf8') })
+    await expect(page.getByRole('status').filter({ hasText: msg(`${P}.status.previewReady`) })).toBeVisible()
+    await page.getByRole('button', { name: msg(`${P}.preview.apply`, { count: 1 }), exact: true }).click()
+    await expect(page.getByRole('heading', { name: msg(`${P}.result.heading`), exact: true })).toBeVisible()
+    expect((await backend.adminPosts()).some((post) => post.title === title)).toBe(true)
+
+    // The page offers the undo of the import it just made; it asks first, and the focus is on the way out.
+    const undoButton = page.getByRole('button', { name: msg(`${P}.undo.button`), exact: true })
+    await undoButton.click()
+    await expect(page.getByRole('button', { name: msg(`${P}.undo.cancel`), exact: true })).toBeFocused()
+    await page.getByRole('button', { name: msg(`${P}.undo.confirm`), exact: true }).click()
+
+    const undoHeading = page.getByRole('heading', { name: msg(`${P}.undo.heading`), exact: true })
+    await expect(undoHeading).toBeFocused()
+    await expect(page.getByText(msg(`${P}.undo.done`, { deleted: 1, restored: 0 }), { exact: true })).toBeVisible()
+    await expect(undoButton).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: msg(`${P}.result.heading`), exact: true })).toHaveCount(0)
+    expect((await backend.adminPosts()).some((post) => post.title === title)).toBe(false)
+    // What the import created beside the post stays.
+    expect((await backend.adminCategories()).some((category) => category.name === categoryName)).toBe(true)
+
+    // After a reload the status still says undone: nothing is offered.
+    await page.reload()
+    await expect(page.getByRole('heading', { level: 1, name: msg(`${P}.page.title`) })).toBeVisible()
+    await expect(undoButton).toHaveCount(0)
   } finally {
     await removeCreated(backend, title, categoryName, tagName)
   }

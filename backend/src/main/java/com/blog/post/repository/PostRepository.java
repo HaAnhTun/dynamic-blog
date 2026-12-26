@@ -105,6 +105,10 @@ public interface PostRepository extends JpaRepository<Post, UUID>, JpaSpecificat
             select exists (select 1 from post_slug_history where old_slug = :slug and post_id <> :postId)""", nativeQuery = true)
     boolean existsInSlugHistoryOfOtherPost(String slug, UUID postId);
 
+    /** Whether the post has had another address: the undo of an import deletes only a draft that never had one. */
+    @Query(value = "select exists (select 1 from post_slug_history where post_id = :postId)", nativeQuery = true)
+    boolean hasSlugHistory(UUID postId);
+
     /**
      * Records a post's old slug. 0 when the slug already has a row (this post's own, from an earlier rename, or, only with
      * hand-written data or two overlapping edits, another post's): a row is never moved to another post, because the
@@ -188,6 +192,13 @@ public interface PostRepository extends JpaRepository<Post, UUID>, JpaSpecificat
                     + " where series_id = :seriesId",
             nativeQuery = true)
     int clearSeries(UUID seriesId);
+
+    /** Takes one post out of its series (the undo of an import); see {@code SeriesService.restorePlaces}. */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(
+            value = "update posts set series_id = null, series_position = null, series_part = null where id = :postId",
+            nativeQuery = true)
+    int leaveSeries(UUID postId);
 
     /**
      * Puts a post into a series at a position, without a declared part; a post in another series moves over (the old

@@ -163,6 +163,7 @@
       "page": {
         "title": "Nhận bài qua email",
         "intro": "Mỗi khi có bài viết mới, bạn nhận một email ngắn: tiêu đề, vài dòng mô tả và đường dẫn tới bài. Không có thư nào khác.",
+        "unavailable": "Trang này chưa mở đăng ký nhận bài qua email.",
         "privacyHeading": "Về địa chỉ của bạn",
         "privacyStored": "Blog chỉ lưu địa chỉ email, trạng thái của nó (đang chờ hay đã xác nhận) và đã gửi bài nào tới nó.",
         "privacyDoubleOptIn": "Đăng ký hai bước: bạn chỉ nhận bài sau khi bấm liên kết trong thư xác nhận.",
@@ -786,7 +787,6 @@
       "empty": "Chưa có bài viết nào.",
       "partLabel": "Phần {number}/{total}",
       "sectionNav": {
-        "label": "Xem bài viết theo",
         "latest": "Mới nhất",
         "series": "Series",
         "topics": "Chủ đề",
@@ -933,7 +933,23 @@
           "forbidden": "Bạn không thể tải tệp này.",
           "unavailable": "Hiện chưa tải được tệp này."
         },
+        "undo": {
+          "heading": "Lần nhập gần nhất",
+          "last": "Nhập lúc {when}: {created} bài được tạo, {updated} bài được cập nhật.",
+          "button": "Hoàn tác lần nhập này",
+          "confirmText": "Hoàn tác lần nhập này? Các bản nháp nó tạo bị xoá hẳn cùng ảnh của chúng (kể cả với tác giả). Các bài nó cập nhật lấy lại văn bản, chuyên mục, thẻ và vị trí trong series như trước, và các liên kết bản dịch nó tạo bị gỡ.",
+          "keptHeading": "Không được hoàn tác:",
+          "keptTaxonomy": "Các chuyên mục, thẻ và series mà lần nhập đã tạo.",
+          "keptDescriptions": "Mô tả mà nó điền cho một series.",
+          "keptImages": "Ảnh nó thêm vào nội dung của một bài đã có từ trước.",
+          "confirm": "Hoàn tác lần nhập",
+          "cancel": "Giữ lần nhập",
+          "undoing": "Đang hoàn tác lần nhập…",
+          "done": "Đã hoàn tác: {deleted, plural, other {# bản nháp bị xoá}}, {restored, plural, other {# bài được khôi phục}}."
+        },
         "errors": {
+          "undoConflictCount": "{count, plural, other {# bài của lần nhập này không thể đưa về như cũ}}: đã bị đổi sau đó, thứ cần khôi phục không còn, ảnh bìa đã bị thay hoặc có ảnh đang được dùng ở chỗ khác. Không có gì được hoàn tác.",
+          "undoConflict": "Lần nhập này không còn hoàn tác an toàn được nữa. Không có gì bị thay đổi.",
           "noFile": "Hãy chọn ít nhất một tệp trước.",
           "emptyFile": "Tệp {position} trống.",
           "notMarkdown": "Tên tệp {position} phải kết thúc bằng .md hoặc .zip.",
@@ -1011,7 +1027,6 @@
             "slug_from_title": "Slug được tạo từ tiêu đề.",
             "featured_ignored": "Khóa “featured” bị bỏ qua: nhập bài không bao giờ đổi bài nổi bật.",
             "status_ignored": "Khóa “status” bị bỏ qua: nhập bài không bao giờ đăng hoặc gỡ bài.",
-            "translation_of_ignored": "Khóa “translation_of” được đọc nhưng chưa được áp dụng: hãy liên kết bản dịch ở mục Bản dịch của trình soạn thảo.",
             "asset_unused": "Bài viết không dùng ảnh {path} nên ảnh này không được lưu.",
             "series_will_be_created": "Series chưa có và sẽ được tạo.",
             "series_ignored_author": "Các khóa series được đọc và kiểm tra nhưng không được dùng: chỉ quản trị viên mới đưa được bài vào series.",

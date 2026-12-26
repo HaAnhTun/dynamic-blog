@@ -16,6 +16,7 @@ import com.blog.search.index.SearchIndexer;
 import com.blog.search.meili.MeiliHttpClient;
 import com.blog.search.meili.MeiliKeys;
 import com.blog.search.service.SearchMetrics;
+import com.blog.search.service.SiteSearchContent;
 import com.blog.search.service.StaticSearchContent;
 import com.blog.search.sync.SearchOutbox;
 import com.blog.search.sync.SearchOutboxRepository;
@@ -82,6 +83,9 @@ class SearchOutboxIT extends MeiliIntegrationTest {
 
     @Autowired
     private StaticSearchContent staticContent;
+
+    @Autowired
+    private SiteSearchContent siteContent;
 
     @Autowired
     private MeiliHttpClient client;
@@ -557,7 +561,7 @@ class SearchOutboxIT extends MeiliIntegrationTest {
         MeiliHttpClient engine = new MeiliHttpClient(properties, objectMapper);
         SearchIndexer writer = new SearchIndexer(engine, new MeiliKeys(engine, properties), source);
         return new SearchOutboxWorker(
-                repository, source, staticContent, writer, properties, workerMetrics, transactionManager, clock);
+                repository, source, siteContent, writer, properties, workerMetrics, transactionManager, clock);
     }
 
     /** A document in the serving index, read with the master key; null when absent. */

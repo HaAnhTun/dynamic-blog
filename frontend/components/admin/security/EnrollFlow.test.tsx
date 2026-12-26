@@ -173,6 +173,9 @@ describe('EnrollFlow: step 2, the secret and the first code', () => {
     const view = flow(extra)
     press(t('login.enroll.start'))
     await screen.findByText(t('login.enroll.step2'))
+    // The step moves the focus to its heading in an effect that can run after findBy resolved. A test that goes on before it would
+    // have the focus moved under its hands, which also clears a text selection.
+    await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: t('login.enroll.secretTitle') })).toHaveFocus())
     return { fetchSpy, ...view }
   }
 
@@ -182,7 +185,8 @@ describe('EnrollFlow: step 2, the secret and the first code', () => {
     const group = screen.getByRole('group', { name: t('login.enroll.secret') })
     expect(within(group).getByText('JBSW Y3DP EHPK 3PXP JBSW Y3DP EHPK 3PXP')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: t('login.enroll.openApp') })).toHaveAttribute('href', SECRET.otpauthUri)
-    expect(screen.getByRole('heading', { level: 2, name: t('login.enroll.secretTitle') })).toHaveFocus()
+    // The focus is moved by an effect of the step, which can run after the DOM change that findBy resolved on.
+    await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: t('login.enroll.secretTitle') })).toHaveFocus())
   })
 
   it('asks for the first code with the one-time-code hint, and refuses an empty one without calling the backend', async () => {
@@ -264,7 +268,7 @@ describe('EnrollFlow: step 3, the recovery codes', () => {
         .getAllByRole('listitem')
         .map((item) => item.textContent),
     ).toEqual(CODES)
-    expect(screen.getByRole('heading', { level: 2, name: t('login.enroll.recoveryTitle') })).toHaveFocus()
+    await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: t('login.enroll.recoveryTitle') })).toHaveFocus())
   })
 
   it('the secret is gone from the page once the codes appear', async () => {

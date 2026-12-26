@@ -7,6 +7,7 @@ import { LOCALES } from '@/i18n/config'
 import {
   POST_IMPORT_LIMIT_VALUES,
   checkPostFiles,
+  type LastPostImport,
   type PostApplyResult,
   type PostArticleCheck,
   type PostImportProblem,
@@ -19,10 +20,11 @@ import { ErrorAlert } from '../../primitives'
 import { CARD, H2, INPUT, LABEL, LIST, META, SECTION_DESC, STATUS_TEXT, TEXT_LINK, button } from '../../ui'
 import FilesDrop from './FilesDrop'
 import PostFileCard, { type ArticleState, type FileCheck } from './PostFileCard'
+import UndoImport, { type PostUndoActions } from './UndoImport'
 
 /** `stale`: the files or the posts are not what the preview showed, so a new preview is needed. */
 type Failure = { error: string; stale?: boolean }
-export type PostImportActions = {
+export type PostImportActions = PostUndoActions & {
   onPreview: (form: FormData) => Promise<PostPreview | Failure>
   onApply: (form: FormData) => Promise<PostApplyResult | Failure>
   /** The block syntax of the article of ONE file (a form with one `file` part): what is wrong and which blocks it uses. */
@@ -71,8 +73,19 @@ const tickedByDefault = (file: PostPreviewFile) => selectable(file) && !goesLive
  * Focus is managed where the focused control goes away: the preview heading takes it when the preview arrives, the import button
  * gets it back after a refused apply, the "preview again" button after an answer that asks for a new preview, the result heading
  * after a successful apply. The headings carry `tabIndex={-1}`.
+ *
+ * The undo of the latest import is {@link UndoImport}, below the result. After an undo the preview and the result are cleared (they
+ * speak of posts that are deleted or restored now); the chosen files stay.
  */
-export default function PostImport({ onPreview, onApply, onCheck, onArticle }: PostImportActions) {
+export default function PostImport({
+  lastImport,
+  onPreview,
+  onApply,
+  onCheck,
+  onArticle,
+  onUndo,
+  onStatus,
+}: PostImportActions & { lastImport: LastPostImport | null }) {
   const t = useTranslations('Admin.posts.import')
   const tPreview = useTranslations('Admin.posts.import.preview')
   const tResult = useTranslations('Admin.posts.import.result')
@@ -96,11 +109,12 @@ export default function PostImport({ onPreview, onApply, onCheck, onArticle }: P
   // The check of the block syntax of each file that could be imported, by position, and the article preview that is open.
   const [checks, setChecks] = useState<Map<number, FileCheck>>(new Map())
   const [article, setArticle] = useState<ArticleState | null>(null)
+  const [undoing, setUndoing] = useState(false)
   // The articles already drawn, by position, so that opening one again asks the server for nothing. Cleared with the files.
   const drawn = useRef(new Map<number, ReactNode>())
 
   const checking = [...checks.values()].some((check) => check.status === 'pending')
-  const busy = phase === 'previewing' || phase === 'applying'
+  const busy = phase === 'previewing' || phase === 'applying' || undoing
 
   useEffect(() => {
     const before = lastPhase.current
@@ -120,6 +134,17 @@ export default function PostImport({ onPreview, onApply, onCheck, onArticle }: P
   function reset() {
     request.current += 1
     setFiles([])
+    setPhase('idle')
+    setError(null)
+    setPreview(null)
+    setSelected(new Set())
+    setApplied(null)
+    forgetChecks()
+  }
+
+  /** What is on the page was computed before the undo; the files stay chosen, so they can be previewed again. */
+  function afterUndo() {
+    request.current += 1
     setPhase('idle')
     setError(null)
     setPreview(null)
@@ -310,7 +335,7 @@ export default function PostImport({ onPreview, onApply, onCheck, onArticle }: P
   const shownFiles = preview?.files.map((file) => withCheck(file, checks.get(file.position))) ?? []
   const filesWithProblems = shownFiles.filter((file) => file.state === 'error').map((file) => file.position)
 
-  const canApply = phase === 'preview' && preview !== null && selected.size > 0 && !checking
+  const canApply = phase === 'preview' && preview !== null && selected.size > 0 && !checking && !undoing
   const count = (wanted: string) => applied?.files.filter((file) => file.result === wanted).length ?? 0
   const nameOf = (file: { position: number; fileName: string }) => file.fileName || (files[file.position - 1]?.name ?? '')
 
@@ -361,7 +386,7 @@ export default function PostImport({ onPreview, onApply, onCheck, onArticle }: P
             files={files}
             onFiles={choose}
             onRemove={reset}
-            disabled={phase === 'applying'}
+            disabled={phase === 'applying' || undoing}
           />
         </div>
         {error !== null && (
@@ -469,6 +494,16 @@ export default function PostImport({ onPreview, onApply, onCheck, onArticle }: P
           </div>
         </section>
       )}
+
+      <UndoImport
+        lastImport={lastImport}
+        writtenImportId={applied?.importId ?? null}
+        disabled={phase === 'previewing' || phase === 'applying'}
+        onUndo={onUndo}
+        onStatus={onStatus}
+        onUndoing={setUndoing}
+        onUndone={afterUndo}
+      />
     </div>
   )
 }

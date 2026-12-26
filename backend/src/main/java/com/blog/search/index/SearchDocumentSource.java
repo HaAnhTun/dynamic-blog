@@ -4,6 +4,7 @@ import com.blog.search.index.SearchDocuments.AuthorRow;
 import com.blog.search.index.SearchDocuments.PostRow;
 import com.blog.search.index.SearchDocuments.TagRef;
 import com.blog.search.index.SearchDocuments.TaxonRow;
+import com.blog.search.service.SiteSearchContent;
 import com.blog.search.service.StaticSearchContent;
 import java.sql.Array;
 import java.sql.ResultSet;
@@ -79,11 +80,11 @@ public class SearchDocumentSource {
               and exists (select 1 from posts p where p.author_id = u.id and p.status = 'PUBLISHED')%s""";
 
     private final NamedParameterJdbcTemplate jdbc;
-    private final StaticSearchContent staticContent;
+    private final SiteSearchContent siteContent;
 
-    public SearchDocumentSource(JdbcTemplate jdbcTemplate, StaticSearchContent staticContent) {
+    public SearchDocumentSource(JdbcTemplate jdbcTemplate, SiteSearchContent siteContent) {
         this.jdbc = new NamedParameterJdbcTemplate(jdbcTemplate);
-        this.staticContent = staticContent;
+        this.siteContent = siteContent;
     }
 
     /** Every public document, type after type, each batch at most {@code batchSize} documents. */
@@ -106,8 +107,8 @@ public class SearchDocumentSource {
             }
         }
         List<SearchDocument> statics = new ArrayList<>();
-        staticContent.caseStudies().forEach(study -> statics.add(SearchDocuments.caseStudy(study)));
-        staticContent.pages().forEach(page -> statics.add(SearchDocuments.page(page)));
+        siteContent.caseStudies().forEach(study -> statics.add(SearchDocuments.caseStudy(study)));
+        siteContent.pages().forEach(page -> statics.add(SearchDocuments.page(page)));
         for (int from = 0; from < statics.size(); from += batchSize) {
             sink.accept(statics.subList(from, Math.min(from + batchSize, statics.size())));
         }
@@ -135,8 +136,8 @@ public class SearchDocumentSource {
         Map<String, Long> counts = new LinkedHashMap<>();
         for (DocType type : DocType.values()) {
             long count = switch (type) {
-                case CASE_STUDY -> staticContent.caseStudies().size();
-                case PAGE -> staticContent.pages().size();
+                case CASE_STUDY -> siteContent.caseStudies().size();
+                case PAGE -> siteContent.pages().size();
                 default ->
                     jdbc.getJdbcTemplate()
                             .queryForObject(
@@ -186,17 +187,21 @@ public class SearchDocumentSource {
             case CATEGORY -> taxa(sql, params, SearchDocuments::category);
             case TAG -> taxa(sql, params, SearchDocuments::tag);
             case SERIES -> taxa(sql, params, SearchDocuments::series);
-            case AUTHOR ->
-                jdbc.query(sql, params, (rs, row) -> {
-                    AuthorRow author = new AuthorRow(
-                            rs.getObject("id", UUID.class),
-                            rs.getString("display_name"),
-                            rs.getString("public_slug"),
-                            languages(rs));
-                    return new Keyed(author.id(), SearchDocuments.author(author, staticContent.owner()));
-                });
+            case AUTHOR -> authors(sql, params);
             case CASE_STUDY, PAGE -> throw new IllegalArgumentException("Static content");
         };
+    }
+
+    private List<Keyed> authors(String sql, Map<String, Object> params) {
+        StaticSearchContent.Owner owner = siteContent.owner();
+        return jdbc.query(sql, params, (rs, row) -> {
+            AuthorRow author = new AuthorRow(
+                    rs.getObject("id", UUID.class),
+                    rs.getString("display_name"),
+                    rs.getString("public_slug"),
+                    languages(rs));
+            return new Keyed(author.id(), SearchDocuments.author(author, owner));
+        });
     }
 
     private static List<String> languages(ResultSet rs) throws SQLException {
@@ -245,6 +250,7 @@ public class SearchDocumentSource {
                 rs -> tags.computeIfAbsent(rs.getObject("post_id", UUID.class), id -> new ArrayList<>())
                         .add(new TagRef(rs.getString("name"), rs.getString("slug")));
         jdbc.query(TAGS_OF_POSTS, Map.of("ids", rows.stream().map(PostRow::id).toList()), tagRow);
+        StaticSearchContent.Owner owner = siteContent.owner();
         return rows.stream()
                 .map(row -> {
                     PostRow withTags = new PostRow(
@@ -263,7 +269,7 @@ public class SearchDocumentSource {
                             row.authorSlug(),
                             tags.getOrDefault(row.id(), List.of()),
                             row.language());
-                    return new Keyed(row.id(), SearchDocuments.post(withTags, staticContent.owner()));
+                    return new Keyed(row.id(), SearchDocuments.post(withTags, owner));
                 })
                 .toList();
     }

@@ -80,8 +80,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   missing or empty keys keep the stored values, a `tags` line replaces the tags, the language never changes (a different one is an
   error), an unedited or downloaded file is reported as unchanged and writes nothing, and a changed title, description or content keeps
   the replaced text as a revision. A published post is warned about and not ticked; a draft published or a post edited between preview and
-  confirm makes the confirm refuse and ask for a new preview. Not available yet: linking a post with `translation_of` (the key is read
-  and ignored, and the preview shows a note), and undo.
+  confirm makes the confirm refuse and ask for a new preview.
+- **Undo of the last post import.** `POST /api/v1/admin/post-import/undo?importId=` takes back the caller's latest import, all
+  or nothing: new drafts are deleted, updated posts get their text (from the recorded revision), category, tags and series place back,
+  and the links it made are removed. A created draft is deleted for good, with its images. It is refused with a count when anything was
+  changed since, when something to restore is gone, when the import replaced a cover or when something else shows an image it would
+  delete. The status now says whether it can be undone. Imports made before this release cannot be undone.
+  The import page offers **Undo this import** when it can, asks first and says what stays. See [docs/post-file-format.md](docs/post-file-format.md#undoing-an-import).
+- **Translation links from the post import.** A `translation_of` line in a post file now links the post to the one with that slug, an
+  existing post or another file of the same import, when the caller may manage it; the preview says that a link will be added, a file
+  that only adds one counts as a change, and a target that cannot be linked (unknown or someone else's slug, the same language, a
+  language the set already has, two different sets, a file with problems or not ticked) is a problem of the file. The template offers
+  the key, and the authoring prompt no longer calls it ignored. See [docs/post-file-format.md](docs/post-file-format.md#translation-links).
 
 - **Article blocks.** Posts can use sixteen native blocks written as `:::name{attributes}` ... `:::` in Markdown: callout, figure, gallery,
   compare (with panes), comparison table, Mermaid diagram, steps, code tabs, details (several with the same `group` open one at a time),
@@ -109,6 +119,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Security
 
+- **The style sheet of a diagram cannot load from another address in three more ways:** a `url(` put together by the cleaning itself,
+  a `url(` that only the end of the sheet closes, and `image-set()` with a plain string.
+- **The two runtime images are scanned in CI, and take the fixed Alpine packages.** The last stage of both Dockerfiles runs
+  `apk upgrade`, because the base images are rebuilt less often than Alpine fixes its packages; Trivy fails CI on a HIGH or CRITICAL
+  finding with a fix in either image. Until now only the backend image was scanned, and only at a release.
+- **Next.js 16.4.6 fixes seven moderate advisories**, among them responses forwarded to another client on a self-hosted site and a
+  bypass of the SVG check of the image optimizer. With `mermaid` 12.2.0 (KaTeX) and a fixed `postcss-selector-parser` for the
+  typography plugin, `npm audit` reports nothing at all.
 - **Spring Boot 4.1.4 fixes two critical advisories:** a possible authorization bypass by path normalization in Boot's security support
   (CVE-2026-59414) and Tomcat's CVE-2026-118028. It manages versions of Tomcat, Jackson and the PostgreSQL driver at least as new as
   the four that were pinned by hand, so those pins are gone.
@@ -286,8 +304,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **The contact form answers without waiting for the mail server.** The copy to `CONTACT_RECIPIENT` is sent from a thread of its own.
   A copy that cannot be queued or sent is logged by message id; the message itself is stored first, as before. See
   [docs/CONFIGURATION.md](docs/CONFIGURATION.md#contact-form).
+- **Node.js 26 in the frontend image and in CI** (the LTS line since October 2026; Node 22 ends in April 2027). Development still works
+  from 20.9 on. The JDK stays 25, the LTS line.
+- **Meilisearch v1.60.1.** The optional search engine moves from v1.54.3. Its data directory is not read by the new version: remove the
+  volume and rebuild the index ([docs/UPGRADING.md](docs/UPGRADING.md)); PostgreSQL is the source of truth, so nothing is lost.
+- **The nginx example limits the admin and the newsletter too.** `deploy/nginx.conf.example` now has a `limit_req` for `/admin/`
+  and a tighter one, in a zone `blog_forms` of its own, for the newsletter paths and the admin sign-in. Copy the new lines into your
+  own file.
 - **The documentation matches the code again.** Corrected statements on the second step after a promotion, post lists, size limits, the
-  About page, database roles, CI, the languages and the post import (which has no undo yet), and no more pointers to files that are
+  About page, database roles, CI, the languages and the post import, and no more pointers to files that are
   not part of this repository. The Markdown download of a post no longer names such a script in its comment line.
 - **Role changes want a second proof.** A role change to or from ADMIN, and a change that makes a reader an author (in `/admin/users`
   or by approving an application), needs a sign-in from the last 10 minutes and the acting administrator's own code
@@ -455,6 +480,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **No newsletter sign-up where no mail can be sent.** A public site with the default `NEWSLETTER_TRANSPORT=log` accepted
+  addresses that never got a confirmation mail. It now has no link to `/newsletter`, and the page says sign-up is not available.
+  New public endpoint: `GET /api/v1/newsletter`.
+- **Search finds your case studies and your name.** It searched the packaged examples and the placeholder owner name even after you
+  had saved your own. With Meilisearch, new case studies appear after the hourly reconciliation or a reindex.
+- **The category cards of the Topics page are two a row at most.** With three, a description ran about 40 characters a line on a
+  wide screen.
+- **An unknown file address such as `/foo.png` shows the full 404 page.** It answered 404 with a bare page, without the header and
+  footer.
+- **`next build` no longer warns that `metadataBase` is not set.** The site-wide share card is a plain route handler now, at the same
+  `/opengraph-image` address; admin and first-run pages, which are behind a sign-in and not indexed, carry no share image any more.
+- **The Markdown download writes an empty value as `key:`**, without a space after the colon, as the ZIP package does.
 - **A site without a GitHub OAuth App shows no sign-in that leads to an error.** The sign-in links, the invitation to comment and the
   guest save button are gone there, the like button shows only the count, and `/login` says that sign-in is not enabled.
 - **The guest like link can be found by the words on it.** Its accessible name did not contain the text it showed (WCAG 2.5.3). The

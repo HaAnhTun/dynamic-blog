@@ -237,7 +237,10 @@ class OpenApiConfigIT extends AbstractIntegrationTest {
                 // Views have only POST; statistics are read only.
                 entry(VIEWS, Set.of("post")),
                 entry(ANALYTICS, Set.of("get")),
-                // The newsletter has only three public POSTs and one admin GET of figures; no path reads addresses.
+                // The newsletter has three public POSTs, a public GET of one boolean and one admin GET of figures; no
+                // path
+                // reads addresses.
+                entry("/api/v1/newsletter", Set.of("get")),
                 entry(NEWSLETTER_SUBSCRIPTIONS, Set.of("post")),
                 entry(NEWSLETTER_CONFIRM, Set.of("post")),
                 entry(NEWSLETTER_UNSUBSCRIBE, Set.of("post")),

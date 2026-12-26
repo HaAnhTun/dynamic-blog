@@ -5,7 +5,7 @@
 # The three stages use the same base image, pinned by digest (the tag says which version it is): a tag that moves would put different
 # bytes into the published image than the ones that were tested. The Dependabot docker entry updates all three lines
 # (scripts/test_image_pinning.py fails on a base image without a digest).
-FROM node:22-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914 AS deps
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 # npm ci, not npm install: it installs exactly the lockfile and fails if package.json and
@@ -16,7 +16,7 @@ COPY package.json package-lock.json ./
 # names them and fails when a fifth appears).
 RUN npm ci --ignore-scripts
 
-FROM node:22-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914 AS build
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -65,7 +65,7 @@ RUN npm run build
 # Pages that never revalidate (the icons, the global error page) stay. The step fails when the build wrote no manifest.
 RUN node scripts/clear-prerendered-pages.mjs .next/standalone/.next
 
-FROM node:22-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914 AS runtime
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 
@@ -83,7 +83,10 @@ ENV BAKED_SITE_URL=$NEXT_PUBLIC_SITE_URL
 # stage has them; `node server.js` needs none), and the Alpine package manager (so nothing can be installed into a compromised
 # container), plus the busybox download and relay clients nc and wget (the compose healthcheck uses node itself). The shell and the
 # other busybox tools stay for `docker exec`; node has its own networking, so this narrows the toolbox, it does not close it.
+#
+# `apk upgrade` first: the base image is rebuilt less often than Alpine fixes its packages (see backend/Dockerfile).
 RUN addgroup -S nodejs && adduser -S -G nodejs nextjs \
+    && apk upgrade --no-cache \
     && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
         /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-* \
     && apk --purge del apk-tools \

@@ -19,7 +19,7 @@ const contact: Contact & { email: string; github: string } = {
 }
 
 /** AuthorBox with the packaged content unless a test passes something else. */
-function Box(props: { author?: PostAuthor; data?: Profile; contactData?: Contact }) {
+function Box(props: { author?: PostAuthor; data?: Profile; contactData?: Contact; newsletter?: boolean }) {
   return <AuthorBox data={profile} contactData={contact} positioning={positioning} {...props} />
 }
 
@@ -252,5 +252,18 @@ describe('AuthorBox: on a phone', () => {
     for (const link of list.querySelectorAll('a')) expect(link, link.outerHTML).toHaveClass('max-sm:py-3')
     // inline-block, not a flex box, for the text links: a flex box drops the space before the arrow.
     expect(screen.getByRole('link', { name: START_HERE_NAME })).toHaveClass('max-sm:inline-block')
+  })
+})
+
+describe('AuthorBox and the newsletter sign-up', () => {
+  it('links to /newsletter only while sign-up is open', () => {
+    const open = render(<Box />)
+    expect(open.container.querySelector('a[href="/newsletter"]')).not.toBeNull()
+    open.unmount()
+
+    const closed = render(<Box newsletter={false} />)
+    expect(closed.container.querySelector('a[href="/newsletter"]')).toBeNull()
+    // The other links of the box stay.
+    expect(closed.container.querySelector('a[href="/about"]')).not.toBeNull()
   })
 })

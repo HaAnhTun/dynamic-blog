@@ -6,7 +6,14 @@ vi.mock('next/headers', () => ({ cookies: async () => ({ get: cookieGet }) }))
 
 import { SessionExpiredError } from './admin-api'
 import { ApiError } from './api'
-import { applyPostFiles, fetchPostTemplate, previewPostArticle, previewPostFiles } from './admin-post-import'
+import {
+  applyPostFiles,
+  fetchPostTemplate,
+  getPostImportStatus,
+  previewPostArticle,
+  previewPostFiles,
+  undoPostImport,
+} from './admin-post-import'
 
 const fetchMock = vi.fn()
 vi.stubGlobal('fetch', fetchMock)
@@ -69,6 +76,21 @@ describe('admin post import calls', () => {
     expect((form.getAll('file') as File[]).map((part) => part.name)).toEqual(['one.md', 'two.md'])
     expect(form.getAll('manifest')).toHaveLength(1)
     expect(JSON.parse(form.get('manifest') as string)).toEqual(manifest)
+  })
+
+  it('reads the status with a GET and undoes with a POST that names the import in the query', async () => {
+    cookieGet.mockReturnValue({ value: 't' })
+    fetchMock.mockResolvedValueOnce(json({ data: { lastImport: null } }))
+    fetchMock.mockResolvedValueOnce(json({ data: { importId: 41, deleted: 1, restored: 0 } }))
+
+    await expect(getPostImportStatus()).resolves.toEqual({ lastImport: null })
+    await expect(undoPostImport(41)).resolves.toEqual({ importId: 41, deleted: 1, restored: 0 })
+
+    expect(String(fetchMock.mock.calls[0]![0])).toMatch(/\/api\/v1\/admin\/post-import\/status$/)
+    expect(fetchMock.mock.calls[0]![1].cache).toBe('no-store')
+    expect(String(fetchMock.mock.calls[1]![0])).toMatch(/\/post-import\/undo\?importId=41$/)
+    expect(fetchMock.mock.calls[1]![1].method).toBe('POST')
+    expect(fetchMock.mock.calls[1]![1].headers.authorization).toBe('Bearer t')
   })
 
   it('the template is a plain GET that returns the raw response with the language in the query', async () => {

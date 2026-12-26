@@ -37,7 +37,6 @@ const ALLOW_LIST: ReadonlyArray<readonly [file: string, reason: string]> = [
   ['components/site/TocNav.tsx', 'the table of contents draws its own rule on one side of its list'],
   ['components/site/GalleryLightbox.tsx', 'the lightbox places its arrows and counter over the photo'],
   ['components/site/Footer.tsx', 'the footer columns are a grid of their own inside the Container'],
-  ['components/site/Container.tsx', 'the deprecated SPLIT_ROW lives here until the last alias is deleted'],
   ['components/site/reader/reader-layout.ts', 'the one module that is allowed to contain frame placement'],
 ]
 

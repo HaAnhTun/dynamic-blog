@@ -52,7 +52,7 @@ services:
     <<: *hardened
     # Tag plus digest: the tag says which version it is, the digest makes the pull reproducible. The Dependabot docker-compose entry
     # proposes new pairs; the major version (18) changes only with a migration of the data directory (docs/UPGRADING.md).
-    image: postgres:18@sha256:edb0c08dc33befd0262ab3b5cf1c4f3f8cfd8b09e88c05b45adee29d6761ddb6
+    image: postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
     restart: unless-stopped
     logging: *logging
     cap_add:
@@ -355,7 +355,7 @@ services:
     <<: *hardened
     # Pin the exact tested version, never `latest` or `v1` (the `v1` tag points at an older release), plus its digest. Upgrading = change the
     # tag and the digest, then reindex.
-    image: getmeili/meilisearch:v1.54.3@sha256:e68913ab7d6f5b159529e472cfd362ce3c741fafd3c127961b2142abbe41b3c9
+    image: getmeili/meilisearch:v1.60.1@sha256:886ac790377daf1aa13a837c59591bd763c3d4917c22e098fa86d684dfdba9e3
     profiles: ["search"]
     restart: unless-stopped
     logging: *logging

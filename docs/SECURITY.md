@@ -597,7 +597,7 @@ counted per `/64` (a provider gives one customer a whole `/64`), and an IPv4-map
 | Password changes | 5 per 10 minutes, every attempt counted (`app.rate-limit.password-change`) | user |
 | First-run setup attempts | 5 per minute, every attempt counted, checked first; then **wrong codes** only, 120 per minute for the whole backend (a wrong code beyond that answers 429 instead of 403; a right code is never counted there) | client address, the whole backend |
 | Site content writes (save, import, avatar) | 60 per 10 minutes | admin |
-| Post import (previews and applies together) | 60 per 10 minutes | admin or author |
+| Post import (previews, applies and undos together) | 60 per 10 minutes | admin or author |
 | Search reindex | 3 per 10 minutes | admin |
 | Search requests | 120 per minute per client address (checked first), then 1200 per minute, the last 20 percent kept for addresses that have asked for little | client address, the whole backend |
 | Images read from the database at once, to be served (`GET /api/v1/media/<id>.<ext>`; a `304` reads no bytes) | 8; a ninth waits 2 seconds and then gets 503 `MEDIA_BUSY`, which Next shows as a 502 that is never cached. Each read holds the whole image (up to 4 MiB) in the heap, so 8 is at most 32 MB | the whole backend |
@@ -1269,7 +1269,7 @@ What the repository's own build and CI take in from outside, and what stops a ba
   workflow's own identity. A finding in the image stops the release before anything is public. How to check a signature: [INSTALL.md](INSTALL.md), "Prebuilt images or
   build from source". The approval environment, the tag ruleset and the master ruleset that make the signature mean something are repository settings
   ([DEVELOPMENT.md](DEVELOPMENT.md), "Release", owner checklist).
-- **CI scans** the dependencies (Trivy and `npm audit`, HIGH and CRITICAL findings with a fix fail), the files and the whole history for
+- **CI scans** the dependencies and the two built runtime images (Trivy and `npm audit`, HIGH and CRITICAL findings with a fix fail), the files and the whole history for
   secrets (gitleaks), and the workflows for command injection (no `${{ }}` expression inside a `run:` command).
 
 ## What is not protected

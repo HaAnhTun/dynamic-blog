@@ -1252,6 +1252,13 @@ public class OpenApiConfig {
                                     403,
                                     "`FORBIDDEN`: not an ADMIN or AUTHOR token."))),
             entry(
+                    "GET /api/v1/newsletter",
+                    new Described(
+                            "Whether the newsletter sign-up is offered",
+                            "`open` is false where a signup could never be confirmed: the log mail transport on a public "
+                                    + "site. The website hides its form and links then; no sign-in.",
+                            Map.of())),
+            entry(
                     "POST /api/v1/newsletter/subscriptions",
                     new Described(
                             "Subscribe to new posts by email",

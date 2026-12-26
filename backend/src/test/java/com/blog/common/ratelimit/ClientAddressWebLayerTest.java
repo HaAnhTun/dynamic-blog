@@ -23,6 +23,7 @@ import com.blog.contact.controller.ContactController;
 import com.blog.contact.service.ContactService;
 import com.blog.newsletter.controller.NewsletterController;
 import com.blog.newsletter.service.NewsletterService;
+import com.blog.newsletter.service.NewsletterSignup;
 import com.blog.search.controller.SearchController;
 import com.blog.search.service.SearchService;
 import com.blog.setup.controller.SetupController;
@@ -87,7 +88,7 @@ class ClientAddressWebLayerTest {
         Languages languages = new Languages(new I18nProperties(List.of("vi", "en"), "vi"));
         mvc = MockMvcBuilders.standaloneSetup(
                         new ContactController(contact, resolver),
-                        new NewsletterController(newsletter, resolver),
+                        new NewsletterController(newsletter, mock(NewsletterSignup.class), resolver),
                         new AuthController(auth, mock(SessionService.class), resolver),
                         new MfaLoginController(mfaSignIn, resolver),
                         new SetupController(setup, resolver),

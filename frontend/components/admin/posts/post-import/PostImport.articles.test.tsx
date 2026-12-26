@@ -96,6 +96,9 @@ const setup = (files: PostPreviewFile[], over: { onCheck?: Mock; onArticle?: Moc
   const onArticle = over.onArticle ?? vi.fn().mockResolvedValue({ article: <p>Drawn article</p> })
   render(
     <PostImport
+      lastImport={null}
+      onUndo={vi.fn()}
+      onStatus={vi.fn()}
       onPreview={onPreview as Props['onPreview']}
       onApply={onApply as Props['onApply']}
       onCheck={onCheck as Props['onCheck']}

@@ -190,7 +190,8 @@ Things to know:
 - **New settings.** A new version can add variables to `.env.example`. Compare it with your `.env`
   (`diff .env.example .env` shows both the new variables and your real values: read it on a private terminal). A required
   variable that is missing makes Compose refuse to start; an optional one keeps its documented default.
-- **Meilisearch.** If you run the optional search engine and the release changes the pinned `getmeili/meilisearch` tag, rebuild
+- **Meilisearch.** If you run the optional search engine and the release changes the pinned `getmeili/meilisearch` tag, delete the
+  `meili_data` volume (a new version does not open the data directory of an older one; it holds only a copy of PostgreSQL) and rebuild
   the index after the upgrade (`POST /api/v1/admin/search/reindex?dryRun=false` as an ADMIN; without `dryRun=false` it only
   counts; the runbook is in [the backend README](../backend/README.md#search-with-meilisearch)).
   Postgres is always the source of truth, so setting `SEARCH_ENGINE=postgres` is a safe fallback in the meantime.

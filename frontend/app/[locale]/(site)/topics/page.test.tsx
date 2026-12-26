@@ -105,7 +105,6 @@ describe('/topics', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(msg('Site.footer.links.topics'))
     expect(lastBrowseFrameCall()?.current).toEqual({ key: 'topics', exact: true })
     expect(screen.getByTestId('browse-frame')).toContainElement(screen.getByRole('heading', { level: 1 }))
-    expect(screen.queryByRole('navigation', { name: msg('Site.listing.sectionNav.label') })).not.toBeInTheDocument()
     expect(container.querySelector('main')).toBeNull()
   })
 
@@ -136,14 +135,16 @@ describe('/topics', () => {
     expect(within(section).queryByRole('link', { name: 'Unwritten' })).not.toBeInTheDocument()
   })
 
-  it('Categories are a card grid (sm:grid-cols-2 xl:grid-cols-3), not hairline rows; tags stay chips', async () => {
+  it('Categories are a two-column card grid from sm up, not hairline rows; tags stay chips', async () => {
     respond()
 
     render(await TopicsPage(pageProps()))
 
     const section = screen.getByRole('region', { name: msg('Site.writing.categories') })
     const list = within(section).getByRole('list')
-    expect(list).toHaveClass('grid', 'gap-4', 'sm:grid-cols-2', 'xl:grid-cols-3')
+    expect(list).toHaveClass('grid', 'gap-4', 'sm:grid-cols-2')
+    // Never a third column: the frame stops at 1400px, so three cards a row leave a description about 40 characters a line.
+    expect(list.className.match(/grid-cols-/g)).toHaveLength(1)
     expect(list).not.toHaveClass('divide-y')
     for (const card of within(list).getAllByRole('listitem')) {
       expect(card).toHaveClass('rounded-card', 'border', 'border-neutral-200', 'p-4', 'sm:p-5', 'dark:border-neutral-800')

@@ -14,7 +14,7 @@ class AdminPostImportControllerTest {
 
     @Test
     void a_violation_found_at_commit_is_a_stable_conflict_with_a_trace_id_and_no_detail() {
-        ResponseEntity<ErrorResponse> response = new AdminPostImportController(null).dataIntegrity();
+        ResponseEntity<ErrorResponse> response = new AdminPostImportController(null, null).dataIntegrity();
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         assertThat(response.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_JSON);

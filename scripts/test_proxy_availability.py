@@ -4,8 +4,8 @@ The two examples in `deploy/` are the first line against a request that costs Ne
 place that can stop one before Next does any work (docs/SECURITY.md, "Rate limits" and "Caching, and a CDN in front"):
 
 - TRACE, TRACK and CONNECT make Next throw a 500 and write a stack trace per request (audit issue 103): both examples answer 405.
-- nginx limits the rate per client address for pages, and tighter for the expensive reads (pictures, share cards, feeds, the sitemap),
-  answers 429, caches pictures for an hour (by path alone: a random query string must not miss) and share cards for five minutes (what
+- nginx limits the rate per client address for pages and the admin, and tighter for the expensive reads (pictures, share cards, feeds,
+  the sitemap) and for the newsletter and admin sign-in paths (a zone of their own), answers 429, caches pictures for an hour (by path alone: a random query string must not miss) and share cards for five minutes (what
   Next promises) so a flood for one picture is one request to Next, and does not limit or cache the built static files (audit issues 18
   and 26).
 
@@ -48,16 +48,24 @@ def nginx_problems(text):
     if not re.search(r"^\s*limit_req_status\s+429\s*;", config, re.M):
         found.append("nginx: no `limit_req_status 429;`")
     zones = dict(re.findall(r"limit_req_zone\s+\$binary_remote_addr\s+zone=(\w+):\d+m\s+rate=(\d+)r/s\s*;", config))
-    if not {"blog_pages", "blog_heavy"} <= set(zones):
-        found.append("nginx: need a limit_req_zone for pages (blog_pages) and one for the expensive reads (blog_heavy)")
-    elif int(zones["blog_heavy"]) >= int(zones["blog_pages"]):
-        found.append("nginx: the zone of the expensive reads must be tighter than the zone of the pages")
+    if not {"blog_pages", "blog_heavy", "blog_forms"} <= set(zones):
+        found.append("nginx: need a limit_req_zone for pages (blog_pages), for the expensive reads (blog_heavy) and for the forms (blog_forms)")
+    elif not all(int(zones[name]) < int(zones["blog_pages"]) for name in ("blog_heavy", "blog_forms")):
+        found.append("nginx: the zones of the expensive reads and of the forms must be tighter than the zone of the pages")
     if not re.search(r"^\s*proxy_cache_path\s+\S+\s+.*keys_zone=blog_cache:\d+m.*max_size=\d+[mg]", config, re.M):
         found.append("nginx: no proxy_cache_path with a keys_zone (blog_cache) and a max_size")
 
     root = location_block(config, r"/")
     if root is None or "limit_req zone=blog_pages" not in root:
         found.append("nginx: `location /` does not limit_req the pages (zone blog_pages)")
+
+    # The admin and the paths that take an anonymous form (subscribe, confirm, unsubscribe, sign-in) are limited too (R-004).
+    admin = location_block(config, r"/admin/")
+    if admin is None or "limit_req zone=blog_pages" not in admin:
+        found.append("nginx: `location /admin/` does not limit_req the admin (zone blog_pages)")
+    forms = location_block(config, r"~\s+" + re.escape("^/(([a-z][a-z]/)?(newsletter|api/newsletter)/|admin/login)"))
+    if forms is None or "limit_req zone=blog_forms" not in forms:
+        found.append("nginx: the newsletter and admin sign-in location does not limit_req them (zone blog_forms)")
 
     # The expensive reads that are the same for every reader: pictures, the optimizer, share cards. Each location has the same shape
     # (limited, cached, an hour or five minutes of a 200 only, the lock); what differs is the key and how long a 200 may stay.
@@ -133,6 +141,14 @@ class ProxyExamples(unittest.TestCase):
         self.assertTrue(any("/api/og/" in problem for problem in nginx_problems(broken)))
         broken = CADDY.read_text(encoding="utf-8").replace("respond 405", "respond 200")
         self.assertTrue(caddy_problems(broken))
+
+    def test_the_checks_catch_an_admin_or_form_location_without_a_limit(self):
+        text = NGINX.read_text(encoding="utf-8")
+        broken = text.replace("limit_req zone=blog_forms burst=20 nodelay;", "")
+        self.assertTrue(any("sign-in location" in problem for problem in nginx_problems(broken)))
+        broken = re.sub(r"(location /admin/ \{[^{}]*?)limit_req zone=blog_pages burst=100 nodelay;", r"\1", text)
+        self.assertNotEqual(broken, text)
+        self.assertTrue(any("/admin/" in problem for problem in nginx_problems(broken)))
 
     def test_a_rule_inside_a_comment_does_not_count(self):
         commented = "\n".join("# " + line for line in NGINX.read_text(encoding="utf-8").splitlines())

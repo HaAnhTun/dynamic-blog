@@ -9,8 +9,8 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Search content only the frontend knows: static pages, case studies and the site owner's name, read once at startup
- * from {@value #RESOURCE}. The file is generated from the TS source ({@code frontend/lib/search-static-content.ts},
+ * The packaged search content only the frontend knows: static pages, and the case studies and owner's name of a site that
+ * never saved its own ({@link SiteSearchContent} prefers the saved ones). Read once at startup from {@value #RESOURCE}. The file is generated from the TS source ({@code frontend/lib/search-static-content.ts},
  * {@code npm run search:export}) and the frontend drift test fails when it diverges from the source; do not edit by hand.
  */
 @Component

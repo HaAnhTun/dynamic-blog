@@ -12,6 +12,7 @@ import { sitePages } from '@/lib/site-pages'
 import { useSession } from '@/lib/session-client'
 import { Avatar } from '../Avatar'
 import { SegmentText } from '../Highlight'
+import { useNewsletterOpen } from '../NewsletterOpen'
 import { searchHref } from '../SearchFilters'
 import { FOCUS_INSET, TRANSITION } from '../SectionHeading'
 import { DegradedNotice } from './DegradedNotice'
@@ -70,6 +71,7 @@ export function SearchPalette({
   const t = useTranslations('Site.palette')
   const tNav = useTranslations('Site.nav')
   const tDesc = useTranslations('Site.pageDescriptions')
+  const newsletterOpen = useNewsletterOpen()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const navigatedRef = useRef(false)
@@ -133,7 +135,9 @@ export function SearchPalette({
             signedIn: session.status === 'authenticated',
             popular,
             recent,
-            pages: sitePages(tNav, tDesc, { siteName, galleryLead }),
+            pages: sitePages(tNav, tDesc, { siteName, galleryLead }).filter(
+              (page) => newsletterOpen || page.href !== '/newsletter',
+            ),
           },
           t,
         ),

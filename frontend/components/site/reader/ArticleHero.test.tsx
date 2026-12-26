@@ -317,3 +317,11 @@ describe('ArticleHero', () => {
     })
   })
 })
+
+describe('ArticleHero while the newsletter sign-up is closed', () => {
+  it('has no Subscribe button', () => {
+    hero({ newsletter: false })
+
+    expect(screen.queryByRole('link', { name: msg('Site.reader.subscribe') })).toBeNull()
+  })
+})
