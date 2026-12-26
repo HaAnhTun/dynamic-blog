@@ -173,6 +173,9 @@ describe('EnrollFlow: step 2, the secret and the first code', () => {
     const view = flow(extra)
     press(t('login.enroll.start'))
     await screen.findByText(t('login.enroll.step2'))
+    // The step moves the focus to its heading in an effect that can run after findBy resolved. A test that goes on before it would
+    // have the focus moved under its hands, which also clears a text selection.
+    await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: t('login.enroll.secretTitle') })).toHaveFocus())
     return { fetchSpy, ...view }
   }
 
