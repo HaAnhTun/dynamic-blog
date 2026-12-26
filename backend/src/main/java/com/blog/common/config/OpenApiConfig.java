@@ -494,9 +494,11 @@ public class OpenApiConfig {
                     new Described(
                             "Anonymise a reader account",
                             "ADMIN only, for good. The name, the GitHub identity, the picture, the public handle, the "
-                                    + "sessions, likes, saved posts, notifications and author applications of an account "
-                                    + "with role USER go; its comments stay under a neutral name. A later GitHub sign-in "
-                                    + "of the same person is a new account. Calling it again changes nothing.",
+                                    + "sessions, likes, saved posts, own notifications and author applications of an "
+                                    + "account with role USER go, and the text of its hidden and deleted comments is "
+                                    + "overwritten. Visible comments keep their text under a neutral name, and the posts "
+                                    + "of a former author stay. A later GitHub sign-in of the same person is a new "
+                                    + "account. Calling it again removes again whatever is there.",
                             Map.of(
                                     400,
                                     "`VALIDATION_ERROR`: malformed id.",
@@ -507,7 +509,8 @@ public class OpenApiConfig {
                                     404,
                                     "`USER_NOT_FOUND`: no such account.",
                                     409,
-                                    "`USER_NOT_ANONYMISABLE`: an ADMIN or AUTHOR account: change its role first."))),
+                                    "`USER_NOT_ANONYMISABLE`: an ADMIN or AUTHOR account: change its role first. "
+                                            + "`SITE_OWNER_PROTECTED`: the site owner's account."))),
             entry(
                     "GET /api/v1/admin/users/{id}/sessions",
                     new Described(

@@ -10,8 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - **Anonymise a reader account.** On request an administrator removes a reader's name, GitHub identity, picture, profile, sessions,
-  likes, saved posts and notifications from the Users page; their comments stay under a neutral name. Migration `V52`. See
-  [docs/SECURITY.md](docs/SECURITY.md#erasing-a-reader-account).
+  likes, saved posts, notifications and the text of hidden or deleted comments from the Users page; visible comments stay with their
+  text under a neutral name. Migration `V52`. See [docs/SECURITY.md](docs/SECURITY.md#erasing-a-reader-account).
 - **See and end sessions.** `/admin/security` lists where your account is signed in and ends any other session; the Users page does
   the same for any account, and every signed-in account can use `GET` and `DELETE /api/v1/auth/sessions`. No device or address is
   recorded. See [docs/SECURITY.md](docs/SECURITY.md).
@@ -311,6 +311,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **The contact form answers without waiting for the mail server.** The copy to `CONTACT_RECIPIENT` is sent from a thread of its own.
   A copy that cannot be queued or sent is logged by message id; the message itself is stored first, as before. See
   [docs/CONFIGURATION.md](docs/CONFIGURATION.md#contact-form).
+- **Node.js 26 in the frontend image and in CI** (the LTS line since October 2026; Node 22 ends in April 2027). Development still works
+  from 20.9 on. The JDK stays 25, the LTS line.
+- **Meilisearch v1.60.1.** The optional search engine moves from v1.54.3. Its data directory is not read by the new version: remove the
+  volume and rebuild the index ([docs/UPGRADING.md](docs/UPGRADING.md)); PostgreSQL is the source of truth, so nothing is lost.
+- **The nginx example limits the admin and the newsletter too.** `deploy/nginx.conf.example` now has a `limit_req` for `/admin/`
+  and a tighter one, in a zone `blog_forms` of its own, for the newsletter paths and the admin sign-in. Copy the new lines into your
+  own file.
 - **The documentation matches the code again.** Corrected statements on the second step after a promotion, post lists, size limits, the
   About page, database roles, CI, the languages and the post import, and no more pointers to files that are
   not part of this repository. The Markdown download of a post no longer names such a script in its comment line.

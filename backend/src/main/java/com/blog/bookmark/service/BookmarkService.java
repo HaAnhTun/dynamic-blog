@@ -48,7 +48,7 @@ public class BookmarkService {
     /** One page of bookmarked posts that are still published, most recently saved first, as the public list DTO. */
     @Transactional(readOnly = true)
     public Page<PostSummaryResponse> list(int page, int size) {
-        UUID userId = currentUserService.requireActive();
+        UUID userId = currentUserService.requireActiveToRead();
         Pageable pageable = PageRequest.of(Math.clamp(page, 0, MAX_PAGE), Math.clamp(size, 1, MAX_PAGE_SIZE));
         Page<UUID> saved = bookmarkRepository.findPublishedPostIds(userId, pageable);
         List<UUID> ids = saved.getContent();
@@ -59,7 +59,7 @@ public class BookmarkService {
 
     @Transactional(readOnly = true)
     public BookmarkResponse get(String slug) {
-        UUID userId = currentUserService.requireActive();
+        UUID userId = currentUserService.requireActiveToRead();
         UUID postId = publishedPostId(slug);
         return new BookmarkResponse(bookmarkRepository.existsById(new PostBookmarkId(userId, postId)));
     }

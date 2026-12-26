@@ -1948,8 +1948,8 @@
         "sessionsLoading": "Loading sessions…",
         "close": "Close",
         "anonymise": "Anonymise",
-        "anonymiseConfirm": "<strong>Anonymise <bdi>{handle}</bdi>?</strong> Their name, GitHub account, picture, profile, sessions, likes, saved posts and notifications are removed for good. Their comments stay under a neutral name. If they sign in again they get a new, empty account.",
-        "anonymiseSuspended": "This also forgets the suspension: a new sign-in is not blocked.",
+        "anonymiseConfirm": "<strong>Anonymise <bdi>{handle}</bdi>?</strong> Their name, GitHub account, picture, profile, sessions, likes, saved posts, notifications and the text of their hidden or deleted comments are removed for good. Visible comments stay with their text, which may name them. Posts they wrote as an author stay too, with their drafts, earlier versions and deleted posts: check those yourself. If they sign in again they get a new, empty account.",
+        "anonymiseSuspended": "This also lifts the suspension: a new sign-in is not blocked.",
         "anonymiseSubmit": "Anonymise for good",
         "anonymising": "Anonymising…",
         "anonymisedName": "Deleted account"
