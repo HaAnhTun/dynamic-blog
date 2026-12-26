@@ -51,7 +51,9 @@ test('create, rename, delete a category and a tag; a category in use cannot be d
     const tags = page.getByRole('region', { name: titled(msg('Admin.topics.manager.tag.title')) })
 
     // A category that already has posts (the sample posts always include at least one): no delete button, a link to the posts.
-    const used = (await backend.adminPosts()).find((post) => post.category !== null)!.category!
+    // Its name is read from the category list, as the page shows it: a post carries it in the post's own language.
+    const usedId = (await backend.adminPosts()).find((post) => post.category !== null)!.category!.id
+    const used = (await backend.adminCategories()).find((category) => category.id === usedId)!
     const [viewStart, viewEnd] = msg('Admin.topics.manager.viewPosts', { count: NAME_MARK }).split(NAME_MARK)
     const usedRow = categories.getByRole('listitem').filter({ hasText: `/categories/${used.slug}` })
     await expect(usedRow.getByRole('button', { name: titled(msg('Admin.topics.manager.delete')) })).toHaveCount(0)

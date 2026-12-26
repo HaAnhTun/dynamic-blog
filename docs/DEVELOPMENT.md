@@ -334,7 +334,8 @@ and every CI image to a digest ([CONVENTIONS.md](CONVENTIONS.md), section 9):
   (`CONTAINER_STACK_DOCKER=1 python scripts/test_container_hardening.py`). Then Trivy scans both runtime images: a HIGH or CRITICAL
   finding with a fix fails the job, in the Alpine packages too. Both Dockerfiles run `apk upgrade` in the runtime stage, so a red scan
   there is usually cured by building again.
-- **e2e**: the Playwright suite against a stack started on the runner ([E2E](#e2e-playwright)).
+- **e2e**: the Playwright suite against a stack started on the runner ([E2E](#e2e-playwright)), then `search-meili.spec.ts` with a
+  throw-away Meilisearch and the backend started again, then `pseudo-locale.spec.ts` with the frontend started again.
 
 Other workflows: `codeql.yml` (CodeQL for Java and TypeScript, weekly and on pull requests to `master`) and `release.yml` (a tag
 `v*` builds and publishes the backend image to `ghcr.io` and creates the GitHub release from the matching section of
@@ -479,16 +480,19 @@ npx next build && npx next start -p 3100 -H localhost
 npm run e2e
 ```
 
-Before `npm run e2e`, prepare the stack once. The CI `e2e` job does exactly this: enroll the administrator and load the packaged
-sample content (a category, tags, a series and four posts):
+Before the frontend build, prepare the stack once (the build prerenders the public pages from the data, so with a frontend that is
+already running, build and start it again afterwards). The CI `e2e` job does exactly this: enroll the administrator, load the packaged
+sample content (a category, tags, a series and four posts) and the E2E dataset:
 
 ```bash
-cd frontend && node scripts/e2e-bootstrap.mjs --sample-content
+cd frontend && node scripts/e2e-bootstrap.mjs --sample-content --dataset
 ```
 
-The specs that depend on the owner's own posts and series (among them `admin/cover`, `admin/series`, `site-frame` and `post-layout`)
-are not in this repository: they stay in the private repository the product was published from. A neutral dataset (a post with a
-table of contents and a series description in the packaged sample content) is what would let such specs run here.
+The dataset (`e2e/fixtures/vi/dataset.mjs`, loaded by `scripts/e2e-dataset.mjs` through the admin API) is invented content about a
+balcony garden and a bicycle: two categories, four tags, two series with descriptions, eleven posts (a long one with a table of
+contents and a cover, one with a table wider than a phone, one with a code block), three English translations and the "Best posts"
+order. It is not part of the product, and no real person's content may be put in it. A spec that needs a post of a particular shape takes
+its slug from that file and reads the rest from the backend. The bootstrap leaves a stack that already holds the dataset alone.
 
 The administrator cannot sign in with a password alone: two-step verification is mandatory, and the first sign-in of a new stack is
 an enrollment. The script signs in through the API as the development admin (a `202` with a challenge), enrolls an authenticator
@@ -575,17 +579,24 @@ the admin, publish it, follow the alternate, unpublish) and runs in both modes. 
 (`msg` in `e2e/support/i18n.ts`) and build public paths with `localePath`. Run the default suite on a database **without** the
 English seed.
 
-**Pseudo-locale layout check.** Build and start the frontend with `PSEUDO_LOCALE=1` (every message accented and about 30 percent
-longer, `i18n/pseudo.ts`; never in production). The spec that automates the check (`pseudo-locale.spec.ts`, run with `E2E_PSEUDO=1`)
-is in the private repository; here, look by hand. The main pages in both locales and the admin sign-in page must not scroll horizontally at 320 and 390 px. The global setup does not sign in
-through the form under `E2E_PSEUDO=1` (the pseudo build accents the labels of the form, which the suite finds by their catalog text), so
-such a run cannot use the admin specs. Rebuild without the variable afterwards.
+**Pseudo-locale layout check.** `pseudo-locale.spec.ts` asks that the main pages in both locales and the admin sign-in page do not
+scroll horizontally at 320 and 390 px with longer text: every message accented and about 30 percent longer (`i18n/pseudo.ts`; never in
+production). Start the frontend of the stack with `PSEUDO_LOCALE=1` (the variable is read when a page is rendered, and `next start`
+drops the prerendered pages, so no second build is needed) and run the one spec:
+
+```bash
+PSEUDO_LOCALE=1 npx next start -p 3100 -H localhost   # with the variables of Terminal 2
+E2E_PSEUDO=1 npx playwright test e2e/pseudo-locale.spec.ts --project=mobile
+```
+
+The global setup does not sign in through the form under `E2E_PSEUDO=1` (the pseudo frontend accents the labels of the form, which the
+suite finds by their catalog text), so such a run cannot use the admin specs. Start the frontend without the variable afterwards.
 
 **Views in E2E.** `/api/views` treats `HeadlessChrome` in the user agent as a bot, so a spec that needs a view counted replaces
 that word with `Chrome` before it opens the post.
 
 **Search on Meilisearch (opt-in).** The main suite runs with `SEARCH_ENGINE=postgres` and skips `e2e/search-meili.spec.ts` by
-itself. That spec is in the private repository, not in this one; to run it there: start a dedicated Meilisearch for the run (the image pinned in `docker-compose.yml`,
+itself. To run that spec: start a dedicated Meilisearch for the run (the image pinned in `docker-compose.yml`,
 only on `127.0.0.1:7700`, `--memory 512m`, a random master key of at least 32 characters), start the E2E backend with the extra
 `SEARCH_ENGINE=meilisearch MEILI_URL=http://127.0.0.1:7700 MEILI_MASTER_KEY=<that key> MEILI_INDEX_NAME=content_e2e_v1` (never use the
 development index), then `E2E_SEARCH_ENGINE=meilisearch npm run e2e -- e2e/search-meili.spec.ts`. The spec builds the index through

@@ -158,7 +158,7 @@ const CHORE_STEP_MS = 15_000
  * The draft is created directly through the API: a draft is in no cached public data. The PUBLISH step goes
  * through the admin UI, because only a Server Action calls `updateTag`: publishing straight in the backend lets the post list that
  * Next has cached pick up the temporary post in a background refresh and keep it for up to five minutes after the post was
- * deleted, and a later spec (the private article spec compares PostNav with the backend) would go red over a post that no longer exists.
+ * deleted, and a later spec (article.spec.ts compares PostNav with the backend) would go red over a post that no longer exists.
  * Done in a separate context with the default viewport: building the data is not what is being tested.
  */
 export async function createTemporaryPost(

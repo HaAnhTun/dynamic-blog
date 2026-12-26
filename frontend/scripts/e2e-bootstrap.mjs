@@ -3,6 +3,9 @@
  *
  *   node scripts/e2e-bootstrap.mjs                    enroll the administrator's authenticator
  *   node scripts/e2e-bootstrap.mjs --sample-content   ... and load the packaged sample content
+ *   node scripts/e2e-bootstrap.mjs --sample-content --dataset
+ *                                                     ... and the neutral E2E dataset (e2e/fixtures/vi/dataset.mjs), which the
+ *                                                     specs of the public pages need
  *   node scripts/e2e-bootstrap.mjs --code             print a fresh code of the recorded authenticator and do nothing else
  *
  * A new stack has the seeded password `admin12345`; this script replaces it with the suite's own (`E2E_ADMIN_PASSWORD`, see
@@ -36,6 +39,7 @@ import {
   totpAt,
   writeState,
 } from './e2e-stack.mjs'
+import { loadDataset } from './e2e-dataset.mjs'
 
 /** The recovery codes a full run of the suite can spend (e2e/support/mfa-state.ts, RECOVERY_CODES_WANTED): fewer than this are renewed. */
 const KEEP_RECOVERY_CODES = 8
@@ -149,6 +153,7 @@ async function main() {
       fail(`Loading the sample content failed (HTTP ${loaded.status} ${loaded.code ?? ''}).`)
     console.log('Sample content loaded.')
   }
+  if (args.includes('--dataset')) await loadDataset(token)
 }
 
 main().catch((error) => fail(error instanceof Error ? error.message : String(error)))

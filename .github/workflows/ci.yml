@@ -306,16 +306,22 @@ jobs:
       # MFA_ENCRYPTION_KEY (the backend refuses to start without a key, in every mode). The frontend and the backend
       # share one throw-away CLIENT_IP_TOKEN, so the suite exercises the forwarded client address; five per-client-address limits are
       # relaxed because the suite signs in, refreshes, searches and claims the instance from one machine (docs/DEVELOPMENT.md).
+      # The command is written to a script because the search step at the end starts the backend again with more environment. The keys
+      # are made once, so that the second start reads the authenticator secrets the first one stored.
       - name: Start the backend
         run: |
+          printf 'export JWT_SECRET=%s\nexport MFA_ENCRYPTION_KEY=%s\n' "$(openssl rand -base64 48 | tr -d '\n')" "$(openssl rand -base64 32)" \
+            > "$RUNNER_TEMP/backend-keys.env"
+          cat > "$RUNNER_TEMP/start-backend.sh" <<'EOF'
+          set -e
+          . "$RUNNER_TEMP/backend-keys.env"
           jar=""
           for f in backend/target/blog-backend-*.jar; do
             case "$f" in *.original) ;; *) jar="$f" ;; esac
           done
           test -n "$jar" || { echo "no backend jar found" >&2; exit 1; }
           DB_PORT=15433 SERVER_PORT=8081 SERVER_ADDRESS=127.0.0.1 SITE_URL=http://localhost:3100 SETUP_LOCK_DEV_SEED=false \
-            APP_ALLOW_DEV_DEFAULTS=true JWT_SECRET="$(openssl rand -base64 48)" \
-            MFA_ENCRYPTION_KEY="$(openssl rand -base64 32)" \
+            APP_ALLOW_DEV_DEFAULTS=true \
             GITHUB_CLIENT_ID=e2emockclient GITHUB_CLIENT_SECRET=e2emocksecret ADMIN_GITHUB_ID=7999999 \
             CLIENT_IP_TOKEN=ci-throw-away-client-ip-token \
             nohup java -Duser.timezone=UTC -jar "$jar" \
@@ -331,7 +337,7 @@ jobs:
             --app.rate-limit.refresh-client.per-ten-minutes=1000 \
             --app.rate-limit.search-client.per-minute=1000 \
             --app.rate-limit.setup-client.per-minute=100 \
-            > backend.log 2>&1 &
+            >> backend.log 2>&1 &
           for i in $(seq 1 90); do
             if curl -fsS http://localhost:8081/api/v1/health > /dev/null 2>&1; then echo "backend up after $((i * 2)) s"; exit 0; fi
             sleep 2
@@ -339,14 +345,18 @@ jobs:
           echo "backend did not become healthy" >&2
           tail -n 60 backend.log >&2
           exit 1
+          EOF
+          bash "$RUNNER_TEMP/start-backend.sh"
       # The administrator cannot sign in with a password alone: two-step verification is mandatory. The first sign-in of a new stack is
       # an enrollment, which this script does through the API (the stack opts in to development defaults, so no enrollment code is
       # asked). It records the authenticator of this throw-away stack in frontend/e2e/.auth/admin-mfa.json (git ignores it), which the
       # Playwright global setup uses. It needs no `npm ci`: plain Node, no dependency.
       # The suite then starts from the packaged sample content (a category, tags, a series and four posts), loaded through the
-      # documented admin endpoint with the token of the administrator after the same enrollment.
-      - name: Enroll the administrator's authenticator and load the sample content
-        run: node frontend/scripts/e2e-bootstrap.mjs --sample-content
+      # documented admin endpoint with the token of the administrator after the same enrollment, and from the neutral E2E dataset
+      # (frontend/e2e/fixtures/vi/dataset.mjs), which the specs of the public pages need. Both are loaded before the frontend build,
+      # which prerenders the pages from them.
+      - name: Enroll the administrator's authenticator and load the content
+        run: node frontend/scripts/e2e-bootstrap.mjs --sample-content --dataset
       - run: npm ci --ignore-scripts
         working-directory: frontend
       - name: Build and start the frontend
@@ -367,6 +377,29 @@ jobs:
       - name: Run Playwright
         working-directory: frontend
         run: npm run e2e
+      # search-meili.spec.ts needs the search engine, which the main run does not use: a throw-away Meilisearch on the loopback (the
+      # image of docker-compose.yml), then the backend again with the same keys and SEARCH_ENGINE=meilisearch.
+      - name: Search on Meilisearch
+        run: |
+          MEILI_MASTER_KEY="$(openssl rand -hex 24)"
+          export MEILI_MASTER_KEY
+          docker run -d --name blog-meili-e2e --memory 512m -p 127.0.0.1:7700:7700 -e MEILI_MASTER_KEY -e MEILI_NO_ANALYTICS=true getmeili/meilisearch:v1.60.1@sha256:886ac790377daf1aa13a837c59591bd763c3d4917c22e098fa86d684dfdba9e3
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:7700/health > /dev/null 2>&1 && break; sleep 1; done
+          kill $(lsof -t -i tcp:8081 -s tcp:LISTEN)
+          for i in $(seq 1 30); do lsof -t -i tcp:8081 -s tcp:LISTEN > /dev/null || break; sleep 1; done
+          SEARCH_ENGINE=meilisearch MEILI_URL=http://127.0.0.1:7700 MEILI_INDEX_NAME=content_e2e_v1 bash "$RUNNER_TEMP/start-backend.sh"
+          cd frontend && E2E_SEARCH_ENGINE=meilisearch npx playwright test e2e/search-meili.spec.ts
+      # pseudo-locale.spec.ts needs every message accented and longer (i18n/pseudo.ts). The variable is read when a page is rendered and
+      # `next start` drops the prerendered pages, so the build of the step above is served again, without a second build.
+      - name: Pseudo-locale layout
+        working-directory: frontend
+        run: |
+          kill $(lsof -t -i tcp:3100 -s tcp:LISTEN)
+          for i in $(seq 1 30); do lsof -t -i tcp:3100 -s tcp:LISTEN > /dev/null || break; sleep 1; done
+          API_BASE_URL=http://localhost:8081 NEXT_PUBLIC_SITE_URL=http://localhost:3100 CLIENT_IP_TOKEN=ci-throw-away-client-ip-token \
+            PSEUDO_LOCALE=1 nohup npx next start -p 3100 -H localhost > ../frontend-pseudo.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS http://localhost:3100/ > /dev/null 2>&1 && break; sleep 2; done
+          E2E_PSEUDO=1 npx playwright test e2e/pseudo-locale.spec.ts --project=mobile
       - name: Upload the report and the logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -377,4 +410,5 @@ jobs:
             frontend/test-results
             backend.log
             frontend.log
+            frontend-pseudo.log
           retention-days: 7

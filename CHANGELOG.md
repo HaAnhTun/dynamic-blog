@@ -275,6 +275,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **The E2E suite covers the public pages.** Article, search, navigation, SEO, golden URL, overflow, site frame, post layout,
+  pseudo-locale, Meilisearch and admin series and cover specs run in this repository and in CI, on a small invented dataset
+  (`frontend/e2e/fixtures/vi/`). The suite's administrator password is no longer the seeded one
+  ([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#e2e-playwright)).
 - **Node.js 26 in the frontend image and in CI** (the LTS line since October 2026; Node 22 ends in April 2027). Development still works
   from 20.9 on. The JDK stays 25, the LTS line.
 - **Meilisearch v1.60.1.** The optional search engine moves from v1.54.3. Its data directory is not read by the new version: remove the

@@ -1,4 +1,6 @@
 import {
+  adminAccessToken,
+  ensureRecoveryCodes,
   passwordStepStatus,
   restoreAdminPassword,
   restoreAdminSession,
@@ -14,8 +16,8 @@ import { freshAdminCode, takeRecoveryCode } from '../support/mfa-state'
 
 /**
  * A password change ends every other session of the account and keeps the one that made it, through the real Security page. The
- * account is the seeded administrator, the only one with a password, whose sessions the whole suite shares: the password and the
- * sessions are put back in `finally`.
+ * account is the seeded administrator, the only one with a password, whose sessions the whole suite shares: the password, the
+ * sessions and the recovery codes are put back in `finally`.
  */
 
 const t = (key: string) => msg(`Admin.security.${key}`)
@@ -31,6 +33,8 @@ test('a password change signs out the other sessions and keeps this one', async 
   try {
     // Another device: a session of its own, signed in before the change.
     const elsewhere = await signInViaApi()
+    // This spec signs in several times with recovery codes, and earlier specs have spent some.
+    await ensureRecoveryCodes(elsewhere.accessToken)
     await other.addCookies(sessionCookies(elsewhere))
     const otherPage = await other.newPage()
     await otherPage.goto('/admin')
@@ -61,5 +65,7 @@ test('a password change signs out the other sessions and keeps this one', async 
     await other.close()
     await restoreAdminPassword(temporary)
     await restoreAdminSession()
+    // The specs after this one count on the codes a full run starts with.
+    await ensureRecoveryCodes(await adminAccessToken())
   }
 })
