@@ -11,18 +11,19 @@ import { BASE_URL, MOCK_GITHUB_PORT, MOCK_GITHUB_URL } from './e2e/support/env'
  * - `E2E_BASE_URL`       the frontend production build, default http://localhost:3100
  * - `E2E_API_URL`        the backend of THAT SAME stack, default http://localhost:8081 — the tests read
  *                        before/after figures (views, ordering) and clean up temporary data through this API
- * - `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`  the admin account, the dev environment default. Its second factor is the authenticator that
- *                        `node scripts/e2e-bootstrap.mjs` enrolled and wrote to `e2e/.auth/admin-mfa.json` (run it once per stack, before
- *                        the suite; docs/DEVELOPMENT.md, "E2E")
+ * - `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`  the admin account: the development address, and the password that
+ *                        `node scripts/e2e-bootstrap.mjs` sets on a new stack (e2e/support/env.ts). Its second factor is the authenticator
+ *                        that script enrolled and wrote to `e2e/.auth/admin-mfa.json` (run it once per stack, before the suite;
+ *                        docs/DEVELOPMENT.md, "E2E")
  * - `E2E_PHONE_PHOTO`    path to a real phone photo (portrait JPEG, EXIF Orientation 6, > 4 MB);
  *                        when empty the tests generate a photo with the same traits (e2e/support/photos.ts)
  * - `MOCK_GITHUB_PORT`   the port of the fake GitHub on 127.0.0.1, default 8089; the QA backend must point
  *                        `app.oauth.github.provider.*` at exactly this port
  * - `E2E_SEARCH_ENGINE`  `meilisearch` when the QA backend runs a real Meilisearch (enables the opt-in spec
- *                        `search-meili.spec.ts`, which is in the private repository); default postgres
+ *                        `search-meili.spec.ts`); default postgres
  * - `E2E_LOCALE`        `en` runs the journeys against the English site (`/en` URLs, English copy, English browser
  *                        locale); default `vi`
- * - `E2E_PSEUDO`        `1` is for the pseudo-locale spec (private repository); the stack must be built and started with `PSEUDO_LOCALE=1`
+ * - `E2E_PSEUDO`        `1` is for the pseudo-locale spec; the frontend of the stack must be started with `PSEUDO_LOCALE=1`
  * The variables after `E2E_BASE_URL` are read in e2e/support/env.ts and e2e/support/i18n.ts.
  */
 const baseURL = BASE_URL

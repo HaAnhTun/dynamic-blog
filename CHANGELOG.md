@@ -294,6 +294,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **The E2E suite covers the public pages.** Article, search, navigation, SEO, golden URL, overflow, site frame, post layout,
+  pseudo-locale, Meilisearch and admin series and cover specs run in this repository and in CI, on a small invented dataset
+  (`frontend/e2e/fixtures/vi/`). The suite's administrator password is no longer the seeded one
+  ([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#e2e-playwright)).
 - **Node.js 26 in the frontend image and in CI** (the LTS line since October 2026; Node 22 ends in April 2027). Development still works
   from 20.9 on. The JDK stays 25, the LTS line.
 - **Meilisearch v1.60.1.** The optional search engine moves from v1.54.3. Its data directory is not read by the new version: remove the
@@ -487,6 +491,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Category and tag names of the admin post filter.** The filter and its chips could show a name in another language than the
+  admin's, taken from a translated post.
 - **No newsletter sign-up where no mail can be sent.** A public site with the default `NEWSLETTER_TRANSPORT=log` accepted
   addresses that never got a confirmation mail. It now has no link to `/newsletter`, and the page says sign-up is not available.
   New public endpoint: `GET /api/v1/newsletter`.
