@@ -484,6 +484,34 @@ class PostImportUndoIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void a_returning_post_comes_after_a_smaller_part_added_behind_its_neighbour() throws Exception {
+        UUID series = series("S ");
+        member(series, "a-", 2);
+        member(series, "x-", 5);
+        long importId =
+                apply(admin, joining("x-", "Other ", 1)).path("importId").asLong();
+        member(series, "c-", 3);
+
+        undo(admin, importId).andExpect(status().isOk());
+
+        assertThat(order(series)).containsExactly("a-" + token, "c-" + token, "x-" + token);
+    }
+
+    @Test
+    void a_returning_first_post_comes_after_a_first_part_added_since() throws Exception {
+        UUID series = series("S ");
+        member(series, "x-", 2);
+        member(series, "b-", 3);
+        long importId =
+                apply(admin, joining("x-", "Other ", 1)).path("importId").asLong();
+        member(series, "z-", 1);
+
+        undo(admin, importId).andExpect(status().isOk());
+
+        assertThat(order(series)).containsExactly("z-" + token, "x-" + token, "b-" + token);
+    }
+
+    @Test
     void a_moved_post_logged_without_the_order_of_its_series_is_not_undone() throws Exception {
         threeParts(series("S "));
         long importId =
@@ -813,6 +841,11 @@ class PostImportUndoIT extends AbstractIntegrationTest {
         return seriesService
                 .create(new SeriesRequest(prefix + token, null, null))
                 .id();
+    }
+
+    /** An English post of the author at a declared part of the series. */
+    private void member(UUID series, String name, int part) {
+        seriesService.placeByPart(series, create(authorUser, name + token, "en", null, Set.of()), part);
     }
 
     /** Three English parts, a, x and b, declaring 2, 3 and 4. */

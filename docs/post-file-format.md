@@ -339,7 +339,8 @@ whether it can be undone now (`undoable`). The import page offers it as **Undo t
 It is all or nothing. Undo removes the translation links the import made and puts each updated post back: its title, description and
 text from the revision the import recorded (the imported text stays as a newer revision), its category and tags, its series and part,
 and it removes a cover the import added to a post that had none. A post that returns to a series goes after the member that was before
-it, or first; its old number is used when it still fits there.
+it, or first, and after any part added there since with a smaller number in its language; an order made by hand before the import comes
+back as it was. Its old position number is used when it still fits there.
 
 **A draft the import created is deleted for good**, with its images and cover, also for an author (who, deleting a post in the list,
 only hides it). It cannot be brought back; import the file again.
