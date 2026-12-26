@@ -451,6 +451,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Category and tag names of the admin post filter.** The filter and its chips could show a name in another language than the
+  admin's, taken from a translated post.
 - **No newsletter sign-up where no mail can be sent.** A public site with the default `NEWSLETTER_TRANSPORT=log` accepted
   addresses that never got a confirmation mail. It now has no link to `/newsletter`, and the page says sign-up is not available.
   New public endpoint: `GET /api/v1/newsletter`.

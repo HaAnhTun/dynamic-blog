@@ -230,6 +230,20 @@ describe('filtering by category, tag, "Needs attention"; sorting by views', () =
       { slug: 'java', name: 'Java' },
     ])
   })
+
+  it("names a category or tag in the admin's language, whichever post comes last; a name only another language has is kept", () => {
+    const named = (language: string, category: string, tag: string) =>
+      post({
+        language,
+        category: { id: 'c1', slug: 'guides', name: category, description: null },
+        tags: [{ id: 't1', slug: 'soil', name: tag }],
+      })
+    const translated = [named('en', 'Guides', 'soil'), named('vi', 'Huong dan', 'dat'), named('en', 'Guides', 'soil')]
+    expect(categoryOptions(translated, 'vi')).toEqual([{ slug: 'guides', name: 'Huong dan' }])
+    expect(tagOptions(translated, 'vi')).toEqual([{ slug: 'soil', name: 'dat' }])
+    expect(categoryOptions(translated, 'en')).toEqual([{ slug: 'guides', name: 'Guides' }])
+    expect(categoryOptions([named('en', 'Guides', 'soil')], 'vi')).toEqual([{ slug: 'guides', name: 'Guides' }])
+  })
 })
 
 describe('"Recently edited" sort', () => {

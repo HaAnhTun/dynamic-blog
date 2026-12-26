@@ -271,18 +271,30 @@ export function shownEditDate(post: PostSummary, sort: SortOrder, locale: Locale
 export type Option = { slug: string; name: string }
 
 /**
- * Choices for the category / tag filter: only those with at least one post, ordered by Vietnamese
- * name. Filtering by a category no post uses gives an empty list, so it is not offered in the box.
+ * Choices for the category / tag filter: only those with at least one post, ordered by name in the admin's language. Filtering by a
+ * category no post uses gives an empty list, so it is not offered in the box.
+ *
+ * A post carries the names of its category and tags in the post's own language, so the name is taken from a post written in the
+ * admin's language; only a category or tag that no such post uses is named as another post names it.
  */
 export function categoryOptions(posts: readonly PostSummary[], locale: Locale = DEFAULT_LOCALE): Option[] {
-  const seen = new Map<string, string>()
-  for (const post of posts) if (post.category !== null) seen.set(post.category.slug, post.category.name)
-  return byName(seen, locale)
+  return options(posts, locale, (post) => (post.category === null ? [] : [post.category]))
 }
 
 export function tagOptions(posts: readonly PostSummary[], locale: Locale = DEFAULT_LOCALE): Option[] {
+  return options(posts, locale, (post) => post.tags)
+}
+
+function options(posts: readonly PostSummary[], locale: Locale, topicsOf: (post: PostSummary) => readonly Option[]): Option[] {
   const seen = new Map<string, string>()
-  for (const post of posts) for (const tag of post.tags) seen.set(tag.slug, tag.name)
+  const inLocale = new Set<string>()
+  for (const post of posts) {
+    for (const { slug, name } of topicsOf(post)) {
+      if (inLocale.has(slug)) continue
+      seen.set(slug, name)
+      if (post.language === locale) inLocale.add(slug)
+    }
+  }
   return byName(seen, locale)
 }
 
