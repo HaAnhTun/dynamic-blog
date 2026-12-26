@@ -1235,7 +1235,7 @@ What the repository's own build and CI take in from outside, and what stops a ba
   workflow's own identity. A finding in the image stops the release before anything is public. How to check a signature: [INSTALL.md](INSTALL.md), "Prebuilt images or
   build from source". The approval environment, the tag ruleset and the master ruleset that make the signature mean something are repository settings
   ([DEVELOPMENT.md](DEVELOPMENT.md), "Release", owner checklist).
-- **CI scans** the dependencies (Trivy and `npm audit`, HIGH and CRITICAL findings with a fix fail), the files and the whole history for
+- **CI scans** the dependencies and the two built runtime images (Trivy and `npm audit`, HIGH and CRITICAL findings with a fix fail), the files and the whole history for
   secrets (gitleaks), and the workflows for command injection (no `${{ }}` expression inside a `run:` command).
 
 ## What is not protected

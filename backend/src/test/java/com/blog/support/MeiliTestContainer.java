@@ -17,7 +17,7 @@ public final class MeiliTestContainer {
 
     @SuppressWarnings("resource")
     public static final GenericContainer<?> CONTAINER = new GenericContainer<>(
-                    DockerImageName.parse("getmeili/meilisearch:v1.54.3"))
+                    DockerImageName.parse("getmeili/meilisearch:v1.60.1"))
             .withExposedPorts(7700)
             .withEnv("MEILI_ENV", "development")
             .withEnv("MEILI_MASTER_KEY", MASTER_KEY)

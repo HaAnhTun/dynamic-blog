@@ -31,7 +31,7 @@ Browser -> Next.js (server rendering) -> Spring Boot REST API -> PostgreSQL
 - **Compose publishes one port**: the frontend, on `127.0.0.1` by default. PostgreSQL, the backend and Meilisearch are reachable
   only inside the Compose network (Meilisearch also on `127.0.0.1:7700` for manual checks, only with the `search` profile).
   A reverse proxy on the same machine does TLS ([deploy/](../deploy)).
-- **Three services** (plus one optional): `postgres`, `backend` (Java 25, Spring Boot 4), `frontend` (Node 22, Next.js 16 with
+- **Three services** (plus one optional): `postgres`, `backend` (Java 25, Spring Boot 4), `frontend` (Node 26, Next.js 16 with
   `output: 'standalone'`), and `meilisearch` with `--profile search`.
 - **Bilingual**: English and Vietnamese, in the interface and in the content (posts, categories, tags, site content, newsletter).
 

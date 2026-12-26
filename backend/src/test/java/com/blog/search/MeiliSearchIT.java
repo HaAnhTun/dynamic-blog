@@ -45,7 +45,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * {@code GET /api/v1/search} on a real Meilisearch (Testcontainers {@code getmeili/meilisearch:v1.54.3}): derived
+ * {@code GET /api/v1/search} on a real Meilisearch (Testcontainers {@code getmeili/meilisearch:v1.60.1}): derived
  * keys and their scope, every content type with the same id, path and meta as Postgres, snippets and highlighting on
  * Vietnamese text and emoji, the filters and pagination of {@code /search}, fail closed while the index still holds
  * stale documents, and degraded when the engine hangs. No test depends on the exact ranking.

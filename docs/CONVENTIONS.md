@@ -416,7 +416,8 @@ changed: every phone rule is an unprefixed utility that an `sm:` utility overrid
   through `env:` and read the variable (`env: BASE_REF: ${{ github.base_ref }}`, then `"origin/$BASE_REF"`).
   `python scripts/test_workflow_expressions.py` (CI `python` job) fails on any other expression inside a command.
 - The CI `scan` job fails the build on a HIGH or CRITICAL finding that has a fix: `npm audit --omit=dev --audit-level=high` for the
-  frontend and a Trivy filesystem scan (`pom.xml`, `package-lock.json`, Dockerfile misconfigurations). Cure a finding by upgrading;
+  frontend and a Trivy filesystem scan (`pom.xml`, `package-lock.json`, Dockerfile misconfigurations). The `images` job scans the two
+  built runtime images the same way (`apk upgrade` in their last stage takes the fixed Alpine packages). Cure a finding by upgrading;
   a version override in `backend/pom.xml` carries a comment naming the advisory and is removed when Spring Boot manages a fixed
   version. Only a finding without a fix and not reachable goes into `.trivyignore`, with the reason and a review date.
 - A step that does not run git uses `persist-credentials: false` on `actions/checkout` when the job holds a write permission.

@@ -23,7 +23,7 @@ contribute, [CONTRIBUTING.md](../CONTRIBUTING.md).
 |---|---|
 | JDK | 25 (the project targets Java 25) |
 | Maven | 3.9.0 or newer (the build refuses an older one); there is no wrapper, use `mvn` from the `PATH`. Maven Central is the only repository the build accepts, and a checksum mismatch fails it ([SECURITY.md](SECURITY.md#supply-chain-what-the-build-trusts)) |
-| Node.js | 20.9 or newer (the Dockerfile and CI use 22) |
+| Node.js | 20.9 or newer (the Dockerfile and CI use 26) |
 | Docker | for PostgreSQL and for Testcontainers |
 | Python | 3.12 or newer for the tooling in `scripts/` (standard library only) |
 | Google Chrome | for the E2E suite only (`channel: 'chrome'`, no browser is downloaded) |
@@ -293,7 +293,7 @@ Both scripts use Node's built-in modules only. Change an article or an image in 
 `master` or `main`, as parallel jobs (a newer push to the same ref cancels the older run). Every action is pinned to a commit SHA
 and every CI image to a digest ([CONVENTIONS.md](CONVENTIONS.md), section 9):
 
-- **frontend**: Node 22, `npm ci --ignore-scripts` and `npm audit signatures` (the registry signatures and provenance of every
+- **frontend**: Node 26, `npm ci --ignore-scripts` and `npm audit signatures` (the registry signatures and provenance of every
   installed package), then `format:check`, `lint`, `typecheck`, `test`, `build`. No backend is needed. Every install of CI and of the
   frontend image skips package install scripts, so a new dependency cannot run code while it is installed; the four packages of the
   lock that have such a script are named in `frontend/lib/supply-chain/lockfile-install-scripts.test.ts`, which fails when a fifth
@@ -331,7 +331,9 @@ and every CI image to a digest ([CONVENTIONS.md](CONVENTIONS.md), section 9):
   prints the digest of the tag.
 - **images**: builds both images with compose, starts the whole stack (with the `search` profile), waits for every healthcheck and
   checks the hardening of the real containers, renders a post and an optimized image and fails on a logged failed cache write
-  (`CONTAINER_STACK_DOCKER=1 python scripts/test_container_hardening.py`).
+  (`CONTAINER_STACK_DOCKER=1 python scripts/test_container_hardening.py`). Then Trivy scans both runtime images: a HIGH or CRITICAL
+  finding with a fix fails the job, in the Alpine packages too. Both Dockerfiles run `apk upgrade` in the runtime stage, so a red scan
+  there is usually cured by building again.
 - **e2e**: the Playwright suite against a stack started on the runner ([E2E](#e2e-playwright)).
 
 Other workflows: `codeql.yml` (CodeQL for Java and TypeScript, weekly and on pull requests to `master`) and `release.yml` (a tag

@@ -109,7 +109,7 @@ Vietnamese: [README.vi.md](README.vi.md), [docs/vi/INSTALL.md](docs/vi/INSTALL.m
 ## Requirements and tech stack
 
 To run the site: Docker Engine with the Compose plugin, 2 GB of RAM or more, and for a public site a domain with ports 80 and 443
-open. To develop: JDK 25, Node.js 22 (20.9 or newer works), Docker (PostgreSQL and Testcontainers) and Maven on the PATH; see
+open. To develop: JDK 25, Node.js 26 (20.9 or newer works), Docker (PostgreSQL and Testcontainers) and Maven on the PATH; see
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 | Part | Technology |
@@ -117,7 +117,7 @@ open. To develop: JDK 25, Node.js 22 (20.9 or newer works), Docker (PostgreSQL a
 | Backend | Java 25, Spring Boot 4.1, Spring Security (JWT, Argon2id), Spring Data JPA, Flyway, Maven |
 | Database | PostgreSQL 18 (with the `unaccent` extension) |
 | Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, next-intl, Shiki |
-| Search | PostgreSQL full-text search; optional Meilisearch v1.54.3 |
+| Search | PostgreSQL full-text search; optional Meilisearch v1.60.1 |
 | Run | Docker Compose; the backend image for `linux/amd64` and `linux/arm64` on `ghcr.io`, the frontend built from your checkout |
 | Tests | JUnit and Testcontainers, Vitest, Playwright, ArchUnit |
 

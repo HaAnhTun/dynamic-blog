@@ -75,7 +75,7 @@ half-filled set of roles that the database could not recover from.
 
 Fixed in `docker-compose.yml` (not variables): memory limits of `postgres` 384m, `frontend` 384m and `meilisearch` 512m, sized
 together with the backend for a 2 GB VPS; log rotation of 3 files of 10 MB per container (`json-file` driver); Postgres image
-`postgres:18`; Meilisearch image `getmeili/meilisearch:v1.54.3`, published only on `127.0.0.1:7700` and only with the `search`
+`postgres:18`; Meilisearch image `getmeili/meilisearch:v1.60.1`, published only on `127.0.0.1:7700` and only with the `search`
 profile; `SPRINGDOC_ENABLED=false`; the backend's `SETUP_DATA_DIR=/data` on the named volume `backend_data`. Postgres data is the named
 volume `postgres_data` mounted at `/var/lib/postgresql` (not `.../data`: the Postgres 18 image requires the parent).
 
@@ -565,7 +565,7 @@ index has not caught up. Your content language does not change how this is set u
 diacritics for both languages (details in [CONTENT-AND-I18N.md](CONTENT-AND-I18N.md)).
 
 The variables are in the [Search table](#search). The compose service exists only with the `search` profile, uses the pinned image
-`getmeili/meilisearch:v1.54.3` (never `latest`), has a 512m memory limit, no telemetry, and is published only on
+`getmeili/meilisearch:v1.60.1` (never `latest`), has a 512m memory limit, no telemetry, and is published only on
 `127.0.0.1:7700`. The backend does not depend on it: it starts even when Meilisearch is down and search is then PostgreSQL.
 
 **Order to switch it on** (manual; nothing automates it for production):

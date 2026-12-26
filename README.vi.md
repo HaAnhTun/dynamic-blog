@@ -107,7 +107,7 @@ Bảng thuật ngữ giao diện: [docs/vi/glossary.md](docs/vi/glossary.md).
 ## Yêu cầu và công nghệ
 
 Để chạy site: Docker Engine có plugin Compose, từ 2 GB RAM trở lên, và với một site công khai thì cần một tên miền với cổng 80 và
-443 mở. Để phát triển: JDK 25, Node.js 22 (20.9 trở lên vẫn chạy được), Docker (PostgreSQL và Testcontainers) và Maven trong PATH;
+443 mở. Để phát triển: JDK 25, Node.js 26 (20.9 trở lên vẫn chạy được), Docker (PostgreSQL và Testcontainers) và Maven trong PATH;
 xem [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 | Thành phần | Công nghệ |
@@ -115,7 +115,7 @@ xem [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 | Backend | Java 25, Spring Boot 4.1, Spring Security (JWT, Argon2id), Spring Data JPA, Flyway, Maven |
 | Cơ sở dữ liệu | PostgreSQL 18 (có extension `unaccent`) |
 | Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, next-intl, Shiki |
-| Tìm kiếm | Tìm kiếm toàn văn PostgreSQL; Meilisearch v1.54.3 (tuỳ chọn) |
+| Tìm kiếm | Tìm kiếm toàn văn PostgreSQL; Meilisearch v1.60.1 (tuỳ chọn) |
 | Chạy | Docker Compose; image backend cho `linux/amd64` và `linux/arm64` trên `ghcr.io`, frontend build từ bản checkout của bạn |
 | Kiểm thử | JUnit và Testcontainers, Vitest, Playwright, ArchUnit |
 
