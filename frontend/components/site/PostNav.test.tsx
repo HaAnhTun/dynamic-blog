@@ -304,11 +304,9 @@ describe('PostNav', () => {
     expect(frame?.className).toMatch(/\bmax-w-3xl\b/)
   })
 
-  it("width='reader' and 'wide' set the frame measure", () => {
-    const { container, rerender } = render(<PostNav previous={post('cu')} next={null} width="reader" />)
+  it("width='reader' sets the frame measure", () => {
+    const { container } = render(<PostNav previous={post('cu')} next={null} width="reader" />)
     expect(container.firstElementChild?.className).toContain('max-w-[87.5rem]')
-    rerender(<PostNav previous={post('cu')} next={null} width="wide" />)
-    expect(container.firstElementChild?.className).toMatch(/\bmax-w-5xl\b/)
   })
 
   it("width='bare' applies no Container classes: the nav is the root", () => {

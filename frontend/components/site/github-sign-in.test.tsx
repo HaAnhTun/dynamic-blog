@@ -48,7 +48,7 @@ afterEach(() => {
 
 async function renderGuestPage(githubSignIn: boolean) {
   const view = renderWithIntl(
-    <SiteChrome siteName="Blog" galleryLead={null} githubSignIn={githubSignIn}>
+    <SiteChrome siteName="Blog" galleryLead={null} githubSignIn={githubSignIn} newsletterOpen>
       <LikeButton slug="a" />
       <BookmarkButton slug="a" />
       <CommentSection slug="a" />

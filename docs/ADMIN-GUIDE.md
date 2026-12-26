@@ -549,8 +549,8 @@ minutes, 2 hours and 12 hours, then marked failed; a provider outage never block
 status, unsubscribed hashes, the 10 latest sends by post (waiting for approval, discarded, waiting to split, split, with sent,
 retrying, failed and waiting mails) and errors by code.
 
-**Sending mail is off until you configure it.** With the default `NEWSLETTER_TRANSPORT=log` the site accepts subscriptions but
-sends nothing (the admin page then counts every mail as sent). Sending real mail has not been verified by the project's own checks;
+**Sending mail is off until you configure it.** With the default `NEWSLETTER_TRANSPORT=log` nothing is sent (the admin page then
+counts every mail as sent), and a public site shows readers no sign-up. Sending real mail has not been verified by the project's own checks;
 follow the checklist in [CONFIGURATION.md](CONFIGURATION.md#newsletter-in-production) and test with your own mailbox first.
 
 ## Contact messages

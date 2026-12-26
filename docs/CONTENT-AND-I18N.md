@@ -115,9 +115,12 @@ With `DEFAULT_LOCALE=vi` the roles swap (`/writing` is Vietnamese, `/en/writing`
 - **Meilisearch (optional).** The same endpoint with `lang` as a filter; prefixes, typos, technical tokens. Apply the `language`
   filter with an admin reindex after upgrading to a version that has it; until then the engine falls back to PostgreSQL. Setup and
   operation: [CONFIGURATION.md](CONFIGURATION.md#search-with-meilisearch).
-- **Static pages and case studies** that search also finds come from a generated file,
+- **Static pages** that search also finds come from a generated file,
   `backend/src/main/resources/search/static-content.json`, built from the Vietnamese catalog and defaults
-  (`npm run search:export` in `frontend/` rewrites it, and a test fails when it drifts). They are not per language.
+  (`npm run search:export` in `frontend/` rewrites it, and a test fails when it drifts).
+- **Case studies and the owner's name** are the ones saved in `/admin/settings`, in the default language; a section that was never
+  saved uses the packaged one of the same file. Neither they nor the static pages are per language. With Meilisearch, a removed
+  case study disappears at once, and a new or renamed one is indexed by the next reconciliation (hourly) or an admin reindex.
 - The search query is never logged.
 
 ## Newsletter

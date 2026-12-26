@@ -1,6 +1,7 @@
 import { getLocale } from 'next-intl/server'
 import { asLocale } from '@/lib/format'
 import { isGithubSignInEnabled } from '@/lib/github-sign-in'
+import { isNewsletterSignupOpen } from '@/lib/newsletter-signup'
 import { getSiteContent } from '@/lib/site-content'
 import { NotFoundContent } from './NotFoundContent'
 import { SiteChrome } from './SiteChrome'
@@ -20,9 +21,14 @@ import { SiteChrome } from './SiteChrome'
  */
 export async function NotFoundPage() {
   const { site, profile } = await getSiteContent(asLocale(await getLocale()))
-  const githubSignIn = await isGithubSignInEnabled()
+  const [githubSignIn, newsletterOpen] = await Promise.all([isGithubSignInEnabled(), isNewsletterSignupOpen()])
   return (
-    <SiteChrome siteName={site.name} galleryLead={profile.galleryLead} githubSignIn={githubSignIn}>
+    <SiteChrome
+      siteName={site.name}
+      galleryLead={profile.galleryLead}
+      githubSignIn={githubSignIn}
+      newsletterOpen={newsletterOpen}
+    >
       <NotFoundContent />
     </SiteChrome>
   )

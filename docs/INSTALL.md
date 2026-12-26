@@ -189,7 +189,7 @@ Defaults of a production install and how to change them:
 | Admin password sign-in | 10 attempts per 10 minutes per IP (in Next) and 20 per 10 minutes per client address (in the backend); the backend checks only a few passwords at once | Fixed. If you are blocked by mistake wait, sign in from another network, or `docker compose restart frontend` (the counter is in memory). |
 | Contact form, newsletter, session refresh, first-run setup, search | Limited per client address in Next and again in the backend, plus a whole-site ceiling for the contact form, newsletter mail and search. Needs `CLIENT_IP_TOKEN`, the secret that lets the backend believe the address Next forwards | The numbers are `app.rate-limit.*` properties ([CONFIGURATION.md](CONFIGURATION.md#rate-limits)). |
 | Views | 30 beacons per minute per IP, needs `VIEWS_TOKEN` | Fixed. |
-| Newsletter | `NEWSLETTER_TRANSPORT=log`: accepts subscriptions, sends no mail | [Optional: sending newsletter mail](#optional-sending-newsletter-mail). |
+| Newsletter | `NEWSLETTER_TRANSPORT=log`: sends no mail, and a public site shows no sign-up | [Optional: sending newsletter mail](#optional-sending-newsletter-mail). |
 | HSTS | `max-age=86400` when `SITE_URL` is https | `HSTS_MAX_AGE`, at image build time. |
 | Logs | at most 3 files of 10 MB per container | Edit `x-logging` in `docker-compose.yml`, or ship the logs off the machine so that a flood of requests cannot push the security lines out of the window ([Security](SECURITY.md#audit-events)). |
 
@@ -270,10 +270,12 @@ only bound of a backend that runs on its own public URL. The other layers are in
 Next limits the expensive reads per address ([SECURITY.md](SECURITY.md#rate-limits)), but only the proxy stops a request before it costs
 Next anything, and a made-up address of a post, a picture or a share card costs a render, a read of the database or a drawn PNG. Both
 examples answer `405` to `TRACE`, `TRACK` and `CONNECT` (without it Next throws a 500 and logs a stack trace for each). The nginx example
-goes further, and the blocks to copy are three:
+goes further, and the blocks to copy are four:
 
-- two `limit_req_zone` lines (pages 20 requests a second per address with a burst of 100, the expensive reads 5 a second with a burst of
-  10 to 60), and `limit_req_status 429`, outside every server block;
+- three `limit_req_zone` lines (pages and the admin 20 requests a second per address with a burst of 100, the expensive reads 5 a
+  second with a burst of 10 to 60, the newsletter and the admin sign-in 5 a second with a burst of 20), and `limit_req_status 429`,
+  outside every server block;
+- the `limit_req` line of `location /admin/` and of the newsletter and admin sign-in location;
 - a `proxy_cache_path` and three locations: `/media/` and `/_next/image` keep a 200 for an hour, `/api/og/` (the share cards) for five
   minutes, so a flood of requests for one picture becomes one request to Next. `/media/` is keyed by the path alone, because its route
   ignores the query string and `/media/<id>.jpg?x=<random>` must find the cached copy; `/_next/image` keeps the query in the key, since
@@ -378,8 +380,8 @@ The full procedure, the requirements (HTTPS, a single host) and `ADMIN_GITHUB_ID
 
 ## Optional: sending newsletter mail
 
-Readers can subscribe at `/newsletter` from the first minute, but with the default `NEWSLETTER_TRANSPORT=log` no mail leaves the
-machine. To send real mail you need an SMTP provider (port 587, STARTTLS; or port 465 with `SMTP_PROTOCOL=smtps`), an authenticated sending domain (SPF, DKIM) and five
+With the default `NEWSLETTER_TRANSPORT=log` no mail leaves the machine, so a public site offers no sign-up: there is no link to
+`/newsletter`, and the page says it is not available. (A development stack keeps the form.) To send real mail you need an SMTP provider (port 587, STARTTLS; or port 465 with `SMTP_PROTOCOL=smtps`), an authenticated sending domain (SPF, DKIM) and five
 variables in `.env`: `NEWSLETTER_TRANSPORT=smtp`, `NEWSLETTER_FROM`, `NEWSLETTER_SECRET` (already random after `init-env`; never
 change it after the first subscriber), `SMTP_HOST` and the credentials. The backend refuses to start with an incomplete
 configuration. See [CONFIGURATION.md](CONFIGURATION.md#newsletter-in-production).

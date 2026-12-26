@@ -3,6 +3,7 @@
 import { Link } from '@/i18n/navigation'
 import { useEffect, useRef, useState, type Ref } from 'react'
 import { useTranslations } from 'next-intl'
+import { useNewsletterOpen } from '@/components/site/NewsletterOpen'
 import { FOCUS_RING, INLINE_LINK, TRANSITION } from '@/components/site/SectionHeading'
 import { callBff } from '@/lib/bff-client'
 import { sendError } from './messages'
@@ -27,12 +28,15 @@ const RESULT = `mt-6 rounded-md border border-neutral-200 px-4 py-3 text-neutral
 /** Broken link: one sentence for every case, with a way back to /newsletter. The page draws it directly when the token is malformed. */
 export function InvalidLink({ kind, ref }: { kind: TokenKind; ref?: Ref<HTMLDivElement> }) {
   const t = useTranslations('Site.newsletter')
+  const newsletterOpen = useNewsletterOpen()
   return (
     <div ref={ref} tabIndex={-1} className={RESULT}>
       <p>{t('token.linkInvalid')}</p>
-      <Link href="/newsletter" className={`mt-2 inline-block text-sm ${INLINE_LINK}`}>
-        {t(`token.${kind}.back`)}
-      </Link>
+      {newsletterOpen && (
+        <Link href="/newsletter" className={`mt-2 inline-block text-sm ${INLINE_LINK}`}>
+          {t(`token.${kind}.back`)}
+        </Link>
+      )}
     </div>
   )
 }

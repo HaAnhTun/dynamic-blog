@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const { callBff } = vi.hoisted(() => ({ callBff: vi.fn() }))
 vi.mock('@/lib/bff-client', () => ({ callBff }))
+const { signupOpen } = vi.hoisted(() => ({ signupOpen: vi.fn(async () => true) }))
+vi.mock('@/lib/newsletter-signup', () => ({ isNewsletterSignupOpen: signupOpen }))
 
 import { DEFAULT_LOCALE } from '@/i18n/config'
 import { msg } from '@/test/intl'
@@ -101,5 +103,18 @@ describe('/newsletter', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent(message)
     expect(screen.getByRole('status').textContent).toBe('')
+  })
+})
+
+describe('/newsletter while sign-up is closed', () => {
+  it('says so, with no form and no address field', async () => {
+    signupOpen.mockResolvedValueOnce(false)
+    render(await NewsletterPage(pageProps()))
+
+    expect(screen.getByRole('heading', { level: 1, name: msg('Site.newsletter.page.title') })).toBeInTheDocument()
+    expect(screen.getByText(msg('Site.newsletter.page.unavailable'))).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).toBeNull()
+    expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.queryByText(msg('Site.newsletter.page.intro'))).toBeNull()
   })
 })

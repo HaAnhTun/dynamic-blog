@@ -40,7 +40,7 @@ public class PostgresSearchProvider implements SearchProvider {
 
     private final PostService postService;
     private final SearchCatalogRepository catalog;
-    private final StaticSearchContent staticContent;
+    private final SiteSearchContent siteContent;
 
     @Override
     public Engine engine() {
@@ -157,7 +157,7 @@ public class PostgresSearchProvider implements SearchProvider {
     /** The site owner goes to {@code /about} with the site's name; anyone else goes to the profile {@code /u/<slug>}. */
     private List<Candidate> authors(String query, String language) {
         List<Candidate> candidates = new ArrayList<>();
-        StaticSearchContent.Owner owner = staticContent.owner();
+        StaticSearchContent.Owner owner = siteContent.owner();
         for (AuthorRow author : catalog.activeAuthorsWithPublishedPosts(language)) {
             boolean isOwner = SeedAdmin.ID.equals(author.id());
             String href = isOwner ? owner.href() : SearchItems.authorHref(author.publicSlug());
@@ -177,7 +177,7 @@ public class PostgresSearchProvider implements SearchProvider {
 
     private List<Candidate> caseStudies(String query) {
         List<Candidate> candidates = new ArrayList<>();
-        for (StaticSearchContent.CaseStudy study : staticContent.caseStudies()) {
+        for (StaticSearchContent.CaseStudy study : siteContent.caseStudies()) {
             add(
                     candidates,
                     candidate(
@@ -194,7 +194,7 @@ public class PostgresSearchProvider implements SearchProvider {
 
     private List<Candidate> pages(String query) {
         List<Candidate> candidates = new ArrayList<>();
-        for (StaticSearchContent.Page page : staticContent.pages()) {
+        for (StaticSearchContent.Page page : siteContent.pages()) {
             add(
                     candidates,
                     candidate(

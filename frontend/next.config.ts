@@ -140,6 +140,17 @@ const nextConfig: NextConfig = {
   },
 
   /**
+   * A file address that nothing answers (`/foo.png`, `/wp-login.php`) would otherwise be taken for a locale by `app/[locale]`, whose
+   * layout calls `notFound()` above every page: a bare 404 without the header and footer. Rewrites in this form (`afterFiles`) are
+   * checked after the files of `public/` and the routes with a fixed path and before the dynamic ones, so only such an address is
+   * moved, to the page of an unmatched route (app/global-not-found.tsx). One segment only: a longer unknown path matches no route
+   * as it is. A feed (`/feed.xml`) has been given its locale by proxy.ts before this runs, so it has two segments here.
+   */
+  async rewrites() {
+    return [{ source: '/:file([^/]*\\.[A-Za-z0-9]+)', destination: '/_not-found' }]
+  },
+
+  /**
    * `/` used to be the paginated post list, reading `?page`, `?tag` and `?category`. It is
    * now the portfolio homepage and reads no search params at all, so every one of those
    * URLs answers **200 with the filter silently dropped** — a reader following a bookmark

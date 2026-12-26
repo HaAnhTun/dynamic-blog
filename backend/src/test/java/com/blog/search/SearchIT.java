@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -12,6 +13,7 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.classic.spi.IThrowableProxy;
 import ch.qos.logback.core.read.ListAppender;
+import com.blog.common.i18n.Languages;
 import com.blog.common.security.SeedAdmin;
 import com.blog.fixtures.vi.SearchVi;
 import com.blog.search.service.StaticSearchContent;
@@ -26,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
@@ -66,7 +69,17 @@ class SearchIT extends AbstractIntegrationTest {
     @Autowired
     private StaticSearchContent staticContent;
 
+    @Autowired
+    private Languages languages;
+
     private String admin;
+
+    /** Only {@code saved_site_content_replaces_the_packaged_case_study_and_owner_name} writes site content; the others read the packaged one. */
+    @AfterEach
+    void forgetSiteContent() {
+        jdbcTemplate.update("delete from site_content_revision");
+        jdbcTemplate.update("delete from site_content");
+    }
 
     @BeforeEach
     void signIn() {
@@ -272,6 +285,37 @@ class SearchIT extends AbstractIntegrationTest {
         assertThat(items(search("q", page.title(), "type", "page"), "page"))
                 .anySatisfy(item -> assertThat(item.path("id").asString()).isEqualTo("page:" + page.href()));
         assertThat(types(search("q", study.title()))).contains("case-study");
+    }
+
+    @Test
+    void saved_site_content_replaces_the_packaged_case_study_and_owner_name() throws Exception {
+        String marker = uniqueWord();
+        StaticSearchContent.CaseStudy packaged = staticContent.caseStudies().getFirst();
+        publish("Owner post " + marker, "noi dung", null, createCategory("Owned " + marker, null));
+
+        saveSiteContent("profile", """
+                {"name":"Person %s","location":"","role":"","seeking":null,"avatar":null,"galleryLead":null,
+                 "hero":{"greeting":"Hello","headline":"A headline","subline":""}}""".formatted(marker));
+        saveSiteContent("case_studies", """
+                {"items":[{"slug":"study-%1$s","title":"Migration %1$s","summary":"A saved study",
+                  "problem":["p"],"constraints":["c"],"solution":["s"],"results":[],"ifRedone":["r"],
+                  "readMore":[],"lastVerified":"2026-01-01"}]}""".formatted(marker));
+
+        assertThat(items(search("q", "Migration " + marker, "type", "case-study"), "case-study"))
+                .singleElement()
+                .satisfies(item -> assertThat(item.path("href").asString()).isEqualTo("/case-studies/study-" + marker));
+        assertThat(groups(search("q", packaged.title(), "type", "case-study"))).isEmpty();
+        assertThat(items(search("q", "Person " + marker, "type", "author"), "author"))
+                .anySatisfy(item -> assertThat(item.path("href").asString()).isEqualTo("/about"));
+    }
+
+    private void saveSiteContent(String key, String payload) throws Exception {
+        mockMvc.perform(put("/api/v1/admin/site-content/" + key)
+                        .param("locale", languages.defaultLocale())
+                        .header("Authorization", admin)
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"schemaVersion\":1,\"payload\":" + payload + "}"))
+                .andExpect(status().isOk());
     }
 
     @Test

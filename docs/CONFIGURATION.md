@@ -415,8 +415,8 @@ its own secrets. Messages name the variable, never the value. In production:
 - an `app.oauth.github.provider.*` address (the override used only by tests and the E2E stack) that is not `https` on `github.com` or
   `api.github.com` refuses the start when GitHub sign-in is on and `SITE_URL` (or `GITHUB_REDIRECT_URI`) is public; on a loopback
   site it is still allowed, with a warning;
-- `NEWSLETTER_TRANSPORT=log` logs a WARN (mail is accepted but not sent, and the admin newsletter page counts every mail as
-  sent); with an empty `NEWSLETTER_SECRET` a second WARN says the development key is in use;
+- `NEWSLETTER_TRANSPORT=log` logs a WARN (no mail is sent, the admin newsletter page counts every mail as sent, and the website
+  offers no sign-up: no link to `/newsletter`, which says it is not available); with an empty `NEWSLETTER_SECRET` a second WARN says the development key is in use;
 - with Meilisearch in use (`SEARCH_ENGINE=meilisearch` or `MEILI_URL` set), a missing `MEILI_MASTER_KEY`, one shorter than 32
   characters, or the `.env.example` placeholder refuses the start;
 - a PostgreSQL that is not on the machine itself or a single-label service name (`postgres`), reached with `sslmode` `prefer`, `allow`
@@ -520,8 +520,9 @@ Running GitHub login on a development machine is described in [DEVELOPMENT.md](D
 ## Newsletter in production
 
 **Sending real mail has not been verified by the project's checks.** Every check used the `log` transport or an in-process fake
-transport. The default is `NEWSLETTER_TRANSPORT=log`: the site accepts subscriptions and the worker runs, but each mail is one INFO
-line (kind and id) and nothing leaves the machine. The variables are in the table [above](#newsletter).
+transport. The default is `NEWSLETTER_TRANSPORT=log`: the worker runs, but each mail is one INFO line (kind and id) and nothing
+leaves the machine. A public site hides the sign-up then (`GET /api/v1/newsletter` answers `open: false`); a development stack
+keeps the form. The variables are in the table [above](#newsletter).
 
 With `smtp` the backend **refuses to start**, before opening the port, with a message that names the variable but not its value,
 when:
@@ -540,7 +541,8 @@ when:
    Without them mail lands in spam or is rejected, and readers never receive the confirmation mail.
 3. Fill `.env`: `NEWSLETTER_TRANSPORT=smtp`, `NEWSLETTER_FROM`, `NEWSLETTER_SECRET`, `SMTP_*`; then `docker compose up -d` (only the
    backend is recreated).
-4. Check: the backend log no longer has the WARN `NEWSLETTER_TRANSPORT is log`; subscribe with your own mailbox at `/newsletter`; the
+4. Check: the backend log no longer has the WARN `NEWSLETTER_TRANSPORT is log`; the sign-up form appears at `/newsletter` within
+   about five minutes (cached pages); subscribe with your own mailbox there; the
    confirmation mail arrives after about 30 seconds (one worker pass); confirm; look at the mail's `List-Unsubscribe` header and
    try unsubscribing; publish a new post and wait for the new-post mail; the error table at `/admin/newsletter` is empty.
 

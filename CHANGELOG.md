@@ -279,6 +279,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   from 20.9 on. The JDK stays 25, the LTS line.
 - **Meilisearch v1.60.1.** The optional search engine moves from v1.54.3. Its data directory is not read by the new version: remove the
   volume and rebuild the index ([docs/UPGRADING.md](docs/UPGRADING.md)); PostgreSQL is the source of truth, so nothing is lost.
+- **The nginx example limits the admin and the newsletter too.** `deploy/nginx.conf.example` now has a `limit_req` for `/admin/`
+  and a tighter one, in a zone `blog_forms` of its own, for the newsletter paths and the admin sign-in. Copy the new lines into your
+  own file.
 - **The documentation matches the code again.** Corrected statements on the second step after a promotion, post lists, size limits, the
   About page, database roles, CI, the languages and the post import (which has no undo yet), and no more pointers to files that are
   not part of this repository. The Markdown download of a post no longer names such a script in its comment line.
@@ -448,6 +451,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **No newsletter sign-up where no mail can be sent.** A public site with the default `NEWSLETTER_TRANSPORT=log` accepted
+  addresses that never got a confirmation mail. It now has no link to `/newsletter`, and the page says sign-up is not available.
+  New public endpoint: `GET /api/v1/newsletter`.
+- **Search finds your case studies and your name.** It searched the packaged examples and the placeholder owner name even after you
+  had saved your own. With Meilisearch, new case studies appear after the hourly reconciliation or a reindex.
+- **The category cards of the Topics page are two a row at most.** With three, a description ran about 40 characters a line on a
+  wide screen.
+- **An unknown file address such as `/foo.png` shows the full 404 page.** It answered 404 with a bare page, without the header and
+  footer.
+- **`next build` no longer warns that `metadataBase` is not set.** The site-wide share card is a plain route handler now, at the same
+  `/opengraph-image` address; admin and first-run pages, which are behind a sign-in and not indexed, carry no share image any more.
 - **A site without a GitHub OAuth App shows no sign-in that leads to an error.** The sign-in links, the invitation to comment and the
   guest save button are gone there, the like button shows only the count, and `/login` says that sign-in is not enabled.
 - **The guest like link can be found by the words on it.** Its accessible name did not contain the text it showed (WCAG 2.5.3). The

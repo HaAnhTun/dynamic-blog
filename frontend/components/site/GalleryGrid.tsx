@@ -15,11 +15,9 @@ export const TILE_INDEX_ATTRIBUTE = 'data-gallery-index'
 
 /**
  * The column holding the grid. `browse` is the main column of a BROWSE page inside the site frame (/gallery), `band` is a
- * full frame band (the photo bands of the home and About pages). The three older entries follow the pre-frame layouts and
- * are DEPRECATED: `wide`, `prose` and `column` stay only until the pages that use them are converted, then the final
- * cleanup ticket deletes them.
+ * full frame band (the photo bands of the home and About pages).
  */
-export type GalleryGridWidth = 'browse' | 'band' | 'wide' | 'prose' | 'column'
+export type GalleryGridWidth = 'browse' | 'band'
 
 /** The number of columns from the widest breakpoint at which the grid changes: 3 (always), 4 (from xl), 6 (from lg). */
 export type GalleryGridColumns = 3 | 4 | 6
@@ -45,16 +43,10 @@ const GRID_CLASSES: Record<GalleryGridColumns, string> = {
  *   cell; xl (4 columns) 229px at 1280 to 258px at 1440, so 16.5rem.
  * - `band` (6 columns from lg, 3 below): 156px at 1024 to 218px at 1440 and beyond (the frame stops growing at 1400px), so
  *   14rem from lg.
- * - Deprecated `wide`: the 64rem column, 61rem minus margins divided by three is about 20rem. `prose`: 48rem, about 15rem.
- *   `column` (the text column of /about) has an extra `lgRem`: 61rem - 18rem right column - 4rem gap = 39rem, minus two 0.5rem
- *   gaps then divided by three is about 12.7rem; below 1024px the page is one column and the grid is as wide as `wide`.
  */
 export const TILE_WIDTH: Record<GalleryGridWidth, { rem: number; vw: number; lgRem?: number; xlRem?: number }> = {
   browse: { rem: 20, vw: 33, lgRem: 20.5, xlRem: 16.5 },
   band: { rem: 20, vw: 33, lgRem: 14 },
-  wide: { rem: 20, vw: 33 },
-  prose: { rem: 15, vw: 33 },
-  column: { rem: 20, vw: 33, lgRem: 12.7 },
 }
 
 /** Rounds a width in rem up to the next half rem: whole-rem rounding would turn 16.5rem into 17rem (3% too many pixels). */
@@ -161,13 +153,13 @@ const objectPosition = (image: Pick<MediaRef, 'width' | 'height'>) =>
  */
 export function GalleryGrid({
   photos,
-  width = 'wide',
+  width = 'browse',
   columns = 3,
   eager = 0,
   layout = 'square',
 }: {
   photos: GalleryPhoto[]
-  /** The column the grid sits in, for the `sizes` of each image. Default `wide` (deprecated) until the pages pass their own. */
+  /** The column the grid sits in, for the `sizes` of each image. */
   width?: GalleryGridWidth
   /** 3 = always 3; 4 = 3 below xl, 4 from xl; 6 = 3 below lg, 6 from lg. */
   columns?: GalleryGridColumns
