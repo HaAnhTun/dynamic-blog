@@ -85,7 +85,7 @@ không dòng nào chặn việc đăng.
 ## Bảo mật: xác minh hai bước và mật khẩu
 
 `/admin/security` (quản trị viên và tác giả) cho biết xác minh hai bước đang bật hay tắt, còn bao nhiêu mã khôi phục, và cho bạn quản lý
-nó. Mọi thứ ở trang này, trừ "Đăng xuất mọi nơi", cần một lần đăng nhập **trong 10 phút gần nhất**: khi trang báo "đăng nhập lại để tiếp
+nó. Mọi thứ ở trang này, trừ danh sách phiên và "Đăng xuất mọi nơi", cần một lần đăng nhập **trong 10 phút gần nhất**: khi trang báo "đăng nhập lại để tiếp
 tục", hãy đăng nhập lại rồi quay về đây.
 
 - **Lần đăng ký đầu của quản trị viên.** Sau mật khẩu (hoặc GitHub), trang đăng ký có nút **Hiện khoá thiết lập**. Nó hiện khoá dạng
@@ -108,6 +108,9 @@ tục", hãy đăng nhập lại rồi quay về đây.
 - **Bạn ở lại đăng nhập bao lâu.** Phiên của quản trị viên hoặc tác giả kết thúc sau 7 ngày không dùng và, dù bạn dùng liên tục, sau 30
   ngày kể từ lúc đăng nhập; khi đó bạn đăng nhập lại, kèm mã mới nếu dùng xác minh hai bước. Chủ máy chủ đổi được cả hai giới hạn
   ([Cấu hình](../CONFIGURATION.md), tiếng Anh). Phiên của độc giả không có hạn cố định.
+- **Phiên đăng nhập** liệt kê những nơi tài khoản đang đăng nhập: mỗi phiên bắt đầu và được dùng gần nhất khi nào, đã qua xác minh hai
+  bước chưa, và phiên nào là trình duyệt này. **Kết thúc** đăng xuất trình duyệt đó ngay. Không ghi thiết bị hay địa chỉ, nên hãy dựa vào
+  thời gian; nếu còn nghi ngờ thì dùng "Đăng xuất mọi nơi".
 - **Đăng xuất mọi nơi** kết thúc mọi phiên của tài khoản, kể cả phiên này. Trang hỏi lại "Đăng xuất khỏi mọi thiết bị?" trước, rồi đưa bạn tới trang đăng nhập. Menu tài khoản trên trang công khai cũng có mục này, cho mọi tài khoản, kể cả độc giả.
 - Nếu trang đăng nhập báo máy chủ chưa kết thúc được phiên sau khi bạn đăng xuất, nghĩa là lúc đó không kết nối được tới máy chủ:
   bạn đã đăng xuất trên thiết bị này, nhưng phiên vẫn còn hiệu lực đến khi hết hạn. Hãy đăng nhập lại rồi dùng "Đăng xuất mọi nơi" để
@@ -493,7 +496,9 @@ có một liên kết **Tải gói ZIP**.
   người đó. Một người dùng bị tạm khoá không còn bình luận hay thích được và bị đăng xuất ở lần tải trang kế tiếp; không có gì bị
   xoá, và bài của một tác giả bị tạm khoá rời khỏi kết quả tìm kiếm. Với một tác giả mất cả thiết bị **lẫn** mã khôi phục, "Đặt lại xác minh hai
   bước" trên dòng của họ (hỏi mã của chính bạn và cần một lần đăng nhập gần đây) xoá lần đăng ký của tác giả và đăng xuất họ; lần đăng
-  nhập kế tiếp có thể đăng ký lại. Nó không áp dụng cho quản trị viên khác: đó là việc của người quản lý máy chủ.
+  nhập kế tiếp có thể đăng ký lại. Nó không áp dụng cho quản trị viên khác: đó là việc của người quản lý máy chủ. **Phiên đăng nhập** trên
+  một dòng liệt kê những nơi tài khoản đó đang đăng nhập (lúc bắt đầu và lần dùng gần nhất, không có thiết bị hay địa chỉ) và kết thúc
+  được từng phiên: trình duyệt đó bị đăng xuất ngay và người đó đăng nhập lại.
   Đổi vai trò lên hoặc xuống quản trị viên, hoặc biến một độc giả thành tác giả, cũng hỏi **mã của chính bạn** (từ ứng dụng xác thực
   hoặc một mã khôi phục) và một lần đăng nhập trong 10 phút gần nhất: nếu trang bảo đăng nhập lại thì đăng nhập rồi làm lại. Nâng ai đó
   lên quản trị viên sẽ xoá ứng dụng xác thực của họ: ở lần đăng nhập sau họ thiết lập lại bằng mã đăng ký lấy từ máy chủ

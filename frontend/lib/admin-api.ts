@@ -12,6 +12,7 @@ import type {
   GalleryPhotoAdmin,
   LocalizedText,
   MfaStatus,
+  Session,
   Page,
   PageMeta,
   Post,
@@ -521,6 +522,28 @@ export async function listAdminUsers({ q, role, status, page, size }: AdminUserQ
  */
 export async function getMfaStatus(): Promise<MfaStatus> {
   return (await adminBody<MfaStatus>('/api/v1/me/mfa')).data
+}
+
+/** The signed-in account's own live sessions (`GET /auth/sessions`), the one used last first. */
+export async function listMySessions(): Promise<Session[]> {
+  return (await adminBody<Session[]>('/api/v1/auth/sessions')).data
+}
+
+/** Ends one of them (204); 404 `SESSION_NOT_FOUND` when it is already gone. */
+export async function endMySession(id: string): Promise<null> {
+  await adminRequest<never>(`/api/v1/auth/sessions/${segment(id)}`, { method: 'DELETE' })
+  return null
+}
+
+/** The live sessions of another account (ADMIN only); 404 `USER_NOT_FOUND`. */
+export async function listUserSessions(userId: string): Promise<Session[]> {
+  return (await adminBody<Session[]>(`${adminUser(userId)}/sessions`)).data
+}
+
+/** Ends one session of that account (204); 404 `SESSION_NOT_FOUND` when it is already gone. */
+export async function endUserSession(userId: string, sessionId: string): Promise<null> {
+  await adminRequest<never>(`${adminUser(userId)}/sessions/${segment(sessionId)}`, { method: 'DELETE' })
+  return null
 }
 
 /**

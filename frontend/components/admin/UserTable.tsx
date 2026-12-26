@@ -5,10 +5,12 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Avatar } from '@/components/site/Avatar'
 import { formatDate } from '@/lib/date'
 import { asLocale } from '@/lib/format'
-import type { AdminUser, UserRole, UserStatus } from '@/lib/types'
+import type { AdminUser, Session, UserRole, UserStatus } from '@/lib/types'
 import { MfaResetPanel } from './MfaResetPanel'
 import { ErrorAlert, ToneBadge } from './primitives'
 import { RoleChangePanel } from './RoleChangePanel'
+import type { EndSessionOutcome } from './SessionList'
+import { SessionsPanel } from './SessionsPanel'
 import { StaleListNotice } from './StaleListNotice'
 import { roleLabel, userStatusLook } from './statuses'
 import { button, FOCUS_RING, META, STATUS_TEXT } from './ui'
@@ -43,6 +45,9 @@ export type UserTableProps = {
   onChangeRole: (id: string, role: UserRole, code?: string) => Promise<Outcome>
   /** An administrator resets an AUTHOR's two-step verification with the administrator's own code. */
   onResetMfa: (id: string, code: string) => Promise<ResetOutcome>
+  /** The live sessions of an account, and the end of one of them. */
+  onListSessions: (id: string) => Promise<Session[] | { error: string }>
+  onEndSession: (id: string, sessionId: string) => Promise<EndSessionOutcome>
 }
 
 /** Column count: the confirmation row and the error row span the full table width. */
@@ -64,7 +69,7 @@ function handleOf(user: AdminUser): string {
 
 /**
  * The table of the Users page: who has an account, role, status,
- * join date, last login; suspend / unsuspend readers and change roles right on the row.
+ * join date, last login; suspend / unsuspend readers, change roles and end sessions right on the row.
  *
  * The row of the logged-in person never has buttons. Suspend / unsuspend only on USER-role rows;
  * the change-role button on every other row, through RoleChangePanel (retype the login to confirm). Suspending logs
@@ -83,6 +88,8 @@ export default function UserTable({
   onUnsuspend,
   onChangeRole,
   onResetMfa,
+  onListSessions,
+  onEndSession,
 }: UserTableProps) {
   const t = useTranslations('Admin.users.table')
   const [rows, setRows] = useState(users)
@@ -154,6 +161,8 @@ export default function UserTable({
               onUnsuspend={onUnsuspend}
               onChangeRole={onChangeRole}
               onResetMfa={onResetMfa}
+              onListSessions={onListSessions}
+              onEndSession={onEndSession}
               onChanged={replace}
               announce={setNotice}
             />
@@ -182,11 +191,11 @@ export default function UserTable({
   )
 }
 
-/** The confirmation panel currently open under a row: suspend, change role, or reset two-step verification. */
-type Panel = 'suspend' | 'role' | 'mfa'
+/** The panel currently open under a row: suspend, change role, reset two-step verification (confirmations), or the sessions. */
+type Panel = 'suspend' | 'role' | 'mfa' | 'sessions'
 
 /** Where focus must go after the next render of the row; null leaves it alone. */
-type FocusTarget = 'suspend' | 'unsuspend' | 'cancel' | 'role' | 'mfa' | null
+type FocusTarget = 'suspend' | 'unsuspend' | 'cancel' | 'role' | 'mfa' | 'sessions' | null
 
 function UserRow({
   user,
@@ -196,9 +205,11 @@ function UserRow({
   onUnsuspend,
   onChangeRole,
   onResetMfa,
+  onListSessions,
+  onEndSession,
   onChanged,
   announce,
-}: Pick<UserTableProps, 'onSuspend' | 'onUnsuspend' | 'onChangeRole' | 'onResetMfa'> & {
+}: Pick<UserTableProps, 'onSuspend' | 'onUnsuspend' | 'onChangeRole' | 'onResetMfa' | 'onListSessions' | 'onEndSession'> & {
   user: AdminUser
   self: boolean
   first: boolean
@@ -215,6 +226,7 @@ function UserRow({
   const unsuspendButton = useRef<HTMLButtonElement>(null)
   const roleButton = useRef<HTMLButtonElement>(null)
   const mfaButton = useRef<HTMLButtonElement>(null)
+  const sessionsButton = useRef<HTMLButtonElement>(null)
   const cancelButton = useRef<HTMLButtonElement>(null)
   const confirmGroup = useRef<HTMLDivElement>(null)
   const roleGroup = useRef<HTMLDivElement>(null)
@@ -232,6 +244,7 @@ function UserRow({
       cancel: cancelButton,
       role: roleButton,
       mfa: mfaButton,
+      sessions: sessionsButton,
     }[target].current
     element?.focus()
   }, [user.status, user.role, panel])
@@ -253,7 +266,7 @@ function UserRow({
   function close() {
     if (action.busy()) return
     action.setError(null)
-    focusNext.current = panel === 'role' ? 'role' : panel === 'mfa' ? 'mfa' : 'suspend'
+    focusNext.current = panel ?? 'suspend'
     setPanel(null)
   }
 
@@ -381,6 +394,15 @@ function UserRow({
               <button ref={roleButton} type="button" aria-disabled={busy} onClick={() => open('role')} className={ROW_BUTTON}>
                 {t('changeRole')} <span className="sr-only">{handle}</span>
               </button>
+              <button
+                ref={sessionsButton}
+                type="button"
+                aria-disabled={busy}
+                onClick={() => open('sessions')}
+                className={ROW_BUTTON}
+              >
+                {t('sessions')} <span className="sr-only">{handle}</span>
+              </button>
               {/* Only an author can have lost a device that an administrator may reset: an administrator's own is the server owner's. */}
               {user.role === 'AUTHOR' && (
                 <button ref={mfaButton} type="button" aria-disabled={busy} onClick={() => open('mfa')} className={ROW_BUTTON}>
@@ -418,6 +440,19 @@ function UserRow({
               error={action.error}
               onConfirm={resetMfa}
               onCancel={close}
+            />
+          </td>
+        </tr>
+      )}
+
+      {panel === 'sessions' && (
+        <tr>
+          <td colSpan={COLUMNS} className="pb-4">
+            <SessionsPanel
+              handle={handle}
+              onLoad={() => onListSessions(user.id)}
+              onEnd={(sessionId) => onEndSession(user.id, sessionId)}
+              onClose={close}
             />
           </td>
         </tr>

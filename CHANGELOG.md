@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **See and end sessions.** `/admin/security` lists where your account is signed in and ends any other session; the Users page does
+  the same for any account, and every signed-in account can use `GET` and `DELETE /api/v1/auth/sessions`. No device or address is
+  recorded. See [docs/SECURITY.md](docs/SECURITY.md).
 - **`MFA_ENCRYPTION_KEY` can be changed without losing enrollments.** Put the old key in `MFA_ENCRYPTION_KEY_PREVIOUS` for one
   start: the stored two-step secrets are written again with the new one. See
   [docs/CONFIGURATION.md](docs/CONFIGURATION.md#changing-mfa_encryption_key).

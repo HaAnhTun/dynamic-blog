@@ -234,6 +234,13 @@ class SecurityMatrixIT extends AbstractIntegrationTest {
                         error(401, "OAUTH_STATE_INVALID")),
                 // /auth/me: any valid token. There is no write path: another method passes the URL rule, then gets 405.
                 signedIn("GET /api/v1/auth/me", s -> get(ME), ok(200)),
+                // The caller's own sessions. An id that is nobody's is a 404 for every signed-in caller; SessionListIT
+                // ends real ones.
+                signedIn("GET /api/v1/auth/sessions", s -> get("/api/v1/auth/sessions"), ok(200)),
+                signedIn(
+                        "DELETE /api/v1/auth/sessions/{id}",
+                        s -> delete("/api/v1/auth/sessions/" + UUID.randomUUID()),
+                        error(404, "SESSION_NOT_FOUND")),
                 signedIn(
                         "PATCH /api/v1/auth/me {role: ADMIN}",
                         s -> withJson(patch(ME), "{\"role\":\"ADMIN\"}"),
@@ -532,6 +539,14 @@ class SecurityMatrixIT extends AbstractIntegrationTest {
                         "POST /api/v1/admin/users/{id}/mfa/reset",
                         s -> withJson(post(ADMIN_USERS + s.otherReader() + "/mfa/reset"), "{\"code\":\"123456\"}"),
                         REAUTHENTICATION_REQUIRED),
+                adminOnly(
+                        "GET /api/v1/admin/users/{id}/sessions",
+                        s -> get(ADMIN_USERS + s.otherReader() + "/sessions"),
+                        ok(200)),
+                adminOnly(
+                        "DELETE /api/v1/admin/users/{id}/sessions/{sessionId}",
+                        s -> delete(ADMIN_USERS + s.otherReader() + "/sessions/" + UUID.randomUUID()),
+                        error(404, "SESSION_NOT_FOUND")),
                 // There is no user deletion path: ADMIN passes the URL rule and then no handler exists.
                 adminOnly(
                         "DELETE /api/v1/admin/users/{id}, no such route",

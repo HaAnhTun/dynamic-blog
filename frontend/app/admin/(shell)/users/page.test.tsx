@@ -22,7 +22,14 @@ vi.mock('next/navigation', async (importOriginal) => ({
   useRouter: () => router,
 }))
 vi.mock('next/headers', () => ({ cookies: () => Promise.resolve(cookieStore) }))
-vi.mock('./actions', () => ({ suspendUser: vi.fn(), unsuspendUser: vi.fn(), changeUserRole: vi.fn(), resetUserMfa: vi.fn() }))
+vi.mock('./actions', () => ({
+  suspendUser: vi.fn(),
+  unsuspendUser: vi.fn(),
+  changeUserRole: vi.fn(),
+  resetUserMfa: vi.fn(),
+  userSessions: vi.fn(),
+  endSession: vi.fn(),
+}))
 
 import { ApiError } from '@/lib/api'
 import type { AdminUser } from '@/lib/types'

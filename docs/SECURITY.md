@@ -113,6 +113,13 @@ report a vulnerability, read [the policy](../SECURITY.md) at the root of the rep
   revoked anyway. The `sid` is required and is checked against the **subject** of the token: a token without one is refused (401), and so
   is a token whose `sid` names a session of another account, however good its signature. A holder of `JWT_SECRET` alone therefore
   cannot mint a working token: it must name a live session of the very account, a random UUID that only that session's holder sees.
+- **Sessions can be listed and ended one at a time.** `GET` and `DELETE /api/v1/auth/sessions[/{id}]` act on the caller's own
+  sessions (any signed-in account); `GET` and `DELETE /api/v1/admin/users/{id}/sessions[/{sessionId}]` let an administrator do the same
+  for any account (ADMIN only, no step-up, like a suspension). Ending a session revokes its refresh token, so its access token is
+  refused at the next request, and leaves the other sessions alone. A list shows when a session began, when it last renewed its
+  token, when it ends and whether a second step was verified; no address or device is recorded. The id in the list is a hash of the
+  session id and not the `sid` itself, so that only the holder of a session knows its `sid`. `/admin/security` and the Users page
+  have the buttons; a reader has the API only.
 - **Sign out everywhere in the browser.** Readers, authors and administrators have it in the account menu of the site, authors and
   administrators also on `/admin/security`. It asks first, then calls `revoke-all` and clears the cookies of this browser. In the
   account menu a request that fails keeps the session, and a session that is already dead (401) is not reported as done: the menu
@@ -1314,8 +1321,9 @@ Be honest about the limits when you decide how to run a site.
     current step refuses many correctly typed codes).
   - 6.4.1: the generated enrollment code has no time expiry (it is a proof of server access, deleted after each enrollment).
   - 7.5.1: GitHub may approve a fresh sign-in silently, and a session younger than 10 minutes can still change two-step verification.
-  - 7.4.5 and 7.5.2 (an administrator ending or listing another person's sessions) stay open. An absolute session lifetime exists for
-    ADMIN and AUTHOR sessions (30 days) and not for readers, whose session slides for as long as it is used.
+  - 7.4.5 and 7.5.2: sessions can be listed and ended, by the person and by an administrator; ending one asks for no second proof.
+    An absolute session lifetime exists for ADMIN and AUTHOR sessions (30 days) and not for readers, whose session slides for as long
+    as it is used.
   - Two-step verification does not defend against a leaked `JWT_SECRET` together with a read of the database: a token must name a
     live session of its own account (`sid`), and the session ids are in `refresh_tokens`. The secret alone is not enough, since the
     ids are random UUIDs that only the holder of a session sees. Rotate the secret after a leak.

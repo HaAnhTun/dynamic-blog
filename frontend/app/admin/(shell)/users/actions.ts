@@ -2,8 +2,8 @@
 
 import { updateTag } from 'next/cache'
 import { runAdminAction } from '@/lib/admin-action'
-import { resetAuthorMfa, setUserRole, setUserStatus } from '@/lib/admin-api'
-import type { AdminUser, UserRole } from '@/lib/types'
+import { endUserSession, listUserSessions, resetAuthorMfa, setUserRole, setUserStatus } from '@/lib/admin-api'
+import type { AdminUser, Session, UserRole } from '@/lib/types'
 
 /*
  * The actions of the Users page: suspend and unsuspend a reader, change role.
@@ -51,5 +51,16 @@ export type MfaResetOutcome = { done: true } | { error: string }
  */
 export async function resetUserMfa(id: string, code: string): Promise<MfaResetOutcome> {
   const outcome = await runAdminAction(() => resetAuthorMfa(id, code))
+  return outcome === null ? { done: true } : outcome
+}
+
+/** The live sessions of one account, read when the administrator opens them. ADMIN only, decided by the backend. */
+export async function userSessions(id: string): Promise<Session[] | { error: string }> {
+  return runAdminAction(() => listUserSessions(id))
+}
+
+/** Ends one of them: that browser is signed out at once, and the person signs in again. */
+export async function endSession(id: string, sessionId: string): Promise<{ done: true } | { error: string }> {
+  const outcome = await runAdminAction(() => endUserSession(id, sessionId))
   return outcome === null ? { done: true } : outcome
 }

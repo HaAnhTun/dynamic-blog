@@ -295,6 +295,7 @@ its next refresh after its refresh token is revoked. These revoke refresh tokens
 | A role change, by hand or by approving an author application ([Roles](#roles)) | every live token of that account |
 | Enrolling, replacing or turning off an authenticator, and a password change | every live token of that account; the caller is answered with a new session that keeps its original `authenticated_at` |
 | `POST /api/v1/auth/sessions/revoke-all` ("sign out everywhere") | every live token of the caller, the calling session included |
+| `DELETE /api/v1/auth/sessions/{id}`, or an administrator's `DELETE /api/v1/admin/users/{id}/sessions/{sessionId}` | that session |
 | The operator's reset (`MFA_RESET_EMAIL` and `MFA_RESET_TOKEN`) | every live token of that account |
 | An administrator's reset of an author (`POST /api/v1/admin/users/{id}/mfa/reset`) | every live token of that author |
 | A refresh whose session never verified a second factor, for an account that needs one | that session |

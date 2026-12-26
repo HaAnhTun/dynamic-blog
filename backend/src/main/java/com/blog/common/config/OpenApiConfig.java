@@ -84,6 +84,8 @@ public class OpenApiConfig {
     private static final Set<String> TOKEN_REQUIRED = Set.of(
             "GET /api/v1/auth/me",
             "POST /api/v1/auth/sessions/revoke-all",
+            "GET /api/v1/auth/sessions",
+            "DELETE /api/v1/auth/sessions/{id}",
             "GET /api/v1/me/mfa",
             "POST /api/v1/me/mfa/enroll/begin",
             "POST /api/v1/me/mfa/enroll/confirm",
@@ -460,6 +462,61 @@ public class OpenApiConfig {
                                     UNAUTHENTICATED,
                                     403,
                                     "Not returned by this call: a suspended account can still end its own sessions."))),
+            entry(
+                    "GET /api/v1/auth/sessions",
+                    new Described(
+                            "The caller's sessions",
+                            "Any signed-in account. One entry per sign-in that is still live, the one used last first. "
+                                    + "`id` is not the `sid` of a token; `current` marks the session of this request. No "
+                                    + "address or device is recorded.",
+                            Map.of(
+                                    401,
+                                    UNAUTHENTICATED,
+                                    403,
+                                    "Not returned by this call: a suspended account can still see its own sessions."))),
+            entry(
+                    "DELETE /api/v1/auth/sessions/{id}",
+                    new Described(
+                            "End one of the caller's sessions",
+                            "Its refresh token and its access tokens stop working at once; the other sessions stay. "
+                                    + "Ending the current one signs the caller out.",
+                            Map.of(
+                                    400,
+                                    "`VALIDATION_ERROR`: malformed id.",
+                                    401,
+                                    UNAUTHENTICATED,
+                                    403,
+                                    "Not returned by this call: a suspended account can still end its own sessions.",
+                                    404,
+                                    "`SESSION_NOT_FOUND`: the caller has no such live session."))),
+            entry(
+                    "GET /api/v1/admin/users/{id}/sessions",
+                    new Described(
+                            "Sessions of an account",
+                            "ADMIN only. The live sessions of the account, as `GET /api/v1/auth/sessions` gives them.",
+                            Map.of(
+                                    400,
+                                    "`VALIDATION_ERROR`: malformed id.",
+                                    401,
+                                    UNAUTHENTICATED,
+                                    403,
+                                    NOT_ADMIN,
+                                    404,
+                                    "`USER_NOT_FOUND`: no such account."))),
+            entry(
+                    "DELETE /api/v1/admin/users/{id}/sessions/{sessionId}",
+                    new Described(
+                            "End one session of an account",
+                            "ADMIN only. The refresh token and the access tokens of that session stop working at once.",
+                            Map.of(
+                                    400,
+                                    "`VALIDATION_ERROR`: malformed id.",
+                                    401,
+                                    UNAUTHENTICATED,
+                                    403,
+                                    NOT_ADMIN,
+                                    404,
+                                    "`SESSION_NOT_FOUND`: that account has no such live session."))),
             entry(
                     "GET /api/v1/auth/me",
                     new Described(

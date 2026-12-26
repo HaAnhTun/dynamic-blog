@@ -16,6 +16,7 @@ import com.blog.auth.dto.TokenResponse;
 import com.blog.auth.service.AuthService;
 import com.blog.auth.service.FirstFactorResult;
 import com.blog.auth.service.MfaSignInService;
+import com.blog.auth.service.SessionService;
 import com.blog.common.i18n.I18nProperties;
 import com.blog.common.i18n.Languages;
 import com.blog.contact.controller.ContactController;
@@ -87,7 +88,7 @@ class ClientAddressWebLayerTest {
         mvc = MockMvcBuilders.standaloneSetup(
                         new ContactController(contact, resolver),
                         new NewsletterController(newsletter, resolver),
-                        new AuthController(auth, resolver),
+                        new AuthController(auth, mock(SessionService.class), resolver),
                         new MfaLoginController(mfaSignIn, resolver),
                         new SetupController(setup, resolver),
                         new SearchController(search, languages, resolver))

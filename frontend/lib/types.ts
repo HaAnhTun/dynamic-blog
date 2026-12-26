@@ -356,6 +356,16 @@ export type MfaStatus = {
   passwordManagedByEnvironment: boolean
 }
 
+/** `SessionResponse`: one signed-in session of an account. `id` names it for ending; it is not the `sid` of a token. */
+export type Session = {
+  id: string
+  current: boolean
+  startedAt: string
+  lastUsedAt: string
+  expiresAt: string
+  secondStepVerified: boolean
+}
+
 /** `UserAdminResponse`: has no email. */
 export type AdminUser = {
   id: string

@@ -3,7 +3,13 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-const api = vi.hoisted(() => ({ setUserStatus: vi.fn(), setUserRole: vi.fn(), resetAuthorMfa: vi.fn() }))
+const api = vi.hoisted(() => ({
+  setUserStatus: vi.fn(),
+  setUserRole: vi.fn(),
+  resetAuthorMfa: vi.fn(),
+  listUserSessions: vi.fn(),
+  endUserSession: vi.fn(),
+}))
 const { redirect } = vi.hoisted(() => ({
   redirect: vi.fn((url: string) => {
     throw Object.assign(new Error('NEXT_REDIRECT'), { digest: `NEXT_REDIRECT;push;${url};307;` })
@@ -29,7 +35,7 @@ vi.mock('next/navigation', async (importOriginal) => ({
 import { updateTag } from 'next/cache'
 import { SessionExpiredError } from '@/lib/admin-api'
 import { ApiError } from '@/lib/api'
-import { changeUserRole, resetUserMfa, suspendUser, unsuspendUser } from './actions'
+import { changeUserRole, endSession, resetUserMfa, suspendUser, unsuspendUser, userSessions } from './actions'
 import { msg } from '@/test/render-intl'
 
 const ID = '22222222-2222-2222-2222-222222222222'
@@ -148,5 +154,24 @@ describe('resetUserMfa', () => {
     await resetUserMfa(ID, '123456')
 
     expect(updateTag).not.toHaveBeenCalled()
+  })
+})
+
+describe('session actions', () => {
+  const SESSION_ID = '11111111-1111-3111-8111-111111111111'
+
+  it('lists and ends a session of the named account', async () => {
+    api.listUserSessions.mockResolvedValueOnce([])
+    api.endUserSession.mockResolvedValueOnce(null)
+
+    expect(await userSessions(ID)).toEqual([])
+    expect(await endSession(ID, SESSION_ID)).toEqual({ done: true })
+    expect(api.endUserSession.mock.calls).toEqual([[ID, SESSION_ID]])
+  })
+
+  it('a session that is already gone is a sentence, not a crash', async () => {
+    api.endUserSession.mockRejectedValueOnce(new ApiError(404, 'SESSION_NOT_FOUND', 'Session not found'))
+
+    expect(await endSession(ID, SESSION_ID)).toEqual({ error: msg('Errors.admin.codes.SESSION_NOT_FOUND') })
   })
 })

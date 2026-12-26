@@ -59,7 +59,7 @@ A self-hostable, bilingual (English and Vietnamese) blog engine for one person o
 ## 4. Admin / CMS (`/admin`, needs an ADMIN sign-in; AUTHOR since V7a, section 13)
 
 - Sign in, sign out, refresh token. A session that expires mid-use is handled correctly and does not break a Server Action.
-- **Two-step verification** (TOTP, RFC 6238): mandatory for admins, optional for authors. An authenticator app, ten single-use recovery codes, a forced enrollment at the first sign-in after an upgrade, replace and regenerate in `/admin/security` (which also has Sign out everywhere), a password change that signs other devices out, a reset of an author from the Users page, and an operator reset for a lost phone ([SECURITY.md](SECURITY.md#two-step-verification-and-recovery)).
+- **Two-step verification** (TOTP, RFC 6238): mandatory for admins, optional for authors. An authenticator app, ten single-use recovery codes, a forced enrollment at the first sign-in after an upgrade, replace and regenerate in `/admin/security` (which also has Sign out everywhere), a password change that signs other devices out, a list of the live sessions with a button that ends one (yours in `/admin/security`, another account's from the Users page), a reset of an author from the Users page, and an operator reset for a lost phone ([SECURITY.md](SECURITY.md#two-step-verification-and-recovery)).
 - The interface was redesigned in an editorial (Ghost) style for every screen.
 - Dashboard, with a **Needs attention** section.
 - **Settings** (`/admin/settings`, ADMIN only): the site name, profile, About, skills, timeline, contact and other owner content, per language, with a Markdown import and a sample content loader (section 21).

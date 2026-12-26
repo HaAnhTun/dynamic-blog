@@ -900,7 +900,8 @@
         "MFA_CODE_INVALID": "Mã không hợp lệ. Kiểm tra lại mã rồi thử lại.",
         "MFA_RATE_LIMITED": "Bạn thử quá nhiều lần. Đợi một lát rồi thử lại.",
         "MFA_FROZEN": "Xác minh hai bước đã bị khóa vì nhập sai quá nhiều lần. Chủ máy chủ cần đặt lại.",
-        "REAUTHENTICATION_REQUIRED": "Vì an toàn, hãy đăng nhập lại (đăng xuất rồi đăng nhập), rồi làm lại thao tác này."
+        "REAUTHENTICATION_REQUIRED": "Vì an toàn, hãy đăng nhập lại (đăng xuất rồi đăng nhập), rồi làm lại thao tác này.",
+        "SESSION_NOT_FOUND": "Phiên đó đã kết thúc rồi."
       },
       "serverError": "Máy chủ gặp lỗi, thử lại sau.",
       "unreachable": "Không kết nối được máy chủ, thử lại sau.",
@@ -1544,7 +1545,9 @@
         "sessionExpired": "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.",
         "unreachable": "Không kết nối được tới máy chủ",
         "failed": "Không thực hiện được. Hãy thử lại sau ít phút."
-      }
+      },
+      "sessionsTitle": "Phiên đăng nhập",
+      "sessionsLead": "Những nơi tài khoản này đang đăng nhập. Kết thúc một phiên sẽ đăng xuất trình duyệt đó ngay; muốn rời phiên này thì dùng Đăng xuất. Giờ tính theo UTC."
     },
     "common": {
       "noAccess": {
@@ -1920,7 +1923,12 @@
         "resetMfaConfirm": "<strong>Đặt lại xác minh hai bước của <bdi>{handle}</bdi>?</strong> Ứng dụng xác thực và các mã khôi phục của họ bị xóa, và họ bị đăng xuất. Nhập mã của chính bạn để xác nhận.",
         "resetMfaCode": "Mã của bạn (từ ứng dụng hoặc mã khôi phục)",
         "resetMfaSubmit": "Đặt lại",
-        "resetMfaWorking": "Đang đặt lại…"
+        "resetMfaWorking": "Đang đặt lại…",
+        "sessions": "Phiên đăng nhập",
+        "sessionsHeading": "Phiên đăng nhập của <bdi>{handle}</bdi>",
+        "sessionsLead": "Kết thúc một phiên sẽ đăng xuất trình duyệt đó ngay. Giờ tính theo UTC.",
+        "sessionsLoading": "Đang tải các phiên…",
+        "close": "Đóng"
       },
       "roleChange": {
         "title": "<strong>Đổi vai trò của <bdi>{handle}</bdi>?</strong>",
@@ -2741,6 +2749,15 @@
         "skipped": "Đã có sẵn, giữ nguyên: {skipped, plural, other {# mục}}.",
         "unreachable": "Không kết nối được máy chủ. Kiểm tra kết nối và thử lại."
       }
+    },
+    "sessions": {
+      "started": "Đăng nhập lúc {date}",
+      "lastUsed": "Dùng gần nhất {date}",
+      "current": "Phiên này",
+      "secondStep": "Đã xác minh hai bước",
+      "end": "Kết thúc",
+      "ended": "Đã kết thúc phiên.",
+      "none": "Không còn phiên nào."
     }
   },
   "Language": {

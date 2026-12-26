@@ -17,7 +17,7 @@ import { accessCookieName } from '@/lib/auth-cookies'
 import { asLocale, lowerCase } from '@/lib/format'
 import { subjectOf } from '@/lib/jwt'
 import type { AdminUser, Page } from '@/lib/types'
-import { changeUserRole, resetUserMfa, suspendUser, unsuspendUser } from './actions'
+import { changeUserRole, endSession, resetUserMfa, suspendUser, unsuspendUser, userSessions } from './actions'
 import {
   ROLE_FILTERS,
   USER_PAGE_SIZE,
@@ -211,6 +211,8 @@ export default async function AdminUsersPage({
             onUnsuspend={unsuspendUser}
             onChangeRole={changeUserRole}
             onResetMfa={resetUserMfa}
+            onListSessions={userSessions}
+            onEndSession={endSession}
           />
         )}
       </div>
