@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 import { GET, POST } from './route'
 
@@ -7,6 +7,9 @@ import { GET, POST } from './route'
  * The route handler is called directly with a NextRequest and context; the fetch to the backend is fake. Each test uses its own
  * refresh token: the memo in lib/session-refresh.ts survives across tests.
  */
+
+const { revalidateTag } = vi.hoisted(() => ({ revalidateTag: vi.fn() }))
+vi.mock('next/cache', () => ({ revalidateTag }))
 
 const ORIGIN = 'http://localhost:3000'
 const CURSOR = Buffer.from('1759900000000000:0b9a5a4e-7c1d-4f7e-8f52-3c1e2d9a6b10').toString('base64url')
@@ -314,5 +317,43 @@ describe('POST /api/posts/[slug]/comments (auth required)', () => {
     await expect(res.json()).resolves.toMatchObject({ error: { code: 'VALIDATION_ERROR' } })
     expect(req.bodyUsed).toBe(false)
     expect(fetchSpy).not.toHaveBeenCalled()
+  })
+})
+
+describe('the profile of the writer', () => {
+  beforeEach(() => revalidateTag.mockClear())
+
+  it('a new comment clears the cached profile of that one person, at once', async () => {
+    backend(() =>
+      Response.json({ data: { id: 'c9', author: { displayName: 'Alice', profileSlug: 'alice-nguyen' } } }, { status: 201 }),
+    )
+
+    const res = await create()
+
+    expect(revalidateTag.mock.calls).toEqual([['user-alice-nguyen', { expire: 0 }]])
+    // The answer still reaches the browser whole.
+    await expect(res.json()).resolves.toEqual({
+      data: { id: 'c9', author: { displayName: 'Alice', profileSlug: 'alice-nguyen' } },
+    })
+  })
+
+  it.each([
+    ['refused', () => apiError(422, 'COMMENT_LIMIT_REACHED')],
+    ['written without a public handle', () => Response.json({ data: { id: 'c9', author: null } }, { status: 201 })],
+    ['a handle that is not a slug', () => Response.json({ data: { author: { profileSlug: '../x' } } }, { status: 201 })],
+  ])('%s: nothing is cleared', async (_label, answer) => {
+    backend(answer)
+
+    await create()
+
+    expect(revalidateTag).not.toHaveBeenCalled()
+  })
+
+  it('reading the comments clears nothing', async () => {
+    backend(() => Response.json(PAGE))
+
+    await list()
+
+    expect(revalidateTag).not.toHaveBeenCalled()
   })
 })

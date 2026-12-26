@@ -275,7 +275,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **A public profile exists only for somebody who already shows in public:** the site owner, an author with a published post or a
   person with a visible comment. Everybody else gets the same 404 as an unknown address, and the join date is shown for authors and
-  the owner only (`joinedAt` is null for a reader).
+  the owner only (`joinedAt` is null for a reader). Writing, deleting, hiding or showing a comment refreshes the cached
+  profile at once.
 - **A few busy clients can no longer shut everybody out of search.** Once 80 percent of the whole-site search ceiling is used in a
   minute, only a client that asked for little of its own allowance is still served. The ceiling itself is unchanged. See
   [docs/SECURITY.md](docs/SECURITY.md#what-is-not-protected).

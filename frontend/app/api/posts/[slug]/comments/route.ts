@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server'
 import { forwardRead, forwardWrite, invalidParameter, isCommentCursor, postApiPath } from '@/lib/bff-route'
+import { clearProfileOfWriter } from '@/lib/profile-cache'
 
 /**
  * /api/posts/<slug>/comments: the comments of one post.
@@ -10,8 +11,8 @@ import { forwardRead, forwardWrite, invalidParameter, isCommentCursor, postApiPa
  * - POST (auth required): post a top-level comment. The JSON body `{ content }` goes verbatim to the backend,
  *   which checks the length and normalizes the content; the writer is always the session owner, never taken from the body.
  *
- * Comments are fetched client-side through this route, not part of the post page cached data:
- * no tag to revalidate, and every response is `private, no-store`.
+ * Comments are fetched client-side through this route, not part of the post page cached data, and every response is
+ * `private, no-store`. A new comment does clear the writer's cached profile (lib/profile-cache.ts).
  */
 
 type Context = RouteContext<'/api/posts/[slug]/comments'>
@@ -32,5 +33,7 @@ export async function GET(request: NextRequest, ctx: Context): Promise<Response>
 
 export async function POST(request: NextRequest, ctx: Context): Promise<Response> {
   const post = postApiPath((await ctx.params).slug)
-  return forwardWrite(request, post === null ? null : `${post}/comments`, 'POST', { forwardBody: true })
+  const response = await forwardWrite(request, post === null ? null : `${post}/comments`, 'POST', { forwardBody: true })
+  await clearProfileOfWriter(response)
+  return response
 }
