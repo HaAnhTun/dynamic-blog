@@ -4,14 +4,16 @@ import { Container } from '@/components/site/Container'
 import { CARD, CARD_PAGE } from '@/components/site/reader/reader-layout'
 import { metadataLocale } from '@/lib/locale-path'
 import { pageMetadata } from '@/lib/metadata'
+import { isNewsletterSignupOpen } from '@/lib/newsletter-signup'
 import { SignupForm } from './SignupForm'
 import { getSiteContent } from '@/lib/site-content'
 import { pageDescription } from '@/lib/site-pages'
 import { setPageLocale } from '@/i18n/page-locale'
 
 /**
- * /newsletter: the invitation, the signup form (client island, sends through /api/newsletter/subscribe) and the privacy sentence.
- * Static and indexable; the two pages carrying a token (confirm, unsubscribe) are not.
+ * /newsletter: the invitation, the signup form (client island, sends through /api/newsletter/subscribe) and the privacy sentence,
+ * or one sentence while the sign-up is closed (lib/newsletter-signup.ts). Static and indexable; the two pages carrying a token
+ * (confirm, unsubscribe) are not.
  */
 
 export async function generateMetadata(props: PageProps<'/[locale]/newsletter'>): Promise<Metadata> {
@@ -32,6 +34,16 @@ const PRIVACY_HEADING_ID = 'rieng-tu'
 export default async function NewsletterPage(props: PageProps<'/[locale]/newsletter'>) {
   await setPageLocale(props.params)
   const t = await getTranslations('Site.newsletter')
+  if (!(await isNewsletterSignupOpen())) {
+    return (
+      <Container width="prose" className={CARD_PAGE}>
+        <div className={CARD}>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t('page.title')}</h1>
+          <p className="mt-3 text-neutral-600 dark:text-neutral-400">{t('page.unavailable')}</p>
+        </div>
+      </Container>
+    )
+  }
   return (
     // No <main> here: app/(site)/layout.tsx holds the single `<main id="main-content">`.
     <Container width="prose" className={CARD_PAGE}>

@@ -206,10 +206,21 @@ Javadoc rules.
   (`?format=md`, `post-markdown.ts`) writes no series and no cover keys.
 - **Reuse, do not copy.** The strict decoding is `ProfileFile` (the profile import); the editor's rules for a new post are
   `PostService.create`. The frontend writer `frontend/lib/post-markdown.ts` and `PostMarkdownWriter` share one dialect and one normal
-  form (`PostNormalForm`): change them together.
+  form (`PostNormalForm`): change them together. `fixtures/post-roundtrip/cases.json` holds posts and the exact file of each:
+  the TypeScript test and `PostRoundTripFixtureTest` both read it, so a change of the dialect changes the fixture.
 - **Preview writes nothing; apply re-reads.** Preview runs in a read-only transaction. Apply re-parses every file, checks its SHA-256 and
   the previewed state of every post it would write, and writes all or nothing under `lockTranslationWrites()` and then the import
   lock. An import never publishes, never changes an author, `featured` or a rank, and never overwrites a value the file leaves out.
+- **Translation links.** `translation_of` is judged by `TranslationLinks` (own post or own file of the batch, never telling an unknown slug
+  from someone else's post; the same code for preview and apply) and written after all the files through `PostTranslationService.link`,
+  so the group rules stay in one place; the judging mirrors them and must change with them. The preview state covers the target and
+  whether a link is added.
+- **Undo.** `PostImportUndoService` undoes the caller's latest import from its log row (V40; the items carry `undoVersion`, an item without
+  it is never undone). One read-only check serves the status flag and the undo: every written post must still hash to what the apply left
+  (computed after all files and links are written) and everything to restore must exist, else nothing is undone and the answer is a count.
+  A new thing an apply writes must be logged, checked and put back there, or be listed as kept. Series places are restored only through
+  `SeriesService.restorePlaces`, by the logged member order (positions are renumbered). Before it deletes an image, the check asks
+  `MediaRepository.isShownElsewhere`: a new place that can hold a `/media/` address joins that query.
 - **Series from an import (ADMIN only).** The keys `series`, `series_part`, `series_description` create a series by name and join the post
   at its declared part (`posts.series_part`, V41: unique per series and language; `series_position` stays the order key). The service
   resolves the name with `SeriesResolver` (slug or title, the attached series first, ambiguity is a problem), takes the touched series
@@ -221,7 +232,7 @@ Javadoc rules.
 - **No content in answers, logs or the import log.** A problem names a file by position, a key by its name in the format and a place by
   a line number, never a value. Unknown keys are echoed only when they are plain words. `post_import_log` holds ids, hashes and counts.
   Any new message or log line must keep to that, and a test captures the log to prove it.
-- **Rate limit.** Previews and applies count against one bucket, `post-import-write` (`app.rate-limit.post-import-write.per-ten-minutes`,
+- **Rate limit.** Previews, applies and undos count against one bucket, `post-import-write` (`app.rate-limit.post-import-write.per-ten-minutes`,
   default 60), apart from the site content writes. The article preview of the import page (one call per importable file) has its own
   bucket, `article-preview` (`app.rate-limit.article-preview.per-ten-minutes`, default 300), so that checking many files never uses
   up the previews and applies. The bucket list in `RateLimiter` is positional: `RateLimitConfigTest` and

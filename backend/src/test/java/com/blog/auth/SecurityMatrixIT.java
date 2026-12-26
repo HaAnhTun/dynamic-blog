@@ -567,7 +567,9 @@ class SecurityMatrixIT extends AbstractIntegrationTest {
                 signedIn("DELETE /api/v1/me/bookmarks/{slug}", s -> delete(s.bookmark()), ok(200)),
                 // Newsletter. Three POSTs open to every caller, the authority of confirm and unsubscribe is the token;
                 // each cell has its own address and
-                // token, written directly with SQL. Figures ADMIN only; there is no public GET path.
+                // token, written directly with SQL. Figures ADMIN only; the one public GET says whether sign-up is
+                // open.
+                open("GET /api/v1/newsletter", s -> get("/api/v1/newsletter"), ok(200)),
                 open(
                         "POST /api/v1/newsletter/subscriptions",
                         s -> withJson(post("/api/v1/newsletter/subscriptions"), s.newsletterSignup()),
@@ -741,6 +743,11 @@ class SecurityMatrixIT extends AbstractIntegrationTest {
                         s -> multipart("/api/v1/admin/post-import/apply"),
                         error(400, "POST_IMPORT_INVALID_FILE"),
                         error(400, "POST_IMPORT_INVALID_FILE")),
+                cms(
+                        "POST /api/v1/admin/post-import/undo, nothing imported",
+                        s -> post("/api/v1/admin/post-import/undo").param("importId", "1"),
+                        error(404, "POST_IMPORT_NOTHING_TO_UNDO"),
+                        error(404, "POST_IMPORT_NOTHING_TO_UNDO")),
                 cms(
                         "DELETE /api/v1/admin/post-import/preview, no such method",
                         s -> delete("/api/v1/admin/post-import/preview"),

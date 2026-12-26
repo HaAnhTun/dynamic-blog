@@ -264,7 +264,7 @@ class PostImportUpdateIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void a_file_with_a_translation_of_gets_the_ignored_note_for_an_existing_post_too() throws Exception {
+    void a_translation_of_that_names_no_post_is_a_problem_for_an_existing_post_too() throws Exception {
         String slug = "translation-note-" + token;
         createPost(authorUser, "Translation note " + token, slug, STORED_BODY, null, null, null);
         MockMultipartFile upload = markdown(
@@ -273,11 +273,10 @@ class PostImportUpdateIT extends AbstractIntegrationTest {
 
         JsonNode file = preview(author, upload).path("files").get(0);
 
-        assertThat(file.path("state").asString()).isEqualTo("will_change");
-        assertThat(codes(file.path("notes"))).contains("translation_of_ignored");
-        JsonNode note = file.path("notes").get(codes(file.path("notes")).indexOf("translation_of_ignored"));
-        assertThat(note.path("key").asString()).isEqualTo("translation_of");
-        assertThat(note.path("line").asInt()).isEqualTo(4);
+        assertThat(file.path("state").asString()).isEqualTo("error");
+        JsonNode problem = file.path("problems").get(0);
+        assertThat(problem.path("key").asString()).isEqualTo("translation_of");
+        assertThat(problem.path("line").asInt()).isEqualTo(4);
     }
 
     @Test

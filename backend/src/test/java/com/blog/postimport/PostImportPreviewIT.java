@@ -204,16 +204,15 @@ class PostImportPreviewIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void a_file_with_a_translation_of_gets_a_note_that_it_is_ignored_with_the_line_of_the_key() throws Exception {
+    void a_translation_of_that_names_no_post_is_a_problem_with_the_line_of_the_key() throws Exception {
         String text = file("title: Linked " + token, "slug: linked-" + token, "translation_of: other-" + token);
 
         JsonNode file = firstFile(preview(author, markdown("linked.md", text)));
 
-        assertThat(file.path("state").asString()).isEqualTo("new");
-        assertThat(codes(file)).contains("translation_of_ignored");
-        JsonNode note = file.path("notes").get(codes(file).indexOf("translation_of_ignored"));
-        assertThat(note.path("key").asString()).isEqualTo("translation_of");
-        assertThat(note.path("line").asInt()).isEqualTo(4);
+        assertThat(file.path("state").asString()).isEqualTo("error");
+        JsonNode problem = file.path("problems").get(0);
+        assertThat(problem.path("key").asString()).isEqualTo("translation_of");
+        assertThat(problem.path("line").asInt()).isEqualTo(4);
         assertThat(file.toString()).doesNotContain("other-" + token);
     }
 

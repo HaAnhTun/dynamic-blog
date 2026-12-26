@@ -66,7 +66,7 @@ public class MeiliSearchProvider implements SearchProvider {
     private final MeiliKeys keys;
     private final SearchProperties properties;
     private final SearchVisibility visibility;
-    private final StaticSearchContent staticContent;
+    private final SiteSearchContent siteContent;
     private final SearchMetrics metrics;
 
     @Override
@@ -108,6 +108,12 @@ public class MeiliSearchProvider implements SearchProvider {
 
         // Meilisearch has answered: only now open the transaction (one batch query per type).
         SearchVisibility.Visible visible = visibility.check(ids(answers), request.language());
+        // The saved site content, read at most once per search and only when a hit needs it.
+        StaticSearchContent.Owner owner = visible.authors().containsKey(SeedAdmin.ID) ? siteContent.owner() : null;
+        List<StaticSearchContent.CaseStudy> studies = answers.stream()
+                        .anyMatch(answer -> answer.hits().stream().anyMatch(hit -> hit.type() == DocType.CASE_STUDY))
+                ? siteContent.caseStudies()
+                : List.of();
         List<SearchGroup> groups = new ArrayList<>();
         int dropped = 0;
         for (Answer answer : answers) {
@@ -116,7 +122,7 @@ public class MeiliSearchProvider implements SearchProvider {
             int stale = 0;
             for (Hit hit : answer.hits()) {
                 SearchItem item = answer.type() == groupOf(hit.type())
-                        ? item(hit, request.text(), request.language(), visible)
+                        ? item(hit, request.text(), request.language(), visible, owner, studies)
                         : null;
                 if (item == null) {
                     stale++;
@@ -280,7 +286,13 @@ public class MeiliSearchProvider implements SearchProvider {
     }
 
     /** The row of one result, built from current data; null when it can no longer be shown (a stale result). */
-    private SearchItem item(Hit hit, String query, String language, SearchVisibility.Visible visible) {
+    private SearchItem item(
+            Hit hit,
+            String query,
+            String language,
+            SearchVisibility.Visible visible,
+            StaticSearchContent.Owner owner,
+            List<StaticSearchContent.CaseStudy> studies) {
         return switch (hit.type()) {
             case POST -> {
                 VisiblePost post = visible.posts().get(hit.uuid());
@@ -332,18 +344,18 @@ public class MeiliSearchProvider implements SearchProvider {
                 if (row == null) {
                     yield null;
                 }
-                boolean owner = SeedAdmin.ID.equals(row.id());
-                String href = owner ? staticContent.owner().href() : SearchItems.authorHref(row.publicSlug());
+                boolean isOwner = SeedAdmin.ID.equals(row.id());
+                String href = isOwner ? owner.href() : SearchItems.authorHref(row.publicSlug());
                 yield new SearchItem(
                         SearchItems.authorId(href),
-                        titleSegments(hit.title(), owner ? staticContent.owner().name() : row.displayName(), query),
+                        titleSegments(hit.title(), isOwner ? owner.name() : row.displayName(), query),
                         null,
                         href,
                         new AuthorMeta(row.avatarUrl()),
                         null);
             }
             case CASE_STUDY ->
-                staticContent.caseStudies().stream()
+                studies.stream()
                         .filter(study -> study.slug().equals(hit.sourceId()))
                         .findFirst()
                         .map(study -> new SearchItem(
@@ -355,7 +367,7 @@ public class MeiliSearchProvider implements SearchProvider {
                                 null))
                         .orElse(null);
             case PAGE ->
-                staticContent.pages().stream()
+                siteContent.pages().stream()
                         .filter(page -> page.slug().equals(hit.sourceId()))
                         .findFirst()
                         .map(page -> new SearchItem(

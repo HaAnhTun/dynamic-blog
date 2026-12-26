@@ -4,7 +4,14 @@ import type { Locale } from '@/i18n/config'
 import { SessionExpiredError } from './admin-api'
 import { ApiError } from './api'
 import { accessCookieName } from './auth-cookies'
-import type { PostApplyResult, PostArticlePreview, PostManifestItem, PostPreview } from './post-import'
+import type {
+  PostApplyResult,
+  PostArticlePreview,
+  PostImportStatus,
+  PostManifestItem,
+  PostPreview,
+  PostUndoResult,
+} from './post-import'
 import { apiBaseUrl } from '@/lib/api-base-url'
 
 /*
@@ -70,6 +77,16 @@ export function applyPostFiles(args: {
   const body = fileParts(args.files)
   body.append('manifest', JSON.stringify(args.manifest))
   return data(`${ROOT}/apply`, { method: 'POST', body })
+}
+
+/** The person's own latest import and whether it can be undone now. */
+export function getPostImportStatus(): Promise<PostImportStatus> {
+  return data(`${ROOT}/status`)
+}
+
+/** Undoes that import, all of it or nothing; the id names the import the person has seen. */
+export function undoPostImport(importId: number): Promise<PostUndoResult> {
+  return data(`${ROOT}/undo?importId=${encodeURIComponent(importId)}`, { method: 'POST' })
 }
 
 /** The raw backend response of the template download, to be passed on to the browser. */

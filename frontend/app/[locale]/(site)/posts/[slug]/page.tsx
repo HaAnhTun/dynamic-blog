@@ -34,6 +34,7 @@ import { TocNav } from '@/components/site/TocNav'
 import { TranslationLink } from '@/components/site/TranslationLink'
 import { ViewBeacon } from '@/components/site/ViewBeacon'
 import { coverOgImage, pageMetadata, postCardOgImage } from '@/lib/metadata'
+import { isNewsletterSignupOpen } from '@/lib/newsletter-signup'
 import { getSiteContent } from '@/lib/site-content'
 import { permanentRedirect } from '@/i18n/navigation'
 import { setPageLocale } from '@/i18n/page-locale'
@@ -259,13 +260,14 @@ export default async function PostPage(props: PageProps<'/[locale]/posts/[slug]'
   // `renderMarkdown` throwing is a real error that should still reach error.tsx.
   // The left rail needs the series, so it chains on the series promise instead of waiting for the others.
   const seriesRequest = seriesOf(post, language)
-  const [{ content, toc }, related, adjacent, series, discovery, leftRail] = await Promise.all([
+  const [{ content, toc }, related, adjacent, series, discovery, leftRail, newsletterOpen] = await Promise.all([
     renderMarkdown(post.content),
     getRelatedPosts(post, language),
     getAdjacentPosts(post.slug, language),
     seriesRequest,
     discoveryAfter(post.slug, language),
     seriesRequest.then((loaded) => leftRailOf(post, loaded, language)),
+    isNewsletterSignupOpen(),
   ])
 
   const neighbours = seriesNeighbours(series, post.slug)
@@ -335,6 +337,7 @@ export default async function PostPage(props: PageProps<'/[locale]/posts/[slug]'
             series={heroSeries(leftRail.primary, post.series)}
             next={nextReading({ series: neighbours, adjacent })}
             published={published}
+            newsletter={newsletterOpen}
           />
 
           {/* The body column: the skip link "to the text" lands here (tabIndex -1), cover first. */}
@@ -370,7 +373,13 @@ export default async function PostPage(props: PageProps<'/[locale]/posts/[slug]'
           <PostNav previous={adjacent.previous} next={adjacent.next} series={neighbours} width="bare" />
           {/* AuthorBox owns no outer margin: this wrapper gives it the vertical rhythm of the other end blocks. */}
           <div className="pb-10">
-            <AuthorBox author={post.author} data={profile} contactData={contact} positioning={site.positioning} />
+            <AuthorBox
+              author={post.author}
+              data={profile}
+              contactData={contact}
+              positioning={site.positioning}
+              newsletter={newsletterOpen}
+            />
           </div>
           {/* Comments: published posts only. Loaded client-side through the no-store BFF route when the area nears
               the screen; the page reads no cookie or header, so it stays ISR. `post.slug`, not the slug in the URL:

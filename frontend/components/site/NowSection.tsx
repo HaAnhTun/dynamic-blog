@@ -78,7 +78,7 @@ export function NowSection({
 
   if (bare) return <section aria-labelledby="hien-tai">{content}</section>
   return (
-    <Container as="section" labelledBy="hien-tai" className={BAND}>
+    <Container as="section" labelledBy="hien-tai" width="reader" className={BAND}>
       {content}
     </Container>
   )

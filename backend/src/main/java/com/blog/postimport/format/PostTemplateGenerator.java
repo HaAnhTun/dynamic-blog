@@ -41,6 +41,8 @@ public class PostTemplateGenerator {
         addKey(meta, PostKey.TITLE, example.title(), language);
         addKey(meta, PostKey.SLUG, EXAMPLE_SLUG, language);
         addKey(meta, PostKey.LANGUAGE, language, language);
+        // Left empty: the example post translates nothing.
+        addKey(meta, PostKey.TRANSLATION_OF, "", language);
         addKey(meta, PostKey.EXCERPT, example.excerpt(), language);
         addKey(meta, PostKey.CATEGORY, name(catalog.categories(), example.categoryKey(), example.language()), language);
         addKey(meta, PostKey.TAGS, tags(catalog, example), language);
@@ -48,8 +50,6 @@ public class PostTemplateGenerator {
         addKey(meta, PostKey.SERIES, "", language);
         addKey(meta, PostKey.SERIES_PART, "", language);
         addKey(meta, PostKey.SERIES_DESCRIPTION, "", language);
-        // translation_of is left out until the import links translations: the template must not ask for a key that is
-        // ignored.
         return PostMarkdownWriter.frontMatter(meta) + "\n" + PostMarkdownWriter.body(example.content());
     }
 
@@ -143,7 +143,7 @@ public class PostTemplateGenerator {
             case TRANSLATION_OF ->
                 List.of(
                         "# translation_of (optional): the slug of the post in another language that this post translates.",
-                        "#   Leave it empty when there is none.");
+                        "#   Leave it empty unless the author gives you that slug.");
             case SERIES ->
                 List.of(
                         "# series (optional, administrators only): the name of the series this post belongs to, at most "

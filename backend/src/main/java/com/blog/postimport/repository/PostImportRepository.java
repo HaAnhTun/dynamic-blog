@@ -41,7 +41,7 @@ public class PostImportRepository {
                 undoneAt == null ? null : undoneAt.toInstant());
     };
 
-    /** Serializes every post import of the whole site until the transaction ends. */
+    /** Serializes every post import and undo of the whole site until the transaction ends. */
     public void lockGlobal() {
         jdbcTemplate.query(
                 "select pg_advisory_xact_lock(hashtextextended(?, 0))", (RowCallbackHandler) rs -> {}, "post-import");
@@ -68,6 +68,16 @@ public class PostImportRepository {
             throw new IllegalStateException("the post import log row has no id");
         }
         return id;
+    }
+
+    public void markUndone(long id, UUID undoneBy) {
+        int marked = jdbcTemplate.update(
+                "update post_import_log set undone_at = now(), undone_by = ? where id = ? and undone_at is null",
+                undoneBy,
+                id);
+        if (marked != 1) {
+            throw new IllegalStateException("the post import log row was already undone");
+        }
     }
 
     /** The newest import of this person, undone or not. Nobody else's import is ever returned. */

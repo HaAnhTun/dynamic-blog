@@ -128,7 +128,7 @@ function FooterAnchor({ link }: { link: FooterLink }) {
  * Still exactly three `<p>` (name, tagline, copyright): the two group labels are `<h2>`, because they name
  * a list of links — and `aria-labelledby` gives each list that same name.
  */
-export async function Footer({ data }: { data?: Contact } = {}) {
+export async function Footer({ data, newsletter = true }: { data?: Contact; newsletter?: boolean } = {}) {
   const t = await getTranslations('Site.footer')
   const content = await getSiteContent(asLocale(await getLocale()))
   const { site, contact } = content
@@ -194,19 +194,21 @@ export async function Footer({ data }: { data?: Contact } = {}) {
                   {t(group.title)}
                 </h2>
                 <ul aria-labelledby={group.id} className="mt-2 grid gap-0 text-[0.9375rem] sm:mt-3 sm:gap-2 sm:text-sm">
-                  {group.links.map((link) => (
-                    <li key={link.href}>
-                      {/* The icon of a link (random, RSS) is drawn from sm only: below it, one link with an icon and its neighbours without
+                  {group.links
+                    .filter((link) => newsletter || link.href !== '/newsletter')
+                    .map((link) => (
+                      <li key={link.href}>
+                        {/* The icon of a link (random, RSS) is drawn from sm only: below it, one link with an icon and its neighbours without
                           would start its label 24px to the right of the others in the column. */}
-                      <FooterAnchor
-                        link={{
-                          ...link,
-                          icon: link.icon ? <span className="hidden sm:contents">{link.icon}</span> : undefined,
-                          label: t(`links.${link.label}`),
-                        }}
-                      />
-                    </li>
-                  ))}
+                        <FooterAnchor
+                          link={{
+                            ...link,
+                            icon: link.icon ? <span className="hidden sm:contents">{link.icon}</span> : undefined,
+                            label: t(`links.${link.label}`),
+                          }}
+                        />
+                      </li>
+                    ))}
                 </ul>
               </div>
             ))}

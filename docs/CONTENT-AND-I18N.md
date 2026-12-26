@@ -74,8 +74,8 @@ With `DEFAULT_LOCALE=vi` the roles swap (`/writing` is Vietnamese, `/en/writing`
 - **Imported posts.** A post made by the [post import](ADMIN-GUIDE.md#import-posts-from-markdown-files) has the `language` of its file (a language
   the site enables; the site default, with a note in the preview, when the file names none). Its category and tags are matched by
   name in the language of the post first, then by base name, then by the names in the other languages, and are created when missing.
-  It is always a draft, so it never appears as a translation on a public page. The `translation_of` key is read and ignored (the preview shows a note), so
-  the link is not made: link imported posts in the Translations panel ([post-file-format.md](post-file-format.md)).
+  It is always a draft, so it never appears as a translation on a public page until it is published. A `translation_of` line links it to the post it
+  translates, under the rules of the Translations panel ([post-file-format.md](post-file-format.md#translation-links)).
 - The backend API takes an optional `lang` on the public lists (`/posts`, `/posts/search`, `/categories`, `/tags`, `/series`,
   `/search`): absent means all languages (older clients keep working), an unknown code is a 400. Public pages always send the page
   language. `GET`, `POST`, `PUT` and `DELETE /api/v1/admin/posts/{id}/translations` manage links.
@@ -115,9 +115,12 @@ With `DEFAULT_LOCALE=vi` the roles swap (`/writing` is Vietnamese, `/en/writing`
 - **Meilisearch (optional).** The same endpoint with `lang` as a filter; prefixes, typos, technical tokens. Apply the `language`
   filter with an admin reindex after upgrading to a version that has it; until then the engine falls back to PostgreSQL. Setup and
   operation: [CONFIGURATION.md](CONFIGURATION.md#search-with-meilisearch).
-- **Static pages and case studies** that search also finds come from a generated file,
+- **Static pages** that search also finds come from a generated file,
   `backend/src/main/resources/search/static-content.json`, built from the Vietnamese catalog and defaults
-  (`npm run search:export` in `frontend/` rewrites it, and a test fails when it drifts). They are not per language.
+  (`npm run search:export` in `frontend/` rewrites it, and a test fails when it drifts).
+- **Case studies and the owner's name** are the ones saved in `/admin/settings`, in the default language; a section that was never
+  saved uses the packaged one of the same file. Neither they nor the static pages are per language. With Meilisearch, a removed
+  case study disappears at once, and a new or renamed one is indexed by the next reconciliation (hourly) or an admin reindex.
 - The search query is never logged.
 
 ## Newsletter

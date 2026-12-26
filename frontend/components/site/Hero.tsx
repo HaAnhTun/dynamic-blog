@@ -114,7 +114,7 @@ export function Hero({
   // not compete with components/site/Header.tsx for the banner role.
   if (bare) return <header>{content}</header>
   return (
-    <Container as="header" className="pt-12 pb-10 sm:pt-16">
+    <Container as="header" width="reader" className="pt-12 pb-10 sm:pt-16">
       {content}
     </Container>
   )

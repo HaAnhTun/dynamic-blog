@@ -344,11 +344,11 @@ the site and is for admins only. The file format is documented in [post-file-for
 | `ADMIN` | Yes. New posts are drafts that belong to the admin. A file can also update any post; the author of an updated post does not change. |
 | `USER` (reader), anonymous | No. The backend refuses with 403 and 401. |
 
-Importing never publishes anything and never changes a post's author, slug, language, status or featured flag. A ZIP package can set the cover of a post, and then the cover of the package replaces the one the post has (see below). An administrator's file can create a series by name and join a post at the part it declares (`series`, `series_part`, `series_description`; [post-file-format.md](post-file-format.md#series)); for an author those keys are ignored. Previews and imports are rate limited (60 together per 10 minutes
+Importing never publishes anything and never changes a post's author, slug, language, status or featured flag. A ZIP package can set the cover of a post, and then the cover of the package replaces the one the post has (see below). An administrator's file can create a series by name and join a post at the part it declares (`series`, `series_part`, `series_description`; [post-file-format.md](post-file-format.md#series)); for an author those keys are ignored. Previews, imports and undos are rate limited (60 together per 10 minutes
 per person, [CONFIGURATION.md](CONFIGURATION.md)).
 
 1. **Download the template.** Pick the language you write in and press **Download template**. The file lists the keys it uses with their
-   limits (it leaves out `translation_of`, which the import does not apply yet), carries instructions for an AI assistant (do not invent facts, numbers, dates or links; return only the file) and a
+   limits, carries instructions for an AI assistant (do not invent facts, numbers, dates or links; return only the file) and a
    neutral example post. The **Download ZIP** button of a post writes the same format as a package ([below](#download-a-post-as-a-zip-package)).
 2. **Choose the files.** Up to 20 files, one post per file: `.md` files of at most 256 KiB, or `.zip` packages of at most 4 MiB that
    hold an article with its images ([below](#import-an-article-package-with-images-and-blocks)); 4 MiB in all (choose them or drop
@@ -414,11 +414,21 @@ published. Details and limits: [post-file-format.md](post-file-format.md#series)
 **Using an AI assistant.** Give the template to the assistant with your notes and ask it to return only the finished file. Then read
 the draft in the editor before you publish it: the import checks the format, not whether a statement is true.
 
-**Not available yet.**
+**Translations.** A `translation_of` line with the slug of another post links the two as translations, when you may manage that post
+(an author: own posts) or when it is another file of the same import; one line in one of the two files is enough. The preview says that a
+link will be added, and a file that adds nothing but the link counts as a change. The links are made after all the files are written.
+An unknown slug and someone else's post get the same error. The two posts need different languages, the set of translations must not
+already have the language, and two posts that are each in a set of their own are not merged. An author cannot link into a set that
+holds another author's post. A target that is a file with problems, or that you did not tick, stops the file that names it. An import
+never removes a link: use the Translations panel of the editor. Details: [post-file-format.md](post-file-format.md#translation-links).
 
-- Linking a post to the post it translates (`translation_of`): the key is read and ignored, and the preview shows a note; use the
-  Translations panel of the editor.
-- Undoing an import; restore a replaced text from the revisions of the post, and delete unwanted drafts in the post list.
+**Undoing an import.** When your latest import can be taken back, the import page shows it below the result, with the button **Undo this
+import** (also when you come back to the page later). It asks first. Undo is all of it or nothing: the drafts the import created are
+**deleted for good, with their images, also for an author** (deleting a post in the list only hides an author's post; undo does not), the posts it updated get back their earlier text, category, tags and series place, and the translation links it made are
+removed. The categories, tags and series it created stay, as do a series description it filled and the images it added to the text of a
+post that already existed. The button is offered only while nothing the import wrote was changed since, not for an import that
+replaced a cover, and not while something else shows an image the undo would delete (another post, the profile, a gallery caption). After an undo the preview and result on the page are cleared; the files you chose stay. When the undo is refused the
+page says how many posts stand in the way. Details: [post-file-format.md](post-file-format.md#undoing-an-import).
 
 ## Import an article package with images and blocks
 
@@ -549,8 +559,8 @@ minutes, 2 hours and 12 hours, then marked failed; a provider outage never block
 status, unsubscribed hashes, the 10 latest sends by post (waiting for approval, discarded, waiting to split, split, with sent,
 retrying, failed and waiting mails) and errors by code.
 
-**Sending mail is off until you configure it.** With the default `NEWSLETTER_TRANSPORT=log` the site accepts subscriptions but
-sends nothing (the admin page then counts every mail as sent). Sending real mail has not been verified by the project's own checks;
+**Sending mail is off until you configure it.** With the default `NEWSLETTER_TRANSPORT=log` nothing is sent (the admin page then
+counts every mail as sent), and a public site shows readers no sign-up. Sending real mail has not been verified by the project's own checks;
 follow the checklist in [CONFIGURATION.md](CONFIGURATION.md#newsletter-in-production) and test with your own mailbox first.
 
 ## Contact messages

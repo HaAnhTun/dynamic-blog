@@ -163,6 +163,7 @@
       "page": {
         "title": "Newsletter",
         "intro": "Whenever there is a new post, you get a short email: the title, a few lines of description and a link to the post. No other mail.",
+        "unavailable": "Newsletter sign-up is not available on this site.",
         "privacyHeading": "About your address",
         "privacyStored": "The blog only stores your email address, its status (pending or confirmed) and which posts were sent to it.",
         "privacyDoubleOptIn": "Two-step signup: you only receive posts after you click the link in the confirmation email.",
@@ -785,7 +786,6 @@
       "empty": "No posts yet.",
       "partLabel": "Part {number}/{total}",
       "sectionNav": {
-        "label": "Browse posts by",
         "latest": "Latest",
         "series": "Series",
         "topics": "Topics",
@@ -930,7 +930,23 @@
           "forbidden": "You cannot download this file.",
           "unavailable": "The download is not available right now."
         },
+        "undo": {
+          "heading": "Last import",
+          "last": "Imported {when}: {created} created, {updated} updated.",
+          "button": "Undo this import",
+          "confirmText": "Undo this import? The drafts it created are deleted for good, with their images (also for an author). The posts it updated get back their earlier text, category, tags and place in a series, and the translation links it made are removed.",
+          "keptHeading": "Not undone:",
+          "keptTaxonomy": "The categories, tags and series the import created.",
+          "keptDescriptions": "A description it gave to a series.",
+          "keptImages": "Images it added to the text of a post that already existed.",
+          "confirm": "Yes, undo the import",
+          "cancel": "Keep the import",
+          "undoing": "Undoing the import…",
+          "done": "Import undone: {deleted, plural, one {# draft deleted} other {# drafts deleted}}, {restored, plural, one {# post restored} other {# posts restored}}."
+        },
         "errors": {
+          "undoConflictCount": "{count, plural, one {# post of this import cannot be put back} other {# posts of this import cannot be put back}}: changed since, something to restore is gone, a cover was replaced or an image is used elsewhere. Nothing was undone.",
+          "undoConflict": "This import cannot be undone safely any more. Nothing was changed.",
           "noFile": "Choose at least one file first.",
           "emptyFile": "File {position} is empty.",
           "notMarkdown": "The name of file {position} must end in .md or .zip.",
@@ -1008,7 +1024,6 @@
             "slug_from_title": "The slug was made from the title.",
             "featured_ignored": "The “featured” key is ignored: an import never changes what is featured.",
             "status_ignored": "The “status” key is ignored: an import never publishes or unpublishes a post.",
-            "translation_of_ignored": "The “translation_of” key is read but not applied yet: link the translation in the Translations panel of the editor.",
             "asset_unused": "The image {path} is not used by the article, so it is not stored.",
             "series_will_be_created": "The series does not exist yet and will be created.",
             "series_ignored_author": "The series keys are read and checked but not used: only an administrator puts a post in a series.",

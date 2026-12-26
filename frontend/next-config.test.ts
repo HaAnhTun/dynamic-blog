@@ -630,3 +630,26 @@ describe('vitest.config.mts', () => {
     expect(code).toMatch(/import\s*\{[^}]*\bconfigDefaults\b[^}]*\}\s*from\s*'vitest\/config'/)
   })
 })
+
+describe('next.config.ts: file addresses that nothing answers', () => {
+  /** The destination of the rewrite that Next would apply to `pathname` after the files and fixed routes, or null. */
+  async function rewriteTarget(pathname: string): Promise<string | null> {
+    const rules = (await nextConfig.rewrites!()) as { source: string; destination: string }[]
+    const rule = rules.find((r) => getPathMatch(r.source, { strict: true, removeUnnamedParams: true })(pathname))
+    return rule?.destination ?? null
+  }
+
+  it('sends a one-segment file path to the unmatched-route page, so the 404 has the site chrome', async () => {
+    // An array is `afterFiles`: a file of public/ and a fixed route (robots.txt, sitemap.xml, icon.png) answer first.
+    expect(Array.isArray(await nextConfig.rewrites!())).toBe(true)
+    for (const path of ['/foo.png', '/wp-login.php', '/favicon.ico', '/app.js.map', '/.env.local']) {
+      expect(await rewriteTarget(path), path).toBe('/_not-found')
+    }
+  })
+
+  it('leaves pages, feeds with their locale and longer paths to the routes', async () => {
+    for (const path of ['/', '/writing', '/en', '/v1.2/', '/vi/feed.xml', '/posts/a.png', '/en/foo.png', '/media/a.jpg']) {
+      expect(await rewriteTarget(path), path).toBeNull()
+    }
+  })
+})

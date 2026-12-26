@@ -126,8 +126,9 @@ export default async function TopicsPage(props: PageProps<'/[locale]/topics'>) {
           <section aria-labelledby="chuyen-muc" className="pb-10">
             <SectionHeading id="chuyen-muc" title={t('categories')} />
             {/* Cards, not hairline rows: a row stretched over the whole column puts the name and the count a long way apart. The link is a
-              stretched link (the `after:` of the anchor covers the `relative` card), so the whole card is the hit area, not the 24px label. */}
-            <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              stretched link (the `after:` of the anchor covers the `relative` card), so the whole card is the hit area, not the 24px label. Two columns at most: the frame stops at 1400px, so a third column would
+              leave a description about 40 characters a line, under the 45 to 75 a card paragraph reads best at. */}
+            <ul className="mt-4 grid gap-4 sm:grid-cols-2">
               {categoryCounts.map(({ category, count }) => (
                 <li
                   key={category.id}

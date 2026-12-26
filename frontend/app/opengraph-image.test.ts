@@ -1,11 +1,12 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { siteOgImage } from '@/lib/metadata'
 import { defaultSiteContent } from '@/content/defaults'
 import { routeMap } from '@/test/routes'
-import { size } from './opengraph-image'
+import { OG_SIZE as size } from '@/components/og/ShareCard'
+import { GET } from './opengraph-image/route'
 
 /**
  * Every page must end up with a share image, and the trap is that most of them silently
@@ -16,7 +17,7 @@ import { size } from './opengraph-image'
  * plain text card, and is invisible from the site itself: nothing fails, no page looks
  * wrong, and it only shows up in somebody else's timeline.
  *
- * `app/opengraph-image.tsx` supplies one for every route via the file convention — but a
+ * The root metadata of the public site names one card (app/opengraph-image/route.tsx) — but a
  * segment that exports its own `openGraph` object REPLACES the inherited one, images
  * included. Measured on the running site: /writing, the one public page with no
  * `openGraph` of its own, emitted og:image; /, /about and every article did
@@ -72,16 +73,24 @@ describe('share images', () => {
     ).toEqual([])
   })
 
-  it('has a root opengraph-image behind the OG_IMAGE every page points at', () => {
-    // The other half. The rule above is vacuous if the file convention itself is gone:
-    // every page would then pass by exporting no openGraph, and every share would be
-    // blank.
-    const root = readFileSync(join(appDir, 'opengraph-image.tsx'), 'utf8')
+  it('has a route behind the OG_IMAGE every page points at, and it draws a PNG of the declared size', async () => {
+    // The other half. The rule above is vacuous if the card itself is gone: every page would then pass by exporting no
+    // openGraph, and every share would be blank.
+    const response = await GET()
 
-    expect(root).toContain('ImageResponse')
-    // `alt` is required by Next for this convention and is what a screen reader announces
-    // when the card is shared somewhere accessible.
-    expect(root).toMatch(/export const alt\b/)
+    expect(response.headers.get('content-type')).toBe('image/png')
+    const bytes = Buffer.from(await response.arrayBuffer())
+    expect(bytes.subarray(1, 4).toString('ascii')).toBe('PNG')
+    expect({ width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }).toEqual(size)
+  })
+
+  it('has no share image as a file convention: next build would resolve it with no metadataBase and warn', () => {
+    // app/ has no root layout (each tree has its own), so a convention file there is attached above every metadataBase.
+    const conventions = readdirSync(appDir, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile() && /^(opengraph|twitter)-image\d*\.(tsx?|jsx?|png|jpe?g|gif)$/.test(entry.name))
+      .map((entry) => entry.name)
+
+    expect(conventions).toEqual([])
   })
 
   it('the og:image:width/height/alt of every page match the image this route draws', async () => {
@@ -97,12 +106,12 @@ describe('share images', () => {
   })
 
   it('draws both cards with the one shared component', () => {
-    // The objection the original version of app/opengraph-image.tsx raised against a
+    // The objection the original version of the site-wide card raised against a
     // per-article card, in its own words: it "is a second renderer to keep in step with
     // this one". components/og/ShareCard.tsx is the answer to that, and this is what keeps
     // the answer true — the day somebody inlines a layout into one of the two routes the
     // cards start drifting, and nothing else in the suite would say so.
-    for (const file of ['opengraph-image.tsx', 'api/og/posts/[slug]/route.tsx']) {
+    for (const file of ['opengraph-image/route.tsx', 'api/og/posts/[slug]/route.tsx']) {
       const source = readFileSync(join(appDir, file), 'utf8')
       expect(source, `${file} must draw through the shared card`).toContain("from '@/components/og/ShareCard'")
       // The size comes from the shared module too, so the two routes cannot claim
