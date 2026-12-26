@@ -39,7 +39,7 @@ class GlobalExceptionHandlerLogTest {
     @AfterEach
     void release() {
         logger.detachAppender(appender);
-        // The logger is shared by every class of the run: left at INFO, it hides the DEBUG lines a later class looks for.
+        // Every class of the run shares this logger: left at INFO, it hides the DEBUG lines a later class needs.
         logger.setLevel(previousLevel);
     }
 
