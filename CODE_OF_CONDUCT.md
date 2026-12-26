@@ -59,8 +59,9 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement at
-<conduct contact>.
+reported to the community leaders responsible for enforcement through the private
+report form of this repository (the Security tab, "Report a vulnerability"): start the
+title with the word "Conduct". Only the maintainers can read such a report.
 All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the
