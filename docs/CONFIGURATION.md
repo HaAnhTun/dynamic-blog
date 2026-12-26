@@ -211,8 +211,10 @@ The public contact form (`POST /api/v1/contact/messages`) stores every message i
 - **A message is not kept for ever.** It holds a visitor's name, email address and free text, so the nightly job deletes it after
   `CONTACT_RETENTION_DAYS` days (365 by default); the log line has only the number of rows. Keep it longer, or for ever with `0`, if
   the inbox is your only record. To erase one person's messages sooner, delete them in `/admin/contact`.
-- **The message is stored first and is never lost.** If the mail fails, the backend logs a WARN with the message id and a safe failure
-  code (never the address or the text), and the visitor still gets the same `202`.
+- **The message is stored first and is never lost.** The visitor gets the `202` without waiting for the mail server: the copy is sent
+  from a thread of its own, with a line of 100 copies in front of it. If the mail fails, the backend logs a WARN with the message id and
+  a safe failure code (never the address or the text). A copy that does not fit in the line (`code=QUEUE_FULL`), or is still waiting
+  10 seconds after the backend is told to stop, is not sent later: read it in `/admin/contact`.
 - **Rate limits** (all give 429 `RATE_LIMITED`): at most 5 messages per client address in any hour (`app.rate-limit.contact-client.per-hour`;
   rotating the email address does not help), at most 60 for the whole site in any hour (`app.rate-limit.contact-global.per-hour`, so many
   addresses together cannot flood the inbox or the recipient's mail), and at most 5 per email address (compared in lower case) in any hour,

@@ -491,6 +491,10 @@ counts towards the limit of Next. The limit is per address, so attempts from ver
 The newsletter, its confirmation mail and the copy of a contact message go out through one place (`SmtpMailTransport`), and only with
 `NEWSLETTER_TRANSPORT=smtp` ([Startup refusals](#startup-refusals) lists what that needs).
 
+- **A visitor never waits for the mail server.** The copy of a contact message is sent from one thread of its own with a line of 100
+  copies (`BackgroundContactCopyQueue`), so a slow or hung mail server cannot hold the request threads. What does not fit, or is left
+  when the backend stops, is logged by message id and stays in the inbox.
+
 - **The connection is encrypted.** STARTTLS is on and required (port 587), or implicit TLS is chosen with `SMTP_PROTOCOL=smtps` (port 465);
   both check that the server certificate matches `SMTP_HOST`. `SMTP_STARTTLS=false` is refused for a host that is not on this machine,
   because the SMTP password and every confirmation link would cross the network in clear text.

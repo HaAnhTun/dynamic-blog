@@ -25,9 +25,10 @@ import org.springframework.stereotype.Service;
 
 /**
  * The public contact form. The message is stored first and is never lost: when a recipient is configured
- * ({@code CONTACT_RECIPIENT}) one plain-text mail is sent afterwards, through the same transport as the newsletter, and
- * a failure of that mail is logged with a safe code and does not change the answer. Nothing the visitor typed (name,
- * address, subject, text) is ever logged: at most the message id.
+ * ({@code CONTACT_RECIPIENT}) one plain-text mail is sent afterwards, through the same transport as the newsletter, from
+ * a thread of its own ({@link ContactCopyQueue}), so the answer never waits for the mail server. A failure of that mail is
+ * logged with a safe code. Nothing the visitor typed (name, address, subject, text) is ever logged: at most the message
+ * id.
  */
 @Service
 public class ContactService {
@@ -50,6 +51,7 @@ public class ContactService {
 
     private final ContactMessageRepository repository;
     private final MailTransport mailTransport;
+    private final ContactCopyQueue copyQueue;
     private final Languages languages;
     private final RateLimiter rateLimiter;
     private final Clock clock;
@@ -60,12 +62,14 @@ public class ContactService {
     public ContactService(
             ContactMessageRepository repository,
             MailTransport mailTransport,
+            ContactCopyQueue copyQueue,
             Languages languages,
             RateLimiter rateLimiter,
             Clock clock,
             ContactProperties properties) {
         this.repository = repository;
         this.mailTransport = mailTransport;
+        this.copyQueue = copyQueue;
         this.languages = languages;
         this.rateLimiter = rateLimiter;
         this.clock = clock;
@@ -79,7 +83,7 @@ public class ContactService {
     }
 
     /**
-     * Validates, stores, then mails the copy.
+     * Validates, stores, then hands the mail copy to its own thread.
      *
      * Three limits, cheapest first, each one the same 429: the sender's client address (a trusted forwarded address, else
      * the socket address, see ClientAddressResolver; counted for every well-formed message, so rotating the email
@@ -119,7 +123,7 @@ public class ContactService {
                     HttpStatus.TOO_MANY_REQUESTS,
                     "Too many requests; wait a moment and try again");
         }
-        sendCopy(id, name, email, storedSubject, message, locale);
+        queueCopy(id, name, email, storedSubject, message, locale);
     }
 
     /** Absent or blank is no locale (null); anything else must be an enabled one, else the same generic 400 as every other field. */
@@ -135,7 +139,7 @@ public class ContactService {
     }
 
     /** Never throws: the row is already stored. Only the message id and a safe failure code are logged. */
-    private void sendCopy(UUID id, String name, String email, String subject, String message, String locale) {
+    private void queueCopy(UUID id, String name, String email, String subject, String message, String locale) {
         if (recipient == null) {
             return;
         }
@@ -149,12 +153,18 @@ public class ContactService {
                 body,
                 null,
                 email);
+        if (!copyQueue.offer(() -> send(mail))) {
+            log.warn("contact mail not sent: id={} code=QUEUE_FULL", id);
+        }
+    }
+
+    private void send(MailMessage mail) {
         try {
             mailTransport.send(mail);
         } catch (MailTransportException e) {
-            log.warn("contact mail not sent: id={} code={}", id, e.failure());
+            log.warn("contact mail not sent: id={} code={}", mail.id(), e.failure());
         } catch (RuntimeException e) {
-            log.warn("contact mail not sent: id={} code=UNEXPECTED", id);
+            log.warn("contact mail not sent: id={} code=UNEXPECTED", mail.id());
         }
     }
 

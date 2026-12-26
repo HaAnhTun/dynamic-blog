@@ -267,6 +267,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **The contact form answers without waiting for the mail server.** The copy to `CONTACT_RECIPIENT` is sent from a thread of its own.
+  A copy that cannot be queued or sent is logged by message id; the message itself is stored first, as before. See
+  [docs/CONFIGURATION.md](docs/CONFIGURATION.md#contact-form).
 - **The documentation matches the code again.** Corrected statements on the second step after a promotion, post lists, size limits, the
   About page, database roles, CI, the languages and the post import (which has no undo yet), and no more pointers to files that are
   not part of this repository. The Markdown download of a post no longer names such a script in its comment line.

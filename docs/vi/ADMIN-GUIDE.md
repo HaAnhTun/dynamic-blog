@@ -558,7 +558,7 @@ tin nhắn được **lưu trước**, nên không mất dù email tắt hay g�
 
 **Bản sao qua email:** đặt `CONTACT_RECIPIENT` trong `.env` là một địa chỉ thì mỗi tin mới còn được gửi tới đó dạng văn bản thuần,
 với địa chỉ của khách làm `Reply-To`, để bạn trả lời ngay từ hộp thư. Để trống thì chỉ đọc tin trong hộp thư quản trị. Email đi theo
-`NEWSLETTER_TRANSPORT`: với `log` mặc định thì không gửi gì. Mọi thiết lập và giới hạn (5 tin mỗi giờ cho mỗi địa chỉ của khách và mỗi địa chỉ email, 60 tin cho cả site) nằm trong
+`NEWSLETTER_TRANSPORT`: với `log` mặc định thì không gửi gì. Khách nhận trả lời ngay, không phải chờ máy chủ mail: bản sao được gửi ở một luồng riêng; bản sao không xếp được vào hàng, hoặc còn chờ khi backend dừng, sẽ không được gửi lại và tin vẫn nằm trong hộp thư. Mọi thiết lập và giới hạn (5 tin mỗi giờ cho mỗi địa chỉ của khách và mỗi địa chỉ email, 60 tin cho cả site) nằm trong
 [CONFIGURATION.md](../CONFIGURATION.md#contact-form). Site không bao giờ ghi log tên, địa chỉ hay nội dung tin nhắn; việc trả lời do bạn
 làm, blog không gửi câu trả lời.
 
