@@ -66,8 +66,8 @@ public final class PublicSlugs {
         return SlugGenerator.ensureUnique(base, taken::contains);
     }
 
-    /** The slug to link to an author's profile; null when that person is suspended, because their profile is 404. */
+    /** The slug to link to an author's profile; null when their profile is 404: suspended, or anonymised. */
     public static String profileSlugOf(User user) {
-        return user.getStatus() == UserStatus.ACTIVE ? user.getPublicSlug() : null;
+        return user.getStatus() == UserStatus.ACTIVE && user.getAnonymisedAt() == null ? user.getPublicSlug() : null;
     }
 }

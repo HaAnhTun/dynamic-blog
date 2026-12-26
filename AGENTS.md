@@ -44,7 +44,7 @@ Bilingual blog engine, Spring Boot backend plus Next.js frontend. Read `docs/CON
 | Block docs | `cd frontend && UPDATE_BLOCK_DOCS=1 npx vitest run lib/blocks/content-blocks-doc.test.ts` refreshes the generated reference of `docs/content-blocks.md` and the rules list of `docs/ai-article-authoring.md` after a registry change |
 | Loopback recipes | `python scripts/docs-as-tests.py --check-loopback docs/*.md README.md backend/README.md` (a `docker run -p`, `next start`/`next dev` or backend command in the docs must listen on 127.0.0.1 only; tool tests: `python scripts/test_docs_as_tests.py`) |
 | Docs as tests | `python scripts/docs-as-tests.py --list docs/INSTALL.md docs/FIRST-RUN.md` lists the runnable blocks (`--run DIR` runs them) |
-| E2E | see `docs/DEVELOPMENT.md`, "E2E (Playwright)" (needs a dedicated database and free ports; `cd frontend && node scripts/e2e-bootstrap.mjs` enrolls the stack's administrator once, before the suite) |
+| E2E | see `docs/DEVELOPMENT.md`, "E2E (Playwright)" (needs a dedicated database and free ports; `cd frontend && node scripts/e2e-bootstrap.mjs --sample-content --dataset` enrolls the stack's administrator and loads the content once, before the frontend build) |
 
 Run the formatters, the static checks and the tests that cover your change before you report the work done.
 

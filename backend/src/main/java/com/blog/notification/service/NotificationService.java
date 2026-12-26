@@ -47,7 +47,7 @@ public class NotificationService {
      */
     @Transactional(readOnly = true)
     public NotificationPage list(String after, int size, boolean unread) {
-        UUID me = currentUserService.requireActive();
+        UUID me = currentUserService.requireActiveToRead();
         int pageSize = Math.clamp(size, 1, MAX_PAGE_SIZE);
         NotificationCursor cursor = NotificationCursor.decode(after);
         int limit = pageSize + 1;
@@ -75,7 +75,7 @@ public class NotificationService {
     /** @throws ApiException 401, 403 {@code USER_SUSPENDED} */
     @Transactional(readOnly = true)
     public UnreadCountResponse unreadCount() {
-        return unreadCount(currentUserService.requireActive());
+        return unreadCount(currentUserService.requireActiveToRead());
     }
 
     /**

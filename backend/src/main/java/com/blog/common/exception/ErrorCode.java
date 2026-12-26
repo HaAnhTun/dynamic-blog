@@ -64,6 +64,10 @@ public enum ErrorCode {
     USER_SUSPENDED,
     // The user id in the admin API path does not exist (404).
     USER_NOT_FOUND,
+    // The account has no live session of that id (SessionService).
+    SESSION_NOT_FOUND,
+    // Only a reader account can be anonymised (AccountAnonymisationService).
+    USER_NOT_ANONYMISABLE,
     // Only reader accounts (role USER) can be suspended; ADMIN and AUTHOR cannot (409).
     USER_NOT_SUSPENDABLE,
     /** The role change would leave the site with no active admin. */

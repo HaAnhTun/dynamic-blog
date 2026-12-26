@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { randomBytes } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
+import { ADMIN_PASSWORD } from '../e2e/support/env'
 import { base32Decode, nextFreshStep, stepAt, STEP_SECONDS, totpAt } from '../e2e/support/totp'
 import * as script from '../scripts/e2e-stack.mjs'
 
@@ -104,5 +105,15 @@ describe('scripts/e2e-stack.mjs keeps a copy of the same functions', () => {
       const last = stepAt(now) + ((randomBytes(1)[0] ?? 0) % 5) - 3
       expect(script.nextFreshStep(last, now)).toEqual(nextFreshStep(last, now))
     }
+  })
+})
+
+describe("the administrator's password of an E2E stack", () => {
+  it('is the same for the suite and the scripts, and one the password policy accepts', () => {
+    expect(script.PASSWORD).toBe(ADMIN_PASSWORD)
+    // PasswordPolicy (backend): 12 characters or more, not the seeded development password, not the local part of the address.
+    expect(ADMIN_PASSWORD.length).toBeGreaterThanOrEqual(12)
+    expect(ADMIN_PASSWORD).not.toContain(script.SEED_PASSWORD)
+    expect(ADMIN_PASSWORD).not.toContain('admin')
   })
 })

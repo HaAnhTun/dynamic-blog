@@ -112,7 +112,8 @@ class CommentIT extends AbstractIntegrationTest {
         assertThat(created.path("content").asString()).isEqualTo(stored);
         // siteOwner is added at the end, plus a public handle; still no id, email or role.
         assertThat(created.path("author").propertyNames())
-                .containsExactlyInAnyOrder("displayName", "githubLogin", "avatarUrl", "siteOwner", "profileSlug");
+                .containsExactlyInAnyOrder(
+                        "displayName", "githubLogin", "avatarUrl", "siteOwner", "profileSlug", "anonymised");
         assertThat(created.path("author").path("profileSlug").asString())
                 .isEqualTo(jdbcTemplate.queryForObject(
                         "SELECT public_slug FROM users WHERE id = ?", String.class, an.id()));

@@ -18,8 +18,9 @@ import { formatJoinedMonth, isProfileSlug, profilePath } from '@/lib/profile'
 import type { UserProfile } from '@/lib/types'
 
 /**
- * /u/[slug]: the public profile of one person. Only what comments already make public (avatar, name,
- * @login) plus the join month; an author also gets the list of published posts. No comment history.
+ * /u/[slug]: the public profile of one person. The backend has one only for somebody who already shows in public (the site owner,
+ * an author, a commenter). Only what comments already make public (avatar, name, @login); an author also gets the join month and the
+ * list of published posts. No comment history.
  *
  * The site owner has no page here: a temporary redirect (307) to /about, where the full profile page already exists.
  */
@@ -142,7 +143,7 @@ export default async function UserProfilePage(props: PageProps<'/[locale]/u/[slu
                   <span>
                     {t.rich('joined', {
                       date: joined,
-                      time: (chunks) => <time dateTime={user.joinedAt}>{chunks}</time>,
+                      time: (chunks) => <time dateTime={user.joinedAt ?? undefined}>{chunks}</time>,
                     })}
                   </span>
                 ) : null}

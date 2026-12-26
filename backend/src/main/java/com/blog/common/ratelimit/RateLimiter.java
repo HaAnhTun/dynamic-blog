@@ -133,6 +133,10 @@ public class RateLimiter {
     public static final String MEDIA_UPLOAD = "media-upload";
 
     static final int MAX_KEYS = 10_000;
+    /** The part of a shared ceiling with a reserve that is open to every caller ({@link #checkWithReserve}). */
+    static final int OPEN_SHARE_PERCENT = 80;
+    /** A light caller has used at most this part of its own quota ({@link #checkWithReserve}). */
+    static final int LIGHT_SHARE_PERCENT = 10;
     /** Buckets keyed by caller-chosen values may hold at most this many times {@link #MAX_KEYS} keys. */
     private static final int HARD_CEILING_FACTOR = 2;
     /** An evicting bucket at its ceiling drops this fraction (1/16) of the ceiling, the stalest keys, in one pass. */
@@ -309,16 +313,45 @@ public class RateLimiter {
      */
     public void check(String bucket, UUID userId) {
         if (!bucket(bucket).tryAcquire(userId, nanoClock.getAsLong())) {
-            throw new ApiException(
-                    ErrorCode.RATE_LIMITED,
-                    HttpStatus.TOO_MANY_REQUESTS,
-                    "Too many requests; wait a moment and try again");
+            throw limited();
         }
+    }
+
+    private static ApiException limited() {
+        return new ApiException(
+                ErrorCode.RATE_LIMITED, HttpStatus.TOO_MANY_REQUESTS, "Too many requests; wait a moment and try again");
     }
 
     /** Like {@link #check(String, UUID)}, with a string key (a normalized address); 429 when exceeded. */
     public void check(String bucket, String key) {
         check(bucket, keyId(bucket, key));
+    }
+
+    /**
+     * A limit in two steps with a reserve: the caller's own quota first (a caller over it spends no turn of the shared
+     * ceiling), then the shared ceiling. Once {@value #OPEN_SHARE_PERCENT} percent of the ceiling is used, only a light
+     * caller still gets a turn: one that used at most {@value #LIGHT_SHARE_PERCENT} percent of its own quota in the
+     * window, this attempt included. So a few heavy callers cannot fill the ceiling and shut everybody else out, and the
+     * ceiling itself stays where it is. A crowd of addresses that are each light can still fill it.
+     *
+     * @throws ApiException 429 {@code RATE_LIMITED}, the same answer for either step
+     */
+    public void checkWithReserve(String callerBucket, String callerKey, String sharedBucket, String sharedKey) {
+        check(callerBucket, callerKey);
+        Bucket caller = bucket(callerBucket);
+        Bucket shared = bucket(sharedBucket);
+        long now = nanoClock.getAsLong();
+        int lightUpTo = Math.max(1, percentOf(caller.firstMax(), LIGHT_SHARE_PERCENT));
+        boolean light = !caller.usedAtLeast(keyId(callerBucket, callerKey), lightUpTo + 1, now);
+        int closedFrom = light ? 0 : percentOf(shared.firstMax(), OPEN_SHARE_PERCENT);
+        if (!shared.tryAcquire(keyId(sharedBucket, sharedKey), now, closedFrom)) {
+            throw limited();
+        }
+    }
+
+    /** Rounded up, so that a very small limit is not cut down to nothing. */
+    private static int percentOf(int limit, int percent) {
+        return (int) ((limit * (long) percent + 99) / 100);
     }
 
     /**
@@ -394,7 +427,32 @@ public class RateLimiter {
             this.pruneAbove = maxKeys;
         }
 
+        /** The limit of the first window; a bucket used with a reserve has only one. */
+        int firstMax() {
+            return limits.getFirst().max();
+        }
+
+        /** Whether this key had at least {@code turns} attempts accepted inside the first window. */
+        boolean usedAtLeast(UUID key, int turns, long now) {
+            boolean[] used = new boolean[1];
+            history.computeIfPresent(key, (ignored, ring) -> {
+                used[0] = turns <= capacity && inWindow(ring, turns, limits.getFirst(), now);
+                return ring;
+            });
+            return used[0];
+        }
+
+        /** The {@code turns}-th accepted attempt from the end is still inside the window of {@code limit}. */
+        private boolean inWindow(long[] ring, int turns, Limit limit, long now) {
+            return ring[0] >= turns && now - ring[slot(ring[0] - turns)] < limit.windowNanos();
+        }
+
         boolean tryAcquire(UUID userId, long now) {
+            return tryAcquire(userId, now, 0);
+        }
+
+        /** @param closedFrom refuse this attempt when that many turns are already used in the first window; 0 means never */
+        boolean tryAcquire(UUID userId, long now, int closedFrom) {
             // At the ceiling a key that is already counted keeps its exact quota; only a NEW key needs room.
             if (history.size() >= hardMaxKeys && !history.containsKey(userId) && !makeRoom(now)) {
                 return false;
@@ -406,9 +464,12 @@ public class RateLimiter {
                 for (Limit limit : limits) {
                     // The max-th from the end is still inside the window: there are already max attempts in the window,
                     // so this one is extra.
-                    if (recorded >= limit.max() && now - ring[slot(recorded - limit.max())] < limit.windowNanos()) {
+                    if (inWindow(ring, limit.max(), limit, now)) {
                         return state;
                     }
+                }
+                if (closedFrom > 0 && inWindow(ring, closedFrom, limits.getFirst(), now)) {
+                    return state;
                 }
                 ring[slot(recorded)] = now;
                 ring[0] = recorded + 1;

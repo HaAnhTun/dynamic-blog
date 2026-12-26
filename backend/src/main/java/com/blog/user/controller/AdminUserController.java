@@ -1,7 +1,9 @@
 package com.blog.user.controller;
 
 import com.blog.auth.dto.MeMfaCodeRequest;
+import com.blog.auth.dto.SessionResponse;
 import com.blog.auth.service.AccountSecurityService;
+import com.blog.auth.service.SessionService;
 import com.blog.auth.support.AuthenticatedUser;
 import com.blog.common.response.ApiResponse;
 import com.blog.common.response.PageMeta;
@@ -9,14 +11,16 @@ import com.blog.common.response.PagedResponse;
 import com.blog.user.dto.UserAdminResponse;
 import com.blog.user.dto.UserRoleRequest;
 import com.blog.user.dto.UserStatusRequest;
-import com.blog.user.entity.UserRole;
-import com.blog.user.entity.UserStatus;
+import com.blog.user.service.AccountAnonymisationService;
 import com.blog.user.service.AdminUserService;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -38,13 +42,15 @@ public class AdminUserController {
 
     private final AdminUserService adminUserService;
     private final AccountSecurityService accountSecurityService;
+    private final SessionService sessionService;
+    private final AccountAnonymisationService anonymisationService;
 
     /** Newest first. An empty {@code role} or {@code status} means no filter; an unknown value is 400. */
     @GetMapping
     public PagedResponse<UserAdminResponse> list(
             @RequestParam(required = false) String q,
-            @RequestParam(required = false) UserRole role,
-            @RequestParam(required = false) UserStatus status,
+            @RequestParam(required = false) @Schema(allowableValues = {"ADMIN", "AUTHOR", "USER"}) String role,
+            @RequestParam(required = false) @Schema(allowableValues = {"ACTIVE", "SUSPENDED"}) String status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         Page<UserAdminResponse> result = adminUserService.list(q, role, status, page, size);
@@ -69,6 +75,28 @@ public class AdminUserController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void resetMfa(@PathVariable UUID id, @Valid @RequestBody MeMfaCodeRequest request) {
         accountSecurityService.resetAuthorEnrollment(id, request.code());
+    }
+
+    /** The live sessions of one account; 404 {@code USER_NOT_FOUND}. */
+    @GetMapping("/{id}/sessions")
+    public ApiResponse<List<SessionResponse>> sessions(@PathVariable UUID id) {
+        return ApiResponse.of(sessionService.listOf(id));
+    }
+
+    /** Ends one session of that account; 404 {@code SESSION_NOT_FOUND}. */
+    @DeleteMapping("/{id}/sessions/{sessionId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void endSession(@PathVariable UUID id, @PathVariable UUID sessionId) {
+        sessionService.endOf(id, sessionId);
+    }
+
+    /**
+     * Removes the personal data of a reader account and keeps its comments, for good. 409 {@code USER_NOT_ANONYMISABLE}
+     * for an ADMIN or AUTHOR. The caller is taken from the token.
+     */
+    @PostMapping("/{id}/anonymise")
+    public ApiResponse<UserAdminResponse> anonymise(@PathVariable UUID id) {
+        return ApiResponse.of(anonymisationService.anonymise(AuthenticatedUser.requireUserId(), id));
     }
 
     /**

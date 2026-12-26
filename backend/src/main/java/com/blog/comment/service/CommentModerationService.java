@@ -8,6 +8,7 @@ import com.blog.comment.repository.CommentStateRow;
 import com.blog.common.exception.ApiException;
 import com.blog.common.exception.ErrorCode;
 import com.blog.common.text.LikePattern;
+import com.blog.common.util.EnumParameter;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -48,9 +49,10 @@ public class CommentModerationService {
      * @param size   clamped to 1..100
      */
     @Transactional(readOnly = true)
-    public Page<CommentAdminResponse> list(CommentStatus status, String q, UUID postId, int page, int size) {
+    public Page<CommentAdminResponse> list(String status, String q, UUID postId, int page, int size) {
+        CommentStatus wanted = EnumParameter.parse(CommentStatus.class, "status", status);
         PageRequest pageable = PageRequest.of(Math.clamp(page, 0, MAX_PAGE), Math.clamp(size, 1, MAX_PAGE_SIZE));
-        return commentAdminQuery.find(status, LikePattern.contains(q), postId, pageable);
+        return commentAdminQuery.find(wanted, LikePattern.contains(q), postId, pageable);
     }
 
     /**

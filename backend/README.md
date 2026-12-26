@@ -292,9 +292,11 @@ its next refresh after its refresh token is revoked. These revoke refresh tokens
 | `POST /api/v1/auth/refresh` | the token it was given (rotation) |
 | `POST /api/v1/auth/logout` | the token it was given |
 | Suspending a reader | every live token of that reader |
+| Anonymising a reader (`POST /api/v1/admin/users/{id}/anonymise`) | every token of that account (the rows are deleted) |
 | A role change, by hand or by approving an author application ([Roles](#roles)) | every live token of that account |
 | Enrolling, replacing or turning off an authenticator, and a password change | every live token of that account; the caller is answered with a new session that keeps its original `authenticated_at` |
 | `POST /api/v1/auth/sessions/revoke-all` ("sign out everywhere") | every live token of the caller, the calling session included |
+| `DELETE /api/v1/auth/sessions/{id}`, or an administrator's `DELETE /api/v1/admin/users/{id}/sessions/{sessionId}` | that session |
 | The operator's reset (`MFA_RESET_EMAIL` and `MFA_RESET_TOKEN`) | every live token of that account |
 | An administrator's reset of an author (`POST /api/v1/admin/users/{id}/mfa/reset`) | every live token of that author |
 | A refresh whose session never verified a second factor, for an account that needs one | that session |
@@ -1270,6 +1272,7 @@ Environment variables, read through `application.yml`:
 | `APP_ALLOW_DEV_DEFAULTS` | `false` | The explicit opt-in to development defaults (the development admin password, an empty `VIEWS_TOKEN` or `CLIENT_IP_TOKEN`, the development `JWT_SECRET`) for a throw-away E2E or CI stack. The `dev` profile of `mvn spring-boot:run` opts in too. Ignored for a public `SITE_URL`. [Production checks](#production-checks). |
 | `JWT_SECRET` | none (required; the `dev` profile supplies a development value) | HS256 key, at least 32 bytes (a missing or shorter one refuses startup). It also keys the GitHub sign-in cookie. The development value logs a WARN on an opted-in run and refuses startup otherwise ([Production checks](#production-checks)). Generate one with `openssl rand -base64 48`. Changing it invalidates every access token (15 minutes at most) but no refresh token, so it is **not** a global logout; [Sessions and refresh tokens](#sessions-and-refresh-tokens) gives the SQL that is. |
 | `MFA_ENCRYPTION_KEY` | none (required in every mode; the `dev` profile and the tests supply a development key) | Base64 of exactly 32 bytes: the AES-256-GCM key of the stored authenticator secrets. Not derived from `JWT_SECRET`, not in the database. See [Production checks](#production-checks) and [Changing `MFA_ENCRYPTION_KEY`](../docs/CONFIGURATION.md#changing-mfa_encryption_key). |
+| `MFA_ENCRYPTION_KEY_PREVIOUS` | empty | Only while the key above is being changed: the replaced key. Read with it, write with the current one; see [Changing `MFA_ENCRYPTION_KEY`](../docs/CONFIGURATION.md#changing-mfa_encryption_key). |
 | `MFA_ENROLLMENT_TOKEN` | empty | The operator's proof for the forced enrollment, at least 24 characters. Empty means a generated file `<SETUP_DATA_DIR>/mfa-enrollment-code`. `app.mfa.enrollment-token`. |
 | `MFA_RESET_EMAIL`, `MFA_RESET_TOKEN` | empty | One-off operator reset of one account's second step at startup, once per distinct token (at least 24 characters). `app.mfa.reset-email`, `app.mfa.reset-token`. |
 | `ADMIN_EMAIL` | `admin@blog.local` | The admin account's email (`app.admin.email`). Another value renames the seeded admin at startup, same id, unless an account already has it ([details](#the-admin-account-admin_email-admin_password)). |

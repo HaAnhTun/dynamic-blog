@@ -49,6 +49,14 @@ export function formatDate(
   return utcFormat(locale, { dateStyle: style }).format(date)
 }
 
+/** A date and a time to the minute, in UTC like every date of the site, or null when it cannot (the contract of `formatDate`). */
+export function formatDateTime(iso: string | null | undefined, locale: Locale = DEFAULT_LOCALE): string | null {
+  if (iso === null || iso === undefined || iso === '') return null
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return null
+  return utcFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
+}
+
 /**
  * The update date of a post, for the "Updated …" line on the post page, or null when that line
  * says nothing more than the publish date.

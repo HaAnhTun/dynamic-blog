@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 import { DELETE, PUT } from './route'
 
@@ -7,6 +7,9 @@ import { DELETE, PUT } from './route'
  * The route handler is called directly with a NextRequest and context; the fetch to the backend is fake. Each test uses its own
  * refresh token: the memo in lib/session-refresh.ts survives across tests.
  */
+
+const { revalidateTag } = vi.hoisted(() => ({ revalidateTag: vi.fn() }))
+vi.mock('next/cache', () => ({ revalidateTag }))
 
 const ORIGIN = 'http://localhost:3000'
 const ID = '0b9a5a4e-7c1d-4f7e-8f52-3c1e2d9a6b10'
@@ -229,5 +232,29 @@ describe.each([
     const cookies = res.headers.getSetCookie()
     expect(cookies.find((c) => c.startsWith('access_token='))).toContain(ROTATED)
     expect(cookies.find((c) => c.startsWith('refresh_token='))).toContain('r-rotated')
+  })
+})
+
+describe('the cached profiles', () => {
+  beforeEach(() => revalidateTag.mockClear())
+
+  it('deleting your own comment clears them: it may have been the only thing that showed you, and the answer has no handle', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 204 }))
+
+    await call(DELETE, 'DELETE')
+
+    expect(revalidateTag.mock.calls).toEqual([['users', { expire: 0 }]])
+  })
+
+  it('a refused delete and an edit clear nothing', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+    fetchSpy.mockResolvedValueOnce(Response.json({ error: { code: 'FORBIDDEN' } }, { status: 403 }))
+    fetchSpy.mockResolvedValueOnce(Response.json({ data: { id: ID } }))
+
+    await call(DELETE, 'DELETE')
+    await call(PUT, 'PUT')
+
+    expect(fetchSpy).toHaveBeenCalledTimes(2)
+    expect(revalidateTag).not.toHaveBeenCalled()
   })
 })

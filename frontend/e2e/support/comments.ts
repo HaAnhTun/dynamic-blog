@@ -4,7 +4,7 @@ import { msg } from './i18n'
 
 /**
  * The comment section at the bottom of the post page (components/site/comments/) as a reader sees it, and
- * the list of comments as the backend returns it. Shared by the comment, moderation and overflow specs (the last one is in the private repository).
+ * the list of comments as the backend returns it. Shared by the comment, moderation and overflow specs.
  */
 
 /** The section's text (CommentSection.tsx, CommentItem.tsx): readers see exactly these sentences. */

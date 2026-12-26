@@ -310,7 +310,7 @@ public class MfaService {
         MfaVerifier.Verified verified = verifier.stepUp(userId, code, Target.REPLACEMENT, "replace_confirm");
 
         Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
-        byte[] secret = cipher.decrypt(userId, Purpose.PENDING, verified.pendingRead());
+        byte[] secret = cipher.decrypt(userId, Purpose.PENDING, verified.pendingRead(), verified.pendingKeyId());
         byte[] active = cipher.encrypt(userId, Purpose.ACTIVE, secret);
         if (mfaRepository.swapReplacement(userId, verified.pendingRead(), active, cipher.keyId(), verified.step(), now)
                 != 1) {

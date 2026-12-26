@@ -126,14 +126,15 @@ class AuthorApplicationIT extends AbstractIntegrationTest {
         String bearer = auth.bearerFor(applicant);
         List<MockHttpServletResponse> responses = new ArrayList<>();
         ExecutorService pool = Executors.newFixedThreadPool(2);
-        // Hold the applicant's users row: the first INSERT stops at the foreign key check, the second waits on that
-        // very
-        // uncommitted application at the one-pending-application index. Both passed every service check, so only the DB
-        // decides who wins.
-        try (HeldTransaction row = new HeldTransaction(
+        // Hold the applications table against writes (reads go on): both submissions pass every service check and stop
+        // at
+        // their INSERT, so only the DB decides who wins (the one-pending-application index). The users row is not the
+        // place
+        // to stop them: a writer takes its lock on that row first (CurrentUserService.requireActive).
+        try (HeldTransaction table = new HeldTransaction(
                 transactionManager,
                 jdbcTemplate,
-                jdbc -> jdbc.queryForList("SELECT id FROM users WHERE id = ? FOR UPDATE", applicant.getId()))) {
+                jdbc -> jdbc.execute("LOCK TABLE author_applications IN SHARE MODE"))) {
             CountDownLatch start = new CountDownLatch(1);
             Callable<MockHttpServletResponse> submit = () -> {
                 start.await();
@@ -142,7 +143,7 @@ class AuthorApplicationIT extends AbstractIntegrationTest {
             List<Future<MockHttpServletResponse>> calls = List.of(pool.submit(submit), pool.submit(submit));
             start.countDown();
             HeldTransaction.awaitWaitingOnLock(jdbcTemplate, "INSERT INTO author_applications", 2);
-            row.commit();
+            table.commit();
             for (Future<MockHttpServletResponse> call : calls) {
                 responses.add(call.get(30, TimeUnit.SECONDS));
             }

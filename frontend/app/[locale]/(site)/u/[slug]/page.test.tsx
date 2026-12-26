@@ -21,8 +21,8 @@ const READER: UserProfile = {
   githubLogin: 'alice-gh',
   avatarUrl: 'https://avatars.githubusercontent.com/u/71?v=4',
   siteOwner: false,
-  // 20:00Z on 30/9 is already 1/10 in the suite's machine time (Asia/Ho_Chi_Minh): the printed month must follow UTC.
-  joinedAt: '2026-09-30T20:00:00Z',
+  // The backend gives the join date for the site owner and authors only.
+  joinedAt: null,
   publishedPosts: 0,
 }
 
@@ -31,6 +31,8 @@ const AUTHOR: UserProfile = {
   slug: 'tran-bich',
   displayName: 'Bich Tran',
   githubLogin: 'tranbich',
+  // 20:00Z on 30/9 is already 1/10 in the suite's machine time (Asia/Ho_Chi_Minh): the printed month must follow UTC.
+  joinedAt: '2026-09-30T20:00:00Z',
   publishedPosts: 12,
 }
 
@@ -95,7 +97,7 @@ describe('/u/[slug]', () => {
     expect(revalidate).toBe(300)
   })
 
-  it('reader: avatar, name in <bdi> inside the h1, @login to GitHub, join month in UTC; no posts section', async () => {
+  it('reader: avatar, name in <bdi> inside the h1, @login to GitHub; no join date and no posts section', async () => {
     vi.mocked(getUserProfile).mockResolvedValue(READER)
 
     const { container } = render(await UserProfilePage(props('alice-nguyen')))
@@ -110,19 +112,27 @@ describe('/u/[slug]', () => {
     expect(github).toHaveAttribute('href', 'https://github.com/alice-gh')
     expect(github.getAttribute('rel')?.split(' ').sort()).toEqual(['noopener', 'noreferrer'])
 
-    const joined = container.querySelector('time')
-    expect(joined).toHaveAttribute('dateTime', READER.joinedAt)
+    expect(container.querySelector('time')).toBeNull()
+
+    expect(screen.queryByText(msg('Site.authorBox.eyebrow'))).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: msg('Site.about.readNextLinks.writing') })).not.toBeInTheDocument()
+    expect(getPosts).not.toHaveBeenCalled()
+    expect(container.querySelector('main')).toBeNull()
+  })
+
+  it('author: the join month, in UTC', async () => {
+    vi.mocked(getUserProfile).mockResolvedValue(AUTHOR)
+    stubPosts(1, [summary(1)])
+
+    const { container } = render(await UserProfilePage(props('tran-bich')))
+
+    const joined = container.querySelector(`time[dateTime="${AUTHOR.joinedAt}"]`)
     expect(joined?.parentElement).toHaveTextContent(
       msg('Site.userProfile.joined', {
         date: msg('Meta.profile.joinedMonth', { month: '9', year: '2026' }),
         time: (chunks: string) => chunks,
       } as never),
     )
-
-    expect(screen.queryByText(msg('Site.authorBox.eyebrow'))).not.toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: msg('Site.about.readNextLinks.writing') })).not.toBeInTheDocument()
-    expect(getPosts).not.toHaveBeenCalled()
-    expect(container.querySelector('main')).toBeNull()
   })
 
   it('no GitHub login: no link, no "@null"', async () => {

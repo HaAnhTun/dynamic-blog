@@ -22,7 +22,7 @@ public class MfaConfig {
             MfaProperties properties, SecurityProperties security, ProductionMode productionMode) {
         byte[] key = properties.requireKeyBytes();
         MfaSecretCipher.refuseUnsafeKey(properties.encryptionKey(), security.jwtSecret(), productionMode.active());
-        return new MfaSecretCipher(key);
+        return new MfaSecretCipher(key, properties.previousKeyBytes());
     }
 
     @Bean

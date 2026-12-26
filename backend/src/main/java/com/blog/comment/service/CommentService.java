@@ -74,6 +74,12 @@ public class CommentService {
     private final CurrentUserService currentUserService;
     private final RateLimiter rateLimiter;
 
+    /** Whether readers can see at least one comment of this account (UserProfileService). */
+    @Transactional(readOnly = true)
+    public boolean hasShownComment(UUID userId) {
+        return commentRepository.existsShownByAuthor(userId);
+    }
+
     /**
      * One page of root comments, oldest first, each with its visible replies. The number of queries does not grow
      * with the page size, none per thread: the post, the root ids, the roots with authors, all replies with authors,

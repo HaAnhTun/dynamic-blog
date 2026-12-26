@@ -9,6 +9,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Anonymise a reader account.** On request an administrator removes a reader's name, GitHub identity, picture, profile, sessions,
+  likes, saved posts, notifications and the text of hidden or deleted comments from the Users page; visible comments stay with their
+  text under a neutral name. Migration `V52`. See [docs/SECURITY.md](docs/SECURITY.md#erasing-a-reader-account).
+- **See and end sessions.** `/admin/security` lists where your account is signed in and ends any other session; the Users page does
+  the same for any account, and every signed-in account can use `GET` and `DELETE /api/v1/auth/sessions`. No device or address is
+  recorded. See [docs/SECURITY.md](docs/SECURITY.md).
+- **`MFA_ENCRYPTION_KEY` can be changed without losing enrollments.** Put the old key in `MFA_ENCRYPTION_KEY_PREVIOUS` for one
+  start: the stored two-step secrets are written again with the new one. See
+  [docs/CONFIGURATION.md](docs/CONFIGURATION.md#changing-mfa_encryption_key).
 - **Sign out everywhere for readers.** The account menu of the public site offers it next to Sign out: it asks first, ends every session
   of the account, this one included, and clears what the browser keeps about the person. A session that is already dead is not
   reported as done. See [docs/SECURITY.md](docs/SECURITY.md).
@@ -285,6 +294,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **The E2E suite covers the public pages.** Article, search, navigation, SEO, golden URL, overflow, site frame, post layout,
+  pseudo-locale, Meilisearch and admin series and cover specs run in this repository and in CI, on a small invented dataset
+  (`frontend/e2e/fixtures/vi/`). The suite's administrator password is no longer the seeded one
+  ([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#e2e-playwright)).
+- **Node.js 26 in the frontend image and in CI** (the LTS line since October 2026; Node 22 ends in April 2027). Development still works
+  from 20.9 on. The JDK stays 25, the LTS line.
+- **Meilisearch v1.60.1.** The optional search engine moves from v1.54.3. Its data directory is not read by the new version: remove the
+  volume and rebuild the index ([docs/UPGRADING.md](docs/UPGRADING.md)); PostgreSQL is the source of truth, so nothing is lost.
+- **The nginx example limits the admin and the newsletter too.** `deploy/nginx.conf.example` now has a `limit_req` for `/admin/`
+  and a tighter one, in a zone `blog_forms` of its own, for the newsletter paths and the admin sign-in. Copy the new lines into your
+  own file.
+- **A public profile exists only for somebody who already shows in public:** the site owner, an author with a published post or a
+  person with a visible comment. Everybody else gets the same 404 as an unknown address, and the join date is shown for authors and
+  the owner only (`joinedAt` is null for a reader). Writing, deleting, hiding or showing a comment refreshes the cached
+  profile at once.
+- **A few busy clients can no longer shut everybody out of search.** Once 80 percent of the whole-site search ceiling is used in a
+  minute, only a client that asked for little of its own allowance is still served. The ceiling itself is unchanged. See
+  [docs/SECURITY.md](docs/SECURITY.md#what-is-not-protected).
+- **The contact form answers without waiting for the mail server.** The copy to `CONTACT_RECIPIENT` is sent from a thread of its own.
+  A copy that cannot be queued or sent is logged by message id; the message itself is stored first, as before. See
+  [docs/CONFIGURATION.md](docs/CONFIGURATION.md#contact-form).
 - **Node.js 26 in the frontend image and in CI** (the LTS line since October 2026; Node 22 ends in April 2027). Development still works
   from 20.9 on. The JDK stays 25, the LTS line.
 - **Meilisearch v1.60.1.** The optional search engine moves from v1.54.3. Its data directory is not read by the new version: remove the
@@ -461,6 +491,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Category and tag names of the admin post filter.** The filter and its chips could show a name in another language than the
+  admin's, taken from a translated post.
 - **No newsletter sign-up where no mail can be sent.** A public site with the default `NEWSLETTER_TRANSPORT=log` accepted
   addresses that never got a confirmation mail. It now has no link to `/newsletter`, and the page says sign-up is not available.
   New public endpoint: `GET /api/v1/newsletter`.

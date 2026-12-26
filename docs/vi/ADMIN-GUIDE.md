@@ -85,7 +85,7 @@ không dòng nào chặn việc đăng.
 ## Bảo mật: xác minh hai bước và mật khẩu
 
 `/admin/security` (quản trị viên và tác giả) cho biết xác minh hai bước đang bật hay tắt, còn bao nhiêu mã khôi phục, và cho bạn quản lý
-nó. Mọi thứ ở trang này, trừ "Đăng xuất mọi nơi", cần một lần đăng nhập **trong 10 phút gần nhất**: khi trang báo "đăng nhập lại để tiếp
+nó. Mọi thứ ở trang này, trừ danh sách phiên và "Đăng xuất mọi nơi", cần một lần đăng nhập **trong 10 phút gần nhất**: khi trang báo "đăng nhập lại để tiếp
 tục", hãy đăng nhập lại rồi quay về đây.
 
 - **Lần đăng ký đầu của quản trị viên.** Sau mật khẩu (hoặc GitHub), trang đăng ký có nút **Hiện khoá thiết lập**. Nó hiện khoá dạng
@@ -108,6 +108,9 @@ tục", hãy đăng nhập lại rồi quay về đây.
 - **Bạn ở lại đăng nhập bao lâu.** Phiên của quản trị viên hoặc tác giả kết thúc sau 7 ngày không dùng và, dù bạn dùng liên tục, sau 30
   ngày kể từ lúc đăng nhập; khi đó bạn đăng nhập lại, kèm mã mới nếu dùng xác minh hai bước. Chủ máy chủ đổi được cả hai giới hạn
   ([Cấu hình](../CONFIGURATION.md), tiếng Anh). Phiên của độc giả không có hạn cố định.
+- **Phiên đăng nhập** liệt kê những nơi tài khoản đang đăng nhập: mỗi phiên bắt đầu và được dùng gần nhất khi nào, đã qua xác minh hai
+  bước chưa, và phiên nào là trình duyệt này. **Kết thúc** đăng xuất trình duyệt đó ngay. Không ghi thiết bị hay địa chỉ, nên hãy dựa vào
+  thời gian; nếu còn nghi ngờ thì dùng "Đăng xuất mọi nơi".
 - **Đăng xuất mọi nơi** kết thúc mọi phiên của tài khoản, kể cả phiên này. Trang hỏi lại "Đăng xuất khỏi mọi thiết bị?" trước, rồi đưa bạn tới trang đăng nhập. Menu tài khoản trên trang công khai cũng có mục này, cho mọi tài khoản, kể cả độc giả.
 - Nếu trang đăng nhập báo máy chủ chưa kết thúc được phiên sau khi bạn đăng xuất, nghĩa là lúc đó không kết nối được tới máy chủ:
   bạn đã đăng xuất trên thiết bị này, nhưng phiên vẫn còn hiệu lực đến khi hết hạn. Hãy đăng nhập lại rồi dùng "Đăng xuất mọi nơi" để
@@ -504,7 +507,13 @@ có một liên kết **Tải gói ZIP**.
   người đó. Một người dùng bị tạm khoá không còn bình luận hay thích được và bị đăng xuất ở lần tải trang kế tiếp; không có gì bị
   xoá, và bài của một tác giả bị tạm khoá rời khỏi kết quả tìm kiếm. Với một tác giả mất cả thiết bị **lẫn** mã khôi phục, "Đặt lại xác minh hai
   bước" trên dòng của họ (hỏi mã của chính bạn và cần một lần đăng nhập gần đây) xoá lần đăng ký của tác giả và đăng xuất họ; lần đăng
-  nhập kế tiếp có thể đăng ký lại. Nó không áp dụng cho quản trị viên khác: đó là việc của người quản lý máy chủ.
+  nhập kế tiếp có thể đăng ký lại. Nó không áp dụng cho quản trị viên khác: đó là việc của người quản lý máy chủ. **Phiên đăng nhập** trên
+  một dòng liệt kê những nơi tài khoản đó đang đăng nhập (lúc bắt đầu và lần dùng gần nhất, không có thiết bị hay địa chỉ) và kết thúc
+  được từng phiên: trình duyệt đó bị đăng xuất ngay và người đó đăng nhập lại. **Ẩn danh hoá** trên dòng của một độc giả dành cho người yêu cầu
+  xoá dữ liệu: sau khi bạn gõ lại tên đăng nhập, tên, tài khoản GitHub, ảnh, trang hồ sơ, các phiên, lượt thích, bài đã lưu, thông báo và
+  nội dung các bình luận đang ẩn hoặc đã xoá của họ bị xoá vĩnh viễn ([Bảo mật](../SECURITY.md#erasing-a-reader-account), tiếng Anh).
+  **Hãy tự kiểm tra phần còn lại:** bình luận đang hiển thị giữ nguyên nội dung, trong đó có thể nêu tên người đó; bài viết của một người
+  từng là tác giả vẫn còn, cùng bản nháp, các phiên bản cũ và bài đã xoá. Hãy đổi một tác giả thành độc giả trước.
   Đổi vai trò lên hoặc xuống quản trị viên, hoặc biến một độc giả thành tác giả, cũng hỏi **mã của chính bạn** (từ ứng dụng xác thực
   hoặc một mã khôi phục) và một lần đăng nhập trong 10 phút gần nhất: nếu trang bảo đăng nhập lại thì đăng nhập rồi làm lại. Nâng ai đó
   lên quản trị viên sẽ xoá ứng dụng xác thực của họ: ở lần đăng nhập sau họ thiết lập lại bằng mã đăng ký lấy từ máy chủ
@@ -569,14 +578,14 @@ tin nhắn được **lưu trước**, nên không mất dù email tắt hay g�
 
 **Bản sao qua email:** đặt `CONTACT_RECIPIENT` trong `.env` là một địa chỉ thì mỗi tin mới còn được gửi tới đó dạng văn bản thuần,
 với địa chỉ của khách làm `Reply-To`, để bạn trả lời ngay từ hộp thư. Để trống thì chỉ đọc tin trong hộp thư quản trị. Email đi theo
-`NEWSLETTER_TRANSPORT`: với `log` mặc định thì không gửi gì. Mọi thiết lập và giới hạn (5 tin mỗi giờ cho mỗi địa chỉ của khách và mỗi địa chỉ email, 60 tin cho cả site) nằm trong
+`NEWSLETTER_TRANSPORT`: với `log` mặc định thì không gửi gì. Khách nhận trả lời ngay, không phải chờ máy chủ mail: bản sao được gửi ở một luồng riêng; bản sao không xếp được vào hàng, hoặc còn chờ khi backend dừng, sẽ không được gửi lại và tin vẫn nằm trong hộp thư. Mọi thiết lập và giới hạn (5 tin mỗi giờ cho mỗi địa chỉ của khách và mỗi địa chỉ email, 60 tin cho cả site) nằm trong
 [CONFIGURATION.md](../CONFIGURATION.md#contact-form). Site không bao giờ ghi log tên, địa chỉ hay nội dung tin nhắn; việc trả lời do bạn
 làm, blog không gửi câu trả lời.
 
 **Thời hạn lưu và xoá dữ liệu của một người.** Tin nhắn là dữ liệu cá nhân nên không được giữ mãi: mỗi đêm một tác vụ xoá các tin cũ hơn
 `CONTACT_RETENTION_DAYS` ngày (mặc định 365), đã đọc hay chưa; đặt `0` để giữ mọi tin cho tới khi bạn xoá. Để xoá dữ liệu của một người
 sớm hơn, xoá các tin của họ ở đây, gỡ địa chỉ nhận bài qua email của họ bằng liên kết huỷ đăng ký trong bất kỳ thư nào (hoặc nhờ họ làm),
-và với một tài khoản độc giả thì nhờ chủ site: hiện chưa có chức năng tự xoá tài khoản.
+và với một tài khoản độc giả thì dùng **Ẩn danh hoá** ở trang Người dùng: hiện chưa có chức năng tự xoá tài khoản.
 
 ## Thống kê và quyền riêng tư
 

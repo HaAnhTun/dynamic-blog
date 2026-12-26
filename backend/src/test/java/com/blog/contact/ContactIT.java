@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
+import com.blog.contact.service.ContactCopyQueue;
 import com.blog.newsletter.mail.MailFailure;
 import com.blog.newsletter.mail.MailMessage;
 import com.blog.newsletter.mail.MailMessage.Kind;
@@ -26,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -133,6 +135,9 @@ class ContactIT {
     @Autowired
     private CapturingMailTransport transport;
 
+    @Autowired
+    private ContactCopyQueue copies;
+
     private String admin;
     private String suffix;
 
@@ -142,6 +147,7 @@ class ContactIT {
         assertThat(jdbcTemplate.queryForObject("SELECT current_database()", String.class))
                 .isEqualTo("contact_it");
         jdbcTemplate.update("DELETE FROM contact_messages");
+        settle();
         transport.sent.clear();
         transport.failure = message -> null;
         admin = auth.bearerForAdmin();
@@ -178,6 +184,7 @@ class ContactIT {
             assertThat(row.get("read_at")).isNull();
             assertThat(row.get("created_at")).isNotNull();
 
+            settle();
             assertThat(transport.sent).hasSize(1);
             MailMessage mail = transport.sent.getFirst();
             assertThat(mail.kind()).isEqualTo(Kind.CONTACT);
@@ -207,6 +214,7 @@ class ContactIT {
                     assertThat(row.get("subject")).isNull();
                     assertThat(row.get("locale")).isNull();
                 });
+        settle();
         assertThat(transport.sent)
                 .extracting(MailMessage::subject)
                 .containsOnly("Contact: new message from the contact form");
@@ -221,6 +229,7 @@ class ContactIT {
         try {
             assertThat(statusOf(send(Map.of("name", name, "email", email, "message", TEXT))))
                     .isEqualTo(202);
+            settle();
         } finally {
             releaseLogs(logs);
         }
@@ -261,6 +270,7 @@ class ContactIT {
 
         assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM contact_messages", Integer.class))
                 .isZero();
+        settle();
         assertThat(transport.sent).isEmpty();
     }
 
@@ -285,6 +295,7 @@ class ContactIT {
         assertThat(count("SELECT count(*) FROM contact_messages WHERE lower(email) = ?", email))
                 .isEqualTo(5);
         // The refused message was neither stored nor mailed: five for the chatty address and one for the other.
+        settle();
         assertThat(transport.sent).hasSize(6);
     }
 
@@ -491,6 +502,18 @@ class ContactIT {
     }
 
     // --- Helpers -----------------------------------------------------------------------------------------
+
+    /** Waits until the copies asked for so far were handed to the transport: one thread takes them in order. */
+    private void settle() {
+        CountDownLatch done = new CountDownLatch(1);
+        assertThat(copies.offer(done::countDown)).isTrue();
+        try {
+            assertThat(done.await(10, TimeUnit.SECONDS)).isTrue();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError(e);
+        }
+    }
 
     private ResultActions send(Map<String, Object> body) throws Exception {
         return mockMvc.perform(

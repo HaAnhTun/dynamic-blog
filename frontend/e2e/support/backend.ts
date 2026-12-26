@@ -333,9 +333,11 @@ export class Backend {
   /**
    * Like asUser, with the token of the administrator account (`E2E_ADMIN_EMAIL`, signed in through both steps): moderate comments,
    * suspend and unsuspend readers, search users. Fetch it fresh each time it is needed, do not hold it across tests: the token
-   * only lives 15 minutes.
+   * only lives 15 minutes. Unlike `admin()`, a UserApi does not sign in again on a 401, so the token is checked here and not taken from
+   * the one this object remembers, which another spec may have ended or which may be about to run out.
    */
   async asAdmin(): Promise<UserApi> {
+    this.token = null
     return new UserApi(this.http, await this.adminToken())
   }
 

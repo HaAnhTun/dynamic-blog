@@ -23,6 +23,7 @@ import com.blog.support.LogCapture;
 import com.blog.user.entity.User;
 import com.blog.user.entity.UserRole;
 import com.blog.user.repository.UserRepository;
+import com.blog.user.service.StoredPasswordService;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
@@ -299,7 +300,12 @@ class AdminPasswordFromEnvironmentIT extends AbstractIntegrationTest {
                 .bind("app.admin", AdminAccountProperties.class)
                 .get();
         AdminPasswordFromEnvironment runner = new AdminPasswordFromEnvironment(
-                userRepository, passwordEncoder, properties, refreshTokenService, passwordPolicy, mfaService);
+                new StoredPasswordService(userRepository),
+                passwordEncoder,
+                properties,
+                refreshTokenService,
+                passwordPolicy,
+                mfaService);
         new TransactionTemplate(transactionManager)
                 .executeWithoutResult(status -> runner.run(new DefaultApplicationArguments()));
     }

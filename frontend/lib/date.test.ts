@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatDayMonth, formatMonth, formatUpdated } from './date'
+import { formatDate, formatDateTime, formatDayMonth, formatMonth, formatUpdated } from './date'
 import { DATE_VI, DAY_MONTH_VI, MONTH_VI } from '@/test/fixtures/vi/relative-time'
 
 /**
@@ -131,5 +131,16 @@ describe('formatUpdated', () => {
     // And conversely: 23:30Z on the 28th and 00:30Z on the 29th are both the 29th in Vietnam time, but are two different
     // UTC days — exactly the two days the page prints for those two instants.
     expect(formatUpdated('2026-09-28T23:30:00Z', '2026-09-29T00:30:00Z')).toBe(DATE_VI(29, 9, 2026))
+  })
+})
+
+describe('formatDateTime', () => {
+  it('writes the date and the minute in UTC, not in the zone of the machine', () => {
+    // The suite runs at UTC+7 (TZ=Asia/Ho_Chi_Minh), where this instant is already the next day.
+    expect(formatDateTime('2026-10-02T19:05:00Z', 'en')).toBe('Oct 2, 2026, 7:05 PM')
+  })
+
+  it('answers null for a value it cannot read', () => {
+    for (const value of [null, undefined, '', 'garbage']) expect(formatDateTime(value, 'en')).toBeNull()
   })
 })

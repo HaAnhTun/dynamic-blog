@@ -88,6 +88,10 @@ public class RoleChangeService {
         if (current == role || (onlyFromReader && current != UserRole.USER)) {
             return current;
         }
+        if (userRepository.isAnonymised(targetId)) {
+            throw new ApiException(
+                    ErrorCode.RESOURCE_CONFLICT, HttpStatus.CONFLICT, "This account was anonymised and keeps no role");
+        }
         if (SeedAdmin.ID.equals(targetId) && !SeedAdmin.ID.equals(actorId)) {
             throw new ApiException(
                     ErrorCode.SITE_OWNER_PROTECTED,

@@ -6,6 +6,7 @@ import com.blog.common.exception.ApiException;
 import com.blog.common.exception.ErrorCode;
 import com.blog.common.ratelimit.RateLimiter;
 import com.blog.common.text.LikePattern;
+import com.blog.common.util.EnumParameter;
 import com.blog.search.sync.SearchOutbox;
 import com.blog.user.dto.UserAdminResponse;
 import com.blog.user.entity.User;
@@ -58,18 +59,20 @@ public class AdminUserService {
      *
      * @param q      searches the GitHub login and display name, case-insensitive; never searches by email
      * @param role   null means every role
-     * @param status null means every status
+     * @param status null means every status; both are read with {@link EnumParameter}
      * @param page   from 0; a negative number is 0
      * @param size   clamped to 1..100
      */
     @Transactional(readOnly = true)
-    public Page<UserAdminResponse> list(String q, UserRole role, UserStatus status, int page, int size) {
+    public Page<UserAdminResponse> list(String q, String role, String status, int page, int size) {
+        UserRole wantedRole = EnumParameter.parse(UserRole.class, "role", role);
+        UserStatus wantedStatus = EnumParameter.parse(UserStatus.class, "status", status);
         PageRequest pageable = PageRequest.of(
                 Math.clamp(page, 0, MAX_PAGE),
                 Math.clamp(size, 1, MAX_PAGE_SIZE),
                 Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")));
         return userRepository
-                .findAll(matching(LikePattern.contains(q), role, status), pageable)
+                .findAll(matching(LikePattern.contains(q), wantedRole, wantedStatus), pageable)
                 .map(UserAdminResponse::from);
     }
 

@@ -53,7 +53,7 @@ export async function naturalSize(image: Locator): Promise<{ width: number; heig
  * Compared with `clientWidth` (the layout viewport), NOT with `innerWidth`: when emulating a phone
  * (`isMobile`), Chrome widens `innerWidth` to the overflowing content — measured 600 with a 600px block in a
  * 320 frame — so `scrollWidth <= innerWidth` is always true and the check becomes meaningless. `clientWidth`
- * stays at 320. The "the measurement catches horizontal overflow" test of the private overflow spec pins this.
+ * stays at 320. The "the measurement catches horizontal overflow" test of overflow.spec.ts pins this.
  */
 export async function horizontalExtent(page: Page): Promise<{ scrollWidth: number; clientWidth: number; innerWidth: number }> {
   return page.evaluate(async () => {

@@ -103,7 +103,15 @@ class AdminUserIT extends AbstractIntegrationTest {
         JsonNode reader = item(body, an.getId());
         assertThat(reader.propertyNames())
                 .containsExactlyInAnyOrder(
-                        "id", "displayName", "githubLogin", "avatarUrl", "role", "status", "createdAt", "lastLoginAt");
+                        "id",
+                        "displayName",
+                        "githubLogin",
+                        "avatarUrl",
+                        "role",
+                        "status",
+                        "createdAt",
+                        "lastLoginAt",
+                        "anonymised");
         assertThat(reader.path("displayName").asString()).isEqualTo("Reader nguoi-an-" + suffix);
         assertThat(reader.path("githubLogin").asString()).isEqualTo("nguoi-an-" + suffix);
         assertThat(reader.path("avatarUrl").asString()).startsWith("https://avatars.githubusercontent.com/u/");
@@ -189,7 +197,15 @@ class AdminUserIT extends AbstractIntegrationTest {
         JsonNode suspended = data(setStatus(admin, reader.getId(), "SUSPENDED").andExpect(status().isOk()));
         assertThat(suspended.propertyNames())
                 .containsExactlyInAnyOrder(
-                        "id", "displayName", "githubLogin", "avatarUrl", "role", "status", "createdAt", "lastLoginAt");
+                        "id",
+                        "displayName",
+                        "githubLogin",
+                        "avatarUrl",
+                        "role",
+                        "status",
+                        "createdAt",
+                        "lastLoginAt",
+                        "anonymised");
         assertThat(suspended.path("id").asString()).isEqualTo(reader.getId().toString());
         assertThat(suspended.path("status").asString()).isEqualTo("SUSPENDED");
         assertThat(suspended.path("role").asString()).isEqualTo("USER");
@@ -354,7 +370,8 @@ class AdminUserIT extends AbstractIntegrationTest {
                             "role",
                             "status",
                             "createdAt",
-                            "lastLoginAt");
+                            "lastLoginAt",
+                            "anonymised");
             assertThat(changed.path("id").asString()).isEqualTo(reader.getId().toString());
             assertThat(changed.path("role").asString()).isEqualTo(role);
             assertThat(changed.path("status").asString()).isEqualTo("ACTIVE");

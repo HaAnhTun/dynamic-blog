@@ -300,6 +300,11 @@ public class SecurityConfig {
                         .authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/sessions/revoke-all")
                         .authenticated()
+                        // The caller's own sessions: list them and end one (SessionService).
+                        .requestMatchers(HttpMethod.GET, "/api/v1/auth/sessions")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/auth/sessions/*")
+                        .authenticated()
                         // The signed-in person's own security. The status is open to any signed-in account (a reader's
                         // is
                         // "not enrolled, not required"); managing two-step verification is for ADMIN and AUTHOR only;

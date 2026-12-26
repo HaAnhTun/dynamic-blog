@@ -88,7 +88,9 @@ một ứng dụng xác thực (mọi ứng dụng hỗ trợ mã theo thời gi
 Từ giờ mỗi lần đăng nhập là mật khẩu, rồi mã. Các thiết bị khác của bạn đã bị đăng xuất khi đăng ký. Để đổi điện thoại, tạo mã khôi
 phục mới hoặc đổi mật khẩu, mở mục Bảo mật trong khu vực quản trị ([ADMIN-GUIDE.md](ADMIN-GUIDE.md#bảo-mật-xác-minh-hai-bước-và-mật-khẩu)).
 Hãy sao `MFA_ENCRYPTION_KEY` trong `.env` sang một nơi an toàn: bản sao lưu cơ sở dữ liệu không chứa nó, và thiếu nó thì không đọc được
-các lần đăng ký ([BACKUP-AND-RESTORE.md](../BACKUP-AND-RESTORE.md#what-to-back-up), tiếng Anh).
+các lần đăng ký ([BACKUP-AND-RESTORE.md](../BACKUP-AND-RESTORE.md#what-to-back-up), tiếng Anh). Khi cần đổi khóa này, đặt khóa cũ vào
+`MFA_ENCRYPTION_KEY_PREVIOUS` cho một lần khởi động: không ai mất lần đăng ký
+([CONFIGURATION.md](../CONFIGURATION.md#changing-mfa_encryption_key), tiếng Anh).
 
 Nếu bạn đặt `ADMIN_PASSWORD` hoặc `ADMIN_GITHUB_ID` thay vì dùng `/setup`, lần đăng nhập đầu hỏi **mã đăng ký**: đọc nó bằng
 `docker compose exec backend cat /data/mfa-enrollment-code` (hoặc dùng giá trị của `MFA_ENROLLMENT_TOKEN`).

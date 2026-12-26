@@ -97,8 +97,9 @@ async function refresh(refreshToken: string): Promise<Pair | null> {
  */
 export async function signInViaApi(
   how: 'recovery' | 'totp' = recoveryCodesLeft() >= KEEP_RECOVERY_CODES ? 'recovery' : 'totp',
+  password: string = ADMIN_PASSWORD,
 ): Promise<Pair> {
-  const login = await post('/api/v1/auth/login', { email: ADMIN_EMAIL, password: ADMIN_PASSWORD })
+  const login = await post('/api/v1/auth/login', { email: ADMIN_EMAIL, password })
   const challenge = login.body?.data?.challenge
   if (login.status !== 202 || typeof challenge !== 'string' || login.body?.data?.purpose !== 'VERIFY') {
     throw new Error(
@@ -118,6 +119,28 @@ export async function signInViaApi(
   throw new Error(
     "The administrator's second step was refused twice (a wrong code, or the stack's authenticator is not the one in e2e/.auth/admin-mfa.json).",
   )
+}
+
+/** The HTTP status of the first sign-in step with `password`: 202 when it is the administrator's password, 401 when it is not. */
+export async function passwordStepStatus(password: string): Promise<number> {
+  return (await post('/api/v1/auth/login', { email: ADMIN_EMAIL, password })).status
+}
+
+/**
+ * Puts the suite's password back after a spec changed it to `temporary`: every later spec signs in with `ADMIN_PASSWORD`. Does nothing
+ * when the password was never changed, so it can run in a `finally` whatever the spec reached.
+ */
+export async function restoreAdminPassword(temporary: string): Promise<void> {
+  if ((await passwordStepStatus(temporary)) !== 202) return
+  const { accessToken } = await signInViaApi(undefined, temporary)
+  const { status, body } = await post(
+    '/api/v1/me/password',
+    { currentPassword: temporary, newPassword: ADMIN_PASSWORD, code: takeRecoveryCode() ?? (await freshAdminCode()) },
+    accessToken,
+  )
+  if (status !== 200) {
+    throw new Error(`The administrator's password could not be put back: HTTP ${status} ${body?.error?.code ?? ''}`.trim())
+  }
 }
 
 /** A session kept for the role changes of a run: the backend wants a sign-in from the last 10 minutes, this one is reused for 8. */
