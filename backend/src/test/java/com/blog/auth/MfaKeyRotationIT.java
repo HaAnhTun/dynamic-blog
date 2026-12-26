@@ -22,25 +22,49 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.Map;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.DefaultApplicationArguments;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
 /**
  * The backend after {@code MFA_ENCRYPTION_KEY} was changed and the old key moved to
  * {@code MFA_ENCRYPTION_KEY_PREVIOUS}: an enrollment made with the old key still signs in, and the startup runner writes it
- * again with the new one. A database of its own, because the runner rewrites every row of the old key.
+ * again with the new one. A database of its own, because the runner rewrites every row of the old key; so it does not extend
+ * {@link AbstractIntegrationTest}, whose {@code @ServiceConnection} would win, and repeats its properties.
  */
+@SpringBootTest
 @AutoConfigureMockMvc
-class MfaKeyRotationIT extends AbstractIntegrationTest {
+@Import(AuthTestSupport.class)
+@TestPropertySource(
+        properties = {
+            "app.oauth.github.client-id=",
+            "app.oauth.github.client-secret=",
+            "app.oauth.github.redirect-uri=",
+            "app.oauth.github.site-url=",
+            "app.admin.github-id=",
+            "app.security.refresh-token-cleanup-cron=-",
+            "app.contact.retention.cron=-",
+            "app.newsletter.worker-enabled=false",
+            "app.search.worker-enabled=false",
+            "app.search.reconcile-cron=-",
+            "app.search.meili.url=",
+            "app.setup.token=",
+            "app.setup.lock-dev-seed=false",
+            "app.setup.data-dir=${java.io.tmpdir}/blog-it-setup"
+        })
+class MfaKeyRotationIT {
 
     private static final String PASSWORD = "mat-khau-xoay-khoa-thu-nghiem";
     private static final byte[] OLD_KEY = randomKey();
@@ -71,6 +95,12 @@ class MfaKeyRotationIT extends AbstractIntegrationTest {
 
     @Autowired
     private MfaKeyRotation rotation;
+
+    @BeforeEach
+    void theDatabaseIsItsOwn() {
+        assertThat(jdbcTemplate.queryForObject("SELECT current_database()", String.class))
+                .isEqualTo("mfa_key_rotation_it");
+    }
 
     private static byte[] randomKey() {
         byte[] key = new byte[32];
