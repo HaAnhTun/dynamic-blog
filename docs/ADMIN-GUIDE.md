@@ -422,11 +422,13 @@ already have the language, and two posts that are each in a set of their own are
 holds another author's post. A target that is a file with problems, or that you did not tick, stops the file that names it. An import
 never removes a link: use the Translations panel of the editor. Details: [post-file-format.md](post-file-format.md#translation-links).
 
-**Undoing an import.** The backend can undo your latest import, all of it or nothing, as long as nothing it wrote was changed since:
-new drafts are deleted, updated posts get back their earlier text, category, tags and series place, and the translation links it made
-are removed. An import that replaced a cover cannot be undone. The import page has no button for it yet (the API is in
-[post-file-format.md](post-file-format.md#undoing-an-import)); until then restore a replaced text from the revisions of the post, and
-delete unwanted drafts in the post list.
+**Undoing an import.** When your latest import can be taken back, the import page shows it below the result, with the button **Undo this
+import** (also when you come back to the page later). It asks first. Undo is all of it or nothing: the drafts the import created are
+deleted, the posts it updated get back their earlier text, category, tags and series place, and the translation links it made are
+removed. The categories, tags and series it created stay, as do a series description it filled and the images it added to the text of a
+post that already existed. The button is offered only while nothing the import wrote was changed since, and not for an import that
+replaced a cover. After an undo the preview and result on the page are cleared; the files you chose stay. When the undo is refused the
+page says how many posts stand in the way. Details: [post-file-format.md](post-file-format.md#undoing-an-import).
 
 ## Import an article package with images and blocks
 

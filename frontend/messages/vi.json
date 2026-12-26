@@ -930,7 +930,23 @@
           "forbidden": "Bạn không thể tải tệp này.",
           "unavailable": "Hiện chưa tải được tệp này."
         },
+        "undo": {
+          "heading": "Lần nhập gần nhất",
+          "last": "Nhập lúc {when}: {created} bài được tạo, {updated} bài được cập nhật.",
+          "button": "Hoàn tác lần nhập này",
+          "confirmText": "Hoàn tác lần nhập này? Các bản nháp nó tạo bị xoá cùng ảnh của chúng, các bài nó cập nhật lấy lại văn bản, chuyên mục, thẻ và vị trí trong series như trước, và các liên kết bản dịch nó tạo bị gỡ.",
+          "keptHeading": "Không được hoàn tác:",
+          "keptTaxonomy": "Các chuyên mục, thẻ và series mà lần nhập đã tạo.",
+          "keptDescriptions": "Mô tả mà nó điền cho một series.",
+          "keptImages": "Ảnh nó thêm vào nội dung của một bài đã có từ trước.",
+          "confirm": "Hoàn tác lần nhập",
+          "cancel": "Giữ lần nhập",
+          "undoing": "Đang hoàn tác lần nhập…",
+          "done": "Đã hoàn tác: {deleted, plural, other {# bản nháp bị xoá}}, {restored, plural, other {# bài được khôi phục}}."
+        },
         "errors": {
+          "undoConflictCount": "{count, plural, other {# bài của lần nhập này không thể đưa về như cũ}}: đã bị đổi sau đó, thứ cần khôi phục không còn, hoặc ảnh bìa đã bị thay. Không có gì được hoàn tác.",
+          "undoConflict": "Lần nhập này không còn hoàn tác an toàn được nữa. Không có gì bị thay đổi.",
           "noFile": "Hãy chọn ít nhất một tệp trước.",
           "emptyFile": "Tệp {position} trống.",
           "notMarkdown": "Tên tệp {position} phải kết thúc bằng .md hoặc .zip.",

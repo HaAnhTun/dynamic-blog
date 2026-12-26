@@ -72,11 +72,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   error), an unedited or downloaded file is reported as unchanged and writes nothing, and a changed title, description or content keeps
   the replaced text as a revision. A published post is warned about and not ticked; a draft published or a post edited between preview and
   confirm makes the confirm refuse and ask for a new preview.
-- **Undo of the last post import (API).** `POST /api/v1/admin/post-import/undo?importId=` takes back the caller's latest import, all
+- **Undo of the last post import.** `POST /api/v1/admin/post-import/undo?importId=` takes back the caller's latest import, all
   or nothing: new drafts are deleted, updated posts get their text (from the recorded revision), category, tags and series place back,
   and the links it made are removed. It is refused with a count when anything was changed since, when something to restore is gone or
   when the import replaced a cover. The status now says whether it can be undone. Imports made before this release cannot be undone.
-  The import page has no button yet. See [docs/post-file-format.md](docs/post-file-format.md#undoing-an-import).
+  The import page offers **Undo this import** when it can, asks first and says what stays. See [docs/post-file-format.md](docs/post-file-format.md#undoing-an-import).
 - **Translation links from the post import.** A `translation_of` line in a post file now links the post to the one with that slug, an
   existing post or another file of the same import, when the caller may manage it; the preview says that a link will be added, a file
   that only adds one counts as a change, and a target that cannot be linked (unknown or someone else's slug, the same language, a

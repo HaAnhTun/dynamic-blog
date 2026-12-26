@@ -148,6 +148,22 @@ export type PostApplyResult = {
   skipped: number
 }
 
+/** The person's latest import as the status reports it; `undoable` is what an undo would answer now. */
+export type LastPostImport = {
+  id: number
+  createdAt: string
+  files: number
+  created: number
+  updated: number
+  undone: boolean
+  undoable: boolean
+}
+
+export type PostImportStatus = { lastImport: LastPostImport | null }
+
+/** What an undo put back: the drafts it deleted and the posts it restored. */
+export type PostUndoResult = { importId: number; deleted: number; restored: number }
+
 /** One mistake in the block syntax of a body (`validateBlocks`), placed on the line of the FILE, not of the body. */
 export type PostBlockProblem = { line: number; code: string; block: string | null; message: string }
 

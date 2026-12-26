@@ -127,20 +127,27 @@ type Mock = ReturnType<typeof vi.fn>
 /** A check that finds nothing wrong and no block. */
 const clean = (): PostArticleCheck => ({ problems: [], problemsTotal: 0, blocks: [] })
 
-const setup = (over: { onPreview?: Mock; onApply?: Mock; onCheck?: Mock; onArticle?: Mock } = {}) => {
+const setup = (
+  over: { onPreview?: Mock; onApply?: Mock; onCheck?: Mock; onArticle?: Mock; onUndo?: Mock; onStatus?: Mock } = {},
+) => {
   const onPreview = over.onPreview ?? vi.fn().mockResolvedValue(mixed())
   const onApply = over.onApply ?? vi.fn()
   const onCheck = over.onCheck ?? vi.fn().mockResolvedValue(clean())
   const onArticle = over.onArticle ?? vi.fn().mockResolvedValue({ article: <p>Drawn article</p> })
+  const onUndo = over.onUndo ?? vi.fn()
+  const onStatus = over.onStatus ?? vi.fn().mockResolvedValue({ lastImport: null })
   render(
     <PostImport
+      lastImport={null}
+      onUndo={onUndo as Props['onUndo']}
+      onStatus={onStatus as Props['onStatus']}
       onPreview={onPreview as Props['onPreview']}
       onApply={onApply as Props['onApply']}
       onCheck={onCheck as Props['onCheck']}
       onArticle={onArticle as Props['onArticle']}
     />,
   )
-  return { onPreview, onApply, onCheck, onArticle }
+  return { onPreview, onApply, onCheck, onArticle, onUndo, onStatus }
 }
 
 const result = (over: Partial<PostApplyResult> = {}): PostApplyResult => ({
@@ -615,5 +622,47 @@ describe('PostImport confirm', () => {
 
     expect(screen.queryByText(p('preview.heading'))).not.toBeInTheDocument()
     expect(screen.getByText(p('files.dropTitle'))).toBeInTheDocument()
+  })
+})
+
+describe('PostImport and the undo of the import', () => {
+  const undo = (key: string) => msg(`Admin.posts.import.undo.${key}`)
+  const undoable = {
+    id: 9,
+    createdAt: '2026-10-02T03:04:00Z',
+    files: 3,
+    created: 1,
+    updated: 1,
+    undone: false,
+    undoable: true,
+  }
+
+  it('offers the undo of the import just made, and clears the result and preview after it, keeping the files', async () => {
+    const onStatus = vi
+      .fn()
+      .mockResolvedValueOnce({ lastImport: undoable })
+      .mockResolvedValue({ lastImport: { ...undoable, undone: true, undoable: false } })
+    const onUndo = vi.fn().mockResolvedValue({ importId: 9, deleted: 1, restored: 1 })
+    setup({ onApply: vi.fn().mockResolvedValue(result()), onStatus, onUndo })
+    await choose(markdown('new.md'))
+    await click(p('preview.apply', { count: 2 }))
+
+    await click(undo('button'))
+    await click(undo('confirm'))
+
+    expect(onUndo).toHaveBeenCalledWith(9)
+    expect(screen.queryByRole('heading', { name: p('result.heading') })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: p('preview.heading') })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: p('files.previewAgain') })).toBeInTheDocument()
+  })
+
+  it('an import that wrote nothing does not load the status', async () => {
+    const onApply = vi.fn().mockResolvedValue(result({ importId: null }))
+    const { onStatus } = setup({ onApply })
+    await choose(markdown('new.md'))
+
+    await click(p('preview.apply', { count: 2 }))
+
+    expect(onStatus).not.toHaveBeenCalled()
   })
 })

@@ -334,7 +334,7 @@ What the download does not carry, and so what an import of it cannot restore:
 ## Undoing an import
 
 `POST /api/v1/admin/post-import/undo?importId=` takes back your **latest** import, the one the status reports, once. The status says
-whether it can be undone now (`undoable`). The import page has no button for it yet.
+whether it can be undone now (`undoable`). The import page offers it as **Undo this import**.
 
 It is all or nothing. Undo removes the translation links the import made, deletes the drafts it created (with their images and cover),
 and puts each updated post back: its title, description and text from the revision the import recorded (the imported text stays as a

@@ -4,7 +4,13 @@ import type { ReactNode } from 'react'
 import { getTranslations } from 'next-intl/server'
 import { updateTag } from 'next/cache'
 import { runAdminAction } from '@/lib/admin-action'
-import { applyPostFiles, previewPostArticle, previewPostFiles } from '@/lib/admin-post-import'
+import {
+  applyPostFiles,
+  getPostImportStatus,
+  previewPostArticle,
+  previewPostFiles,
+  undoPostImport,
+} from '@/lib/admin-post-import'
 import { ApiError } from '@/lib/api'
 import { articlePreviewNode } from '@/lib/article-preview'
 import { countBlocks } from '@/lib/blocks/summary'
@@ -18,14 +24,17 @@ import {
   checkPostFiles,
   type PostApplyResult,
   type PostArticleCheck,
+  type PostImportStatus,
   type PostManifestItem,
   type PostPreview,
+  type PostUndoResult,
 } from '@/lib/post-import'
 
 /*
  * The calls of the post import. An action is an endpoint anyone can POST to: the arguments are checked here again (the files, and
- * for an apply the manifest), and the backend checks them anyway, so these checks only save a round trip. The public pages read
- * posts, search, categories, tags and series through cache tags, so a successful write clears the five of them, and nothing else does.
+ * for an apply the manifest, for an undo the id), and the backend checks them anyway, so these checks only save a round trip. The
+ * public pages read posts, search, categories, tags and series through cache tags, so a successful write (an import or its undo)
+ * clears the five of them, and nothing else does.
  */
 
 /** `stale`: the files or the posts are not what the preview showed, so the page asks for a new preview. */
@@ -90,6 +99,10 @@ async function guard<T>(fn: () => Promise<T>): Promise<T | PostImportError> {
   })
 }
 
+function clearPublicPages() {
+  for (const tag of ['posts', 'search', 'categories', 'tags', 'series']) updateTag(tag)
+}
+
 export async function previewPosts(form: FormData): Promise<PostPreview | PostImportError> {
   const files = await filesOf(form)
   if ('error' in files) return files
@@ -104,13 +117,7 @@ export async function applyPosts(form: FormData): Promise<PostApplyResult | Post
   const result = await guard(() => applyPostFiles({ files, manifest }))
   if ('error' in result) return result
   // Only a write changes what the public pages show; "unchanged" and "skipped" files write nothing.
-  if (result.files.some((file) => file.result === 'created' || file.result === 'updated')) {
-    updateTag('posts')
-    updateTag('search')
-    updateTag('categories')
-    updateTag('tags')
-    updateTag('series')
-  }
+  if (result.files.some((file) => file.result === 'created' || file.result === 'updated')) clearPublicPages()
   return result
 }
 
@@ -154,4 +161,40 @@ export async function renderArticle(form: FormData): Promise<{ article: ReactNod
     if (article.body === null) return failure('articleUnavailable')
     return { article: await articlePreviewNode(article) }
   })
+}
+
+/** The refusals of an undo after which the import on the page is not what the backend would undo, so its status is read again. */
+const UNDO_STALE_CODES: readonly string[] = ['POST_IMPORT_NOTHING_TO_UNDO', 'POST_IMPORT_UNDO_CONFLICT']
+
+/** The backend's conflict message starts with the number of posts in the way; nothing else of it is shown. */
+const CONFLICT_COUNT = /^(\d{1,4}) posts? /
+
+/** Undoes the person's latest import; the id is the one the page shows. */
+export async function undoPosts(importId: number): Promise<PostUndoResult | PostImportError> {
+  if (typeof importId !== 'number' || !Number.isSafeInteger(importId) || importId <= 0) return failure('badArguments')
+  const result = await runAdminAction(async (): Promise<PostUndoResult | PostImportError> => {
+    try {
+      return await undoPostImport(importId)
+    } catch (error) {
+      if (!(error instanceof ApiError) || error.code === undefined || !UNDO_STALE_CODES.includes(error.code)) throw error
+      if (error.code === 'POST_IMPORT_NOTHING_TO_UNDO') {
+        const t = await getTranslations('Errors.admin')
+        return { error: t(`codes.${error.code}`), stale: true }
+      }
+      const count = CONFLICT_COUNT.exec(error.message)?.[1]
+      const t = await getTranslations('Admin.posts.import.errors')
+      return {
+        error: count === undefined ? t('undoConflict') : t('undoConflictCount', { count: Number(count) }),
+        stale: true,
+      }
+    }
+  })
+  if ('error' in result) return result
+  clearPublicPages()
+  return result
+}
+
+/** The page reads the status again after an import, an undo or a refused one, to offer only what the backend would still undo. */
+export async function loadPostImportStatus(): Promise<PostImportStatus | PostImportError> {
+  return runAdminAction(() => getPostImportStatus())
 }

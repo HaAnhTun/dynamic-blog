@@ -413,11 +413,13 @@ không tồn tại và bài của người khác nhận cùng một lỗi. Hai b
 lỗi, hoặc bạn không chọn tệp đó, thì tệp nêu nó bị chặn. Nhập bài không bao giờ gỡ liên kết: hãy dùng bảng Bản dịch của trình soạn
 thảo. Chi tiết: [post-file-format.md](../post-file-format.md#translation-links).
 
-**Hoàn tác một lần nhập.** Backend có thể hoàn tác lần nhập gần nhất của bạn, được cả hoặc không gì cả, khi những gì nó đã ghi chưa bị
-đổi: bản nháp mới bị xoá, bài được cập nhật lấy lại văn bản, chuyên mục, thẻ và vị trí trong series như trước, và các liên kết bản dịch
-do nó tạo bị gỡ. Lần nhập đã thay ảnh bìa thì không hoàn tác được. Trang nhập bài chưa có nút cho việc này (API được mô tả trong
-[post-file-format.md](../post-file-format.md#undoing-an-import)); trong lúc đó hãy khôi phục văn bản bị thay từ các phiên bản cũ của
-bài, và xoá các bản nháp không muốn trong danh sách bài.
+**Hoàn tác một lần nhập.** Khi lần nhập gần nhất của bạn còn đưa về được, trang nhập bài hiện nó ở dưới kết quả, kèm nút **Hoàn tác lần
+nhập này** (kể cả khi bạn quay lại trang sau đó). Trang hỏi lại trước khi làm. Hoàn tác được cả hoặc không gì cả: các bản nháp do lần
+nhập tạo bị xoá, các bài nó cập nhật lấy lại văn bản, chuyên mục, thẻ và vị trí trong series như trước, và các liên kết bản dịch nó tạo
+bị gỡ. Chuyên mục, thẻ và series nó tạo vẫn còn, cũng như mô tả nó điền cho một series và ảnh nó thêm vào nội dung của bài đã có từ trước.
+Nút chỉ hiện khi những gì lần nhập đã ghi chưa bị đổi, và không hiện cho lần nhập đã thay ảnh bìa. Sau khi hoàn tác, phần xem thử và kết
+quả trên trang được xoá đi; các tệp bạn đã chọn vẫn còn. Khi bị từ chối, trang cho biết bao nhiêu bài đang cản. Chi tiết:
+[post-file-format.md](../post-file-format.md#undoing-an-import).
 
 ## Nhập gói bài viết có ảnh và các khối
 

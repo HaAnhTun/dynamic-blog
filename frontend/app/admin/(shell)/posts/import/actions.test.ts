@@ -1,14 +1,16 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-const { previewPostFiles, applyPostFiles, redirect } = vi.hoisted(() => ({
+const { previewPostFiles, applyPostFiles, undoPostImport, getPostImportStatus, redirect } = vi.hoisted(() => ({
   previewPostFiles: vi.fn(),
   applyPostFiles: vi.fn(),
+  undoPostImport: vi.fn(),
+  getPostImportStatus: vi.fn(),
   redirect: vi.fn((url: string) => {
     throw Object.assign(new Error('NEXT_REDIRECT'), { digest: `NEXT_REDIRECT;push;${url};307;` })
   }),
 }))
-vi.mock('@/lib/admin-post-import', () => ({ previewPostFiles, applyPostFiles }))
+vi.mock('@/lib/admin-post-import', () => ({ previewPostFiles, applyPostFiles, undoPostImport, getPostImportStatus }))
 vi.mock('@/lib/admin-api', async () => {
   const actual = await import('@/lib/api')
   return {
@@ -30,7 +32,7 @@ import { SessionExpiredError } from '@/lib/admin-api'
 import { ApiError } from '@/lib/api'
 import { POST_IMPORT_LIMIT_VALUES } from '@/lib/post-import'
 import { msg } from '@/test/render-intl'
-import { applyPosts, previewPosts } from './actions'
+import { applyPosts, loadPostImportStatus, previewPosts, undoPosts } from './actions'
 
 const HASH = 'a'.repeat(64)
 const STATE = 'dXBkYXRlfHg'
@@ -226,5 +228,71 @@ describe('applyPosts', () => {
     await applyPosts(applyForm([markdown(), markdown('x', 'two.md')], [item(), item({ selected: false, state: null })]))
 
     expect(applyPostFiles).toHaveBeenCalledTimes(1)
+  })
+})
+
+const tags = () => (updateTag as ReturnType<typeof vi.fn>).mock.calls.map((call) => call[0]).sort()
+
+describe('undoPosts', () => {
+  const conflict = (message: string) => new ApiError(409, 'POST_IMPORT_UNDO_CONFLICT', message)
+
+  it('undoes the named import and clears the five tags once', async () => {
+    undoPostImport.mockResolvedValue({ importId: 7, deleted: 1, restored: 2 })
+
+    await expect(undoPosts(7)).resolves.toEqual({ importId: 7, deleted: 1, restored: 2 })
+
+    expect(undoPostImport).toHaveBeenCalledWith(7)
+    expect(tags()).toEqual(['categories', 'posts', 'search', 'series', 'tags'])
+  })
+
+  it('an id that is not a positive safe integer never reaches the backend', async () => {
+    for (const bad of [0, -1, 1.5, Number.NaN, 2 ** 53, '7', null, undefined]) {
+      await expect(undoPosts(bad as never)).resolves.toEqual(errors('badArguments'))
+    }
+    expect(undoPostImport).not.toHaveBeenCalled()
+    expect(updateTag).not.toHaveBeenCalled()
+  })
+
+  it('a conflict with a count of posts says the count and nothing else of the backend message, and is stale', async () => {
+    undoPostImport.mockRejectedValue(conflict('2 posts of this import cannot be put back: changed since; nothing was undone'))
+
+    await expect(undoPosts(7)).resolves.toEqual({ ...errors('undoConflictCount', { count: 2 }), stale: true })
+
+    undoPostImport.mockRejectedValue(conflict('1 post of this import cannot be put back: changed since; nothing was undone'))
+    await expect(undoPosts(7)).resolves.toEqual({ ...errors('undoConflictCount', { count: 1 }), stale: true })
+    expect(updateTag).not.toHaveBeenCalled()
+  })
+
+  it('a conflict without a count, and nothing to undo, are stale with their own sentence', async () => {
+    undoPostImport.mockRejectedValueOnce(conflict('This is not your latest import; reload the page'))
+    await expect(undoPosts(7)).resolves.toEqual({ ...errors('undoConflict'), stale: true })
+
+    undoPostImport.mockRejectedValueOnce(new ApiError(404, 'POST_IMPORT_NOTHING_TO_UNDO', 'There is no import to undo'))
+    await expect(undoPosts(7)).resolves.toEqual({
+      error: msg('Errors.admin.codes.POST_IMPORT_NOTHING_TO_UNDO'),
+      stale: true,
+    })
+    expect(updateTag).not.toHaveBeenCalled()
+  })
+
+  it('the rate limit is a sentence that is not stale, and an expired session goes to the login', async () => {
+    undoPostImport.mockRejectedValueOnce(new ApiError(429, 'RATE_LIMITED', 'Too many requests'))
+    await expect(undoPosts(7)).resolves.toEqual({ error: msg('Errors.admin.codes.RATE_LIMITED') })
+
+    undoPostImport.mockRejectedValueOnce(new SessionExpiredError())
+    await expect(undoPosts(7)).rejects.toThrow('NEXT_REDIRECT')
+    expect(redirect).toHaveBeenCalledWith('/admin/login')
+    expect(updateTag).not.toHaveBeenCalled()
+  })
+})
+
+describe('loadPostImportStatus', () => {
+  it('returns the status without clearing any cache, or a sentence', async () => {
+    getPostImportStatus.mockResolvedValueOnce({ lastImport: null })
+    await expect(loadPostImportStatus()).resolves.toEqual({ lastImport: null })
+
+    getPostImportStatus.mockRejectedValueOnce(new ApiError(503, undefined, 'x'))
+    await expect(loadPostImportStatus()).resolves.toEqual({ error: msg('Errors.admin.serverError') })
+    expect(updateTag).not.toHaveBeenCalled()
   })
 })
