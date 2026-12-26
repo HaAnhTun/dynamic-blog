@@ -5,7 +5,11 @@ import { msg } from '@/test/render-intl'
 import { SITE_MAIN } from './reader/reader-layout'
 
 // Footer is an async server component and cannot render in jsdom; Footer.test.tsx covers it.
-vi.mock('./Footer', () => ({ Footer: () => null }))
+vi.mock('./Footer', () => ({
+  Footer: ({ newsletter }: { newsletter?: boolean }) => <footer data-newsletter={String(newsletter)} />,
+}))
+const { signupOpen } = vi.hoisted(() => ({ signupOpen: vi.fn(async () => true) }))
+vi.mock('@/lib/newsletter-signup', () => ({ isNewsletterSignupOpen: signupOpen }))
 
 /**
  * `not-found.tsx` takes no props — the framework gives it neither `params` nor the
@@ -18,6 +22,13 @@ vi.mock('./Footer', () => ({ Footer: () => null }))
  * renders the component in isolation and would look identical either way.
  */
 describe('the not-found page', () => {
+  it('has no newsletter link in its footer while sign-up is closed', async () => {
+    signupOpen.mockResolvedValueOnce(false)
+    const { container } = render(await NotFound())
+
+    expect(container.querySelector('footer')).toHaveAttribute('data-newsletter', 'false')
+  })
+
   it('says what happened', async () => {
     render(await NotFound())
 

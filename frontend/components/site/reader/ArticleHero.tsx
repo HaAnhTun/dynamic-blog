@@ -35,6 +35,8 @@ export type ArticleHeroProps = {
   next: NextReading
   /** False for an admin preview of a draft: no Copy link, Share or Next (nothing public to copy, share or go to). */
   published: boolean
+  /** Whether the newsletter sign-up is offered (lib/newsletter-signup.ts): no Subscribe button otherwise. */
+  newsletter?: boolean
 }
 
 const BADGE =
@@ -53,7 +55,18 @@ const SERIES_LINK = `min-w-0 max-w-[18rem] truncate font-medium text-neutral-800
  * The admin preview keeps ArticleHeader; this component is for the public page only. Copy link, Share and Next exist only for a
  * published post. Subscribe and the author are shown for a draft preview too.
  */
-export function ArticleHero({ post, locale, language, t, tReader, author, series, next, published }: ArticleHeroProps) {
+export function ArticleHero({
+  post,
+  locale,
+  language,
+  t,
+  tReader,
+  author,
+  series,
+  next,
+  published,
+  newsletter = true,
+}: ArticleHeroProps) {
   // The root translator and a full key: the Site.postNav namespace is opened by PostNav; this file takes the one label it needs
   // ("Next post") by its full path, so it stays a consumer of the translators it is handed (the page's `t` and `tReader`).
   const tAll = useTranslations()
@@ -142,9 +155,11 @@ export function ArticleHero({ post, locale, language, t, tReader, author, series
             )}
           </span>
 
-          <Link href="/newsletter" className={`${HERO_BUTTON} shrink-0 max-sm:hidden print:hidden`}>
-            {tReader('subscribe')}
-          </Link>
+          {newsletter ? (
+            <Link href="/newsletter" className={`${HERO_BUTTON} shrink-0 max-sm:hidden print:hidden`}>
+              {tReader('subscribe')}
+            </Link>
+          ) : null}
         </div>
 
         {published ? (

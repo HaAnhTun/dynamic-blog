@@ -436,6 +436,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **No newsletter sign-up where no mail can be sent.** A public site with the default `NEWSLETTER_TRANSPORT=log` accepted
+  addresses that never got a confirmation mail. It now has no link to `/newsletter`, and the page says sign-up is not available.
+  New public endpoint: `GET /api/v1/newsletter`.
 - **Search finds your case studies and your name.** It searched the packaged examples and the placeholder owner name even after you
   had saved your own. With Meilisearch, new case studies appear after the hourly reconciliation or a reindex.
 - **The category cards of the Topics page are two a row at most.** With three, a description ran about 40 characters a line on a

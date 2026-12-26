@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Footer } from './Footer'
 import { GitHubSignInProvider } from './GitHubSignIn'
 import { Header } from './Header'
+import { NewsletterOpenProvider } from './NewsletterOpen'
 import { SITE_MAIN } from './reader/reader-layout'
 
 /**
@@ -19,21 +20,26 @@ export function SiteChrome({
   siteName,
   galleryLead,
   githubSignIn,
+  newsletterOpen,
   children,
 }: {
   siteName: string
   galleryLead: string | null
   /** Whether the site has GitHub sign-in (lib/github-sign-in.ts). */
   githubSignIn: boolean
+  /** Whether the newsletter sign-up is offered (lib/newsletter-signup.ts). */
+  newsletterOpen: boolean
   children: ReactNode
 }) {
   return (
     <GitHubSignInProvider enabled={githubSignIn}>
-      <Header siteName={siteName} galleryLead={galleryLead} />
-      <main id="main-content" className={SITE_MAIN}>
-        {children}
-      </main>
-      <Footer />
+      <NewsletterOpenProvider open={newsletterOpen}>
+        <Header siteName={siteName} galleryLead={galleryLead} />
+        <main id="main-content" className={SITE_MAIN}>
+          {children}
+        </main>
+        <Footer newsletter={newsletterOpen} />
+      </NewsletterOpenProvider>
     </GitHubSignInProvider>
   )
 }

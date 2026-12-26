@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { useNewsletterOpen } from '@/components/site/NewsletterOpen'
 import { SITE_MAIN } from '@/components/site/reader/reader-layout'
 import SiteLayout from './layout'
 
@@ -9,10 +10,27 @@ const params = Promise.resolve({ locale: 'vi' })
 // Header, footer and button have their own tests (SiteChrome.test.tsx pins the three-part shell); here is the layout: it passes the
 // site content down, puts the page in the framed <main> and keeps "Back to top" outside the shell.
 vi.mock('@/components/site/Header', () => ({ Header: () => <header /> }))
-vi.mock('@/components/site/Footer', () => ({ Footer: () => <footer /> }))
+vi.mock('@/components/site/Footer', () => ({
+  Footer: ({ newsletter }: { newsletter?: boolean }) => <footer data-newsletter={String(newsletter)} />,
+}))
+const { signupOpen } = vi.hoisted(() => ({ signupOpen: vi.fn(async () => true) }))
+vi.mock('@/lib/newsletter-signup', () => ({ isNewsletterSignupOpen: signupOpen }))
 vi.mock('@/components/site/BackToTop', () => ({ BackToTop: () => <div data-testid="back-to-top" /> }))
 
+/** A client island of a page: what the shell tells it about the newsletter. */
+function Island() {
+  return <p>island: {String(useNewsletterOpen())}</p>
+}
+
 describe('app/(site)/layout', () => {
+  it.each([true, false])('tells the footer and the islands whether newsletter sign-up is open (%s)', async (open) => {
+    signupOpen.mockResolvedValueOnce(open)
+    const { container } = render(await SiteLayout({ children: <Island />, params }))
+
+    expect(container.querySelector('footer')).toHaveAttribute('data-newsletter', String(open))
+    expect(screen.getByText(`island: ${open}`)).toBeInTheDocument()
+  })
+
   it('<main id="main-content"> has no fixed tabindex: a mouse click on the text does not focus <main>', async () => {
     render(
       await SiteLayout({

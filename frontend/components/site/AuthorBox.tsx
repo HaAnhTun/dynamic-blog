@@ -67,11 +67,14 @@ export function AuthorBox({
   data,
   contactData,
   positioning,
+  newsletter = true,
 }: {
   author?: PostAuthor
   data: Profile
   contactData: Contact
   positioning: string
+  /** Whether the newsletter sign-up is offered (lib/newsletter-signup.ts). */
+  newsletter?: boolean
 }) {
   const t = useTranslations('Site.authorBox')
   const tReader = useTranslations('Site.reader')
@@ -122,14 +125,16 @@ export function AuthorBox({
       ),
     })
   }
-  links.push({
-    key: 'subscribe',
-    node: (
-      <Link href="/newsletter" className={`${TEXT_LINK} sm:hidden`}>
-        {tReader('subscribe')}
-      </Link>
-    ),
-  })
+  if (newsletter) {
+    links.push({
+      key: 'subscribe',
+      node: (
+        <Link href="/newsletter" className={`${TEXT_LINK} sm:hidden`}>
+          {tReader('subscribe')}
+        </Link>
+      ),
+    })
+  }
   links.push({
     key: 'rss',
     node: (

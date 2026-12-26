@@ -1,5 +1,6 @@
 package com.blog.search.service;
 
+import com.blog.newsletter.service.NewsletterSignup;
 import com.blog.sitecontent.schema.SiteContentKey;
 import com.blog.sitecontent.schema.SiteContentTypes;
 import com.blog.sitecontent.service.SiteContentService;
@@ -14,7 +15,8 @@ import tools.jackson.databind.ObjectMapper;
 /**
  * What search knows about the site besides posts and taxonomy: the owner's name and the case studies as the site shows them,
  * from the stored site content of the default language. A section that was never saved keeps the packaged one of
- * {@link StaticSearchContent}, which is what the pages show then too. The static pages are always the packaged ones.
+ * {@link StaticSearchContent}, which is what the pages show then too. The static pages are the packaged ones, without the
+ * newsletter page while its sign-up is closed.
  *
  * <p>Every call of {@link #owner()} or {@link #caseStudies()} reads the database: take the value once per search or batch.
  */
@@ -24,6 +26,7 @@ public class SiteSearchContent {
 
     private final StaticSearchContent packaged;
     private final SiteContentService siteContent;
+    private final NewsletterSignup newsletterSignup;
     private final ObjectMapper objectMapper;
 
     public StaticSearchContent.Owner owner() {
@@ -45,7 +48,10 @@ public class SiteSearchContent {
     }
 
     public List<StaticSearchContent.Page> pages() {
-        return packaged.pages();
+        boolean signup = newsletterSignup.open();
+        return packaged.pages().stream()
+                .filter(page -> signup || !"/newsletter".equals(page.href()))
+                .toList();
     }
 
     private Map<String, JsonNode> sections() {

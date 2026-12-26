@@ -333,7 +333,9 @@ public class SecurityConfig {
                                 "/api/v1/search",
                                 // The owner's site content for one locale (profile, about ...): public by design, and
                                 // it holds only validated plain text. Drafts do not exist for it.
-                                "/api/v1/site-content")
+                                "/api/v1/site-content",
+                                // Whether the newsletter sign-up is offered: one boolean, no address in it.
+                                "/api/v1/newsletter")
                         .permitAll()
                         // The only write that needs no login: +1 on the view counter of a published post, nothing
                         // else. Exactly one slug segment and then "views", so no other POST under /posts is opened.

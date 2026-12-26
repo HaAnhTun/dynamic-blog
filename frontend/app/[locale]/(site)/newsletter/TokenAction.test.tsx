@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 const { callBff } = vi.hoisted(() => ({ callBff: vi.fn() }))
 vi.mock('@/lib/bff-client', () => ({ callBff }))
 
+import { NewsletterOpenProvider } from '@/components/site/NewsletterOpen'
 import ConfirmPage, { generateMetadata as generateConfirmMetadata } from './confirm/page'
 import UnsubscribePage, { generateMetadata as generateUnsubscribeMetadata } from './unsubscribe/page'
 import { pageProps } from '@/test/page-props'
@@ -104,5 +105,14 @@ describe.each(PAGES)('$path', ({ path, Page, metadata, button, api, done, back }
     expect(screen.getByText(LINK_INVALID).parentElement).toHaveFocus()
     expect(screen.getByRole('link', { name: back })).toHaveAttribute('href', '/newsletter')
     expect(screen.queryByRole('button')).toBeNull()
+  })
+})
+
+describe('a broken token link while the newsletter sign-up is closed', () => {
+  it.each(PAGES)('$path: the sentence, and no link back to the sign-up', async ({ Page, back }) => {
+    render(<NewsletterOpenProvider open={false}>{await Page(props('short'))}</NewsletterOpenProvider>)
+
+    expect(screen.getByText(LINK_INVALID)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: back })).toBeNull()
   })
 })

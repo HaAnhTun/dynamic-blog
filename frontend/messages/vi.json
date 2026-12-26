@@ -163,6 +163,7 @@
       "page": {
         "title": "Nhận bài qua email",
         "intro": "Mỗi khi có bài viết mới, bạn nhận một email ngắn: tiêu đề, vài dòng mô tả và đường dẫn tới bài. Không có thư nào khác.",
+        "unavailable": "Trang này chưa mở đăng ký nhận bài qua email.",
         "privacyHeading": "Về địa chỉ của bạn",
         "privacyStored": "Blog chỉ lưu địa chỉ email, trạng thái của nó (đang chờ hay đã xác nhận) và đã gửi bài nào tới nó.",
         "privacyDoubleOptIn": "Đăng ký hai bước: bạn chỉ nhận bài sau khi bấm liên kết trong thư xác nhận.",
