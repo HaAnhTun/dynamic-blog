@@ -340,7 +340,8 @@ public class SeriesService {
     /**
      * Puts posts back where they stood before an import (its undo). All of them leave their series first, so that no declared
      * part is held by one that is about to move; then each returns after the nearest member that was before it and is in the
-     * series, first when none is, in the order they had. The old position number alone says nothing: the import and later writes
+     * series, first when none is, in the order they had, and after the members added there since that declare a smaller part in
+     * its language. An order an administrator made by hand before the import comes back as it was. The old position number alone says nothing: the import and later writes
      * renumber. It is used again when it still falls between the neighbours, else the series is renumbered. The declared parts
      * of the other members are not touched. The caller holds the translation-writes lock, the import-wide lock and the series
      * locks, and has checked that the old parts are free.
@@ -387,6 +388,11 @@ public class SeriesService {
                 break;
             }
         }
+        // A part added there since that declares a smaller number reads before this one.
+        String language = postRepository.findLanguageById(place.postId()).orElse(null);
+        while (at < members.size() && addedEarlierPart(members.get(at), place, language)) {
+            at++;
+        }
         int position = place.position();
         int low = at == 0 ? 0 : members.get(at - 1).getPosition();
         int high = at == members.size() ? Integer.MAX_VALUE : members.get(at).getPosition();
@@ -397,6 +403,15 @@ public class SeriesService {
         int highest =
                 members.stream().mapToInt(SeriesMemberRow::getPosition).max().orElse(0);
         insert(place.seriesId(), place.postId(), place.part(), members, at, highest);
+    }
+
+    /** A member that was not in the series before the import, of the post's language, with a smaller declared part. */
+    private static boolean addedEarlierPart(SeriesMemberRow member, Place place, String language) {
+        return !place.orderBefore().contains(member.getId())
+                && member.getLanguage().equals(language)
+                && place.part() != null
+                && member.getPart() != null
+                && member.getPart() < place.part();
     }
 
     /**

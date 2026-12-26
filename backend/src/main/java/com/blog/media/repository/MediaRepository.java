@@ -66,8 +66,9 @@ public interface MediaRepository extends JpaRepository<Media, UUID> {
     /**
      * Whether something that would stay shows one of these images: the text of a post or of an earlier version of one, another
      * post's cover, site content and its earlier versions, a series, a category, a gallery caption or an avatar. A body names an
-     * image by its address, not by a foreign key (V25), so this reads the text. What the undo of an import asks before it
-     * deletes images.
+     * image by its address, not by a foreign key (V25), so this reads the text; only a text that holds {@code /media/} is
+     * matched against the ids. It reads every post and revision, so ask once with all the ids. What the undo of an import asks
+     * before it deletes images.
      *
      * @param ids a regular expression of the image ids
      * @param deletedPosts the ids, comma separated, of the posts about to be deleted: their text and history do not count
@@ -77,18 +78,27 @@ public interface MediaRepository extends JpaRepository<Media, UUID> {
             select exists (
                 select 1 from posts p
                     where not (cast(p.id as text) = any(string_to_array(:deletedPosts, ',')))
-                      and (p.content ~* :ids or p.excerpt ~* :ids)
+                      and ((p.content like '%/media/%' and p.content ~* :ids)
+                        or (p.excerpt like '%/media/%' and p.excerpt ~* :ids))
                 union all select 1 from posts p
                     where cast(p.cover_media_id as text) ~* :ids
                       and not (cast(p.id as text) = any(string_to_array(:coverOwners, ',')))
                 union all select 1 from post_revisions r
                     where not (cast(r.post_id as text) = any(string_to_array(:deletedPosts, ',')))
-                      and (r.content ~* :ids or r.excerpt ~* :ids)
-                union all select 1 from site_content c where cast(c.data as text) ~* :ids
-                union all select 1 from site_content_revision h where cast(h.data as text) ~* :ids
-                union all select 1 from series s where s.description ~* :ids or cast(s.translations as text) ~* :ids
-                union all select 1 from categories g where g.description ~* :ids or cast(g.translations as text) ~* :ids
-                union all select 1 from gallery_photos f where f.caption ~* :ids
-                union all select 1 from users u where u.avatar_url ~* :ids)""", nativeQuery = true)
+                      and ((r.content like '%/media/%' and r.content ~* :ids)
+                        or (r.excerpt like '%/media/%' and r.excerpt ~* :ids))
+                union all select 1 from site_content c
+                    where cast(c.data as text) like '%/media/%' and cast(c.data as text) ~* :ids
+                union all select 1 from site_content_revision h
+                    where cast(h.data as text) like '%/media/%' and cast(h.data as text) ~* :ids
+                union all select 1 from series s
+                    where (s.description like '%/media/%' and s.description ~* :ids)
+                       or (cast(s.translations as text) like '%/media/%' and cast(s.translations as text) ~* :ids)
+                union all select 1 from categories g
+                    where (g.description like '%/media/%' and g.description ~* :ids)
+                       or (cast(g.translations as text) like '%/media/%' and cast(g.translations as text) ~* :ids)
+                union all select 1 from gallery_photos f where f.caption like '%/media/%' and f.caption ~* :ids
+                union all select 1 from users u
+                    where u.avatar_url like '%/media/%' and u.avatar_url ~* :ids)""", nativeQuery = true)
     boolean isShownElsewhere(String ids, String deletedPosts, String coverOwners);
 }
