@@ -201,7 +201,7 @@ npm run build          # next build, then scripts/verify-css.mjs
   other): 1,250 requests for `/_next/image?url=%2Fmedia%2F<random uuid>.png&w=640&q=75`, each with another last entry of `X-Forwarded-For`,
   must all answer 404 and none 429; a new address must then get 200 for the known picture through `/_next/image` and directly through
   `/media`; and 1,250 requests from one address must answer 1,200 times 404 and then 429, with another new address still served. On Next
-  16.4.2 that is 1,250 times 404; 200 and 200; 1,200 times 404 and 50 times 429; 200. Counted in `/media` the way the first version did, the
+  16.4.6 that is 1,250 times 404; 200 and 200; 1,200 times 404 and 50 times 429; 200. Counted in `/media` the way the first version did, the
   same probe answered 429 to every new reader after 1,200 misses from anybody. The same server answers the 61st `/sitemap.xml` request of an
   address with 429 (`frontend/proxy.ts`).
 - **Measuring the production page cache.** Pages rendered on demand and the data cache are kept in the in-memory LRU of Next
