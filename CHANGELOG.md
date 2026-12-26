@@ -267,6 +267,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **The nginx example limits the admin and the newsletter too.** `deploy/nginx.conf.example` now has a `limit_req` for `/admin/`
+  and a tighter one, in a zone `blog_forms` of its own, for the newsletter paths and the admin sign-in. Copy the new lines into your
+  own file.
 - **The documentation matches the code again.** Corrected statements on the second step after a promotion, post lists, size limits, the
   About page, database roles, CI, the languages and the post import (which has no undo yet), and no more pointers to files that are
   not part of this repository. The Markdown download of a post no longer names such a script in its comment line.

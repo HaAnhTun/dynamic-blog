@@ -270,10 +270,12 @@ only bound of a backend that runs on its own public URL. The other layers are in
 Next limits the expensive reads per address ([SECURITY.md](SECURITY.md#rate-limits)), but only the proxy stops a request before it costs
 Next anything, and a made-up address of a post, a picture or a share card costs a render, a read of the database or a drawn PNG. Both
 examples answer `405` to `TRACE`, `TRACK` and `CONNECT` (without it Next throws a 500 and logs a stack trace for each). The nginx example
-goes further, and the blocks to copy are three:
+goes further, and the blocks to copy are four:
 
-- two `limit_req_zone` lines (pages 20 requests a second per address with a burst of 100, the expensive reads 5 a second with a burst of
-  10 to 60), and `limit_req_status 429`, outside every server block;
+- three `limit_req_zone` lines (pages and the admin 20 requests a second per address with a burst of 100, the expensive reads 5 a
+  second with a burst of 10 to 60, the newsletter and the admin sign-in 5 a second with a burst of 20), and `limit_req_status 429`,
+  outside every server block;
+- the `limit_req` line of `location /admin/` and of the newsletter and admin sign-in location;
 - a `proxy_cache_path` and three locations: `/media/` and `/_next/image` keep a 200 for an hour, `/api/og/` (the share cards) for five
   minutes, so a flood of requests for one picture becomes one request to Next. `/media/` is keyed by the path alone, because its route
   ignores the query string and `/media/<id>.jpg?x=<random>` must find the cached copy; `/_next/image` keeps the query in the key, since
