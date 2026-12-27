@@ -636,6 +636,7 @@ class SiteContentSchemasTest {
             }
             skill(p).put("body", repeat(20000));
             skill(p).put("postSlug", repeat(255));
+            skill(p).put("sourceUrl", "https://example.com/" + repeat(280));
         });
         assertAccepted(key, p -> fill(p, "items", 30, "slug"));
 
@@ -656,6 +657,8 @@ class SiteContentSchemasTest {
         assertProblem(key, p -> skill(p).put("body", repeat(20001)), "/items/0/body");
         assertProblem(key, p -> skill(p).remove("body"), "/items/0/body");
         assertProblem(key, p -> skill(p).put("sourceUrl", "http://example.com"), "/items/0/sourceUrl");
+        assertProblem(key, p -> skill(p).put("sourceUrl", "https://example.com/" + repeat(281)), "/items/0/sourceUrl");
+        assertProblem(key, p -> skill(p).put("postSlug", "Has Space"), "/items/0/postSlug");
         assertProblem(key, p -> skill(p).put("postSlug", repeat(256)), "/items/0/postSlug");
         assertProblem(key, p -> skill(p).put("updated", "2026-02-30"), "/items/0/updated");
     }

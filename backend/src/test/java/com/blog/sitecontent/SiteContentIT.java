@@ -506,6 +506,9 @@ class SiteContentIT extends AbstractIntegrationTest {
         wipe();
         JsonNode imported = data(importDocument(file).andExpect(status().isOk()));
         assertThat(statuses(imported)).containsExactly("agent_skills:created");
+        JsonNode restored =
+                data(mockMvc.perform(get(PUBLIC).param("locale", locale)).andExpect(status().isOk()));
+        assertThat(restored.path("sections").path("agent_skills")).isEqualTo(objectMapper.readTree(skills));
     }
 
     @Test
