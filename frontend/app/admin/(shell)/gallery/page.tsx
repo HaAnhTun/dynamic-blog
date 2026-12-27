@@ -60,6 +60,7 @@ export default async function GalleryAdminPage() {
             </Link>
           ),
         })}
+        help={<p>{t('help')}</p>}
       />
       {usage !== null && <MediaQuotaMeter usage={usage} />}
       <GalleryManager photos={photos} onUpload={uploadPhoto} onSave={savePhoto} onDelete={removePhoto} onReorder={saveOrder} />

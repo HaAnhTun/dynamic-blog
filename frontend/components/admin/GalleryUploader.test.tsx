@@ -12,6 +12,7 @@ vi.mock('@/lib/prepare-upload', async (importOriginal) => ({
 
 import { UploadRejectedError } from '@/lib/prepare-upload'
 import GalleryUploader, { type PhotoOutcome } from './GalleryUploader'
+import { dropFocus } from '@/test/drop-focus'
 import { msg } from '@/test/render-intl'
 
 /** A case-insensitive regex matching a catalog message literally. */
@@ -78,6 +79,9 @@ function describeAs(name: string, altText: string) {
   })
 }
 
+const uploadButton = () => screen.getByRole('button', { name: literal(msg('Admin.gallery.uploader.upload'), 'i', '^') })
+const fileInput = () => screen.getByLabelText(msg('Admin.editor.cover.chooseLabel'))
+
 async function clickUpload() {
   await act(async () => {
     fireEvent.click(screen.getByRole('button', { name: literal(msg('Admin.gallery.uploader.upload'), 'i', '^') }))
@@ -128,8 +132,8 @@ describe('GalleryUploader', () => {
 
   it('description (alt) is required: missing on any image locks the upload button', async () => {
     renderUploader()
-    // No image yet: nothing to upload.
-    expect(screen.getByRole('button', { name: literal(msg('Admin.gallery.uploader.upload'), 'i', '^') })).toBeDisabled()
+    // No image yet: nothing to upload, so no button for it.
+    expect(screen.queryByRole('button', { name: literal(msg('Admin.gallery.uploader.upload'), 'i', '^') })).toBeNull()
 
     await choose(photo('ho-tay.jpg'), photo('pho-co.jpg'))
     expect(within(rowOf('ho-tay.jpg')).getByLabelText(literal(msg('Admin.gallery.fields.altLabel')))).toBeRequired()
@@ -343,6 +347,25 @@ describe('GalleryUploader', () => {
 
     expect(screen.getByLabelText(msg('Admin.editor.cover.chooseLabel'))).toBeEnabled()
     expect(screen.getByRole('button', { name: literal(msg('Admin.gallery.uploader.upload'), 'i', '^') })).toBeEnabled()
+  })
+
+  it.each([
+    ['refused: back to the button, for a retry', { error: 'Busy' }, () => uploadButton()],
+    ['sent: to the file input, for the next batch', saved('a'), () => fileInput()],
+  ])('focus after an upload with the keyboard, %s', async (_, outcome, target) => {
+    const call = deferred<PhotoOutcome>()
+    onUpload.mockReturnValue(call.promise)
+    renderUploader()
+    await choose(photo('a.jpg'))
+    describeAs('a.jpg', 'A')
+    uploadButton().focus()
+    await clickUpload()
+    // The button disabled itself: a browser drops the focus.
+    dropFocus()
+
+    await act(async () => call.resolve(outcome))
+
+    expect(target()).toHaveFocus()
   })
 
   it('session expired (redirect action) → the queue stops, not shown as an error', async () => {

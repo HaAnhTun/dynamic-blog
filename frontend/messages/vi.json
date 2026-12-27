@@ -2325,7 +2325,7 @@
     },
     "gallery": {
       "title": "Ảnh",
-      "description": "Thứ tự ở đây là thứ tự trên trang <link>Ảnh</link>, và vài ảnh đầu hiện ở trang chủ và trang Giới thiệu. Ảnh đang ẩn không được liệt kê ở đâu trên trang.",
+      "description": "Theo đúng thứ tự trên trang <link>Ảnh</link>. Vài ảnh đầu cũng hiện trên trang chủ và trang Giới thiệu.",
       "errors": {
         "altRequired": "Hãy nhập mô tả ảnh (alt).",
         "badDate": "Ngày chụp phải có dạng năm-tháng-ngày.",
@@ -2344,7 +2344,6 @@
         "tally": "{count} ảnh",
         "tallyWithHidden": "{count} ảnh · {hidden} đang ẩn",
         "heading": "Ảnh hiện có",
-        "hint": "Ảnh mới tải lên đứng đầu. Sửa và xoá có hiệu lực ngay; thứ tự đổi bằng ↑ ↓ chỉ được lưu khi bấm <nowrap>“Lưu thứ tự”</nowrap>.",
         "saveOrder": "Lưu thứ tự",
         "unsaved": "Thứ tự chưa lưu.",
         "emptyTitle": "Chưa có ảnh nào.",
@@ -2360,7 +2359,8 @@
         "deleteQuestion": "Xoá ảnh này? Không hoàn tác được.",
         "deleteConfirm": "Xoá vĩnh viễn",
         "cancel": "Huỷ",
-        "delete": "Xoá"
+        "delete": "Xoá",
+        "orderHint": "Sửa và xoá có hiệu lực ngay; chỉ đổi chỗ mới cần lưu."
       },
       "fields": {
         "altLabel": "Mô tả ảnh (alt)",
@@ -2377,7 +2377,6 @@
         "done": "Đã tải {uploaded}/{total} ảnh.",
         "doneWithFailures": "Đã tải {uploaded}/{total} ảnh. {failed} ảnh lỗi, xem lý do ngay dưới ảnh đó.",
         "heading": "Tải ảnh lên",
-        "intro": "Chọn hoặc kéo thả nhiều ảnh một lúc, điền mô tả cho từng ảnh, rồi tải lên một lượt.",
         "dropPrompt": "Kéo thả ảnh vào đây, hoặc",
         "choose": "Chọn ảnh",
         "chooseHint": "JPEG, PNG hoặc WebP, chọn được nhiều ảnh. Ảnh lớn được thu nhỏ trong trình duyệt trước khi gửi.",
@@ -2388,7 +2387,8 @@
         "dateHint": "Bỏ trống thì lấy ngày chụp ghi trong ảnh, nếu có.",
         "upload": "Tải lên",
         "altNeeded": "Mỗi ảnh cần mô tả (alt) trước khi tải lên."
-      }
+      },
+      "help": "Ảnh mới tải lên đứng đầu. Ảnh đang ẩn không được liệt kê ở đâu trên trang."
     },
     "curated": {
       "title": "Bài viết hay",

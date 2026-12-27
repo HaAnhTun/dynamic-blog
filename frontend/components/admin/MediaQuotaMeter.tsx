@@ -49,7 +49,7 @@ const LOOK: Record<QuotaLevel, { bar: string; text: string }> = {
 
 /**
  * A `role="meter"` bar (percentage value, with a readable sentence via `aria-valuetext`) and the same figure as
- * text right below: color and bar length are never the only information. A div rather than `<meter>`: the browser's
+ * text beside it: color and bar length are never the only information. A div rather than `<meter>`: the browser's
  * native bar looks different everywhere and cannot be colored by threshold.
  *
  * The percentage rounds DOWN — the same side as the color threshold, so there is never "80%" on a bar that has not changed
@@ -68,29 +68,31 @@ export function MediaQuotaMeter({ usage }: { usage: MediaUsage }) {
   const max = formatBytes(usage.maxBytes, locale)
 
   return (
-    <section aria-labelledby="dung-luong-anh" className="mb-8 max-w-md">
-      <h2 id="dung-luong-anh" className="text-sm font-medium text-neutral-900">
-        {t('title')}
-      </h2>
-      <div
-        role="meter"
-        aria-labelledby="dung-luong-anh"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.min(percent, 100)}
-        aria-valuetext={t('valueText', { used, max, percent: percentText })}
-        className="mt-2 h-2 overflow-hidden rounded-full bg-neutral-200"
-      >
+    <section aria-labelledby="dung-luong-anh" className="mb-8">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h2 id="dung-luong-anh" className="text-sm font-medium text-neutral-900">
+          {t('title')}
+        </h2>
         <div
-          data-testid="quota-bar"
-          className={`h-full rounded-full ${look.bar}`}
-          style={{ width: `${Math.min(100, ratio * 100)}%` }}
-        />
+          role="meter"
+          aria-labelledby="dung-luong-anh"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.min(percent, 100)}
+          aria-valuetext={t('valueText', { used, max, percent: percentText })}
+          className="h-1.5 w-40 max-w-full overflow-hidden rounded-full bg-neutral-200"
+        >
+          <div
+            data-testid="quota-bar"
+            className={`h-full rounded-full ${look.bar}`}
+            style={{ width: `${Math.min(100, ratio * 100)}%` }}
+          />
+        </div>
+        <p className={`text-[13px] leading-5 tabular-nums ${look.text}`}>
+          {t('usage', { used, max, percent: percentText, count: usage.count })}
+        </p>
       </div>
-      <p className={`mt-2 text-[13px] leading-5 tabular-nums ${look.text}`}>
-        {t('usage', { used, max, percent: percentText, count: usage.count })}
-      </p>
-      <p className={META}>{t('scope')}</p>
+      <p className={`mt-0.5 ${META}`}>{t('scope')}</p>
       {level !== 'ok' && (
         <p className={`mt-1 text-[13px] leading-5 font-medium ${look.text}`}>{level === 'danger' ? t('danger') : t('warn')}</p>
       )}

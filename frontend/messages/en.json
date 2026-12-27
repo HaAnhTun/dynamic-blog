@@ -2325,7 +2325,7 @@
     },
     "gallery": {
       "title": "Gallery",
-      "description": "The order here is the order on the <link>Photos</link> page, and the first few photos appear on the home page and the About page. Hidden photos are not listed anywhere on the site.",
+      "description": "In the order of the <link>Photos</link> page. The first few photos also appear on the home page and the About page.",
       "errors": {
         "altRequired": "Enter a description of the photo (alt text).",
         "badDate": "The date taken must be in the form year-month-day.",
@@ -2344,7 +2344,6 @@
         "tally": "{count, plural, one {# photo} other {# photos}}",
         "tallyWithHidden": "{count, plural, one {# photo} other {# photos}} · {hidden} hidden",
         "heading": "Existing photos",
-        "hint": "Newly uploaded photos go first. Edits and deletes take effect at once; an order changed with ↑ ↓ is only saved when you press <nowrap>“Save order”</nowrap>.",
         "saveOrder": "Save order",
         "unsaved": "Unsaved order.",
         "emptyTitle": "No photos yet.",
@@ -2360,7 +2359,8 @@
         "deleteQuestion": "Delete this photo? This cannot be undone.",
         "deleteConfirm": "Delete permanently",
         "cancel": "Cancel",
-        "delete": "Delete"
+        "delete": "Delete",
+        "orderHint": "Edits and deletes take effect at once; only moving needs saving."
       },
       "fields": {
         "altLabel": "Photo description (alt)",
@@ -2377,7 +2377,6 @@
         "done": "Uploaded {uploaded}/{total} photos.",
         "doneWithFailures": "Uploaded {uploaded}/{total} photos. {failed, plural, one {# photo} other {# photos}} failed, see the reason right under each one.",
         "heading": "Upload photos",
-        "intro": "Choose or drag and drop several photos at once, fill in a description for each, then upload them in one go.",
         "dropPrompt": "Drag and drop photos here, or",
         "choose": "Choose photos",
         "chooseHint": "JPEG, PNG or WebP, you can choose several. Large photos are downsized in the browser before sending.",
@@ -2388,7 +2387,8 @@
         "dateHint": "Leave empty to use the date recorded in the photo, if any.",
         "upload": "Upload",
         "altNeeded": "Each photo needs a description (alt) before uploading."
-      }
+      },
+      "help": "Newly uploaded photos go first. Hidden photos are not listed anywhere on the site."
     },
     "curated": {
       "title": "Best posts",
