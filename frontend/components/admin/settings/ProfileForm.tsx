@@ -8,7 +8,7 @@ import { ACCEPTED_UPLOAD_TYPES, UploadRejectedError, prepareUpload, uploadReject
 import type { Profile } from '@/lib/site-content-types'
 import { isRedirectError } from '../redirect-error'
 import { ErrorAlert } from '../primitives'
-import { FILE_INPUT, HINT, LABEL, STATUS_TEXT, button } from '../ui'
+import { FILE_INPUT, FORM_GRID, H2, HINT, LABEL, STATUS_TEXT, button } from '../ui'
 import { SaveBar, TextField, clean, orNull, useSave, type SaveSection } from './fields'
 
 export type UploadAvatar = (form: FormData) => Promise<{ url: string } | SettingsError>
@@ -44,7 +44,16 @@ export default function ProfileForm({
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [uploadNotice, setUploadNotice] = useState('')
-  const save = useSave(onSave)
+  const payload = {
+    name: clean(name),
+    location: clean(location),
+    role: clean(role),
+    seeking: orNull(seeking),
+    avatar,
+    galleryLead: orNull(galleryLead),
+    hero: { greeting: clean(greeting), headline: clean(headline), subline: clean(subline) },
+  } satisfies Profile
+  const save = useSave(onSave, payload)
 
   async function upload() {
     if (file === null || uploading) return
@@ -82,47 +91,50 @@ export default function ProfileForm({
 
   return (
     <form
-      className="space-y-6"
+      className="space-y-8"
       onSubmit={(event) => {
         event.preventDefault()
-        void save.run({
-          name: clean(name),
-          location: clean(location),
-          role: clean(role),
-          seeking: orNull(seeking),
-          avatar,
-          galleryLead: orNull(galleryLead),
-          hero: { greeting: clean(greeting), headline: clean(headline), subline: clean(subline) },
-        } satisfies Profile)
+        void save.run(payload)
       }}
     >
-      <fieldset className="space-y-5">
-        <legend className="mb-3 text-base font-semibold text-neutral-900">{t('personHeading')}</legend>
-        <TextField label={t('name')} value={name} onChange={setName} required maxLength={80} />
-        <TextField label={t('role')} value={role} onChange={setRole} maxLength={120} />
-        <TextField label={t('location')} value={location} onChange={setLocation} maxLength={80} />
-        <TextField label={t('seeking')} value={seeking} onChange={setSeeking} rows={2} maxLength={300} hint={t('seekingHint')} />
-        <TextField
-          label={t('galleryLead')}
-          value={galleryLead}
-          onChange={setGalleryLead}
-          rows={2}
-          maxLength={300}
-          hint={t('galleryLeadHint')}
-        />
+      <fieldset>
+        <legend className={`mb-3 ${H2}`}>{t('personHeading')}</legend>
+        <div className={FORM_GRID}>
+          <TextField label={t('name')} span={2} value={name} onChange={setName} required maxLength={80} />
+          <TextField label={t('role')} span={2} value={role} onChange={setRole} maxLength={120} />
+          <TextField label={t('location')} span={2} value={location} onChange={setLocation} maxLength={80} />
+          <TextField
+            label={t('seeking')}
+            value={seeking}
+            onChange={setSeeking}
+            rows={2}
+            maxLength={300}
+            hint={t('seekingHint')}
+          />
+          <TextField
+            label={t('galleryLead')}
+            value={galleryLead}
+            onChange={setGalleryLead}
+            rows={2}
+            maxLength={300}
+            hint={t('galleryLeadHint')}
+          />
+        </div>
       </fieldset>
 
-      <fieldset className="space-y-5">
-        <legend className="mb-3 text-base font-semibold text-neutral-900">{t('heroHeading')}</legend>
-        <TextField label={t('greeting')} value={greeting} onChange={setGreeting} required maxLength={120} />
-        <TextField label={t('headline')} value={headline} onChange={setHeadline} required maxLength={200} />
-        <TextField label={t('subline')} value={subline} onChange={setSubline} rows={2} maxLength={300} />
+      <fieldset>
+        <legend className={`mb-3 ${H2}`}>{t('heroHeading')}</legend>
+        <div className={FORM_GRID}>
+          <TextField label={t('greeting')} span={3} value={greeting} onChange={setGreeting} required maxLength={120} />
+          <TextField label={t('headline')} value={headline} onChange={setHeadline} required maxLength={200} />
+          <TextField label={t('subline')} value={subline} onChange={setSubline} rows={2} maxLength={300} />
+        </div>
       </fieldset>
 
       <section aria-labelledby={`${fileId}-heading`} className="space-y-3">
-        <h3 id={`${fileId}-heading`} className="text-base font-semibold text-neutral-900">
+        <h2 id={`${fileId}-heading`} className={H2}>
           {t('avatarHeading')}
-        </h3>
+        </h2>
         {avatar !== null ? (
           <div className="flex items-center gap-4">
             <Image

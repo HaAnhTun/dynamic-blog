@@ -1,10 +1,10 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { AGENT_SKILL_LIMITS as LIMITS, type AgentSkill, type AgentSkills } from '@/lib/site-content-types'
 import { CollapsibleItem } from '../CollapsibleItem'
-import { openDetailsAround, openItemsAt } from '../open-details'
+import { openDetailsAround } from '../open-details'
 import { FORM_GRID, META, TEXT_LINK } from '../ui'
 import {
   MoveButtons,
@@ -19,7 +19,9 @@ import {
   newRow,
   orNull,
   toRows,
+  useInitialRows,
   useMovableRows,
+  useOpenProblems,
   useSave,
   type ListProblem,
   type Row,
@@ -113,17 +115,10 @@ const skillProblems = (row: SkillRow) => ({
 export default function AgentSkillsForm({ value, onSave }: { value: AgentSkill[]; onSave: SaveSection }) {
   const t = useTranslations('Admin.settings.agentSkills')
   const { rows, setRows, move, root } = useMovableRows<SkillRow>(() => toRows(value.map(toSkillRow)))
-  // What was there at first; anything else was added here and opens by itself.
-  const [initial] = useState(() => new Set(rows.map((row) => row.uid)))
+  const initial = useInitialRows(rows)
   const payload = { items: rows.map(({ value: row }) => toSkill(row)) } satisfies AgentSkills
   const save = useSave(onSave, payload)
-
-  useEffect(() => {
-    openItemsAt(
-      root.current,
-      save.problems.map((problem) => problem.pointer),
-    )
-  }, [save.problems, root])
+  useOpenProblems(root, save.problems)
 
   const change = (uid: number, edit: (row: SkillRow) => SkillRow) =>
     setRows((current) => current.map((row) => (row.uid === uid ? { ...row, value: edit(row.value) } : row)))
