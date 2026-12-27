@@ -1827,7 +1827,8 @@
     },
     "comments": {
       "title": "Comments",
-      "description": "Readers’ comments on every post, newest first. Hiding takes a comment off the post page but it can be shown again; deleting removes it for good. The text always stays here for reference.",
+      "description": "Readers’ comments on every post, newest first.",
+      "help": "Hiding takes a comment off the post page but it can be shown again; deleting removes it for good. The text always stays here for reference.",
       "statusNav": "Filter by status",
       "filters": {
         "all": "All",

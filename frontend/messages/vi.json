@@ -1827,7 +1827,8 @@
     },
     "comments": {
       "title": "Bình luận",
-      "description": "Bình luận của độc giả trên mọi bài, mới nhất trước. Ẩn là gỡ khỏi trang bài mà vẫn hiện lại được; xoá là gỡ hẳn. Nội dung luôn còn ở đây để tra lại.",
+      "description": "Bình luận của độc giả trên mọi bài, mới nhất trước.",
+      "help": "Ẩn là gỡ khỏi trang bài mà vẫn hiện lại được; xoá là gỡ hẳn. Nội dung luôn còn ở đây để tra lại.",
       "statusNav": "Lọc theo trạng thái",
       "filters": {
         "all": "Tất cả",
