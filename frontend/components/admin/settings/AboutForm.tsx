@@ -6,7 +6,7 @@ import { useId, useRef, useState } from 'react'
 import { ABOUT_BODY_MAX, type About } from '@/lib/site-content-types'
 import { CollapsibleItem } from '../CollapsibleItem'
 import { openDetailsAround } from '../open-details'
-import { FORM_GRID, H2, META, STATUS_TEXT, TEXT_LINK, button } from '../ui'
+import { FOCUS_RING, FORM_GRID, H2, META, STATUS_TEXT, TEXT_LINK, button } from '../ui'
 import {
   RemoveButton,
   RepeatableSection,
@@ -73,7 +73,7 @@ export default function AboutForm({ value, onSave }: { value: About; onSave: Sav
     >
       <TextField label={t('intro')} value={intro} onChange={setIntro} rows={3} required maxLength={600} />
 
-      <section aria-labelledby={`${photoId}-heading`} className="space-y-3">
+      <section aria-labelledby={`${photoId}-heading`} tabIndex={-1} className={`space-y-3 rounded-sm ${FOCUS_RING}`}>
         <h2 id={`${photoId}-heading`} className={H2}>
           {t('photoHeading')}
         </h2>
@@ -87,7 +87,15 @@ export default function AboutForm({ value, onSave }: { value: About; onSave: Sav
               unoptimized
               className="h-24 w-24 rounded-full border border-neutral-200 object-cover"
             />
-            <button type="button" onClick={() => setPhoto(null)} className={button('danger', 'sm')}>
+            <button
+              type="button"
+              onClick={(event) => {
+                // The button goes away with the photo: its section takes the focus.
+                event.currentTarget.closest('section')?.focus()
+                setPhoto(null)
+              }}
+              className={button('danger', 'sm')}
+            >
               {t('photoRemove')}
             </button>
           </div>
@@ -108,7 +116,11 @@ export default function AboutForm({ value, onSave }: { value: About; onSave: Sav
           hint={t('bodyHint')}
         />
         <p className={`mt-1.5 flex flex-wrap items-center justify-between gap-x-4 ${META}`}>
-          <a href="/admin/posts/import/authoring-prompt" download className={TEXT_LINK}>
+          <a
+            href="/admin/posts/import/authoring-prompt"
+            download
+            className={`${TEXT_LINK} pointer-coarse:-my-3 pointer-coarse:inline-block pointer-coarse:py-3`}
+          >
             {t('bodyPrompt')}
           </a>
           <span aria-live="polite">{t('bodyCount', { count: body.length, max: ABOUT_BODY_MAX })}</span>

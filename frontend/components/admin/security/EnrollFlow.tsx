@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { postMfa, recoveryCodesOf, secretOf, type EnrollmentSecret, type MfaReply } from '@/lib/mfa-client'
 import { ErrorAlert } from '../primitives'
 import { button, FOCUS_RING, H2, HINT, INPUT, LABEL, TEXT_LINK } from '../ui'
+import { useKeepFocus } from '../useKeepFocus'
 import RecoveryCodes from './RecoveryCodes'
 import SecretKey from './SecretKey'
 import { CODE_INPUT } from './code-input'
@@ -70,6 +71,7 @@ export default function EnrollFlow({
   const [error, setError] = useState<string | null>(null)
   const [expired, setExpired] = useState(false)
   const [busy, setBusy] = useState(false)
+  const keepFocus = useKeepFocus(busy)
   const heading = useRef<HTMLHeadingElement>(null)
   const ids = { enrollmentCode: useId(), code: useId(), currentPassword: useId(), first: useId() }
 
@@ -110,6 +112,7 @@ export default function EnrollFlow({
       }
       body[name] = value
     }
+    keepFocus()
     setBusy(true)
     const reply = await postMfa(beginUrl, body)
     setBusy(false)
@@ -125,6 +128,7 @@ export default function EnrollFlow({
     setError(null)
     const code = first.trim()
     if (code === '') return setError(t('security.codeRequired'))
+    keepFocus()
     setBusy(true)
     const reply = await postMfa(confirmUrl, { code })
     setBusy(false)
@@ -136,6 +140,11 @@ export default function EnrollFlow({
     setFirst('')
     setCodes(received)
     setPhase('codes')
+  }
+
+  // Not once the recovery codes are shown: they are shown once.
+  function cancelOnEscape(event: React.KeyboardEvent) {
+    if (event.key === 'Escape' && !busy) onCancel?.()
   }
 
   const problem = error !== null && (
@@ -155,7 +164,7 @@ export default function EnrollFlow({
 
   if (phase === 'secret' && secret !== null) {
     return (
-      <section>
+      <section onKeyDown={cancelOnEscape}>
         <h2 ref={heading} tabIndex={-1} className={`${H2} w-fit rounded-sm ${FOCUS_RING}`}>
           {t('login.enroll.secretTitle')}
         </h2>
@@ -193,7 +202,7 @@ export default function EnrollFlow({
   }
 
   return (
-    <form method="post" action={beginUrl} onSubmit={begin} noValidate className="space-y-4">
+    <form method="post" action={beginUrl} onSubmit={begin} onKeyDown={cancelOnEscape} noValidate className="space-y-4">
       {lead !== undefined && <p className="text-sm text-neutral-600">{lead}</p>}
       {active.includes('enrollmentCode') && (
         <div>

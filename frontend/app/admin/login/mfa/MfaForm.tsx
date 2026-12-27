@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useId, useRef, useState } from 'react'
 import { ErrorAlert } from '@/components/admin/primitives'
+import { useKeepFocus } from '@/components/admin/useKeepFocus'
 import { button, INPUT, LABEL, WARN_TEXT } from '@/components/admin/ui'
 import { CODE_INPUT } from '@/components/admin/security/code-input'
 import { postMfa } from '@/lib/mfa-client'
@@ -39,6 +40,7 @@ export default function MfaForm({ next }: { next: string }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+  const keepFocus = useKeepFocus(pending)
   const [recoveryLeft, setRecoveryLeft] = useState<number | null>(null)
 
   function switchMode() {
@@ -51,6 +53,7 @@ export default function MfaForm({ next }: { next: string }) {
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
+    keepFocus()
     setPending(true)
     const reply = await postMfa(MFA_ENDPOINT, { code })
     setPending(false)

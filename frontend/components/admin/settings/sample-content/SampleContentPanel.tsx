@@ -7,6 +7,7 @@ import type { SampleContentResult } from '@/lib/admin-sample-content'
 import { ErrorAlert } from '../../primitives'
 import { isRedirectError } from '../../redirect-error'
 import { STATUS_TEXT, button } from '../../ui'
+import { useKeepFocus } from '../../useKeepFocus'
 
 /**
  * The "Load sample content" button and what the last call did. The backend is idempotent, so pressing it again is safe: the
@@ -15,11 +16,13 @@ import { STATUS_TEXT, button } from '../../ui'
 export default function SampleContentPanel({ onLoad }: { onLoad: () => Promise<SampleContentResult | SettingsError> }) {
   const t = useTranslations('Admin.settings.sampleContent')
   const [pending, setPending] = useState(false)
+  const keepFocus = useKeepFocus(pending)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<SampleContentResult | null>(null)
 
   async function load() {
     if (pending) return
+    keepFocus()
     setPending(true)
     setError(null)
     setResult(null)

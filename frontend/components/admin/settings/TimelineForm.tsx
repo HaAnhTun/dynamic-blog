@@ -6,7 +6,7 @@ import { useState, type ReactNode } from 'react'
 import { TIMELINE_LIMITS, type Timeline, type TimelineEntry, type TimelineKind } from '@/lib/site-content-types'
 import { CollapsibleItem } from '../CollapsibleItem'
 import { openDetailsAround } from '../open-details'
-import { FORM_GRID, META, STATUS_TEXT, button } from '../ui'
+import { FOCUS_RING, FORM_GRID, META, STATUS_TEXT, button } from '../ui'
 import {
   MoveButtons,
   RemoveButton,
@@ -280,7 +280,11 @@ export default function TimelineForm({ value, onSave }: { value: Timeline; onSav
                     </>
                   }
                 />
-                <section className="space-y-2 sm:col-span-6" aria-label={t('logoHeading')}>
+                <section
+                  aria-label={t('logoHeading')}
+                  tabIndex={-1}
+                  className={`space-y-2 rounded-sm sm:col-span-6 ${FOCUS_RING}`}
+                >
                   {entry.logo !== null ? (
                     <div className="flex items-center gap-4">
                       <Image
@@ -291,7 +295,15 @@ export default function TimelineForm({ value, onSave }: { value: Timeline; onSav
                         unoptimized
                         className="h-16 w-16 rounded-md border border-neutral-200 bg-white object-contain p-1"
                       />
-                      <button type="button" onClick={() => patch(row.uid, { logo: null })} className={button('danger', 'sm')}>
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          // The button goes away with the logo: its section takes the focus.
+                          event.currentTarget.closest('section')?.focus()
+                          patch(row.uid, { logo: null })
+                        }}
+                        className={button('danger', 'sm')}
+                      >
                         {t('logoRemove')}
                       </button>
                     </div>

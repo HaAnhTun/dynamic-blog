@@ -163,6 +163,7 @@ describe('TimelineForm', () => {
 
     onSave.mockClear()
     await press(m('logoRemove'))
+    expect(screen.getByRole('region', { name: m('logoHeading') })).toHaveFocus()
     expect(container.querySelector('img')).toBeNull()
     expect(screen.getByText(m('logoNone'))).toBeInTheDocument()
     await save()

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { ErrorAlert } from '@/components/admin/primitives'
+import { useKeepFocus } from '@/components/admin/useKeepFocus'
 import { button, INPUT, LABEL } from '@/components/admin/ui'
 import { mfaStepPath } from '@/lib/return-to'
 
@@ -29,10 +30,12 @@ export default function LoginForm({ next = '/admin' }: { next?: string }) {
   const router = useRouter()
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+  const keepFocus = useKeepFocus(pending)
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
+    keepFocus()
     setPending(true)
 
     const form = new FormData(event.currentTarget)

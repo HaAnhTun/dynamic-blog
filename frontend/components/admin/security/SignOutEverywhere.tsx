@@ -7,6 +7,7 @@ import { clearClientSessionData } from '@/lib/client-session-data'
 import { postMfa } from '@/lib/mfa-client'
 import { ErrorAlert } from '../primitives'
 import { button, CONFIRM_PANEL, H2, SECTION_DESC } from '../ui'
+import { useKeepFocus } from '../useKeepFocus'
 import { ENDPOINTS } from './endpoints'
 
 /**
@@ -24,6 +25,7 @@ export default function SignOutEverywhere() {
   const router = useRouter()
   const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
+  const keepFocus = useKeepFocus(busy)
   const [error, setError] = useState<string | null>(null)
 
   const askButton = useRef<HTMLButtonElement>(null)
@@ -38,6 +40,7 @@ export default function SignOutEverywhere() {
 
   async function confirm() {
     setError(null)
+    keepFocus()
     setBusy(true)
     const reply = await postMfa(ENDPOINTS.signOutEverywhere, {})
     if (!reply.ok) {

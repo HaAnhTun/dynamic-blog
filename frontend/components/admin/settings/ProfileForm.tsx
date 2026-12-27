@@ -9,6 +9,7 @@ import type { Profile } from '@/lib/site-content-types'
 import { isRedirectError } from '../redirect-error'
 import { ErrorAlert } from '../primitives'
 import { FILE_INPUT, FORM_GRID, H2, HINT, LABEL, STATUS_TEXT, button } from '../ui'
+import { useKeepFocus } from '../useKeepFocus'
 import { SaveBar, TextField, clean, orNull, useSave, type SaveSection } from './fields'
 
 export type UploadAvatar = (form: FormData) => Promise<{ url: string } | SettingsError>
@@ -42,6 +43,7 @@ export default function ProfileForm({
   const [avatar, setAvatar] = useState<string | null>(value.avatar)
   const [file, setFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
+  const keepFocus = useKeepFocus(uploading)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [uploadNotice, setUploadNotice] = useState('')
   const payload = {
@@ -57,6 +59,8 @@ export default function ProfileForm({
 
   async function upload() {
     if (file === null || uploading) return
+    // An upload that worked leaves nothing to send: the button stays disabled, the file box takes the focus.
+    keepFocus(fileInput)
     setUploading(true)
     setUploadError(null)
     setUploadNotice('')
@@ -145,7 +149,14 @@ export default function ProfileForm({
               unoptimized
               className="h-24 w-24 rounded-full border border-neutral-200 object-cover"
             />
-            <button type="button" onClick={() => setAvatar(null)} className={button('danger', 'sm')}>
+            <button
+              type="button"
+              onClick={() => {
+                keepFocus(fileInput)
+                setAvatar(null)
+              }}
+              className={button('danger', 'sm')}
+            >
               {t('avatarRemove')}
             </button>
           </div>

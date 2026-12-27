@@ -7,6 +7,7 @@ import { postMfa } from '@/lib/mfa-client'
 import type { MfaStatus } from '@/lib/types'
 import { ErrorAlert } from '../primitives'
 import { button, H2, HINT, INPUT, LABEL, SECTION_DESC, STATUS_TEXT } from '../ui'
+import { useKeepFocus } from '../useKeepFocus'
 import { ENDPOINTS } from './endpoints'
 import type { FailedReply } from './EnrollFlow'
 
@@ -35,6 +36,7 @@ export default function PasswordForm({ status, onRefused }: { status: MfaStatus;
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
   const [busy, setBusy] = useState(false)
+  const keepFocus = useKeepFocus(busy)
 
   if (!status.hasPassword) return null
 
@@ -65,6 +67,7 @@ export default function PasswordForm({ status, onRefused }: { status: MfaStatus;
     const problem = check()
     setError(problem)
     if (problem !== null) return
+    keepFocus()
     setBusy(true)
     const reply = await postMfa(ENDPOINTS.password, {
       currentPassword: current,

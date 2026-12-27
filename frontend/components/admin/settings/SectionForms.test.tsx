@@ -111,6 +111,21 @@ describe('ProfileForm', () => {
     expect(sent()).toMatchObject({ avatar: url })
   })
 
+  it('gives the focus to the file box when the upload or the removal takes its button away', async () => {
+    const onUploadAvatar = vi.fn(async () => ({ url: '/media/11111111-2222-4333-8444-555555555555.png' }))
+    render(<ProfileForm value={value} onSave={onSave} onUploadAvatar={onUploadAvatar} />)
+    const box = screen.getByLabelText(msg('Admin.settings.profile.avatarFile'))
+
+    screen.getByRole('button', { name: msg('Admin.settings.profile.avatarRemove') }).focus()
+    await press(msg('Admin.settings.profile.avatarRemove'))
+    expect(box).toHaveFocus()
+
+    fireEvent.change(box, { target: { files: [new File(['x'], 'me.png', { type: 'image/png' })] } })
+    screen.getByRole('button', { name: msg('Admin.settings.profile.avatarUpload') }).focus()
+    await press(msg('Admin.settings.profile.avatarUpload'))
+    expect(box).toHaveFocus()
+  })
+
   it('an upload error is shown in an alert and the avatar does not change', async () => {
     const onUploadAvatar = vi.fn(async () => ({ error: 'refused' }))
     render(<ProfileForm value={{ ...value, avatar: null }} onSave={onSave} onUploadAvatar={onUploadAvatar} />)
@@ -195,6 +210,7 @@ describe('AboutForm', () => {
     )
 
     await press(msg('Admin.settings.about.photoRemove'))
+    expect(screen.getByRole('region', { name: msg('Admin.settings.about.photoHeading') })).toHaveFocus()
 
     expect(container.querySelector('img')).toBeNull()
     expect(screen.getByText(msg('Admin.settings.about.photoNone'))).toBeInTheDocument()
