@@ -15,10 +15,18 @@ import {
   CASE_GRID,
   CASE_RAIL,
   CASE_RAIL_STICKY,
+  CONTACT_FORM,
+  CONTACT_GRID,
+  CONTACT_LEAD,
+  CONTACT_NOTES,
   END_SLOT,
   FRAME_MAX,
   FRAME_SIDES,
   HERO_SLOT,
+  HOME_HEAD_SPLIT,
+  HOME_HERO,
+  HOME_LIFE,
+  HOME_POSTS,
   LEFT_SLOT,
   LEFT_STICKY,
   RAIL_SLOT,
@@ -48,7 +56,10 @@ const PAGES = {
   CARD,
   CARD_PAGE,
 }
-const ALL = { ...SHELL, READER_GRID, ...SLOTS, LEFT_STICKY, RAIL_STICKY, ...PAGES }
+const HOME = { HOME_HERO, HOME_POSTS, HOME_LIFE, HOME_HEAD_SPLIT }
+/** The contact band is the one that splits from md: a form and a short text fit side by side on a tablet. */
+const CONTACT = { CONTACT_GRID, CONTACT_LEAD, CONTACT_FORM, CONTACT_NOTES }
+const ALL = { ...SHELL, READER_GRID, ...SLOTS, LEFT_STICKY, RAIL_STICKY, ...PAGES, ...HOME, ...CONTACT }
 
 const tokens = (value: string) => value.split(/\s+/).filter(Boolean)
 
@@ -139,6 +150,25 @@ describe('reader-layout class strings', () => {
     expect(tokens(SPLIT_EVEN)).toContain('lg:grid-cols-2')
   })
 
+  it('the home page splits are one column below lg, the wide cell first where there is one', () => {
+    for (const split of Object.values(HOME)) {
+      expect(tokens(split)).toContain('grid')
+      expect(tokens(split).filter((token) => token.includes('grid-cols')).length).toBe(1)
+    }
+    expect(HOME_HERO).toContain('lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)]')
+    expect(HOME_POSTS).toContain('lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]')
+    expect(HOME_LIFE).toContain('lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]')
+    for (const value of Object.values(HOME)) {
+      for (const token of tokens(value).filter((item) => item.includes('grid-cols'))) expect(token).toMatch(/^lg:/)
+    }
+  })
+
+  it('the contact form spans both rows of the second column from md, and the notes sit at the bottom of the first', () => {
+    expect(tokens(CONTACT_FORM)).toEqual(expect.arrayContaining(['md:col-start-2', 'md:row-start-1', 'md:row-span-2']))
+    expect(tokens(CONTACT_NOTES)).toEqual(expect.arrayContaining(['md:col-start-1', 'md:row-start-2', 'md:self-end']))
+    expect(tokens(CONTACT_LEAD)).toEqual(expect.arrayContaining(['md:col-start-1', 'md:row-start-1']))
+  })
+
   it('the case-study grid and rail follow the post article tracks; the rail is ruled and never printed', () => {
     expect(tokens(CASE_GRID)).toEqual(
       expect.arrayContaining([
@@ -192,11 +222,11 @@ describe('reader-layout class strings', () => {
     }
   })
 
-  it('placement (col-/row- start, span, end) is always behind lg: or rail:, so below lg the DOM order is the visual order', () => {
+  it('placement (col-/row- start, span, end) is always behind lg: or rail: (md: in the contact band), so below it the DOM order is the visual order', () => {
     for (const [name, value] of Object.entries(ALL)) {
       for (const token of tokens(value)) {
         if (/(^|:)(col|row)-(start|end|span)-/.test(token)) {
-          expect(token, `${name}: ${token}`).toMatch(/^(dark:)?(lg|rail):/)
+          expect(token, `${name}: ${token}`).toMatch(name in CONTACT ? /^md:/ : /^(dark:)?(lg|rail):/)
         }
       }
     }

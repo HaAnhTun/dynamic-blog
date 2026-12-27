@@ -4,6 +4,7 @@ import { mediaPath } from '@/lib/media'
 import type { GalleryPhoto } from '@/lib/types'
 import { tileSizes } from './GalleryGrid'
 import { GallerySection } from './GallerySection'
+import { HOME_HEAD_SPLIT } from './reader/reader-layout'
 import { msg } from '@/test/render-intl'
 
 /**
@@ -109,5 +110,38 @@ describe('GallerySection', () => {
     const all = screen.getByRole('link', { name: msg('Site.gallery.seeAll') })
     expect(all.textContent).toContain('→')
     expect(within(all).getByText('→')).toHaveAttribute('aria-hidden', 'true')
+  })
+})
+
+describe('GallerySection home look', () => {
+  it('has the heading of the home bands and the photos at their own ratio, without a Container', () => {
+    const { container } = render(<GallerySection id="anh" photos={SIX} headingLevel={2} home="column" />)
+
+    const section = container.firstElementChild!
+    expect(section).toHaveAttribute('aria-labelledby', 'anh')
+    expect(classesOf(section)).toEqual([])
+    expect(classesOf(container.querySelector('h2#anh'))).toContain('font-display')
+    expect(screen.getByRole('link', { name: msg('Site.gallery.seeAll') }).textContent).not.toContain('→')
+    // Two photos to a row of the narrow column.
+    expect(classesOf(container.querySelector('ul'))).toEqual(expect.arrayContaining(['flex-wrap', 'lg:[--row-h:6.5rem]']))
+  })
+
+  it('as a band puts three or more photos in one row from lg, under the heading', () => {
+    const { container } = render(<GallerySection id="anh" photos={SIX} headingLevel={2} home="band" />)
+
+    expect(classesOf(container.querySelector('ul'))).toContain('lg:flex-nowrap')
+    expect(classesOf(container.firstElementChild)).toEqual([])
+  })
+
+  it.each([1, 2])('as a band with %i photo(s) stands them right of the heading', (count) => {
+    const { container } = render(<GallerySection id="anh" photos={SIX.slice(0, count)} headingLevel={2} home="band" />)
+
+    expect(container.firstElementChild!.className).toBe(HOME_HEAD_SPLIT)
+    expect(within(container.firstElementChild as HTMLElement).getAllByRole('listitem')).toHaveLength(count)
+  })
+
+  it('renders nothing without photos', () => {
+    const { container } = render(<GallerySection id="anh" photos={[]} headingLevel={2} home="band" />)
+    expect(container.innerHTML).toBe('')
   })
 })

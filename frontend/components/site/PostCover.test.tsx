@@ -199,3 +199,24 @@ describe('PostCover hero', () => {
     expect(container.querySelector('img')).toBeNull()
   })
 })
+
+describe('PostCover variant="fill"', () => {
+  it('covers the box around it: no ratio, border or radius of its own', () => {
+    for (const cover of [null, COVER]) {
+      const { container, unmount } = render(<PostCover post={post({ cover })} variant="fill" sizes="10rem" />)
+      const classes = classesOf(container.firstElementChild)
+      expect(classes).toEqual(expect.arrayContaining(['h-full', 'w-full', 'overflow-hidden']))
+      expect(classes.filter((name) => /^(?:sm:)?(?:aspect-|border|rounded)/.test(name))).toEqual([])
+      unmount()
+    }
+  })
+
+  it('is decorative and lazy like the thumbnail, and takes the sizes of the caller', () => {
+    const { container } = render(<PostCover post={post({ cover: COVER })} variant="fill" sizes="55rem" />)
+    const image = container.querySelector('img')
+
+    expect(image).toHaveAttribute('alt', '')
+    expect(image).toHaveAttribute('loading', 'lazy')
+    expect(image).toHaveAttribute('sizes', '55rem')
+  })
+})

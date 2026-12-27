@@ -144,6 +144,31 @@ export const SPLIT_ASIDE =
 /** SHOWCASE split in two equal columns. Top-aligned. One column below `lg`. */
 export const SPLIT_EVEN = 'grid items-start gap-y-10 lg:grid-cols-2 lg:gap-x-12 xl:gap-x-16'
 
+/**
+ * The home page hero: text left, the mural right. No gap and no gutter on the art side, so the mural touches the header line and
+ * the frame line. Text and art never share a cell: a long headline only makes the row taller. One column below `lg`.
+ */
+export const HOME_HERO = 'grid lg:min-h-[min(45vw,39.375rem)] lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)]'
+
+/** Home page: the posts in the wide cell, introduction and "now" beside them. The cells stretch: each fills its own spare height. */
+export const HOME_POSTS = 'grid gap-y-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-x-10'
+
+/** Home page: the journey wide, the photos beside it. */
+export const HOME_LIFE = 'grid gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-x-16'
+
+/** Home page: a heading block left and its content right, for a band with too little to fill a row (one series, one or two photos). */
+export const HOME_HEAD_SPLIT = 'grid items-start gap-y-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-16'
+
+/**
+ * Home page contact: heading and links, the form, the two notes. That is the DOM order and the phone order. From `md` the form is the
+ * second column over both rows, and the notes sit at the bottom of the first, so the two columns end level.
+ */
+export const CONTACT_GRID =
+  'grid gap-y-8 md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-16'
+export const CONTACT_LEAD = 'min-w-0 md:col-start-1 md:row-start-1'
+export const CONTACT_FORM = 'min-w-0 md:col-start-2 md:row-span-2 md:row-start-1'
+export const CONTACT_NOTES = 'min-w-0 md:col-start-1 md:row-start-2 md:self-end'
+
 /** Case-study detail: the article column plus a right rail from `rail:` (same tracks as the post article). */
 export const CASE_GRID =
   'grid min-w-0 grid-cols-1 rail:grid-cols-[minmax(0,1fr)_13rem] rail:gap-x-8 xl:grid-cols-[minmax(0,1fr)_14.375rem] print:block'

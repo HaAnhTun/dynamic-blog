@@ -81,8 +81,18 @@ export const JUSTIFIED_MAX_GROWTH = 1.6
  * width instead of leaving a ragged left-aligned strip. From sm there are enough photos per row and the cap applies again.
  */
 const LANDSCAPE_MIN_RATIO = 1.2
-/** The target row height in rem per breakpoint (phone, from sm, from lg), also the source of the justified `sizes`. */
-const ROW_HEIGHT_REM = { base: 9.5, sm: 12, lg: 14.5 }
+/**
+ * The room of a justified grid. `page` (the default): rows across a page. The other two are for the home page: `column` is a narrow
+ * column from lg (374px at 1024, 535px at 1440), with rows low enough for two photos each; `row` puts every photo in one row from lg,
+ * which ends at the right edge whatever the ratios are. Below lg both wrap, with lower rows on a phone, so two photos fit there.
+ */
+export type GalleryGridSpace = 'page' | 'column' | 'row'
+/** The target row height in rem per breakpoint (phone, from sm, from lg, from xl), also the source of the justified `sizes`. */
+const ROW_HEIGHT_REM: Record<GalleryGridSpace, { base: number; sm: number; lg: number; xl: number }> = {
+  page: { base: 9.5, sm: 12, lg: 14.5, xl: 14.5 },
+  column: { base: 6.5, sm: 12, lg: 6.5, xl: 10 },
+  row: { base: 6.5, sm: 12, lg: 14.5, xl: 14.5 },
+}
 /** Cells grow a little to fill their row; `sizes` plans for that average growth. */
 const JUSTIFIED_SIZES_GROWTH = 1.25
 
@@ -96,12 +106,14 @@ export function layoutRatio(image: Pick<MediaRef, 'width' | 'height'>): number {
  * The `sizes` of one image in the justified layout: its basis width (ratio times the target row height of each breakpoint)
  * with room for the average growth that fills the row, never wider than the screen.
  */
-export function justifiedSizes(image: Pick<MediaRef, 'width' | 'height'>): string {
+export function justifiedSizes(image: Pick<MediaRef, 'width' | 'height'>, space: GalleryGridSpace = 'page'): string {
+  const rows = ROW_HEIGHT_REM[space]
   const ratio = layoutRatio(image)
   const rem = (rowHeight: number) => ceilHalf(ratio * rowHeight * JUSTIFIED_SIZES_GROWTH)
   // On a phone a landscape may be alone on its row, then it is as wide as the screen.
-  const phone = ratio >= LANDSCAPE_MIN_RATIO ? '100vw' : `min(100vw, ${rem(ROW_HEIGHT_REM.base)}rem)`
-  return `(min-width: 1024px) ${rem(ROW_HEIGHT_REM.lg)}rem, (min-width: 640px) ${rem(ROW_HEIGHT_REM.sm)}rem, ${phone}`
+  const phone = ratio >= LANDSCAPE_MIN_RATIO ? '100vw' : `min(100vw, ${rem(rows.base)}rem)`
+  const xl = rows.xl === rows.lg ? '' : `(min-width: 1280px) ${rem(rows.xl)}rem, `
+  return `${xl}(min-width: 1024px) ${rem(rows.lg)}rem, (min-width: 640px) ${rem(rows.sm)}rem, ${phone}`
 }
 
 /**
@@ -132,9 +144,20 @@ const TILE_LINK = `group block ${FOCUS}`
 const FRAME_BASE = `relative block overflow-hidden rounded-md border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 ${TRANSITION} group-hover:border-brand`
 const TILE_FRAME = `${FRAME_BASE} aspect-square`
 
-/** The justified list: wrapping flex rows; the row height is a CSS variable per breakpoint. */
-const JUSTIFIED_CLASSES =
-  'flex flex-wrap gap-1 sm:gap-2 [--row-h:9.5rem] sm:[--row-h:12rem] lg:[--row-h:14.5rem] [--grow:4] sm:[--grow:1.6]'
+/** The justified lists: wrapping flex rows; the row height is a CSS variable per breakpoint, the same numbers as ROW_HEIGHT_REM. */
+const JUSTIFIED_CLASSES: Record<GalleryGridSpace, string> = {
+  page: 'flex flex-wrap gap-1 sm:gap-2 [--row-h:9.5rem] sm:[--row-h:12rem] lg:[--row-h:14.5rem] [--grow:4] sm:[--grow:1.6]',
+  column:
+    'flex flex-wrap gap-1 sm:gap-2 [--row-h:6.5rem] sm:[--row-h:12rem] lg:[--row-h:6.5rem] xl:[--row-h:10rem] [--grow:4] sm:[--grow:1.6] lg:[--grow:4]',
+  row: 'flex flex-wrap gap-1 sm:gap-2 lg:flex-nowrap [--row-h:6.5rem] sm:[--row-h:12rem] lg:[--row-h:14.5rem] [--grow:4] sm:[--grow:1.6] lg:[--grow:100] [--portrait-grow:1.6] lg:[--portrait-grow:100]',
+}
+
+/** The cap of a cell's width: a landscape by `--grow`, a portrait by JUSTIFIED_MAX_GROWTH (lifted from lg in a single row). */
+function maxWidth(ratio: number, space: GalleryGridSpace): string {
+  if (ratio >= LANDSCAPE_MIN_RATIO) return `calc(${ratio} * var(--grow) * var(--row-h))`
+  if (space === 'row') return `calc(${ratio} * var(--portrait-grow) * var(--row-h))`
+  return `calc(${ratio * JUSTIFIED_MAX_GROWTH} * var(--row-h))`
+}
 
 /** The photo keeps its head in a square crop: a portrait is anchored near the top, everything else is centered. */
 const objectPosition = (image: Pick<MediaRef, 'width' | 'height'>) =>
@@ -157,6 +180,7 @@ export function GalleryGrid({
   columns = 3,
   eager = 0,
   layout = 'square',
+  space = 'page',
 }: {
   photos: GalleryPhoto[]
   /** The column the grid sits in, for the `sizes` of each image. */
@@ -173,6 +197,8 @@ export function GalleryGrid({
   eager?: number
   /** `square` (default) or `justified`: see GalleryGridLayout. */
   layout?: GalleryGridLayout
+  /** The room of a justified grid: see GalleryGridSpace. */
+  space?: GalleryGridSpace
 }) {
   const t = useTranslations('Site.gallery')
   if (photos.length === 0) return null
@@ -180,7 +206,7 @@ export function GalleryGrid({
   const justified = layout === 'justified'
 
   return (
-    <ul className={justified ? JUSTIFIED_CLASSES : GRID_CLASSES[columns]}>
+    <ul className={justified ? JUSTIFIED_CLASSES[space] : GRID_CLASSES[columns]}>
       {photos.map((photo, index) => {
         const ratio = layoutRatio(photo.image)
         return (
@@ -191,10 +217,7 @@ export function GalleryGrid({
                 ? {
                     flexGrow: ratio,
                     flexBasis: `calc(${ratio} * var(--row-h))`,
-                    maxWidth:
-                      ratio >= LANDSCAPE_MIN_RATIO
-                        ? `calc(${ratio} * var(--grow) * var(--row-h))`
-                        : `calc(${ratio * JUSTIFIED_MAX_GROWTH} * var(--row-h))`,
+                    maxWidth: maxWidth(ratio, space),
                   }
                 : undefined
             }
@@ -209,7 +232,7 @@ export function GalleryGrid({
                   src={mediaPath(photo.image)}
                   alt={photoName(photo, index, t)}
                   fill
-                  sizes={justified ? justifiedSizes(photo.image) : tileSizes(photo.image, width)}
+                  sizes={justified ? justifiedSizes(photo.image, space) : tileSizes(photo.image, width)}
                   quality={IMAGE_QUALITY.sharp}
                   loading={index < eager ? 'eager' : 'lazy'}
                   fetchPriority={index === 0 && eager > 0 ? 'high' : undefined}
@@ -230,7 +253,7 @@ export function GalleryGrid({
         <li
           aria-hidden="true"
           role="presentation"
-          className="-mt-1 -ml-1 grow-0 sm:-mt-2 sm:-ml-2 sm:grow-[2]"
+          className={`-mt-1 -ml-1 grow-0 sm:-mt-2 sm:-ml-2 sm:grow-[2]${space === 'page' ? '' : ' lg:hidden'}`}
           style={{ flexBasis: 0, height: 0 }}
         />
       )}

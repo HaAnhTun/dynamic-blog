@@ -16,6 +16,9 @@ export type CoverPost = Pick<PostSummary, 'slug' | 'title' | 'category' | 'serie
 const FRAME =
   'relative block overflow-hidden rounded-md border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900'
 
+/** `fill`: the caller's box decides the size, the shape and the corners (the home page tiles), so no ratio, border or radius here. */
+const FILL_FRAME = 'relative block h-full w-full overflow-hidden bg-neutral-100 dark:bg-neutral-900'
+
 /** Each ratio is written verbatim so Tailwind's scan sees it. */
 const THUMB_SHAPE = 'aspect-[3/2]'
 /** Cover image at the top of a post: exactly the share card ratio, so the image the author picked for og:image is the image the
@@ -55,6 +58,9 @@ function placeholder(cover: MediaRef): { backgroundColor: string } | undefined {
  *   with loading (E803) — so `eager` must be written out. alt takes the description the author entered, otherwise
  *   the title: an image the author chose is content, not decoration.
  *
+ * - `fill`: a picture that covers the box around it. Like `thumb` in every other way: `alt=""`, lazy, the title is next to it. Pass
+ *   `sizes`, because only the caller knows the box.
+ *
  * `src` always goes through `mediaPath()`: next/image rejects a local src with a query string, and
  * `images.localPatterns` only opens `/media/**`.
  *
@@ -67,7 +73,7 @@ export function PostCover({
   sizes,
 }: {
   post: CoverPost
-  variant: 'thumb' | 'hero'
+  variant: 'thumb' | 'hero' | 'fill'
   /** Added to the frame (for example the hover effect of the wrapping link), not replacing the frame. */
   className?: string
   /** Overrides the default `sizes` when the frame is narrower than usual (compact row: 6rem at every width). */
@@ -76,7 +82,8 @@ export function PostCover({
   const cover = post.cover ?? null
   const hero = variant === 'hero'
   const shape = !hero ? THUMB_SHAPE : cover ? HERO_COVER_SHAPE : HERO_ART_SHAPE
-  const frame = className ? `${FRAME} ${shape} ${className}` : `${FRAME} ${shape}`
+  const base = variant === 'fill' ? FILL_FRAME : `${FRAME} ${shape}`
+  const frame = className ? `${base} ${className}` : base
 
   if (!cover) {
     return (
