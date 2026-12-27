@@ -10,7 +10,7 @@ const { site, profile } = defaultSiteContent('vi')
 const ctx = { siteName: site.name, galleryLead: profile.galleryLead }
 
 describe('sitePages', () => {
-  it('the four nav items first (the labels of navItems itself), then the secondary pages; each page a non-empty description', () => {
+  it('the nav items first (the labels of navItems itself), then the secondary pages; each page a non-empty description', () => {
     const pages = sitePages(tNav, tDesc, ctx)
     expect(pages.slice(0, navItems.length).map((page) => [page.href, page.title])).toEqual(
       navItems.map((item) => [item.href, (tNav as (key: string) => string)(item.labelKey)]),

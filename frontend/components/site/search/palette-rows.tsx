@@ -16,6 +16,7 @@ import {
   TagsIcon,
   TrendingUpIcon,
   UserIcon,
+  WrenchIcon,
 } from '@/components/icons'
 import { highlightSegments, matchesQuery } from '@/lib/highlight'
 import type { Locale } from '@/i18n/config'
@@ -49,6 +50,7 @@ const PAGE_ICONS: Record<string, ReactNode> = {
   '/writing': <NewspaperIcon />,
   '/start-here': <StarIcon />,
   '/case-studies': <BriefcaseIcon />,
+  '/skills': <WrenchIcon />,
   '/about': <UserIcon />,
   '/topics': <TagsIcon />,
   '/archive': <ArchiveIcon />,
