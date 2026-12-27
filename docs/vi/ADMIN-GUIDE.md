@@ -194,7 +194,7 @@ Thay vì điền từng mục bằng tay, hãy nhập cả hồ sơ từ một t
 Tệp chỉ là văn bản, không bao giờ là mã. Nó không đặt được vai trò, quyền, mật khẩu hay bất kỳ thiết lập bảo mật nào, và backend
 kiểm tra rồi phân tích lại nó lúc áp dụng (xác nhận đó đúng là tệp bạn đã xem thử). Nhật ký nhập lưu ai, khi nào, một mã băm và số
 lượng, không bao giờ lưu nội dung. Định dạng bao gồm Chung, Danh tính, Mục tiêu nghề nghiệp, Giới thiệu, Kỹ năng, Hiện tại, Dòng
-thời gian, Liên hệ và Blog nên đọc; case study và ảnh đại diện vẫn nằm ở trình soạn thảo riêng của chúng.
+thời gian, Liên hệ và Blog nên đọc; case study, agent skills và ảnh đại diện vẫn nằm ở trình soạn thảo riêng của chúng.
 
 **Phần thân trang Giới thiệu.** Trang Giới thiệu không phải một bộ phần tử cố định. Ngoài phần mở đầu và các mục, trình soạn thảo
 Giới thiệu có ô **Phần thân trang** (tối đa 20000 ký tự) dùng cùng Markdown và các [khối](../content-blocks.md) như bài viết: hộp

@@ -29,6 +29,26 @@ final class TextRules {
         return null;
     }
 
+    /**
+     * The reason a command is not acceptable, or null: LF is the only control character allowed, the text is not blank and
+     * its outer whitespace is kept, because a reader copies it as it is.
+     */
+    static String commandProblem(String value, int max) {
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (Character.isISOControl(c) && c != '\n') {
+                return "must not contain control characters other than line breaks (LF)";
+            }
+        }
+        if (value.isBlank()) {
+            return "must not be empty";
+        }
+        if (value.codePointCount(0, value.length()) > max) {
+            return "must be at most " + max + " characters long";
+        }
+        return null;
+    }
+
     /** The reason a Markdown document is not acceptable, or null: only line breaks and tabs are allowed as control characters. */
     static String documentProblem(String value, int max) {
         for (int i = 0; i < value.length(); i++) {

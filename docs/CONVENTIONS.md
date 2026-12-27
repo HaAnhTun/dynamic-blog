@@ -159,13 +159,15 @@ Javadoc rules.
 
 ## 6. Site content and first-run setup (per-owner data)
 
-- **What it is.** The owner's profile, about, skills, now, timeline, contact (and social links), blogroll and case studies, plus the
+- **What it is.** The owner's profile, about, skills, now, timeline, contact (and social links), blogroll, case studies and shared AI agent skills, plus the
   site name, tagline and positioning, are rows of `site_content(key, locale, schema_version, data)` (`site`, `profile`, `about`,
-  `skills`, `now`, `timeline`, `contact`, `blogroll`, `case_studies`), not code. Each key has typed records with Bean Validation in
+  `skills`, `now`, `timeline`, `contact`, `blogroll`, `case_studies`, `agent_skills`), not code. Each key has typed records with Bean Validation in
   `com.blog.sitecontent.schema`; unknown properties, control characters, over-long text and any URL that is not `https://` or
   `mailto:` are rejected. Text is plain text and rendered as escaped React text; nothing in this data is HTML. The one exception is
   `about.body`, the body of the About page: Markdown kept as written (`@MarkdownBody`) and rendered by `renderMarkdown` like a post
-  (section 7). No field can carry a role, permission or credential. Case-study measurements need a `source`.
+  (section 7); the `body` of an agent skill is the same, and its install `command` keeps its line breaks (LF, `@CommandText`)
+  and is only ever shown as text. A section is at most 200,000 bytes of JSON, so long bodies limit the number of skills
+  below 30. No field can carry a role, permission or credential. Case-study measurements need a `source`.
 - **Versions.** Every key has a schema version. Older versions are upgraded through `SiteContentUpgrades` on read, write and import;
   unknown versions are rejected. Changing a shape means: raise the current version, register the upgrader, update
   `lib/site-content-types.ts`, the defaults and the tests.

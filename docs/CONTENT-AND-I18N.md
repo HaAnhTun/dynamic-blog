@@ -121,6 +121,7 @@ With `DEFAULT_LOCALE=vi` the roles swap (`/writing` is Vietnamese, `/en/writing`
 - **Case studies and the owner's name** are the ones saved in `/admin/settings`, in the default language; a section that was never
   saved uses the packaged one of the same file. Neither they nor the static pages are per language. With Meilisearch, a removed
   case study disappears at once, and a new or renamed one is indexed by the next reconciliation (hourly) or an admin reindex.
+- **Agent skills** (`agent_skills`) are not searched yet.
 - The search query is never logged.
 
 ## Newsletter
@@ -191,8 +192,9 @@ Nothing here is done from the admin. Do it on a branch and run the full checks a
 7. **Message catalog.** Create `frontend/messages/fr.json` with exactly the keys and ICU arguments of `en.json`, including
    `Admin.settings.locales.fr` (and the same key in the other catalogs). Use the glossary (add a
    `docs/fr/glossary.md`). The catalog tests fail on a missing or extra key, an empty value or a changed ICU argument.
-8. **Site content defaults.** Create `frontend/content/defaults/fr/` with the nine files of `en/` (`site`, `profile`, `about`,
-   `skills`, `now`, `timeline`, `contact`, `blogroll`, `case_studies`) and register them in `content/defaults/index.ts`. Keep them
+8. **Site content defaults.** Create `frontend/content/defaults/fr/` with the ten files of `en/` (`site`, `profile`, `about`,
+   `skills`, `now`, `timeline`, `contact`, `blogroll`, `case_studies`,
+   `agent_skills`) and register them in `content/defaults/index.ts`. Keep them
    neutral: no real person's name, employer or link.
 9. **Routing.** `i18n/routing.ts` reads `LOCALES`, so `/fr/...` appears by itself; the switcher, sitemap alternates and feeds follow.
 10. **Default language.** To make `fr` the default, set `DEFAULT_LOCALE=fr` by hand in `.env` (the `init-env` scripts accept only

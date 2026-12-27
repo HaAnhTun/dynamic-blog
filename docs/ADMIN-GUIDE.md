@@ -195,8 +195,8 @@ Instead of filling every section by hand, import a whole profile from one Markdo
 
 The file is text, never code. It cannot set roles, permissions, passwords or any security setting, and the backend validates and
 re-parses it at apply time (checking that it is the file you previewed). The import log keeps who, when, a hash and counts, never
-content. The format covers General, Identity, Career goals, About, Skills, Now, Timeline, Contact and Blogroll; case studies and the
-avatar stay in their own editors.
+content. The format covers General, Identity, Career goals, About, Skills, Now, Timeline, Contact and Blogroll; case studies, agent
+skills and the avatar stay in their own editors.
 
 **The About page body.** The About page is not a fixed set of elements. Besides the introduction and the sections, the About editor
 has a **Page body** field (up to 20000 characters) that takes the same Markdown and [blocks](content-blocks.md) as an article:
