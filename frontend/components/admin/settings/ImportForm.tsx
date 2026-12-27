@@ -7,6 +7,7 @@ import type { ImportResult } from '@/lib/admin-site-content'
 import { isRedirectError } from '../redirect-error'
 import { ErrorAlert } from '../primitives'
 import { FILE_INPUT, HINT, LABEL, STATUS_TEXT, button } from '../ui'
+import { useKeepFocus } from '../useKeepFocus'
 import { ProblemList } from './fields'
 import type { Problem } from './json-text'
 
@@ -17,12 +18,14 @@ export default function ImportForm({ onImport }: { onImport: (form: FormData) =>
   const id = useId()
   const [file, setFile] = useState<File | null>(null)
   const [pending, setPending] = useState(false)
+  const keepFocus = useKeepFocus(pending)
   const [error, setError] = useState<string | null>(null)
   const [problems, setProblems] = useState<Problem[]>([])
   const [result, setResult] = useState<ImportResult | null>(null)
 
   async function submit() {
     if (file === null || pending) return
+    keepFocus()
     setPending(true)
     setError(null)
     setProblems([])
@@ -85,7 +88,7 @@ export default function ImportForm({ onImport }: { onImport: (form: FormData) =>
         </p>
       </div>
       {result !== null && (
-        <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-neutral-700">
           {result.sections.map((section) => (
             <li key={section.key}>{t('sectionResult', { name: tSections(`${section.key}.title`), status: section.status })}</li>
           ))}

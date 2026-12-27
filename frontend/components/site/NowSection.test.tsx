@@ -27,7 +27,7 @@ describe('NowSection', () => {
     render(<NowSection data={fixture} />)
 
     expect(screen.getByText('A few things in progress.')).toBeInTheDocument()
-    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['First item — post about AWS →', 'Second item'])
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['First itempost about AWS', 'Second item'])
   })
 
   it('shows how stale the list is, formatted, with the raw date in the markup', () => {
@@ -94,29 +94,24 @@ describe('NowSection', () => {
     expect(document.querySelector('time')).toHaveAttribute('dateTime', now.lastUpdated)
   })
 
-  describe('bare', () => {
-    it('renders the section without a Container and without vertical padding', () => {
-      const { container } = render(<NowSection bare data={fixture} />)
-      const root = container.firstElementChild as HTMLElement
+  it('is a tinted card that fills its cell, with the date pinned to the bottom', () => {
+    const { container } = render(<NowSection data={fixture} />)
+    const root = container.firstElementChild as HTMLElement
 
-      expect(root.tagName).toBe('SECTION')
-      expect(root.className).not.toContain('mx-auto')
-      expect(root.className).not.toContain('px-4')
-      expect(root.className).not.toContain('max-w-')
-      expect(root.className).not.toMatch(/(^|\s)(sm:)?py-/)
-    })
-
-    it('keeps the Container and the padding by default', () => {
-      const { container } = render(<NowSection data={fixture} />)
-      const root = container.firstElementChild as HTMLElement
-
-      expect(root.className).toContain('mx-auto')
-      expect(root.className).toContain('py-')
-    })
+    for (const cls of ['h-full', 'rounded-card', 'bg-neutral-100', 'dark:bg-neutral-900']) expect(root.classList).toContain(cls)
+    expect(root.lastElementChild!.querySelector('time')).not.toBeNull()
+    expect(root.lastElementChild!.classList).toContain('mt-auto')
   })
 
-  it('names the bare section by its heading', () => {
-    const { container } = render(<NowSection bare data={fixture} />)
+  it('renders no empty list when nothing is listed', () => {
+    const { container } = render(<NowSection data={{ ...fixture, items: [] }} />)
+
+    expect(screen.getByText(fixture.intro)).toBeInTheDocument()
+    expect(container.querySelector('ul')).toBeNull()
+  })
+
+  it('names the section by its heading', () => {
+    const { container } = render(<NowSection data={fixture} />)
 
     expect(container.querySelector('section')).toHaveAttribute('aria-labelledby', 'hien-tai')
     expect(container.querySelector('h2#hien-tai')).not.toBeNull()

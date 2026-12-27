@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useId, useTransition } from 'react'
-import { button } from './ui'
+import { button, WAITING } from './ui'
 
 /**
  * A notice under an admin table filtered by status (Comments, Users) when a row just changed
@@ -54,7 +54,7 @@ export function StaleListNotice({
           onReload()
           startTransition(() => router.refresh())
         }}
-        className={button('secondary', 'sm', 'aria-disabled:cursor-wait aria-disabled:opacity-60')}
+        className={button('secondary', 'sm', WAITING)}
       >
         {pending ? t('reloading') : t('reload')}
       </button>

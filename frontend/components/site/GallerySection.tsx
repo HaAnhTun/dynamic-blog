@@ -3,7 +3,8 @@ import type { GalleryPhoto } from '@/lib/types'
 import { Container } from './Container'
 import { GalleryGrid } from './GalleryGrid'
 import { GalleryLightbox } from './GalleryLightbox'
-import { BAND } from './reader/reader-layout'
+import { BAND, HOME_HEAD_SPLIT } from './reader/reader-layout'
+import { BandHeading } from './BandHeading'
 import { SectionHeading } from './SectionHeading'
 
 /**
@@ -28,6 +29,7 @@ export function GallerySection({
   id,
   photos,
   bare = false,
+  home,
 }: {
   /** The id of the heading, also the name of the section (`aria-labelledby`) and the `#anh` anchor. */
   id: string
@@ -35,11 +37,35 @@ export function GallerySection({
   headingLevel: 2
   /** No Container wrapper and no vertical padding, so the page places the section itself. */
   bare?: boolean
+  /**
+   * The home page look: the heading of its bands, and the photos at their own ratio. `column` in the narrow cell beside the journey,
+   * `band` when the section has a row of the page; there one or two photos stand right of the heading instead of at the left of an
+   * empty row. The caller owns the Container, as with `bare`.
+   */
+  home?: 'column' | 'band'
 }) {
   const t = useTranslations('Site.gallery')
   if (photos.length === 0) return null
   const title = t('title')
   const all = { href: '/gallery', label: t('seeAll') }
+
+  if (home) {
+    const grid = (
+      <GalleryLightbox photos={photos}>
+        <GalleryGrid
+          photos={photos}
+          layout="justified"
+          space={home === 'column' ? 'column' : photos.length === 1 ? 'page' : 'row'}
+        />
+      </GalleryLightbox>
+    )
+    return (
+      <section aria-labelledby={id} className={home === 'band' && photos.length <= 2 ? HOME_HEAD_SPLIT : undefined}>
+        <BandHeading id={id} title={title} actions={[all]} />
+        {home === 'band' && photos.length <= 2 ? <div>{grid}</div> : <div className="mt-6">{grid}</div>}
+      </section>
+    )
+  }
 
   const content = (
     <>

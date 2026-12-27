@@ -397,7 +397,11 @@ describe('Comments page: row buttons call the exact Server Action', () => {
     await click(screen.getByRole('button', { name: action('hide', FIRST_TEXT) }))
     await click(screen.getByRole('button', { name: action('restore', 'Already hidden') }))
     await click(screen.getByRole('button', { name: action('delete', 'About to be deleted') }))
-    await click(within(screen.getByRole('group')).getByRole('button', { name: msg('Site.comments.item.delete') }))
+    await click(
+      within(within(screen.getByRole('table')).getByRole('group')).getByRole('button', {
+        name: msg('Site.comments.item.delete'),
+      }),
+    )
 
     // Swapping the onHide/onRestore props would make "Hide" call restoreComment: each action exactly once, on the right row.
     expect(hideComment).toHaveBeenCalledExactlyOnceWith('c1')

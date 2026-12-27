@@ -6,6 +6,7 @@ import { MailIcon } from '@/components/icons'
 import type { Contact } from '@/lib/site-content-types'
 import { msg } from '@/test/intl'
 import { ContactSection, githubLabel, githubUrl } from './ContactSection'
+import { CONTACT_FORM, CONTACT_GRID, CONTACT_LEAD, CONTACT_NOTES } from './reader/reader-layout'
 
 /** The painted part of an icon; see the comment of the same name in Header.test.tsx. */
 function glyphOf(icon: ReactElement): string {
@@ -102,34 +103,48 @@ describe('ContactSection', () => {
 })
 
 describe('ContactSection form and info cards', () => {
-  it('keeps the blurb and links and adds the form below them, in both modes', () => {
-    const filled = fixture({ email: 'reader@example.test', github: 'example-user' })
-    for (const bare of [false, true]) {
-      const { container, unmount } = render(<ContactSection bare={bare} data={filled} />)
+  it('keeps the blurb and links and puts the form after them', () => {
+    const { container } = render(<ContactSection data={fixture({ email: 'reader@example.test', github: 'example-user' })} />)
 
-      const form = container.querySelector('form')!
-      expect(form).not.toBeNull()
-      expect(within(form).getByRole('button', { name: msg('Site.contact.form.submit') })).toBeInTheDocument()
-      const blurb = screen.getByText('Get in touch.')
-      expect(blurb.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-      expect(screen.getAllByRole('link')).toHaveLength(2)
-      unmount()
-    }
+    const form = container.querySelector('form')!
+    expect(form).not.toBeNull()
+    expect(form).toHaveAttribute('method', 'post')
+    expect(form).toHaveAttribute('action', '/api/contact')
+    expect(within(form).getByRole('button', { name: msg('Site.contact.form.submit') })).toBeInTheDocument()
+    const blurb = screen.getByText('Get in touch.')
+    expect(blurb.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getAllByRole('link')).toHaveLength(2)
   })
 
-  it('shows the two info cards after the form, in two columns from lg', () => {
+  it('has three blocks in the phone order (lead, form, notes), placed by the constants of reader-layout', () => {
     const { container } = render(<ContactSection data={fixture()} />)
 
-    const grid = container.querySelector('form')!.parentElement!
-    expect(grid.className).toContain('lg:grid-cols-')
-    expect(grid.firstElementChild).toBe(container.querySelector('form'))
-    const cards = grid.lastElementChild as HTMLElement
-    const titles = within(cards)
+    const section = container.querySelector('section')!
+    expect(section.className).toBe(CONTACT_GRID)
+    const [lead, form, notes] = Array.from(section.children) as HTMLElement[]
+    expect(section.children).toHaveLength(3)
+    expect(lead!.className).toBe(CONTACT_LEAD)
+    expect(lead!.querySelector('h2#lien-he')).not.toBeNull()
+    expect(form!.className).toContain(CONTACT_FORM)
+    expect(form!.querySelector('form')).not.toBeNull()
+    expect(notes!.className).toContain(CONTACT_NOTES)
+    const titles = within(notes!)
       .getAllByRole('heading', { level: 3 })
       .map((heading) => heading.textContent)
     expect(titles).toEqual([msg('Site.contact.info.expectTitle'), msg('Site.contact.info.responseTitle')])
     for (const key of ['expectReply', 'expectWelcome', 'responseBody']) {
-      expect(within(cards).getByText(msg(`Site.contact.info.${key}`))).toBeInTheDocument()
+      expect(within(notes!).getByText(msg(`Site.contact.info.${key}`))).toBeInTheDocument()
+    }
+  })
+
+  it('draws the field borders in neutral-500, at least 3:1 on the card in both themes', () => {
+    const { container } = render(<ContactSection data={fixture()} />)
+
+    const fields = container.querySelectorAll('input:not([name="website"]), textarea')
+    expect(fields).toHaveLength(4)
+    for (const field of fields) {
+      expect(field.classList).toContain('border-neutral-500')
+      expect(field.className).not.toMatch(/dark:border-neutral/)
     }
   })
 })
@@ -156,41 +171,5 @@ describe('githubLabel', () => {
   it('never returns an empty label', () => {
     // An empty link text is unreachable by a screen reader and invisible to a mouse.
     expect(githubLabel('https://github.com/')).toBe('GitHub')
-  })
-
-  describe('bare', () => {
-    it('renders the section without a Container and without vertical padding', () => {
-      const { container } = render(<ContactSection bare data={fixture({ blurb: 'Hello.' })} />)
-      const root = container.firstElementChild as HTMLElement
-
-      expect(root.tagName).toBe('SECTION')
-      expect(root.className).not.toContain('mx-auto')
-      expect(root.className).not.toContain('px-4')
-      expect(root.className).not.toContain('max-w-')
-      expect(root.className).not.toMatch(/(^|\s)(sm:)?py-/)
-    })
-
-    it('keeps the Container and the padding by default', () => {
-      const { container } = render(<ContactSection data={fixture({ blurb: 'Hello.' })} />)
-      const root = container.firstElementChild as HTMLElement
-
-      expect(root.className).toContain('mx-auto')
-      expect(root.className).toContain('py-')
-    })
-  })
-
-  it('lays the blurb left and the links right from lg, in both modes', () => {
-    const filled = fixture({ email: 'reader@example.test', github: 'example-user' })
-    for (const bare of [false, true]) {
-      const { container, unmount } = render(<ContactSection bare={bare} data={filled} />)
-
-      const card = container.querySelector('.rounded-card')!
-      expect(card.className).toContain('lg:flex')
-      expect(card.className).toContain('lg:items-center')
-      expect(card.className).toContain('lg:justify-between')
-      expect(card.querySelector('p')!.className).toContain('max-w-2xl')
-      expect(card.querySelector('ul')).not.toBeNull()
-      unmount()
-    }
   })
 })

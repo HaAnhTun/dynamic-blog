@@ -3,12 +3,12 @@
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import type { ComponentType } from 'react'
+import { type ComponentType, useId } from 'react'
 import AdminLanguageSwitcher from '@/components/admin/AdminLanguageSwitcher'
 import { button } from '@/components/admin/ui'
 import {
-  ArrowUpRightIcon,
   ImagesIcon,
+  InboxIcon,
   type IconProps,
   LayersIcon,
   MailIcon,
@@ -20,9 +20,13 @@ import {
   StarIcon,
   TagsIcon,
   TrendingUpIcon,
+  UserPlusIcon,
   UsersIcon,
 } from '@/components/icons'
 import LogoutButton from './LogoutButton'
+
+/** The groups of the sidebar, in their order. Labels in `Admin.shell.groups`. */
+const GROUPS = ['content', 'readers', 'site'] as const
 
 export type AdminSection = {
   href: string
@@ -32,36 +36,32 @@ export type AdminSection = {
    *  the post edit pages live under /admin/posts. */
   prefix?: string
   icon: ComponentType<IconProps>
+  group: (typeof GROUPS)[number]
   /** Only ADMIN sees this item; the backend still rejects AUTHOR on every such page. */
   adminOnly?: boolean
 }
 
 /**
- * The management items: the four base items, plus "Topics" (categories & tags) right after
- * "Posts" — they are properties of the post, like Tags after Posts in Ghost. Last come the two
- * reader items: "Comments" (moderation) and "Users" (suspension); content work first, reader
- * work after. Each item has an icon before the label, like Ghost's sidebar: a deliberate exception
+ * The management items, in three groups: what the blog is made of, who reads it and what they send, and the site itself. Inside a group
+ * the daily work comes first. Each item has an icon before the label, like Ghost's sidebar: a deliberate exception
  * to the "no icon on nav labels" rule (noted in components/icons.tsx), for the admin sidebar only.
- * The icon stays aria-hidden, the name is text. "Analytics" right after "Posts" (AUTHOR sees it
- * too, only their own posts), "Newsletter" (readers, ADMIN only), then "Contact" (the contact-form inbox, ADMIN only).
- * Newsletter and Contact share the mail glyph: the icon set is a closed inventory (icons.test.tsx). "Security" is for AUTHOR too, between
- * Contact and Settings: it is the one place a signed-in account manages its own sign-in.
+ * The icon stays aria-hidden, the name is text, and no two items share one. An AUTHOR sees the items without `adminOnly`: their own posts,
+ * the analytics of those posts, and Security, the one place a signed-in account manages its own sign-in.
  */
 export const adminSections: readonly AdminSection[] = [
-  { href: '/admin', labelKey: 'posts', prefix: '/admin/posts', icon: NewspaperIcon },
-  { href: '/admin/analytics', labelKey: 'analytics', icon: TrendingUpIcon },
-  { href: '/admin/topics', labelKey: 'topics', icon: TagsIcon, adminOnly: true },
-  { href: '/admin/series', labelKey: 'series', icon: LayersIcon, adminOnly: true },
-  { href: '/admin/curated', labelKey: 'curated', icon: StarIcon, adminOnly: true },
-  { href: '/admin/gallery', labelKey: 'gallery', icon: ImagesIcon, adminOnly: true },
-  { href: '/admin/comments', labelKey: 'comments', icon: MessageSquareIcon, adminOnly: true },
-  { href: '/admin/users', labelKey: 'users', icon: UsersIcon, adminOnly: true },
-  { href: '/admin/applications', labelKey: 'applications', icon: PenLineIcon, adminOnly: true },
-  { href: '/admin/newsletter', labelKey: 'newsletter', icon: MailIcon, adminOnly: true },
-  { href: '/admin/contact', labelKey: 'contact', icon: MailIcon, adminOnly: true },
-  // Security (two-step verification, password, sign out everywhere) is for every account that can open the admin area.
-  { href: '/admin/security', labelKey: 'security', icon: ShieldIcon },
-  { href: '/admin/settings', labelKey: 'settings', icon: SlidersIcon, adminOnly: true },
+  { href: '/admin', labelKey: 'posts', prefix: '/admin/posts', icon: NewspaperIcon, group: 'content' },
+  { href: '/admin/topics', labelKey: 'topics', icon: TagsIcon, group: 'content', adminOnly: true },
+  { href: '/admin/series', labelKey: 'series', icon: LayersIcon, group: 'content', adminOnly: true },
+  { href: '/admin/curated', labelKey: 'curated', icon: StarIcon, group: 'content', adminOnly: true },
+  { href: '/admin/gallery', labelKey: 'gallery', icon: ImagesIcon, group: 'content', adminOnly: true },
+  { href: '/admin/analytics', labelKey: 'analytics', icon: TrendingUpIcon, group: 'readers' },
+  { href: '/admin/comments', labelKey: 'comments', icon: MessageSquareIcon, group: 'readers', adminOnly: true },
+  { href: '/admin/contact', labelKey: 'contact', icon: InboxIcon, group: 'readers', adminOnly: true },
+  { href: '/admin/newsletter', labelKey: 'newsletter', icon: MailIcon, group: 'readers', adminOnly: true },
+  { href: '/admin/users', labelKey: 'users', icon: UsersIcon, group: 'readers', adminOnly: true },
+  { href: '/admin/applications', labelKey: 'applications', icon: UserPlusIcon, group: 'readers', adminOnly: true },
+  { href: '/admin/settings', labelKey: 'settings', icon: SlidersIcon, group: 'site', adminOnly: true },
+  { href: '/admin/security', labelKey: 'security', icon: ShieldIcon, group: 'site' },
 ]
 
 /** The items a role sees: ADMIN sees all; AUTHOR (or an unknown role) sees only their own posts. */
@@ -91,11 +91,13 @@ export function isCurrentAdminSection(pathname: string, item: AdminSection): boo
   return pathname === prefix || pathname.startsWith(`${prefix}/`)
 }
 
-/** One sidebar item. Taller on phones (36px) because it is a touch target in the dropdown menu. */
+/** One sidebar item. 44px high in the phone menu and under a finger at any width. */
 const ITEM =
-  'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors duration-150 motion-reduce:transition-none lg:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand'
-const ITEM_IDLE = 'text-slate-600 hover:bg-slate-200/60 hover:text-slate-900'
-const ITEM_CURRENT = 'bg-slate-200/70 text-slate-900'
+  'flex min-h-11 items-center gap-2.5 rounded-md px-2 py-1 text-[15px] leading-5 font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 outline-brand lg:min-h-8 lg:text-sm pointer-coarse:min-h-11'
+const ITEM_IDLE = 'text-neutral-700 hover:bg-neutral-200/60 hover:text-neutral-900'
+const ITEM_CURRENT = 'bg-neutral-200/70 text-neutral-900'
+/** Two columns in the phone menu, so that it fits on the screen. */
+const ITEMS = 'grid grid-cols-2 gap-x-2 lg:grid-cols-1'
 
 export default function AdminNav({
   role,
@@ -117,59 +119,74 @@ export default function AdminNav({
   // '' on the first render in some environments; same as the public Header.
   const pathname = usePathname() ?? '/admin'
 
+  const labelId = useId()
+  const sections = sectionsFor(role)
+  // Three items need no headings.
+  const grouped = sections.length > 5
+
+  const items = (list: AdminSection[]) =>
+    list.map((item) => {
+      const current = isCurrentAdminSection(pathname, item)
+      const Icon = item.icon
+      return (
+        <li key={item.href}>
+          <Link
+            href={item.href}
+            // undefined removes the attribute entirely; aria-current="false" is a present string.
+            aria-current={current ? 'page' : undefined}
+            onClick={onNavigate}
+            className={`${ITEM} ${current ? ITEM_CURRENT : ITEM_IDLE}`}
+          >
+            <Icon className={current ? 'text-brand' : 'text-neutral-500'} />
+            {t(`nav.${item.labelKey}`)}
+          </Link>
+        </li>
+      )
+    })
+
   return (
     // One <nav> for both layouts: sidebar from lg, dropdown menu below lg. There is no second copy
     // for phones, so there is exactly one "Admin" region in the accessibility tree at every width.
-    <nav id={id} aria-label={t('navLabel')} className={`${open ? 'flex' : 'hidden'} mt-4 flex-1 flex-col gap-6 lg:mt-8 lg:flex`}>
-      <ul aria-label={t('sectionsLabel')} className="flex flex-col gap-0.5">
-        {sectionsFor(role).map((item) => {
-          const current = isCurrentAdminSection(pathname, item)
-          const Icon = item.icon
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                // undefined removes the attribute entirely; aria-current="false" is a present string.
-                aria-current={current ? 'page' : undefined}
-                onClick={onNavigate}
-                className={`${ITEM} ${current ? ITEM_CURRENT : ITEM_IDLE}`}
-              >
-                <Icon className={current ? 'text-slate-900' : 'text-slate-500'} />
-                {t(`nav.${item.labelKey}`)}
-              </Link>
-            </li>
-          )
-        })}
+    <nav id={id} aria-label={t('navLabel')} className={`${open ? 'flex' : 'hidden'} flex-1 flex-col pt-2 pb-3 lg:flex lg:pt-3.5`}>
+      {/* The main job of the whole admin. Bordered, not solid: the one black button on screen is the page's own. */}
+      <Link
+        href={NEW_POST}
+        aria-current={pathname === NEW_POST ? 'page' : undefined}
+        onClick={onNavigate}
+        className={button('secondary', 'md', 'w-full justify-start px-[7px]!')}
+      >
+        <PenLineIcon />
+        {t('newPost')}
+      </Link>
+
+      <ul aria-label={t('sectionsLabel')} className={grouped ? '' : `mt-4 ${ITEMS}`}>
+        {grouped
+          ? GROUPS.map((group) => (
+              <li key={group} className="mt-4 lg:mt-4.5">
+                {/* A paragraph, not a heading: it would come before the h1 of the page. */}
+                <p id={`${labelId}-${group}`} className="px-2 pb-1 text-[13px] leading-4 font-medium text-neutral-500 lg:text-xs">
+                  {t(`groups.${group}`)}
+                </p>
+                <ul aria-labelledby={`${labelId}-${group}`} className={ITEMS}>
+                  {items(sections.filter((item) => item.group === group))}
+                </ul>
+              </li>
+            ))
+          : items(sections)}
       </ul>
 
-      <div className="flex flex-col gap-1">
-        {/* The main job of the whole admin, so the only solid button in the sidebar. */}
-        <Link
-          href={NEW_POST}
-          aria-current={pathname === NEW_POST ? 'page' : undefined}
-          onClick={onNavigate}
-          className={button('primary', 'md', 'w-full justify-start px-2.5')}
-        >
-          <PenLineIcon />
-          {t('newPost')}
-        </Link>
-        <Link href="/" onClick={onNavigate} className={`${ITEM} ${ITEM_IDLE}`}>
-          <ArrowUpRightIcon className="text-slate-500" />
-          {t('viewBlog')}
-        </Link>
-      </div>
-
-      <AdminLanguageSwitcher className="mt-auto lg:px-1" />
-
-      <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-4 lg:px-1">
-        {role !== null ? (
-          <p className="min-w-0 text-[13px] text-slate-500">
-            {t.rich('role', { role, strong: (chunks) => <span className="font-medium text-slate-700">{chunks}</span> })}
-          </p>
-        ) : (
-          <span />
-        )}
-        <LogoutButton />
+      <div className="mt-auto pt-5">
+        <AdminLanguageSwitcher className="border-t border-neutral-200 pt-2.5" />
+        <div className="flex flex-wrap items-center justify-between gap-x-2 pt-1 pl-2">
+          {role !== null ? (
+            <p className="text-[13px] whitespace-nowrap text-neutral-600">
+              {t.rich('role', { role, strong: (chunks) => <span className="font-medium text-neutral-800">{chunks}</span> })}
+            </p>
+          ) : (
+            <span />
+          )}
+          <LogoutButton />
+        </div>
       </div>
     </nav>
   )

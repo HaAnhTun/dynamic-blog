@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { removeTemporaryPost, type TemporaryPost } from '../support/admin'
+import { openSettingsGroup, removeTemporaryPost, type TemporaryPost } from '../support/admin'
 import { expect, test } from '../support/fixtures'
 import { loginWithGitHub, mockUser } from '../support/github'
 import { msg } from '../support/i18n'
@@ -121,10 +121,10 @@ test("author: signs in again after promotion; writes, edits and publishes own po
 
     // Deleting one's own post through the UI: the public cache is refreshed and the post link turns 404 immediately.
     await page.goto(`/admin/posts/${postId}/edit`)
-    const remove = page.getByRole('region', { name: msg('Admin.posts.delete.heading') })
+    const remove = await openSettingsGroup(page, msg('Admin.posts.delete.heading'))
     await remove.getByRole('button', { name: msg('Admin.posts.delete.heading') }).click()
     // The author is told the post only leaves their list and the site: an administrator keeps it (no "permanently").
-    await expect(remove.getByRole('group')).toContainText(msg('Admin.posts.delete.author.consequences'))
+    await expect(remove.getByRole('group').getByRole('group')).toContainText(msg('Admin.posts.delete.author.consequences'))
     await expect(remove.getByRole('button', { name: msg('Admin.posts.delete.forever') })).toHaveCount(0)
     await remove.getByRole('button', { name: msg('Admin.posts.delete.author.confirm') }).click()
     await expect(page).toHaveURL(/\/admin\?deleted=/)

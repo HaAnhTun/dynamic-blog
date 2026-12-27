@@ -6,18 +6,29 @@ import { getPosts } from '@/lib/api'
 import { getGallery } from '@/lib/gallery'
 import { mediaPath } from '@/lib/media'
 import { defaultSiteContent } from '@/content/defaults'
+import { displayFont } from '@/components/site/display-font'
+import type { Locale } from '@/i18n/config'
 import { getSeriesList } from '@/lib/series'
+import type { SiteContent } from '@/lib/site-content-types'
 import { TEST_LOCALE } from '@/test/intl'
 import type { GalleryPhoto, PostSummary, SeriesSummary } from '@/lib/types'
-import { SPLIT_ASIDE, SPLIT_EVEN } from '@/components/site/reader/reader-layout'
+import { HOME_LIFE, HOME_POSTS } from '@/components/site/reader/reader-layout'
 import Home, { generateMetadata, revalidate } from './page'
 import { pageProps } from '@/test/page-props'
 import { ALL_PROJECTS_LINK, FEATURED_PROJECTS_HEADING } from '@/test/fixtures/vi/removed-projects'
+import { agentSkill } from '@/test/agent-skills'
 import { msg } from '@/test/render-intl'
 
 const { site, about, profile, skills } = defaultSiteContent(TEST_LOCALE)
 
 const metadata = await generateMetadata(pageProps())
+
+/** The site content of the next render: the packaged defaults unless a test sets something else. */
+const siteContent = vi.hoisted(() => ({ override: null as SiteContent | null }))
+vi.mock('@/lib/site-content', () => ({
+  SITE_CONTENT_TAG: 'site-content',
+  getSiteContent: async (locale: Locale) => siteContent.override ?? defaultSiteContent(locale),
+}))
 
 /**
  * `Home` is an async Server Component, so React Testing Library cannot render it —
@@ -41,11 +52,12 @@ vi.mock('@/lib/gallery', () => ({ getGallery: vi.fn() }))
 // series, so the tests about other parts of the page see exactly the page of a site that has none yet.
 vi.mock('@/lib/series', () => ({ getSeriesList: vi.fn() }))
 
-/** The top-level bands of the rendered page: every child of the container except the JSON-LD `<script>`. */
-const bands = (container: HTMLElement) => Array.from(container.children).filter((el) => el.tagName !== 'SCRIPT')
+/** The bands of the rendered page: every child of its wrapper except the JSON-LD `<script>`. */
+const bands = (container: HTMLElement) =>
+  Array.from(container.firstElementChild!.children).filter((el) => el.tagName !== 'SCRIPT')
 
-/** The markup of a band without React's generated ids (`useId`, e.g. the contact form's): they count up with every render. */
-const markup = (el: Element) => el.outerHTML.replace(/_r_[0-9a-z]+_/g, '_r_')
+/** The band that holds the heading with this id. */
+const bandOf = (container: HTMLElement, id: string) => bands(container).find((band) => band.querySelector(`#${id}`))!
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 
@@ -119,12 +131,36 @@ function mockApi({ featured, recent }: { featured: PostSummary[]; recent: PostSu
 }
 
 afterEach(() => {
+  siteContent.override = null
   vi.mocked(getPosts).mockReset()
   vi.mocked(getGallery).mockReset()
   vi.mocked(getSeriesList).mockReset()
 })
 
+/** The packaged defaults share no skill: a test about the skill band brings its own. */
+const withSkill = (): SiteContent => ({ ...defaultSiteContent('vi'), agentSkills: [agentSkill('a-skill')] })
+
 describe('Home — the writing section', () => {
+  it('shows the shared skills between the posts and the series, and no band without skills', async () => {
+    mockApi({ featured: [post(1)], recent: [] })
+    const content = withSkill()
+    siteContent.override = content
+    const { container, unmount } = render(await Home(pageProps()))
+    const skills = container.querySelector('#skill')
+    expect(skills).toHaveTextContent(msg('Site.agentSkills.boardTitle'))
+    expect(container.querySelector('#bai-viet')!.compareDocumentPosition(skills!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    unmount()
+
+    siteContent.override = { ...content, agentSkills: [] }
+    expect(render(await Home(pageProps())).container.querySelector('#skill')).toBeNull()
+  })
+
+  it('has no skill band with the packaged defaults, on a site where the owner never saved the section', async () => {
+    mockApi({ featured: [post(1)], recent: [] })
+
+    expect(render(await Home(pageProps())).container.querySelector('#skill')).toBeNull()
+  })
+
   it('asks for the featured posts and renders them without a second request', async () => {
     mockApi({ featured: [post(1), post(2), post(3)], recent: [post(9)] })
 
@@ -161,7 +197,7 @@ describe('Home — the writing section', () => {
     expect(screen.queryByText(msg('Site.home.empty'))).not.toBeInTheDocument()
   })
 
-  it('each post is a ListRow h3 with a thumbnail and a category, with no tag row', async () => {
+  it('each post is a tile with an h3, a cover and a category, with no tag row', async () => {
     const kienTruc = { id: 'c1', name: 'Architecture', slug: 'kien-truc', description: null }
     mockApi({
       featured: [{ ...post(1), category: kienTruc, tags: [{ id: 't1', name: 'Lessons', slug: 'bai-hoc' }] }, post(2)],
@@ -174,20 +210,17 @@ describe('Home — the writing section', () => {
     expect(screen.getByRole('heading', { level: 2, name: msg('Site.footer.links.startHere') })).toBe(
       container.querySelector('#bai-viet'),
     )
-    const rows = section.querySelectorAll('article')
-    expect(rows).toHaveLength(2)
-    for (const row of rows) {
-      // h3 because the section h2 is right above; the thumbnail is a hidden link wrapping the cover art.
-      expect(row.querySelectorAll('h3')).toHaveLength(1)
-      expect(row.querySelectorAll('svg.cover-art')).toHaveLength(1)
-      expect(row.querySelector('a[aria-hidden="true"][tabindex="-1"]')).not.toBeNull()
+    const tiles = section.querySelectorAll('article')
+    expect(tiles).toHaveLength(2)
+    for (const tile of tiles) {
+      expect(tile.querySelectorAll('h3')).toHaveLength(1)
+      expect(tile.querySelectorAll('svg.cover-art')).toHaveLength(1)
     }
     expect(within(section).getAllByRole('link', { name: 'Post 1' })).toHaveLength(1)
 
     // No tag row on the home page: the three sample posts are an invitation to read, not a table of contents.
     expect(within(section).queryByRole('list', { name: msg('Site.article.tagsLabel') })).not.toBeInTheDocument()
     expect(section.querySelector('a[href^="/tags/"]')).toBeNull()
-    // Pair of the "yes" assertion: the category is still there, now a link to the category page.
     expect(within(section).getByRole('link', { name: 'Architecture' })).toHaveAttribute('href', '/categories/kien-truc')
   })
 
@@ -230,7 +263,7 @@ describe('Home — "Best posts" or "New posts"', () => {
   /** The posts section, found by id rather than by name: the name is exactly what is being checked. */
   const writing = (container: HTMLElement) => container.querySelector('#bai-viet')!.closest('section')!
 
-  it('with curated posts: "Best posts", a lead sentence, "Full list →" to /start-here, "All posts →" below the list', async () => {
+  it('with curated posts: "Best posts", a lead sentence, "Full list" to /start-here and "All posts" to /writing', async () => {
     mockApi({ featured: [post(1), post(2), post(3)], recent: [post(9)] })
 
     const { container } = render(await Home(pageProps()))
@@ -241,11 +274,8 @@ describe('Home — "Best posts" or "New posts"', () => {
 
     // The action in the heading row points to the whole curated list, not /writing.
     expect(within(section).getByRole('link', { name: msg('Site.home.fullList') })).toHaveAttribute('href', '/start-here')
-    // "All posts" is still exactly one link, now below the list.
-    const all = within(section).getByRole('link', { name: msg('Site.startHere.allPosts') })
-    expect(all).toHaveAttribute('href', '/writing')
-    const list = section.querySelector('ul')!
-    expect(list.compareDocumentPosition(all) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // "All posts" is exactly one link, beside it.
+    expect(within(section).getByRole('link', { name: msg('Site.startHere.allPosts') })).toHaveAttribute('href', '/writing')
     expect(screen.queryByRole('heading', { name: msg('Site.home.recentTitle') })).not.toBeInTheDocument()
   })
 
@@ -282,7 +312,7 @@ describe('Home — "Best posts" or "New posts"', () => {
 describe('Home — section "Series"', () => {
   const section = (container: HTMLElement) => container.querySelector('#series')!.closest('section')!
 
-  it('asks for the series of the page language and shows the first three as rows like the featured posts', async () => {
+  it('asks for the series of the page language and shows the first three with their covers', async () => {
     mockApi({ featured: [post(1)], recent: [] })
     vi.mocked(getSeriesList).mockResolvedValue([1, 2, 3, 4].map(seriesItem))
 
@@ -296,7 +326,6 @@ describe('Home — section "Series"', () => {
     expect(block.getByRole('link', { name: 'Series 1' })).toHaveAttribute('href', '/series/series-1')
     expect(block.getByText('Description of series 2.')).toBeInTheDocument()
     expect(block.queryByText('Series 4')).not.toBeInTheDocument()
-    // Same row grammar as a featured post: a thumbnail with the cover art beside the text.
     expect(section(container).querySelectorAll('article svg.cover-art')).toHaveLength(3)
   })
 
@@ -313,25 +342,27 @@ describe('Home — section "Series"', () => {
     expect(block.queryByRole('link', { name: 'Series 2 part 1' })).not.toBeInTheDocument()
   })
 
-  it('sits right after the posts, in the same band', async () => {
+  it('is a band of its own right after the shared skills, on the plain page: their desk is grey, two grey bands read as one', async () => {
+    siteContent.override = withSkill()
     mockApi({ featured: [post(1)], recent: [] })
     vi.mocked(getSeriesList).mockResolvedValue([seriesItem(1)])
 
     const { container } = render(await Home(pageProps()))
 
-    const cells = Array.from(bands(container)[1]!.querySelector(':scope > div')!.children)
-    expect(cells.map((cell) => cell.querySelector('h2')?.id)).toEqual(['bai-viet', 'series'])
+    const band = bandOf(container, 'series')
+    expect(bands(container).indexOf(band)).toBe(bands(container).indexOf(bandOf(container, 'skill')) + 1)
+    expect(bandOf(container, 'skill').querySelector('.bg-neutral-100')).not.toBeNull()
+    expect(band.className).not.toMatch(/\bbg-/)
   })
 
-  it('no series: no section, and the posts take the whole band', async () => {
+  it('no series: no section and no empty band', async () => {
     mockApi({ featured: [post(1)], recent: [] })
 
     const { container } = render(await Home(pageProps()))
 
     expect(container.querySelector('#series')).toBeNull()
     expect(container.querySelector('a[href="/series"]')).toBeNull()
-    expect(bands(container)[1]!.querySelector('#bai-viet')).not.toBeNull()
-    expect(bands(container)[1]!.querySelector(':scope > div.grid')).toBeNull()
+    for (const band of bands(container)) expect(band.querySelector('h1, h2')).not.toBeNull()
   })
 
   it('failing series API: the page still renders, only the section is missing', async () => {
@@ -356,7 +387,7 @@ describe('Home — section "Photos"', () => {
     expect(getGallery).toHaveBeenCalledWith({ page: 0, size: 6 })
   })
 
-  it('with photos: the "Photos" section (id anh) sits between "Now" and "Contact", six cells pointing at the original photos', async () => {
+  it('with photos: the "Photos" section (id anh) sits between "Journey" and "Contact", six cells pointing at the original photos', async () => {
     mockApi({ featured: [post(1)], recent: [] })
     stubGallery(SIX_PHOTOS)
 
@@ -374,7 +405,7 @@ describe('Home — section "Photos"', () => {
     expect(within(section).getByRole('link', { name: msg('Site.gallery.seeAll') })).toHaveAttribute('href', '/gallery')
 
     const h2s = Array.from(container.querySelectorAll('h2')).map((h) => h.textContent)
-    expect(h2s.indexOf(msg('Site.footer.links.gallery'))).toBe(h2s.indexOf(msg('Site.home.now.title')) + 1)
+    expect(h2s.indexOf(msg('Site.footer.links.gallery'))).toBe(h2s.indexOf(msg('Site.home.timeline.title')) + 1)
     expect(h2s.indexOf(msg('Site.contact.title'))).toBe(h2s.indexOf(msg('Site.footer.links.gallery')) + 1)
     // No figures anywhere on the home page: no "6 photos".
     expect(within(section).queryByText(new RegExp(msg('Admin.gallery.manager.tally', { count: '\d+' })))).not.toBeInTheDocument()
@@ -439,7 +470,8 @@ describe('Home — structure', () => {
     }
   })
 
-  it('without photos and without series: six sections in the defined order, and no skills section', async () => {
+  it('without photos and without series: seven sections in the defined order, and none for the professional skills of About', async () => {
+    siteContent.override = withSkill()
     mockApi({ featured: [post(1)], recent: [] })
 
     const { container } = render(await Home(pageProps()))
@@ -447,15 +479,17 @@ describe('Home — structure', () => {
     const headings = Array.from(container.querySelectorAll('h1, h2')).map((h) => h.textContent)
     expect(headings).toEqual([
       profile.hero.headline,
-      msg('Site.home.introTitle'),
       msg('Site.footer.links.startHere'),
-      msg('Site.home.timeline.title'),
+      msg('Site.home.introTitle'),
       msg('Site.home.now.title'),
+      msg('Site.agentSkills.boardTitle'),
+      msg('Site.home.timeline.title'),
       msg('Site.contact.title'),
     ])
   })
 
-  it('with series: the "Series" section comes right after the posts', async () => {
+  it('with series: the "Series" section comes after the posts, the two blocks beside them and the shared skills', async () => {
+    siteContent.override = withSkill()
     mockApi({ featured: [post(1)], recent: [] })
     vi.mocked(getSeriesList).mockResolvedValue([seriesItem(1)])
 
@@ -464,16 +498,18 @@ describe('Home — structure', () => {
     const headings = Array.from(container.querySelectorAll('h1, h2')).map((h) => h.textContent)
     expect(headings).toEqual([
       profile.hero.headline,
-      msg('Site.home.introTitle'),
       msg('Site.footer.links.startHere'),
+      msg('Site.home.introTitle'),
+      msg('Site.home.now.title'),
+      msg('Site.agentSkills.boardTitle'),
       msg('Site.home.seriesTitle'),
       msg('Site.home.timeline.title'),
-      msg('Site.home.now.title'),
       msg('Site.contact.title'),
     ])
   })
 
-  it('with photos: seven sections, "Photos" between "Now" and "Contact"', async () => {
+  it('with photos: eight sections, "Photos" between "Journey" and "Contact"', async () => {
+    siteContent.override = withSkill()
     mockApi({ featured: [post(1)], recent: [] })
     stubGallery(SIX_PHOTOS)
 
@@ -482,101 +518,115 @@ describe('Home — structure', () => {
     const headings = Array.from(container.querySelectorAll('h1, h2')).map((h) => h.textContent)
     expect(headings).toEqual([
       profile.hero.headline,
-      msg('Site.home.introTitle'),
       msg('Site.footer.links.startHere'),
-      msg('Site.home.timeline.title'),
+      msg('Site.home.introTitle'),
       msg('Site.home.now.title'),
+      msg('Site.agentSkills.boardTitle'),
+      msg('Site.home.timeline.title'),
       msg('Site.footer.links.gallery'),
       msg('Site.contact.title'),
     ])
   })
 
-  it('failing gallery: exactly six sections again', async () => {
+  it('failing gallery: exactly seven sections again', async () => {
+    siteContent.override = withSkill()
     mockApi({ featured: [post(1)], recent: [] })
     vi.mocked(getGallery).mockRejectedValue(new Error('fetch failed'))
 
     const { container } = render(await Home(pageProps()))
 
-    expect(Array.from(container.querySelectorAll('h1, h2')).map((h) => h.textContent)).toHaveLength(6)
+    expect(Array.from(container.querySelectorAll('h1, h2')).map((h) => h.textContent)).toHaveLength(7)
   })
 
-  it('lays the page out as five reader bands, each with the gutter of the header', async () => {
-    // The defect this catches has no type error and no visual test: one band written with its own `px-6` or a bare
-    // <section> puts two blocks on the same page at two different left edges. Container owns the gutter; every
-    // top-level child must be a `reader` one, so the text starts under the header logo.
-    //
-    // With photos, so that the photos band is checked too (a Container of its own, built by a component shared with /about).
+  it('gives every band the gutter of the header', async () => {
+    siteContent.override = withSkill()
+    // The defect this catches has no type error: one band written with its own `px-6` puts two blocks of the page at two left
+    // edges. Container owns the gutter; the hero, flush with the frame lines, repeats it on its text cell.
     mockApi({ featured: [post(1)], recent: [] })
     stubGallery(SIX_PHOTOS)
-
-    const { container } = render(await Home(pageProps()))
-
-    // `<script>` excluded: the WebSite JSON-LD block is a top-level child and has no
-    // gutter to get wrong. It is filtered by tag rather than by index so that adding or
-    // removing a structured-data block cannot quietly shift which elements get checked.
-    const rows = bands(container)
-    // Five with photos: A (hero + introduction), B (posts + series), C (journey + now), the photos band, contact.
-    expect(rows.length).toBe(5)
-    for (const row of rows) {
-      const label = `<${row.tagName.toLowerCase()}>`
-      expect(row.className, label).toContain('px-4')
-      expect(row.className, label).toContain('sm:px-6')
-      expect(row.className, label).toContain('mx-auto')
-      expect(row.className, label).toContain('max-w-[87.5rem]')
-    }
-  })
-
-  it('puts neighbours side by side: A hero + introduction, B posts + series, C journey + now', async () => {
-    mockApi({ featured: [post(1)], recent: [] })
     vi.mocked(getSeriesList).mockResolvedValue([seriesItem(1)])
-    stubGallery(SIX_PHOTOS)
 
     const { container } = render(await Home(pageProps()))
 
-    const rows = bands(container)
-    const grid = (row: Element) => row.querySelector(':scope > div')!
-    const headingIds = (row: Element) => Array.from(grid(row).children).map((cell) => cell.querySelector('h1, h2')?.id ?? '')
-
-    // The two templates come from reader-layout.ts, never spelled out here.
-    expect(grid(rows[0]!).className).toBe(SPLIT_EVEN)
-    expect(grid(rows[1]!).className).toBe(SPLIT_EVEN)
-    expect(grid(rows[2]!).className).toBe(SPLIT_ASIDE)
-
-    expect(grid(rows[0]!).children[0]!.tagName).toBe('HEADER')
-    expect(grid(rows[0]!).children[0]!.querySelector('h1')).not.toBeNull()
-    expect(headingIds(rows[0]!)[1]).toBe('gioi-thieu')
-    expect(headingIds(rows[1]!)).toEqual(['bai-viet', 'series'])
-    expect(headingIds(rows[2]!)).toEqual(['chang-duong', 'hien-tai'])
-    expect(rows[3]!.querySelector('h2')?.id).toBe('anh')
-    expect(rows[4]!.querySelector('h2')?.id).toBe('lien-he')
-    // Cells carry no Container of their own: the row owns the gutter and the vertical padding.
-    for (const row of rows.slice(0, 3)) {
-      expect(grid(row).querySelector('.mx-auto')).toBeNull()
-      expect(grid(row).querySelector('section[class*="py-"], header[class*="py-"]')).toBeNull()
-    }
-    for (const row of [rows[0]!, rows[1]!, rows[2]!, rows[4]!]) {
-      expect(row.className).toContain('py-8')
-      expect(row.className).toContain('sm:py-14')
+    const [hero, ...rest] = bands(container)
+    // Posts with introduction and now, skills, series, journey with photos, contact. The skill band is flush with the frame lines like
+    // the hero and brings its own gutter (SkillBand.test.tsx).
+    expect(rest).toHaveLength(5)
+    const skills = bandOf(container, 'skill')
+    expect(skills.classList).not.toContain('px-4')
+    expect(hero!.tagName).toBe('HEADER')
+    expect(hero!.firstElementChild!.className).toMatch(/(^| )px-4 .*sm:px-6/)
+    for (const band of rest.filter((band) => band !== skills)) {
+      const frames = [band, ...band.querySelectorAll('*')].filter((el) => el.classList.contains('max-w-[87.5rem]'))
+      expect(frames, band.className).toHaveLength(1)
+      for (const cls of ['px-4', 'sm:px-6', 'mx-auto', 'py-12', 'md:py-18']) expect(frames[0]!.classList).toContain(cls)
     }
   })
 
-  it('renders the introduction as a card with 16px paragraphs on a phone and 18px from sm', async () => {
+  it('puts the posts beside the introduction and "Now", and after them in the DOM, which is the phone order', async () => {
     mockApi({ featured: [post(1)], recent: [] })
 
     const { container } = render(await Home(pageProps()))
 
-    const card = container.querySelector('#gioi-thieu')!.closest('section')!.parentElement!
-    for (const cls of ['rounded-card', 'border', 'bg-neutral-50', 'p-4', 'sm:p-6', 'xl:p-8', 'dark:bg-neutral-900']) {
-      expect(card.className, cls).toContain(cls)
-    }
-    const paragraphs = Array.from(card.querySelectorAll('section > div > p'))
-    expect(paragraphs.length).toBeGreaterThan(0)
-    // 18px text: in the 577px text box of a SPLIT_EVEN cell at 1440 that is about 70 characters a line (measured), inside the
-    // 45 to 75 of a card; 16px text would run to 79 there.
-    expect(card.querySelector('.sm\\:text-lg')).not.toBeNull()
-    expect(card.querySelector('.text-lg')).toBeNull()
-    // Below sm the paragraphs are 16px: a 398px column holds about 45 characters of 18px text, 52 of 16px.
-    expect(card.querySelector('.text-base')).not.toBeNull()
+    const grid = container.querySelector('#bai-viet')!.closest('section')!.parentElement!
+    expect(grid.className).toBe(HOME_POSTS)
+    expect(grid.children).toHaveLength(2)
+    expect(Array.from(grid.children[1]!.querySelectorAll('h2')).map((h) => h.id)).toEqual(['gioi-thieu', 'hien-tai'])
+    // The generated cover that takes the spare height of that column.
+    expect(grid.children[1]!.querySelectorAll('svg.cover-art')).toHaveLength(1)
+  })
+
+  it('without posts: the introduction and "Now" share a row under the message, with no filler cover', async () => {
+    mockApi({ featured: [], recent: [] })
+
+    const { container } = render(await Home(pageProps()))
+
+    const pair = container.querySelector('#gioi-thieu')!.closest('section')!.parentElement!
+    expect(pair.className).toContain('lg:grid-cols-2')
+    expect(pair.children).toHaveLength(2)
+    expect(container.querySelector(`[class="${HOME_POSTS}"]`)).toBeNull()
+    expect(pair.querySelector('svg.cover-art')).toBeNull()
+  })
+
+  it('a short journey and six photos get a row each; with entries enough they stand side by side', async () => {
+    mockApi({ featured: [post(1)], recent: [] })
+    stubGallery(SIX_PHOTOS)
+    const short = render(await Home(pageProps()))
+    expect(short.container.querySelector(`[class="${HOME_LIFE}"]`)).toBeNull()
+    expect(short.container.querySelector('#chang-duong')!.closest('section')!.querySelector('ol')!.className).toContain(
+      'lg:columns-2',
+    )
+    short.unmount()
+
+    const defaults = defaultSiteContent(TEST_LOCALE)
+    const summary = 'A sentence about the work that is long enough to take two lines in its column of the page.'
+    const entries = [1, 2, 3].map((n) => ({ ...defaults.timeline.entries[0]!, title: `Role ${n}`, summary }))
+    siteContent.override = { ...defaults, timeline: { ...defaults.timeline, entries } }
+    const long = render(await Home(pageProps()))
+    const pair = long.container.querySelector(`[class="${HOME_LIFE}"]`)!
+    expect(Array.from(pair.querySelectorAll('h2')).map((h) => h.id)).toEqual(['chang-duong', 'anh'])
+  })
+
+  it('shows two paragraphs of the introduction at most, and one below lg', async () => {
+    const defaults = defaultSiteContent(TEST_LOCALE)
+    const sections = [{ id: 'who', title: 'Who', body: ['First.', 'Second.', 'Third.'] }]
+    siteContent.override = { ...defaults, about: { ...defaults.about, sections } }
+    mockApi({ featured: [post(1)], recent: [] })
+
+    render(await Home(pageProps()))
+
+    expect(screen.getByText('First.')).not.toHaveClass('max-lg:hidden')
+    expect(screen.getByText('Second.')).toHaveClass('max-lg:hidden')
+    expect(screen.queryByText('Third.')).not.toBeInTheDocument()
+  })
+
+  it('carries the display font on its wrapper, not on the document', async () => {
+    mockApi({ featured: [post(1)], recent: [] })
+
+    const { container } = render(await Home(pageProps()))
+
+    expect(container.children).toHaveLength(1)
+    expect(container.firstElementChild!.className).toContain(displayFont.variable)
   })
 
   it('has no skills section: no heading, no anchor, no skill names from the site content', async () => {
@@ -592,34 +642,14 @@ describe('Home — structure', () => {
     }
   })
 
-  it('the journey is the wide cell and "Now" the card beside it, in that DOM order', async () => {
+  it('without photos: the journey alone in its band, and the other bands are there', async () => {
+    siteContent.override = withSkill()
     mockApi({ featured: [post(1)], recent: [] })
 
     const { container } = render(await Home(pageProps()))
 
-    const cells = Array.from(bands(container)[2]!.querySelector(':scope > div')!.children)
-    expect(cells).toHaveLength(2)
-    expect(cells[0]!.querySelector('h2')?.id).toBe('chang-duong')
-    expect(cells[1]!.className).toContain('rounded-card')
-    expect(cells[1]!.querySelector('h2')?.id).toBe('hien-tai')
-  })
-
-  it('without photos: no photos band, and rows A, B, C and E are unchanged', async () => {
-    mockApi({ featured: [post(1)], recent: [] })
-    const withoutPhotos = render(await Home(pageProps()))
-    const without = bands(withoutPhotos.container)
-    const htmlWithout = without.map(markup)
-    withoutPhotos.unmount()
-
-    stubGallery(SIX_PHOTOS)
-    const withPhotos = render(await Home(pageProps()))
-    const withBand = bands(withPhotos.container)
-
-    expect(without).toHaveLength(4)
-    expect(without.some((el) => el.querySelector('#anh'))).toBe(false)
-    expect(withBand).toHaveLength(5)
-    // Rows A, B, C and E are exactly what they are with the photos band in between.
-    expect([0, 1, 2, 4].map((i) => markup(withBand[i]!))).toEqual(htmlWithout)
+    expect(Array.from(bandOf(container, 'chang-duong').querySelectorAll('h2')).map((h) => h.id)).toEqual(['chang-duong'])
+    expect(bands(container)).toHaveLength(5)
   })
 
   it('keeps every section anchor', async () => {
@@ -695,11 +725,13 @@ describe('Home — portfolio content', () => {
   it('links to the two section pages the hero promises', async () => {
     mockApi({ featured: [post(1)], recent: [] })
 
-    render(await Home(pageProps()))
+    const { container } = render(await Home(pageProps()))
 
     expect(screen.getByRole('link', { name: msg('Site.hero.readPosts') })).toHaveAttribute('href', '/writing')
     expect(screen.getByRole('link', { name: msg('Site.footer.links.about') })).toHaveAttribute('href', '/about')
-    expect(screen.getByRole('link', { name: msg('Site.startHere.allPosts') })).toHaveAttribute('href', '/writing')
+    // In the posts section: an item of "Now" may carry a link with the same words.
+    const posts = within(container.querySelector<HTMLElement>('section[aria-labelledby="bai-viet"]')!)
+    expect(posts.getByRole('link', { name: msg('Site.startHere.allPosts') })).toHaveAttribute('href', '/writing')
   })
 })
 

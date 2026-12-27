@@ -7,6 +7,7 @@ import {
   type SiteContentPayloads,
 } from '@/lib/site-content-types'
 import enAbout from './en/about.json'
+import enAgentSkills from './en/agent_skills.json'
 import enBlogroll from './en/blogroll.json'
 import enCaseStudies from './en/case_studies.json'
 import enContact from './en/contact.json'
@@ -16,6 +17,7 @@ import enSite from './en/site.json'
 import enSkills from './en/skills.json'
 import enTimeline from './en/timeline.json'
 import viAbout from './vi/about.json'
+import viAgentSkills from './vi/agent_skills.json'
 import viBlogroll from './vi/blogroll.json'
 import viCaseStudies from './vi/case_studies.json'
 import viContact from './vi/contact.json'
@@ -40,6 +42,7 @@ const DEFAULTS: Record<Locale, SiteContentPayloads> = {
     contact: enContact,
     blogroll: enBlogroll,
     case_studies: enCaseStudies,
+    agent_skills: enAgentSkills,
   } as SiteContentPayloads,
   vi: {
     site: viSite,
@@ -51,6 +54,7 @@ const DEFAULTS: Record<Locale, SiteContentPayloads> = {
     contact: viContact,
     blogroll: viBlogroll,
     case_studies: viCaseStudies,
+    agent_skills: viAgentSkills,
   } as SiteContentPayloads,
 }
 

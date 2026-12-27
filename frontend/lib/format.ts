@@ -33,6 +33,11 @@ export function relativeTimeFormat(locale: Locale, options?: Intl.RelativeTimeFo
   return cached('relative', locale, options, (tag) => new Intl.RelativeTimeFormat(tag, options))
 }
 
+/** "A, B and C" in the words of the locale. */
+export function listFormat(locale: Locale, options?: Intl.ListFormatOptions): Intl.ListFormat {
+  return cached('list', locale, options, (tag) => new Intl.ListFormat(tag, options))
+}
+
 /** Alphabetical order of the locale: by character code an accented capital sorts after every ASCII letter. */
 export function collator(locale: Locale): Intl.Collator {
   return cached('collator', locale, undefined, (tag) => new Intl.Collator(tag))

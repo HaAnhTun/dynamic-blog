@@ -49,6 +49,21 @@ async function click(element: HTMLElement) {
   })
 }
 
+/** Opens the menu of a row: every action but "Edit" is in it. */
+async function openMenu(name: string) {
+  await click(screen.getByRole('button', { name: msg('Admin.common.moreActionsAria', { title: name }) }))
+  return within(screen.getByRole('group', { name }))
+}
+
+const menuButton = (name: string) => screen.getByRole('button', { name: msg('Admin.common.moreActionsAria', { title: name }) })
+
+/** Presses an item of the menu of a row, as the keyboard does: focus is on it. */
+async function pick(name: string, action: string) {
+  const item = (await openMenu(name)).getByRole('button', { name: action })
+  item.focus()
+  await click(item)
+}
+
 function rowNames(): string[] {
   return within(screen.getByRole('list'))
     .getAllByRole('listitem')
@@ -77,21 +92,22 @@ describe('TopicManager', () => {
   // Pinned on purpose: before, a category that still had posts had ONLY links to those posts, because the only
   // way was moving each post in the editor. Now there is also the move-posts-then-delete button — still no direct
   // delete button: deleting a category that still has posts is a 409 in the backend, and a published post must have a category.
-  it('category that still has posts: cannot be deleted directly; has links to exactly those posts and "Move posts then delete"', () => {
+  it('category that still has posts: cannot be deleted directly; has links to exactly those posts and "Move posts then delete"', async () => {
     renderManager('category', [item({ posts: 3, published: 3 }), item({ id: 'c2', name: 'Backend', slug: 'backend' })])
 
-    const used = within(screen.getByRole('list')).getAllByRole('listitem')[1]
-    expect(within(used).queryByRole('button', { name: startsWith(t('delete')) })).toBeNull()
+    const menu = await openMenu('Infrastructure')
+    expect(menu.queryByRole('button', { name: startsWith(t('delete')) })).toBeNull()
     expect(
-      within(used).getByRole('link', { name: `${t('viewPosts', { count: 3 })} ${t('viewPostsSr', { name: 'Infrastructure' })}` }),
+      menu.getByRole('link', { name: `${t('viewPosts', { count: 3 })} ${t('viewPostsSr', { name: 'Infrastructure' })}` }),
     ).toHaveAttribute('href', '/admin?cat=infrastructure')
     expect(
-      within(used).getByRole('button', { name: msg('Admin.topics.manager.category.mergeTitle', { name: 'Infrastructure' }) }),
+      menu.getByRole('button', { name: msg('Admin.topics.manager.category.mergeTitle', { name: 'Infrastructure' }) }),
     ).toBeInTheDocument()
   })
 
-  it('only one category, or no merge function: no "Move posts then delete" (there is no target)', () => {
+  it('only one category, or no merge function: no "Move posts then delete" (there is no target)', async () => {
     renderManager('category', [item({ posts: 3, published: 3 })])
+    await openMenu('Infrastructure')
     expect(screen.queryByRole('button', { name: startsWith(t('moveAndDelete')) })).toBeNull()
 
     render(
@@ -103,7 +119,7 @@ describe('TopicManager', () => {
         onDelete={onDelete}
       />,
     )
-    expect(screen.queryByRole('button', { name: startsWith(t('merge')) })).toBeNull()
+    expect((await openMenu('AWS')).queryByRole('button', { name: startsWith(t('merge')) })).toBeNull()
   })
 
   it('edit in place: focus on the name box; after saving shows the name the backend saved, reports, focus returns to the "Edit" button', async () => {
@@ -213,7 +229,7 @@ describe('TopicManager', () => {
     onDelete.mockResolvedValue(null)
     renderManager('tag', [item({ id: 't1', name: 'AWS', slug: 'aws', posts: 2, published: 2 })])
 
-    await click(screen.getByRole('button', { name: deleteName('tag', 'AWS') }))
+    await pick('AWS', deleteName('tag', 'AWS'))
     const group = screen.getByRole('group', { name: startsWith(t('tag.deleteQuestion', { name: 'AWS' })) })
     expect(group).toHaveTextContent(msg('Admin.topics.manager.tag.deleteLeavesPosts', { count: '2' }))
     expect(within(group).getByRole('button', { name: msg('Site.comments.form.cancel') })).toHaveFocus()
@@ -226,17 +242,17 @@ describe('TopicManager', () => {
     expect(screen.getByRole('status')).toHaveTextContent(msg('Admin.topics.manager.tag.deleted', { name: 'AWS' }))
   })
 
-  it('cancelling the delete step (also with Escape): focus returns to the "Delete" button', async () => {
+  it('cancelling the delete step (also with Escape): focus returns to the menu button of the row', async () => {
     renderManager('tag', [item({ id: 't1', name: 'AWS', slug: 'aws' })])
-    const remove = screen.getByRole('button', { name: deleteName('tag', 'AWS') })
 
-    await click(remove)
+    await pick('AWS', deleteName('tag', 'AWS'))
+    expect(screen.getByRole('button', { name: msg('Site.comments.form.cancel') })).toHaveFocus()
     await act(async () => {
       fireEvent.keyDown(screen.getByRole('button', { name: msg('Site.comments.form.cancel') }), { key: 'Escape' })
     })
 
     expect(screen.queryByRole('group')).toBeNull()
-    expect(screen.getByRole('button', { name: deleteName('tag', 'AWS') })).toHaveFocus()
+    expect(menuButton('AWS')).toHaveFocus()
     expect(onDelete).not.toHaveBeenCalled()
   })
 
@@ -266,12 +282,33 @@ describe('TopicManager', () => {
     expect(name).toHaveFocus()
   })
 
+  it('add a category: the description box appears once the name box is used, stays, and is sent with the name', async () => {
+    onCreate.mockResolvedValue({ id: 'c2', name: 'Travel', slug: 'travel', description: 'Trips' })
+    renderManager('category', [item()])
+    const description = () => screen.queryByRole('textbox', { name: startsWith(t('descriptionLabel')) })
+    expect(description()).toBeNull()
+
+    const name = screen.getByLabelText(t('category.newNameLabel'))
+    act(() => name.focus())
+    expect(description()).toBeInTheDocument()
+    act(() => name.blur())
+    expect(description()).toBeInTheDocument()
+
+    fireEvent.change(name, { target: { value: 'Travel' } })
+    fireEvent.change(description()!, { target: { value: 'Trips' } })
+    await act(async () => {
+      fireEvent.submit(name.closest('form')!)
+    })
+    expect(onCreate).toHaveBeenCalledExactlyOnceWith('Travel', 'Trips')
+    expect(rowNames()).toEqual(['Infrastructure', 'Travel'])
+  })
+
   it('action rejected (network down): the "could not reach the server" sentence in place, nothing thrown; focus returns to "Cancel"', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
     onDelete.mockRejectedValue(new TypeError('Failed to fetch'))
     renderManager('tag', [item({ id: 't1', name: 'AWS', slug: 'aws' })])
 
-    await click(screen.getByRole('button', { name: deleteName('tag', 'AWS') }))
+    await pick('AWS', deleteName('tag', 'AWS'))
     const confirm = screen.getByRole('button', { name: msg('Admin.posts.delete.forever') })
     confirm.focus()
     await click(confirm)
@@ -308,8 +345,8 @@ describe('TopicManager: merge', () => {
     renderManager('tag', [aws, amazon, java])
 
     // A tag with no posts only needs delete: there is no merge button.
-    expect(screen.queryByRole('button', { name: mergeName('Java') })).toBeNull()
-    await click(screen.getByRole('button', { name: mergeName('AWS') }))
+    expect((await openMenu('Java')).queryByRole('button', { name: mergeName('Java') })).toBeNull()
+    await pick('AWS', mergeName('AWS'))
 
     const select = screen.getByLabelText(msg('Admin.topics.manager.tag.mergeLabel', { name: 'AWS' }))
     expect(select).toHaveFocus()
@@ -329,7 +366,7 @@ describe('TopicManager: merge', () => {
   it('choose a target: the confirmation sentence names both and the post count, attached to the button; confirming calls merge with source and target', async () => {
     onMerge.mockResolvedValue({ target: { id: 't2', name: 'Amazon', slug: 'amazon', description: null }, moved: 3 })
     const { serverRerender } = renderManager('tag', [aws, amazon, java])
-    await click(screen.getByRole('button', { name: mergeName('AWS') }))
+    await pick('AWS', mergeName('AWS'))
 
     fireEvent.change(screen.getByLabelText(msg('Admin.topics.manager.tag.mergeLabel', { name: 'AWS' })), {
       target: { value: 't2' },
@@ -362,7 +399,7 @@ describe('TopicManager: merge', () => {
       item({ id: 'c2', name: 'Backend', slug: 'backend', posts: 1, published: 1 }),
     ])
 
-    await click(screen.getByRole('button', { name: msg('Admin.topics.manager.category.mergeTitle', { name: 'Infrastructure' }) }))
+    await pick('Infrastructure', msg('Admin.topics.manager.category.mergeTitle', { name: 'Infrastructure' }))
     fireEvent.change(
       screen.getByLabelText(msg('Admin.topics.manager.category.mergeLabel', { count: '3', name: 'Infrastructure' })),
       {
@@ -391,10 +428,10 @@ describe('TopicManager: merge', () => {
     )
   })
 
-  it('failure (target was just deleted): error in the panel, the panel stays open, focus goes to the select; Cancel (or Escape) returns focus to the merge button', async () => {
+  it('failure (target was just deleted): error in the panel, the panel stays open, focus goes to the select; Cancel (or Escape) returns focus to the menu button', async () => {
     onMerge.mockResolvedValue({ error: msg('Errors.admin.codes.TAG_NOT_FOUND') })
     renderManager('tag', [aws, amazon])
-    await click(screen.getByRole('button', { name: mergeName('AWS') }))
+    await pick('AWS', mergeName('AWS'))
     fireEvent.change(screen.getByLabelText(msg('Admin.topics.manager.tag.mergeLabel', { name: 'AWS' })), {
       target: { value: 't2' },
     })
@@ -409,6 +446,6 @@ describe('TopicManager: merge', () => {
       fireEvent.keyDown(screen.getByLabelText(msg('Admin.topics.manager.tag.mergeLabel', { name: 'AWS' })), { key: 'Escape' })
     })
     expect(screen.queryByLabelText(msg('Admin.topics.manager.tag.mergeLabel', { name: 'AWS' }))).toBeNull()
-    expect(screen.getByRole('button', { name: mergeName('AWS') })).toHaveFocus()
+    expect(menuButton('AWS')).toHaveFocus()
   })
 })

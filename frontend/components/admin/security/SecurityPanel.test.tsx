@@ -229,6 +229,56 @@ describe('SecurityPanel: generate new recovery codes', () => {
   })
 })
 
+describe('SecurityPanel: the focus around a two-step panel', () => {
+  it.each(['regenerate', 'replace', 'turnOff'] as const)('Cancel and Escape give it back to the button of %s', (name) => {
+    renderWithIntl(<SecurityPanel status={status({ hasPassword: false })} role="AUTHOR" />)
+
+    press(t(name))
+    expect(screen.getByLabelText(t('currentCode'))).toHaveFocus()
+    pressCard(t('cancel'))
+    expect(screen.getByRole('button', { name: t(name) })).toHaveFocus()
+
+    press(t(name))
+    fireEvent.keyDown(screen.getByLabelText(t('currentCode')), { key: 'Escape' })
+    expect(screen.queryByLabelText(t('currentCode'))).toBeNull()
+    expect(screen.getByRole('button', { name: t(name) })).toHaveFocus()
+  })
+
+  it('a refused code gives it back to the button that waited, and a finished change to the sentence that says so', async () => {
+    backend({ [ENDPOINTS.disable]: { status: 401, body: { error: t('errors.codeInvalid'), code: 'MFA_CODE_INVALID' } } })
+    renderWithIntl(<SecurityPanel status={status({ hasPassword: false })} role="AUTHOR" />)
+    press(t('turnOff'))
+    fill(t('currentCode'), '123456')
+    const confirm = screen.getByRole('button', { name: t('turnOffConfirm') })
+    confirm.focus()
+    fireEvent.click(confirm)
+    // A browser drops the focus of a button that becomes disabled; jsdom does not.
+    expect(confirm).toBeDisabled()
+    confirm.blur()
+    await screen.findByRole('alert')
+    expect(confirm).toHaveFocus()
+
+    vi.restoreAllMocks()
+    backend({ [ENDPOINTS.disable]: { body: { ok: true } } })
+    fireEvent.click(confirm)
+    await waitFor(() => expect(mfaCard().getByRole('status')).toHaveFocus())
+    expect(mfaCard().getByRole('status')).toHaveTextContent(t('notice.turnedOff'))
+  })
+
+  it('Escape does not close the recovery codes: they are shown once', async () => {
+    backend({ [ENDPOINTS.recoveryCodes]: { body: { ok: true, recoveryCodes: CODES } } })
+    renderWithIntl(<SecurityPanel status={status({ hasPassword: false })} role="AUTHOR" />)
+    press(t('regenerate'))
+    fill(t('currentCode'), '123456')
+    press(t('regenerate'))
+    const list = await screen.findByRole('list', { name: enroll('recoveryList') })
+
+    fireEvent.keyDown(screen.getByRole('checkbox', { name: enroll('saved') }), { key: 'Escape' })
+
+    expect(list).toBeInTheDocument()
+  })
+})
+
 describe('SecurityPanel: turn off (an author)', () => {
   it('asks for a code with the consequences stated, turns it off and refreshes', async () => {
     const fetchSpy = backend({ [ENDPOINTS.disable]: { body: { ok: true } } })
@@ -431,10 +481,16 @@ describe('SecurityPanel: sign out everywhere', () => {
     renderWithIntl(<SecurityPanel status={status()} role="ADMIN" />)
 
     press(t('signOutEverywhere'))
+    expect(screen.getByRole('button', { name: t('cancel') })).toHaveFocus()
     press(t('cancel'))
 
     expect(screen.queryByRole('group', { name: t('signOutConfirm') })).toBeNull()
-    expect(screen.getByRole('button', { name: t('signOutEverywhere') })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: t('signOutEverywhere') })).toHaveFocus()
+
+    press(t('signOutEverywhere'))
+    fireEvent.keyDown(screen.getByRole('button', { name: t('cancel') }), { key: 'Escape' })
+    expect(screen.queryByRole('group', { name: t('signOutConfirm') })).toBeNull()
+    expect(screen.getByRole('button', { name: t('signOutEverywhere') })).toHaveFocus()
   })
 
   it('a failure keeps the person on the page, signed in, with the sentence', async () => {

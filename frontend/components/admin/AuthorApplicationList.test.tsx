@@ -150,6 +150,25 @@ describe('AuthorApplicationList: rendering', () => {
   })
 })
 
+describe('AuthorApplicationList: a long reason', () => {
+  it('shows three lines and the rest on request; a short one has no button for it', async () => {
+    const long = 'Reason. '.repeat(60).trim()
+    renderList([
+      application({ motivation: long }),
+      application({ id: '2', applicant: applicant({ displayName: 'Bob', githubLogin: 'bob' }) }),
+    ])
+    const toggle = (key: 'expand' | 'collapse', handle: string) =>
+      `${msg(`Admin.applications.list.${key}`)} ${msg('Admin.applications.list.ofApplicant', { handle })}`
+    expect(screen.queryByRole('button', { name: toggle('expand', '@bob') })).toBeNull()
+    expect(screen.getByText(long)).toHaveClass('line-clamp-3')
+
+    await click(screen.getByRole('button', { name: toggle('expand', '@octocat') }))
+
+    expect(screen.getByText(long)).not.toHaveClass('line-clamp-3')
+    expect(screen.getByRole('button', { name: toggle('collapse', '@octocat') })).toHaveAttribute('aria-expanded', 'true')
+  })
+})
+
 describe('AuthorApplicationList: the administrator code of an approval (audit 111)', () => {
   it('the code is trimmed and travels with the application id', async () => {
     onApprove.mockResolvedValue(application({ status: 'APPROVED', decidedAt: '2026-10-10T08:00:00Z' }))

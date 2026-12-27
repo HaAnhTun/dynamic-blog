@@ -47,8 +47,8 @@
  *
  * Per the same LICENSE file, the following icons originate from the Feather project and are also under the
  * MIT license below: arrow-down, arrow-up, arrow-up-right, bell, check, chevron-left, chevron-right,
- * circle-alert (formerly alert-circle), clock, link, log-out, plus, rss, search, trash-2,
- * upload, x.
+ * circle-alert (formerly alert-circle), chevron-down, clock, ellipsis (formerly more-horizontal), inbox, link, log-out, plus,
+ * rss, search, trash-2, upload, user-plus, x.
  *
  *   The MIT License (MIT)
  *
@@ -369,6 +369,15 @@ export function BriefcaseIcon(props: IconProps) {
   )
 }
 
+/** lucide `wrench` */
+export function WrenchIcon(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" />
+    </Glyph>
+  )
+}
+
 /** lucide `user` */
 export function UserIcon(props: IconProps) {
   return (
@@ -639,6 +648,51 @@ export function BookmarkIcon({ filled = false, ...props }: IconProps & { filled?
         d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"
         fill={filled ? 'currentColor' : undefined}
       />
+    </Glyph>
+  )
+}
+
+/* Four glyphs of the admin area: the row menu, a select, and the Contact and Author applications items of the sidebar, which used to
+   share the glyphs of Newsletter and "Write a post". Same source lucide-static 1.52.0; all four have a Feather origin. */
+
+/** lucide `ellipsis` */
+export function EllipsisIcon(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <circle cx="12" cy="12" r="1" />
+      <circle cx="19" cy="12" r="1" />
+      <circle cx="5" cy="12" r="1" />
+    </Glyph>
+  )
+}
+
+/** lucide `chevron-down` */
+export function ChevronDownIcon(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <path d="m6 9 6 6 6-6" />
+    </Glyph>
+  )
+}
+
+/** lucide `inbox` */
+export function InboxIcon(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+      <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+    </Glyph>
+  )
+}
+
+/** lucide `user-plus` */
+export function UserPlusIcon(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <line x1="19" x2="19" y1="8" y2="14" />
+      <line x1="22" x2="16" y1="11" y2="11" />
     </Glyph>
   )
 }

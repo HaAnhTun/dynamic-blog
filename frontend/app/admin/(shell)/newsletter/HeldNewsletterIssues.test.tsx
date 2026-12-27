@@ -87,9 +87,11 @@ describe('HeldNewsletterIssues', () => {
     expect(onDiscard).not.toHaveBeenCalled()
     const group = screen.getByRole('group')
     expect(group).toHaveTextContent(msg('Admin.newsletter.held.confirmDiscard'))
+    expect(within(group).getByRole('button', { name: msg('Admin.newsletter.held.keep') })).toHaveFocus()
 
     fireEvent.click(within(group).getByRole('button', { name: msg('Admin.newsletter.held.keep') }))
     expect(screen.queryByRole('group')).toBeNull()
+    expect(screen.getByRole('button', { name: discardName('A post waiting') })).toHaveFocus()
     expect(onDiscard).not.toHaveBeenCalled()
 
     fireEvent.click(screen.getByRole('button', { name: discardName('A post waiting') }))

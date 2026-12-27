@@ -169,8 +169,8 @@ describe('Newsletter page (admin)', () => {
     await renderPage()
 
     const issues = screen.getByRole('table', { name: msg('Admin.newsletter.issues.title') })
-    expect(within(issues).getByText(msg('Admin.newsletter.issues.issueStatus.HELD'))).toBeInTheDocument()
-    expect(within(issues).getByText(msg('Admin.newsletter.issues.issueStatus.DISCARDED'))).toBeInTheDocument()
+    expect(within(issues).getByRole('cell', { name: msg('Admin.newsletter.issues.issueStatus.HELD') })).toBeInTheDocument()
+    expect(within(issues).getByRole('cell', { name: msg('Admin.newsletter.issues.issueStatus.DISCARDED') })).toBeInTheDocument()
   })
 
   it('no post sent, no failure: the empty state says why', async () => {

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { LANGUAGE_NAMES } from '../components/site/language-names'
-import { createTemporaryPost, msgAtTime, removeTemporaryPost } from './support/admin'
+import { createTemporaryPost, msgAtTime, openSettingsGroup, removeTemporaryPost } from './support/admin'
 import { expect, test } from './support/fixtures'
 import { msg } from './support/i18n'
 
@@ -36,6 +36,7 @@ test('create a post in each language, link them, switch language from the articl
     // Admin: create the English draft from the translations panel of the editor.
     await page.goto(`/admin/posts/${viPost.id}/edit`)
     await expect(page.getByRole('heading', { name: msg('Admin.posts.translations.heading') })).toBeVisible()
+    await openSettingsGroup(page, msg('Admin.posts.translations.heading'))
     await page.getByLabel(msg('Admin.posts.translations.createLanguage')).selectOption('en')
     await page.getByRole('button', { name: msg('Admin.posts.translations.create'), exact: true }).click()
     // The editor of the NEW draft: the URL changes from the Vietnamese post's id to the translation's.

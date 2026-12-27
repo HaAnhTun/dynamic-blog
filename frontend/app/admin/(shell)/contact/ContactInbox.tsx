@@ -3,9 +3,9 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { ErrorAlert, ToneBadge } from '@/components/admin/primitives'
-import { button, CARD, FOCUS_RING, META, STATUS_TEXT } from '@/components/admin/ui'
+import { button, CONFIRM_PANEL, FOCUS_RING, LIST, META, STATUS_TEXT, TEXT_LINK, WAITING } from '@/components/admin/ui'
 import { focusStayedIn, useRowAction } from '@/components/admin/useRowAction'
-import { Trash2Icon } from '@/components/icons'
+import { ChevronRightIcon, Trash2Icon } from '@/components/icons'
 import type { Locale } from '@/i18n/config'
 import { asLocale, dateFormat } from '@/lib/format'
 import type { ContactMessage } from '@/lib/types'
@@ -20,8 +20,6 @@ export type ContactInboxProps = {
 }
 
 type Notice = { kind: 'read' | 'delete'; name: string }
-
-const BUSY = 'aria-disabled:cursor-wait aria-disabled:opacity-60'
 
 /**
  * Date and time of arrival, in UTC like every date of the admin (lib/date.ts): the server renders this, and a time of day in the
@@ -50,10 +48,10 @@ export function mailtoHref(email: string): string {
 }
 
 /**
- * The inbox: one card per message, newest first. Everything the visitor typed is rendered as plain React text
+ * The inbox: one line per message, newest first; an unread one is open, a read one opens on request. Everything the visitor typed is rendered as plain React text
  * (never HTML or Markdown), with their line breaks kept: `<script>` in a message is just text.
  *
- * The result of each action is applied to the card at once (state, initialised from props); the action also revalidates the
+ * The result of each action is applied to the message at once (state, initialised from props); the action also revalidates the
  * page, and the new list then replaces this state (`source`, the same "adjust state when a prop changes" pattern as
  * CommentModeration). One `role="status"` region, always present, announces each result.
  */
@@ -70,7 +68,7 @@ export default function ContactInbox({ messages, onMarkRead, onDelete }: Contact
 
   return (
     <>
-      <ul aria-label={t('listLabel')} className="flex flex-col gap-3">
+      <ul aria-label={t('listLabel')} className={LIST}>
         {rows.map((row) => (
           <li key={row.id}>
             <MessageCard
@@ -91,7 +89,7 @@ export default function ContactInbox({ messages, onMarkRead, onDelete }: Contact
       </ul>
       {/* Always present: a live region must exist before its content changes for the change to be announced. Focusable, so that
           it can receive focus when the card that held it has just been deleted. */}
-      <p ref={status} role="status" tabIndex={-1} className={`mt-3 rounded-sm ${STATUS_TEXT} ${FOCUS_RING}`}>
+      <p ref={status} role="status" tabIndex={-1} className={`rounded-sm [&:not(:empty)]:mt-3 ${STATUS_TEXT} ${FOCUS_RING}`}>
         {notice !== null && t.rich(`notice.${notice.kind}`, { name: notice.name, bdi: (chunks) => <bdi>{chunks}</bdi> })}
       </p>
     </>
@@ -133,6 +131,7 @@ function MessageCard({
   }, [confirming])
 
   const unread = message.readAt === null
+  const [startsOpen] = useState(unread)
   const subject = message.subject !== null && message.subject.trim() !== '' ? message.subject : null
   const received = receivedAt(message.createdAt, locale)
   const target = t('target', { name: message.name })
@@ -184,97 +183,110 @@ function MessageCard({
       ref={card}
       tabIndex={-1}
       aria-labelledby={`${id}-name`}
-      className={`${CARD} p-4 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand sm:p-5 ${
-        unread ? 'border-l-4 border-l-slate-900' : ''
-      }`}
+      className="focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand"
     >
-      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <div className="min-w-0">
-          <h3 id={`${id}-name`} className="text-sm font-semibold text-slate-900 [overflow-wrap:anywhere]">
+      {/* A read message is a line until it is opened. `open` is given once: marking as read does not close what is being read. */}
+      <details open={startsOpen} className="group">
+        <summary className="grid min-h-13 cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)] content-center items-baseline gap-x-2.5 py-3 text-sm hover:bg-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2 outline-brand sm:grid-cols-[auto_minmax(0,13rem)_minmax(0,1fr)_auto] sm:gap-x-4 [&::-webkit-details-marker]:hidden">
+          <ChevronRightIcon className="mt-0.5 self-start text-neutral-600 transition-transform duration-150 motion-reduce:transition-none group-open:rotate-90" />
+          <h3
+            id={`${id}-name`}
+            className={`text-neutral-900 [overflow-wrap:anywhere] ${unread ? 'font-semibold' : 'font-medium'}`}
+          >
             <bdi>{message.name}</bdi>
-          </h3>
-          <a
-            href={mailtoHref(message.email)}
-            className={`rounded-sm text-[13px] leading-5 text-slate-600 underline decoration-slate-300 underline-offset-4 [overflow-wrap:anywhere] hover:text-slate-900 hover:decoration-slate-900 ${FOCUS_RING}`}
+          </h3>{' '}
+          <span
+            className={`col-start-2 truncate group-open:[overflow-wrap:anywhere] group-open:whitespace-normal sm:col-start-auto ${
+              unread && subject !== null ? 'font-medium text-neutral-900' : 'text-neutral-700'
+            }`}
           >
-            {message.email}
-          </a>
-        </div>
-        <p className={`${META} flex flex-wrap items-center gap-x-3`}>
-          {unread && <ToneBadge label={t('unreadBadge')} tone="text-amber-700" />}
-          {received !== null && <time dateTime={message.createdAt}>{received}</time>}
-          {message.locale !== null && <span>{t('pageLanguage', { locale: message.locale.toUpperCase() })}</span>}
-        </p>
-      </header>
+            {subject ?? t('noSubject')}
+          </span>{' '}
+          <span className={`${META} col-start-2 flex flex-wrap items-center gap-x-3.5 sm:col-start-auto`}>
+            {unread && <ToneBadge label={t('unreadBadge')} tone="text-brand" />}
+            {received !== null && <time dateTime={message.createdAt}>{received}</time>}
+          </span>
+        </summary>
 
-      <p className="mt-3 text-sm font-medium text-slate-900 [overflow-wrap:anywhere]">
-        {subject ?? <span className="font-normal text-slate-500">{t('noSubject')}</span>}
-      </p>
-      {/* Plain React text: never HTML or Markdown. `pre-wrap` keeps the visitor's line breaks. */}
-      <p className="mt-2 text-sm leading-6 whitespace-pre-wrap text-slate-800 [overflow-wrap:anywhere]">{message.message}</p>
-
-      {!confirming && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {unread && (
-            <button
-              type="button"
-              aria-disabled={busy}
-              onClick={(event) => markRead(event.currentTarget)}
-              className={button('secondary', 'sm', BUSY)}
+        <div className="pb-5 pl-6.5 sm:pl-8">
+          <p className={`${META} flex flex-wrap items-center gap-x-3.5`}>
+            <a
+              href={mailtoHref(message.email)}
+              className={`${TEXT_LINK} [overflow-wrap:anywhere] pointer-coarse:-my-3 pointer-coarse:inline-block pointer-coarse:py-3`}
             >
-              {/* Whitespace OUTSIDE the sr-only span, and the rest of the name in ONE span (Chrome splits names across several). */}
-              {t('markRead')} <span className="sr-only">{target}</span>
-            </button>
-          )}
-          <button
-            ref={deleteButton}
-            type="button"
-            aria-disabled={busy}
-            onClick={openConfirm}
-            className={button('danger', 'sm', BUSY)}
-          >
-            {t('delete')} <span className="sr-only">{target}</span>
-          </button>
-        </div>
-      )}
-
-      {confirming && (
-        <div
-          ref={confirmGroup}
-          role="group"
-          aria-labelledby={promptId}
-          onKeyDown={(event) => {
-            if (event.key !== 'Escape') return
-            event.preventDefault()
-            cancel()
-          }}
-          className="mt-4 rounded-lg border border-red-200 bg-red-50/60 p-4"
-        >
-          <p id={promptId} className="text-[13px] leading-5 text-red-900">
-            {t.rich('confirmDelete', { strong: (chunks) => <strong className="font-semibold">{chunks}</strong> })}
+              {message.email}
+            </a>
+            {message.locale !== null && <span>{t('pageLanguage', { locale: message.locale.toUpperCase() })}</span>}
           </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" aria-disabled={busy} onClick={remove} className={button('dangerSolid', 'sm', BUSY)}>
-              <Trash2Icon />
-              {action.pending ? t('deleting') : t('delete')}
-            </button>
-            {/* Focused first: a second Enter on the same spot cancels, it does not delete. */}
-            <button
-              ref={cancelButton}
-              type="button"
-              aria-disabled={busy}
-              onClick={cancel}
-              className={button('secondary', 'sm', BUSY)}
-            >
-              {t('cancel')}
-            </button>
-          </div>
-          {action.error !== null && <ErrorAlert className="mt-3">{action.error}</ErrorAlert>}
-        </div>
-      )}
+          {/* Plain React text: never HTML or Markdown. `pre-wrap` keeps the visitor's line breaks. */}
+          <p className="mt-3 max-w-3xl text-sm leading-6 whitespace-pre-wrap text-neutral-900 [overflow-wrap:anywhere]">
+            {message.message}
+          </p>
 
-      {/* Mark as read failed: the sentence right under the buttons, focus stays on the button for a retry. */}
-      {!confirming && action.error !== null && <ErrorAlert className="mt-3">{action.error}</ErrorAlert>}
+          {!confirming && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {unread && (
+                <button
+                  type="button"
+                  aria-disabled={busy}
+                  onClick={(event) => markRead(event.currentTarget)}
+                  className={button('secondary', 'sm', WAITING)}
+                >
+                  {/* Whitespace OUTSIDE the sr-only span, and the rest of the name in ONE span (Chrome splits names across several). */}
+                  {t('markRead')} <span className="sr-only">{target}</span>
+                </button>
+              )}
+              <button
+                ref={deleteButton}
+                type="button"
+                aria-disabled={busy}
+                onClick={openConfirm}
+                className={button('danger', 'sm', WAITING)}
+              >
+                {t('delete')} <span className="sr-only">{target}</span>
+              </button>
+            </div>
+          )}
+
+          {confirming && (
+            <div
+              ref={confirmGroup}
+              role="group"
+              aria-labelledby={promptId}
+              onKeyDown={(event) => {
+                if (event.key !== 'Escape') return
+                event.preventDefault()
+                cancel()
+              }}
+              className={`mt-4 ${CONFIRM_PANEL}`}
+            >
+              <p id={promptId} className="text-[13px] leading-5 text-red-900">
+                {t.rich('confirmDelete', { strong: (chunks) => <strong className="font-semibold">{chunks}</strong> })}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" aria-disabled={busy} onClick={remove} className={button('dangerSolid', 'sm', WAITING)}>
+                  <Trash2Icon />
+                  {action.pending ? t('deleting') : t('delete')}
+                </button>
+                {/* Focused first: a second Enter on the same spot cancels, it does not delete. */}
+                <button
+                  ref={cancelButton}
+                  type="button"
+                  aria-disabled={busy}
+                  onClick={cancel}
+                  className={button('secondary', 'sm', WAITING)}
+                >
+                  {t('cancel')}
+                </button>
+              </div>
+              {action.error !== null && <ErrorAlert className="mt-3">{action.error}</ErrorAlert>}
+            </div>
+          )}
+
+          {/* Mark as read failed: the sentence right under the buttons, focus stays on the button for a retry. */}
+          {!confirming && action.error !== null && <ErrorAlert className="mt-3">{action.error}</ErrorAlert>}
+        </div>
+      </details>
     </article>
   )
 }

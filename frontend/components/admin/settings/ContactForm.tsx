@@ -3,9 +3,10 @@
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import type { Contact, SocialLink } from '@/lib/site-content-types'
+import { FORM_GRID } from '../ui'
 import {
+  RemoveButton,
   RepeatableSection,
-  RowFrame,
   SaveBar,
   TextField,
   clean,
@@ -26,7 +27,13 @@ export default function ContactForm({ value, onSave }: { value: Contact; onSave:
   const [github, setGithub] = useState(value.github ?? '')
   const [blurb, setBlurb] = useState(value.blurb)
   const [rows, setRows] = useState<Row<SocialLink>[]>(() => toRows(value.social))
-  const save = useSave(onSave)
+  const payload = {
+    email: orNull(email),
+    github: orNull(github),
+    blurb: clean(blurb),
+    social: rows.map(({ value: row }) => ({ label: clean(row.label), url: clean(row.url) })),
+  } satisfies Contact
+  const save = useSave(onSave, payload)
 
   const update = (uid: number, patch: Partial<SocialLink>) =>
     setRows((current) => current.map((row) => (row.uid === uid ? { ...row, value: { ...row.value, ...patch } } : row)))
@@ -36,19 +43,33 @@ export default function ContactForm({ value, onSave }: { value: Contact; onSave:
       className="space-y-6"
       onSubmit={(event) => {
         event.preventDefault()
-        void save.run({
-          email: orNull(email),
-          github: orNull(github),
-          blurb: clean(blurb),
-          social: rows.map(({ value: row }) => ({ label: clean(row.label), url: clean(row.url) })),
-        } satisfies Contact)
+        void save.run(payload)
       }}
     >
-      <TextField label={t('email')} value={email} onChange={setEmail} type="email" maxLength={120} hint={t('emailHint')} />
-      <TextField label={t('github')} value={github} onChange={setGithub} type="url" maxLength={200} hint={t('githubHint')} />
-      <TextField label={t('blurb')} value={blurb} onChange={setBlurb} rows={3} maxLength={300} />
+      <div className={FORM_GRID}>
+        <TextField
+          label={t('email')}
+          span={3}
+          value={email}
+          onChange={setEmail}
+          type="email"
+          maxLength={120}
+          hint={t('emailHint')}
+        />
+        <TextField
+          label={t('github')}
+          span={3}
+          value={github}
+          onChange={setGithub}
+          type="url"
+          maxLength={200}
+          hint={t('githubHint')}
+        />
+        <TextField label={t('blurb')} value={blurb} onChange={setBlurb} rows={3} maxLength={300} />
+      </div>
 
       <RepeatableSection
+        variant="section"
         heading={t('social')}
         count={rows.length}
         max={MAX_SOCIAL}
@@ -56,13 +77,15 @@ export default function ContactForm({ value, onSave }: { value: Contact; onSave:
         onAdd={() => setRows((current) => [...current, newRow({ label: '', url: '' })])}
       >
         {rows.map((row, index) => (
-          <RowFrame
+          <div
             key={row.uid}
-            title={t('socialTitle', { n: index + 1 })}
-            onRemove={() => setRows((current) => current.filter((candidate) => candidate.uid !== row.uid))}
+            role="group"
+            aria-label={t('socialTitle', { n: index + 1 })}
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-3 pb-3 sm:grid-cols-[12rem_minmax(0,1fr)_auto]"
           >
             <TextField
               label={t('socialLabel')}
+              className="col-start-1 row-start-1 sm:row-auto"
               value={row.value.label}
               onChange={(label) => update(row.uid, { label })}
               required
@@ -70,6 +93,7 @@ export default function ContactForm({ value, onSave }: { value: Contact; onSave:
             />
             <TextField
               label={t('socialUrl')}
+              className="col-span-2 sm:col-span-1"
               value={row.value.url}
               onChange={(url) => update(row.uid, { url })}
               required
@@ -77,7 +101,14 @@ export default function ContactForm({ value, onSave }: { value: Contact; onSave:
               maxLength={200}
               hint={t('socialUrlHint')}
             />
-          </RowFrame>
+            <div className="col-start-2 row-start-1 mt-[1.625rem] sm:col-start-3">
+              <RemoveButton
+                nested
+                title={t('socialTitle', { n: index + 1 })}
+                onRemove={() => setRows((current) => current.filter((candidate) => candidate.uid !== row.uid))}
+              />
+            </div>
+          </div>
         ))}
       </RepeatableSection>
 

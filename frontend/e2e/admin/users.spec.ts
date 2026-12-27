@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { createTemporaryPost, removeTemporaryPost, type TemporaryPost } from '../support/admin'
+import { createTemporaryPost, openRowMenu, removeTemporaryPost, type TemporaryPost } from '../support/admin'
 import { expect, test } from '../support/fixtures'
 import { clickThrough, headerLoginLink, loginWithGitHub, mockUser, sessionOf, setMockUser } from '../support/github'
 import { msg } from '../support/i18n'
@@ -140,11 +140,15 @@ test.describe('Users (admin)', () => {
     await expect(found).toContainText(`@${login}`)
     await expect(found).toContainText(msg('Admin.statuses.role.USER'))
     await expect(found).toContainText(msg('Admin.statuses.user.ACTIVE'))
-    await expect(found.getByRole('button', { name: handleButton('Admin.users.table.suspend', login), exact: true })).toBeVisible()
+    const actions = await openRowMenu(page, `@${login}`)
+    await expect(
+      actions.getByRole('button', { name: handleButton('Admin.users.table.suspend', login), exact: true }),
+    ).toBeVisible()
+    await page.keyboard.press('Escape')
 
     // Admin: only the ADMIN row, and no row has a suspend or unsuspend button. The row of the person
-    // currently signed in carries the label "You". Pinned on purpose: another admin has a "Change role" button, so only the
-    // suspend and unsuspend buttons are counted.
+    // currently signed in carries the label "You". Pinned on purpose: another admin has a menu with "Change role", so only the
+    // suspend and unsuspend buttons are counted. The menus are in the page while closed, so hidden buttons are counted too.
     await filterUsers(page, { role: msg('Admin.shell.navLabel'), status: msg('Admin.statuses.filter.anyStatus') })
     const admins = dataRows(table)
     await expect(admins.first()).toBeVisible()
@@ -155,6 +159,7 @@ test.describe('Users (admin)', () => {
     }
     await expect(
       table.getByRole('button', {
+        includeHidden: true,
         name: new RegExp(
           `^(${escapeRegExp(msg('Admin.users.table.suspend'))}|${escapeRegExp(msg('Admin.users.table.unsuspend'))}) `,
         ),
@@ -162,7 +167,7 @@ test.describe('Users (admin)', () => {
     ).toHaveCount(0)
     await expect(admins.filter({ hasText: msg('Admin.users.table.you') })).toHaveCount(1)
 
-    // Active readers: every row has the right role and status, each row has one "Suspend" button.
+    // Active readers: every row has the right role and status, the menu of each row has one "Suspend" button.
     await filterUsers(page, { role: msg('Admin.statuses.role.USER'), status: msg('Admin.statuses.user.ACTIVE') })
     const readers = dataRows(table)
     await expect(readers.filter({ hasText: `@${login}` })).toHaveCount(1)
@@ -172,7 +177,10 @@ test.describe('Users (admin)', () => {
       await expect(row).toContainText(msg('Admin.statuses.role.USER'))
       await expect(row).toContainText(msg('Admin.statuses.user.ACTIVE'))
       await expect(
-        row.getByRole('button', { name: new RegExp(`^${escapeRegExp(msg('Admin.users.table.suspend'))} @`) }),
+        row.getByRole('button', {
+          includeHidden: true,
+          name: new RegExp(`^${escapeRegExp(msg('Admin.users.table.suspend'))} @`),
+        }),
       ).toHaveCount(1)
     }
   })
@@ -198,7 +206,8 @@ test.describe('Users (admin)', () => {
       const table = usersTable(page)
       const row = dataRows(table).filter({ hasText: `@${login}` })
       await expect(row).toContainText(msg('Admin.statuses.user.ACTIVE'))
-      await row.getByRole('button', { name: handleButton('Admin.users.table.suspend', login), exact: true }).click()
+      const actions = await openRowMenu(page, `@${login}`)
+      await actions.getByRole('button', { name: handleButton('Admin.users.table.suspend', login), exact: true }).click()
       const confirm = page.getByRole('group', {
         name: new RegExp(`^${escapeRegExp(plainMsg('Admin.users.table.confirmSuspend', { handle: `@${login}` }))}`),
       })
@@ -209,7 +218,7 @@ test.describe('Users (admin)', () => {
       ).toHaveCount(1)
       await expect(row).toContainText(msg('Admin.statuses.user.SUSPENDED'))
       await expect(
-        row.getByRole('button', { name: handleButton('Admin.users.table.unsuspend', login), exact: true }),
+        row.getByRole('button', { name: msg('Admin.common.moreActionsAria', { title: `@${login}` }), exact: true }),
       ).toBeFocused()
       expect((await admin.adminUsers({ q: login })).map((user) => user.status)).toEqual(['SUSPENDED'])
 
@@ -269,10 +278,8 @@ test.describe('Users (admin)', () => {
 
       // Unsuspend through the UI: carol can sign in again, returns to the right post, and can like.
       await page.goto(`/admin/users?q=${encodeURIComponent(login)}`)
-      await dataRows(table)
-        .filter({ hasText: `@${login}` })
-        .getByRole('button', { name: handleButton('Admin.users.table.unsuspend', login), exact: true })
-        .click()
+      const undo = await openRowMenu(page, `@${login}`)
+      await undo.getByRole('button', { name: handleButton('Admin.users.table.unsuspend', login), exact: true }).click()
       await expect(
         page.getByRole('status').filter({ hasText: plainMsg('Admin.users.table.notice.unsuspended', { handle: `@${login}` }) }),
       ).toHaveCount(1)

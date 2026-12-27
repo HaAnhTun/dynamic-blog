@@ -63,7 +63,14 @@ const CARD_FILES = [
 ]
 
 /** SHOWCASE pages (spec 3.3) and the shell. */
-const OTHER_CONVERTED = [`${SITE}/page.tsx`, `${SITE}/about/page.tsx`, `${SITE}/layout.tsx`, 'components/site/SiteChrome.tsx']
+const OTHER_CONVERTED = [
+  `${SITE}/page.tsx`,
+  `${SITE}/about/page.tsx`,
+  `${SITE}/skills/page.tsx`,
+  `${SITE}/skills/[slug]/page.tsx`,
+  `${SITE}/layout.tsx`,
+  'components/site/SiteChrome.tsx',
+]
 
 const CONVERTED = [...BROWSE_PAGES, ...CARD_FILES, ...OTHER_CONVERTED, 'components/site/BrowseFrame.tsx']
 

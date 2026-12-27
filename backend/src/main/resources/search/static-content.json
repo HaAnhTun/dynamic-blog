@@ -24,6 +24,12 @@
       "description": "Case study cho các dự án cá nhân: bài toán, ràng buộc, giải pháp, kết quả đo được, và thứ sẽ làm khác nếu làm lại."
     },
     {
+      "slug": "skills",
+      "href": "/skills",
+      "title": "Skill",
+      "description": "Mỗi skill là một file hướng dẫn mà AI agent đọc khi gặp đúng việc. Mình viết cho công việc của mình và chia sẻ lại ở đây."
+    },
+    {
       "slug": "about",
       "href": "/about",
       "title": "Giới thiệu",

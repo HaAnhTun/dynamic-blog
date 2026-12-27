@@ -1,20 +1,11 @@
 import { render, screen, within } from '@testing-library/react'
-import type { ReactElement } from 'react'
-import { describe, expect, it } from 'vitest'
-import { BriefcaseIcon, GraduationCapIcon } from '@/components/icons'
+import { describe, expect, it, vi } from 'vitest'
 import { defaultSiteContent } from '@/content/defaults'
 import type { Timeline as TimelineContent, TimelineEntry } from '@/lib/site-content-types'
 import { TEST_LOCALE } from '@/test/intl'
+import { HOME_HEAD_SPLIT } from './reader/reader-layout'
 import { Timeline } from './Timeline'
 import { msg } from '@/test/render-intl'
-
-/** The drawn part of an icon; see the comment of the same name in components/site/Header.test.tsx. */
-function glyphOf(icon: ReactElement): string {
-  const { container, unmount } = render(icon)
-  const markup = container.querySelector('svg')!.innerHTML
-  unmount()
-  return markup
-}
 
 const { timeline } = defaultSiteContent(TEST_LOCALE)
 
@@ -55,13 +46,15 @@ describe('Timeline', () => {
       <Timeline data={wrap([entry({ kind: 'education', title: 'Degree', org: 'School X', period: 'Mar 2019 – Jun 2021' })])} />,
     )
 
-    expect(screen.getByText('School X · Mar 2019 – Jun 2021')).toBeInTheDocument()
+    expect(screen.getByText('School X')).toBeInTheDocument()
+    expect(screen.getByText('Mar 2019 – Jun 2021')).toBeInTheDocument()
+    // The facts stand apart by their place, not by a dot.
+    expect(screen.getByRole('listitem').textContent).not.toContain('·')
     expect(screen.getByText(msg('Site.home.timeline.education'))).toBeInTheDocument()
   })
 
   it('renders the one fact it has, with no separator, when the other is null', () => {
     const { rerender } = render(<Timeline data={wrap([entry({ org: 'School X' })])} />)
-    // `[org, period].join(' · ')` without the filter prints "School X · " here.
     expect(screen.getByText('School X')).toBeInTheDocument()
 
     rerender(<Timeline data={wrap([entry({ period: '2024' })])} />)
@@ -69,8 +62,7 @@ describe('Timeline', () => {
   })
 
   it('treats an empty string the same as null', () => {
-    // An empty string is the same absence wearing a different type, and `[''].join(' · ')`
-    // would render a stray separator with nothing on either side of it.
+    // An empty string is the same absence wearing a different type: no empty element for it.
     render(<Timeline data={wrap([entry({ org: '', period: '   ' })])} />)
 
     const item = screen.getByRole('listitem')
@@ -78,23 +70,19 @@ describe('Timeline', () => {
     expect(item.textContent).toBe(msg('Site.home.timeline.experience') + 'Title' + 'Description.')
   })
 
-  it('places an icon by item kind: a graduation cap for education, a briefcase for experience', () => {
+  it('marks an experience with a filled node and an education with an outlined one, next to the word', () => {
     render(<Timeline data={wrap([entry({ kind: 'education', title: 'Degree' }), entry({ title: 'Job' })])} />)
     const [education, experience] = screen.getAllByRole('listitem')
 
-    for (const [item, icon, label] of [
-      [education!, <GraduationCapIcon key="education" />, msg('Site.home.timeline.education')],
-      [experience!, <BriefcaseIcon key="experience" />, msg('Site.home.timeline.experience')],
+    for (const [item, filled, label] of [
+      [education!, false, msg('Site.home.timeline.education')],
+      [experience!, true, msg('Site.home.timeline.experience')],
     ] as const) {
-      const svgs = item.querySelectorAll('svg')
-      expect(svgs, label).toHaveLength(1)
-      expect(svgs[0]).toHaveAttribute('aria-hidden', 'true')
-      expect(svgs[0]).toHaveAttribute('focusable', 'false')
-      expect(svgs[0]!.innerHTML, label).toBe(glyphOf(icon))
-      // The icon sits on the kind label, beside its text. The "absent" pair: the h3 title has no icon
-      // (no icon on a heading).
-      expect(svgs[0]!.closest('p')?.textContent).toBe(label)
-      expect(item.querySelector('h3 svg')).toBeNull()
+      const nodes = item.querySelectorAll('[aria-hidden="true"]')
+      expect(nodes, label).toHaveLength(1)
+      expect(nodes[0]!.classList.contains('bg-brand'), label).toBe(filled)
+      expect(nodes[0]!.classList.contains('border-brand'), label).toBe(true)
+      expect(within(item).getByText(label)).toBeInTheDocument()
     }
   })
 
@@ -113,9 +101,9 @@ describe('Timeline', () => {
       expect(screen.getByRole('heading', { level: 3, name: packaged.title })).toBeInTheDocument()
     }
 
-    // Counts the paragraphs instead of searching for placeholder text: each entry renders a kind label
-    // and a summary, and only an entry with an org or a period renders the third paragraph.
-    const withFacts = timeline.entries.filter((e) => e.org || e.period).length
+    // Counts the paragraphs instead of searching for placeholder text: each entry renders the kind (with the period) and a
+    // summary, and only an entry with an org renders the third paragraph.
+    const withFacts = timeline.entries.filter((e) => e.org).length
     expect(document.querySelectorAll('ol p')).toHaveLength(timeline.entries.length * 2 + withFacts)
   })
 
@@ -133,19 +121,28 @@ describe('Timeline', () => {
       logo: '/media/0b8d6b2e-1d3f-4a52-9a8e-3f7a5b0f2c11.png',
     })
 
-    it('links the company name to its address and keeps the period on the same line', () => {
+    it('links the company name to its address and shows the period beside the kind', () => {
       render(<Timeline data={wrap([FULL])} />)
 
       const link = screen.getByRole('link', { name: 'Example Org' })
       expect(link).toHaveAttribute('href', 'https://example.org')
       expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'))
-      expect(link.closest('p')).toHaveTextContent('Example Org · 09/2023 - Present')
+      expect(screen.getByText('09/2023 - Present').closest('p')).toHaveTextContent(msg('Site.home.timeline.experience'))
     })
 
     it('shows the location and the department on a line of their own', () => {
       render(<Timeline data={wrap([FULL])} />)
 
-      expect(screen.getByText('Example City · Platform team')).toBeInTheDocument()
+      const line = screen.getByText('Example City').closest('p')!
+      expect(Array.from(line.children).map((fact) => fact.textContent)).toEqual(['Example City', 'Platform team'])
+    })
+
+    it('shows a location and a department of the same name twice, without a React key warning', () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+      render(<Timeline data={wrap([entry({ location: 'Research', department: 'Research' })])} />)
+      expect(screen.getAllByText('Research')).toHaveLength(2)
+      expect(error).not.toHaveBeenCalled()
+      error.mockRestore()
     })
 
     it('draws the highlights as a list and the technologies as named pills', () => {
@@ -199,35 +196,42 @@ describe('Timeline', () => {
 
       const item = screen.getByRole('listitem')
       expect(within(item).getByRole('heading', { level: 3 })).toHaveTextContent('Degree name')
-      expect(within(item).getByText('School X · 2019 - 2021')).toBeInTheDocument()
-      // A blank summary is no empty paragraph: the kind label and the meta line are the only two.
+      expect(within(item).getByText('School X')).toBeInTheDocument()
+      expect(within(item).getByText('2019 - 2021')).toBeInTheDocument()
+      // A blank summary is no empty paragraph: the kind with the years and the school are the only two.
       expect(item.querySelectorAll('p')).toHaveLength(2)
     })
   })
 
-  describe('bare', () => {
-    it('renders the section without a Container and without vertical padding', () => {
-      const { container } = render(<Timeline bare data={timeline} />)
-      const root = container.firstElementChild as HTMLElement
+  describe('columns', () => {
+    it('runs in two columns when it has the width of the page, in one beside the photos', () => {
+      const entries = [entry({ title: 'One' }), entry({ title: 'Two' })]
+      const { container, rerender } = render(<Timeline data={wrap(entries)} columns={2} />)
+      expect(container.querySelector('ol')!.className).toContain('lg:columns-2')
 
-      expect(root.tagName).toBe('SECTION')
-      expect(root.className).not.toContain('mx-auto')
-      expect(root.className).not.toContain('px-4')
-      expect(root.className).not.toContain('max-w-')
-      expect(root.className).not.toMatch(/(^|\s)(sm:)?py-/)
+      rerender(<Timeline data={wrap(entries)} />)
+      expect(container.querySelector('ol')!.className).not.toContain('columns-2')
+      // Beside the photos the entries share the spare height, so the column ends level with them.
+      expect(container.querySelector('li')!.className).toContain('grow')
     })
 
-    it('keeps the Container and the padding by default', () => {
-      const { container } = render(<Timeline data={timeline} />)
-      const root = container.firstElementChild as HTMLElement
+    it('one entry with the width of the page stands right of the heading, not at the left of an empty half', () => {
+      const { container } = render(<Timeline data={wrap([entry()])} columns={2} />)
 
-      expect(root.className).toContain('mx-auto')
-      expect(root.className).toContain('py-')
+      expect(container.querySelector('section')!.className).toBe(HOME_HEAD_SPLIT)
+      expect(container.querySelector('ol')!.className).not.toContain('columns-2')
+    })
+
+    it('no entry: the heading and the summary, and no empty list', () => {
+      const { container } = render(<Timeline data={wrap([])} columns={2} />)
+
+      expect(screen.getByText('Experience summary.')).toBeInTheDocument()
+      expect(container.querySelector('ol')).toBeNull()
     })
   })
 
-  it('names the bare section by its heading and keeps the journey list', () => {
-    const { container } = render(<Timeline bare data={timeline} />)
+  it('names the section by its heading and keeps the journey list', () => {
+    const { container } = render(<Timeline data={timeline} />)
 
     expect(container.querySelector('section')).toHaveAttribute('aria-labelledby', 'chang-duong')
     expect(container.querySelector('h2#chang-duong')).not.toBeNull()

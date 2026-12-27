@@ -6,7 +6,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { ImagePlusIcon, Trash2Icon } from '@/components/icons'
 import { mediaPath } from '@/lib/media'
 import type { MediaRef } from '@/lib/types'
-import { button, FOCUS_RING, HINT, LABEL, META } from './ui'
+import SettingsGroup from './SettingsGroup'
+import { button, CONFIRM_PANEL, HINT, META } from './ui'
 
 export type PostImagesPanelProps = {
   /** Images uploaded for the post body, newest first; null when the list could not be loaded. */
@@ -40,8 +41,8 @@ function labelOf(image: MediaRef, noDescription: string): string {
  */
 export default function PostImagesPanel({ images, canUpload, hintId, busy, inUse, onInsert, onDelete }: PostImagesPanelProps) {
   const t = useTranslations('Admin.postImages')
+  const tEditor = useTranslations('Admin.editor')
   const id = useId()
-  const headingId = `${id}-heading`
   const heading = useRef<HTMLHeadingElement>(null)
   const list = useRef<HTMLUListElement>(null)
   const cancel = useRef<HTMLButtonElement>(null)
@@ -66,6 +67,11 @@ export default function PostImagesPanel({ images, canUpload, hintId, busy, inUse
     trigger?.focus()
   }, [confirming])
 
+  function dismiss(imageId: string) {
+    returnTo.current = imageId
+    setConfirming(null)
+  }
+
   useEffect(() => {
     if (deleting || !refocusCancel.current) return
     refocusCancel.current = false
@@ -89,21 +95,31 @@ export default function PostImagesPanel({ images, canUpload, hintId, busy, inUse
   const locked = busy || deleting
 
   return (
-    <section aria-labelledby={headingId}>
-      <h3 id={headingId} ref={heading} tabIndex={-1} className={`${LABEL} rounded-sm ${FOCUS_RING}`}>
-        {t('heading')}
-      </h3>
-
+    <SettingsGroup
+      heading={t('heading')}
+      headingRef={heading}
+      fact={
+        images === null
+          ? canUpload
+            ? undefined
+            : tEditor('groupEmpty')
+          : images.length === 0
+            ? tEditor('groupEmpty')
+            : tEditor('groupImages', { count: images.length })
+      }
+      // A list that could not be loaded is said, not hidden.
+      defaultOpen={canUpload && images === null}
+    >
       {!canUpload ? (
-        <p id={hintId} className="text-[13px] leading-5 text-slate-600">
+        <p id={hintId} className="text-[13px] leading-5 text-neutral-600">
           {t('saveFirst')}
         </p>
       ) : images === null ? (
-        <p className="text-[13px] leading-5 text-slate-600">{t('loadFailed')}</p>
+        <p className="text-[13px] leading-5 text-neutral-600">{t('loadFailed')}</p>
       ) : images.length === 0 ? (
-        <p className="text-[13px] leading-5 text-slate-600">{t('empty')}</p>
+        <p className="text-[13px] leading-5 text-neutral-600">{t('empty')}</p>
       ) : (
-        <ul ref={list} className="divide-y divide-slate-200/70">
+        <ul ref={list} className="divide-y divide-neutral-200/70">
           {images.map((image) => {
             const label = labelOf(image, t('noDescription'))
             const used = inUse(image)
@@ -117,11 +133,11 @@ export default function PostImagesPanel({ images, canUpload, hintId, busy, inUse
                   width={image.width}
                   height={image.height}
                   sizes="48px"
-                  className="h-12 w-12 shrink-0 rounded border border-slate-200 bg-slate-100 object-cover"
+                  className="h-12 w-12 shrink-0 rounded border border-neutral-200 bg-neutral-100 object-cover"
                   style={image.dominantColor === null ? undefined : { backgroundColor: image.dominantColor }}
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] text-slate-800">{label}</p>
+                  <p className="truncate text-[13px] text-neutral-800">{label}</p>
                   <p className={META}>
                     {t(used ? 'sizeInUse' : 'size', { width: String(image.width), height: String(image.height) })}
                   </p>
@@ -131,7 +147,10 @@ export default function PostImagesPanel({ images, canUpload, hintId, busy, inUse
                       role="group"
                       aria-labelledby={questionId}
                       aria-describedby={detailsId}
-                      className="mt-2 rounded-md border border-red-200 bg-red-50/60 p-3"
+                      onKeyDown={(event) => {
+                        if (event.key === 'Escape' && !locked) dismiss(image.id)
+                      }}
+                      className={`mt-2 ${CONFIRM_PANEL}`}
                     >
                       <p className="text-[13px] leading-5 text-red-900">
                         <strong id={questionId} className="font-semibold">
@@ -153,10 +172,7 @@ export default function PostImagesPanel({ images, canUpload, hintId, busy, inUse
                           ref={cancel}
                           type="button"
                           disabled={locked}
-                          onClick={() => {
-                            returnTo.current = image.id
-                            setConfirming(null)
-                          }}
+                          onClick={() => dismiss(image.id)}
                           className={button('secondary', 'sm')}
                         >
                           {t('cancel')}
@@ -200,6 +216,6 @@ export default function PostImagesPanel({ images, canUpload, hintId, busy, inUse
         // Like the cover image (CoverPanel): the image is not private, say so to keep anyone from uploading something that must stay hidden.
         <p className={HINT}>{t('publicHint')}</p>
       )}
-    </section>
+    </SettingsGroup>
   )
 }

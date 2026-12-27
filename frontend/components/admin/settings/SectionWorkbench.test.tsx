@@ -34,6 +34,15 @@ describe('JsonEditor', () => {
     expect(onSave).not.toHaveBeenCalled()
   })
 
+  it('says that something is unsaved for a change of the content, not of the layout of the text', () => {
+    render(<JsonEditor value={{ entries: [] }} onSave={onSave} />)
+
+    change('{"entries":[]}')
+    expect(screen.queryByText(msg('Admin.common.unsaved'))).toBeNull()
+    change('{"entries":[')
+    expect(screen.getByText(msg('Admin.common.unsaved'))).toBeInTheDocument()
+  })
+
   it('refuses JSON that is not an object', async () => {
     render(<JsonEditor value={{}} onSave={onSave} />)
 
@@ -80,6 +89,23 @@ describe('JsonEditor', () => {
 describe('SectionWorkbench', () => {
   const revisions = [{ id: 9, schemaVersion: 1, createdAt: '2026-10-10T08:30:00Z' }]
   const site = { name: 'Saved name', tagline: '', positioning: '' }
+
+  it('edits the AI agent skills in their own form, not in the professional skills form or the JSON box', () => {
+    render(
+      <SectionWorkbench
+        sectionKey="agent_skills"
+        payload={{ items: [] }}
+        revisions={[]}
+        onSave={onSave}
+        onRestore={vi.fn()}
+        onUploadAvatar={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: msg('Admin.settings.agentSkills.addSkill') })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: msg('Admin.settings.skills.addGroup') })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(msg('Admin.settings.json.label'))).not.toBeInTheDocument()
+  })
 
   it('restoring a version puts its values into the form and announces it', async () => {
     const onRestore = vi.fn(async () => ({ ...SAVED, payload: { ...site, name: 'Restored name' } }))

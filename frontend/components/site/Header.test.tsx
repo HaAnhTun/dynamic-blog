@@ -109,11 +109,12 @@ function navLink(label: string): HTMLElement {
   return screen.getByRole('link', { name: label })
 }
 
-/** The header's four items, in order. The old home item is gone: the site name is the way back to `/`. */
+/** The header's five items, in order. The old home item is gone: the site name is the way back to `/`. */
 const SECTIONS = [
   msg('Site.footer.links.writing'),
   msg('Site.footer.links.startHere'),
   'Case study',
+  msg('Site.footer.links.skills'),
   msg('Site.footer.links.about'),
 ] as const
 
@@ -167,18 +168,17 @@ afterEach(() => {
 })
 
 describe('Header navigation', () => {
-  it('renders exactly the four sections, and no fifth', () => {
+  it('renders exactly the five sections, and no sixth', () => {
     renderAt('/')
 
     const nav = screen.getByRole('navigation', { name: msg('Site.nav.mainLabel') })
     const links = Array.from(nav.querySelectorAll('a'))
 
     expect(links.map((a) => a.textContent)).toEqual([...SECTIONS])
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/writing', '/start-here', '/case-studies', '/about'])
-    // Four is the cap the brief set, not a coincidental count of the current array. The fourth slot
-    // used to be the projects item and was left empty along with the portfolio item it pointed to; 'Case study' fills
-    // that slot with a different destination.
-    expect(navItems).toHaveLength(4)
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/writing', '/start-here', '/case-studies', '/skills', '/about'])
+    // Five is a decision, not a coincidental count of the current array: the owner asked for the skills tab, and the row of a 320px
+    // phone is full with it (nav-items.ts).
+    expect(navItems).toHaveLength(5)
     // /projects must still be dead. This is the only place that asserts the new item is NOT
     // the old item coming back under another name.
     expect(links.map((a) => a.getAttribute('href'))).not.toContain('/projects')
@@ -191,7 +191,7 @@ describe('Header navigation', () => {
     // Present: the featured-posts item, the second item in the sample site's menu, inside the nav.
     expect(within(nav).getByRole('link', { name: msg('Site.footer.links.startHere') })).toHaveAttribute('href', '/start-here')
     // Absent: the home item, and no link in the nav points to '/'. Dropping it is the only way to
-    // get the new item into the header while the four items still fit one row at 320px.
+    // get the new item into the header while the items still fit one row at 320px.
     expect(within(nav).queryByRole('link', { name: 'Home' })).toBeNull()
     expect(Array.from(nav.querySelectorAll('a')).map((a) => a.getAttribute('href'))).not.toContain('/')
 
@@ -201,7 +201,7 @@ describe('Header navigation', () => {
     expect(home[0]).toHaveAccessibleName(site.name)
   })
 
-  it('puts the author name and a search link outside the four, and names the icon link', () => {
+  it('puts the author name and a search link outside the five, and names the icon link', () => {
     renderAt('/')
 
     expect(navLink(site.name)).toHaveAttribute('href', '/')
@@ -212,7 +212,7 @@ describe('Header navigation', () => {
     expect(navLink(msg('Site.search.heading'))).toHaveAttribute('href', '/search')
   })
 
-  it('keeps icons off the four labels; the only glyph is the icon-only search link', () => {
+  it('keeps icons off the five labels; the only glyph is the icon-only search link', () => {
     // an icon never sits on a nav label. The "present" pair: the search slot is still an icon.
     renderAt('/')
 
@@ -258,6 +258,8 @@ describe('Header navigation', () => {
     ['/categories/kien-truc', msg('Site.footer.links.writing')],
     ['/start-here', msg('Site.footer.links.startHere')],
     ['/case-studies/blog-nay', 'Case study'],
+    ['/skills', msg('Site.footer.links.skills')],
+    ['/skills/a-skill', msg('Site.footer.links.skills')],
     ['/about', msg('Site.footer.links.about')],
     ['/gallery', msg('Site.footer.links.about')],
   ])('a reader at %s is in the %s section', (path, label) => {
@@ -276,14 +278,14 @@ describe('Header navigation', () => {
     expect(document.querySelectorAll('[aria-current="page"]')).toHaveLength(0)
   })
 
-  it('marks no section on a page outside the four, rather than guessing', () => {
+  it('marks no section on a page outside the five, rather than guessing', () => {
     renderAt('/search')
 
     for (const label of SECTIONS) {
       expect(navLink(label), label).not.toHaveAttribute('aria-current')
     }
     expect(navLink(site.name)).not.toHaveAttribute('aria-current')
-    // The search link itself is current there, and it is not one of the four.
+    // The search link itself is current there, and it is not one of the five.
     expect(navLink(msg('Site.search.heading'))).toHaveAttribute('aria-current', 'page')
     expect(document.querySelectorAll('[aria-current="page"]')).toHaveLength(1)
   })
@@ -292,49 +294,54 @@ describe('Header navigation', () => {
     // Below md the header is two rows: the name and ONE group of four controls (search, language, theme, account: 4 x 44px and
     // 3 x 4px between them = 188px, which leaves 100px of the 288px row of a 320px phone for the name), then the nav as its own
     // row of tabs. The nav only joins the first row from md (768px), where the controls are the 36px slots again and
-    // the language switcher still fits the row (the name 145.7px, the nav 286.4px, five slots and the pill: 690 of 720px).
+    // the language switcher still fits the row (measured with five items, signed in: one row from 768px in both languages).
     // The minimum gap is 12px below md (the name's mr-auto still pushes the button group to the right).
     renderAt('/')
     const row = screen.getByRole('banner').querySelector('a[href="/"]')!.parentElement!
     const nav = screen.getByRole('navigation', { name: msg('Site.nav.mainLabel') })
 
-    expect(row.className.split(/\s+/)).toEqual(expect.arrayContaining(['flex-wrap', 'gap-x-3', 'md:gap-x-6']))
+    expect(row.className.split(/\s+/)).toEqual(expect.arrayContaining(['flex-wrap', 'gap-x-3', 'md:gap-x-4', 'lg:gap-x-6']))
     expect(row.className).not.toMatch(/(^|\s)gap-x-6(\s|$)/)
     expect(nav.className.split(/\s+/)).toEqual(expect.arrayContaining(['order-last', 'w-full', 'md:order-none', 'md:w-auto']))
     expect(nav.className).not.toMatch(/\bsm:order-none\b/)
   })
 
-  it('cuts a long site name with an ellipsis below md so the control group keeps the first row, whatever the group measures', () => {
+  it('cuts a long site name with an ellipsis below lg so the control group keeps the first row, whatever the group measures', () => {
     // The name takes whatever room the controls leave, with no constant for their width (it is 188px below sm and wider from sm, with the
     // sign-in text, the language chevron, the bell and the account name): a zero flex basis (`flex-1`, `min-w-0`) so the line break never
     // counts the name, and `max-w-max` so the link is no wider than its text and the free space still goes to `mr-auto`. The e2e case
     // "a long site name keeps the controls on the first row" measures it from 320px to 767px.
-    // The text sits in its own span: an ellipsis needs a block box, and the link is an inline-flex box below md.
+    // From md to lg the nav is on the same row and the name still gives way. The text sits in its own span: an ellipsis needs a block box.
     renderAt('/')
     const link = screen.getByRole('banner').querySelector('a[href="/"]')!
     const text = link.firstElementChild!
 
-    expect(link).toHaveClass('max-md:inline-flex', 'max-md:min-w-0', 'max-md:flex-1', 'max-md:max-w-max', 'mr-auto')
+    expect(link).toHaveClass('max-lg:inline-flex', 'max-lg:min-w-0', 'max-lg:flex-1', 'max-lg:max-w-max', 'mr-auto')
     expect(link.className).not.toMatch(/calc\(100%-/)
-    expect(text).toHaveClass('min-w-0', 'max-md:truncate')
+    expect(text).toHaveClass('min-w-0', 'max-lg:truncate')
     expect(text).toHaveTextContent(site.name)
-    // From md nothing is cut: the name keeps its natural width in the one-row header.
+    // From lg nothing is cut: the name keeps its natural width in the one-row header.
     expect(text.className).not.toMatch(/(^|\s)truncate(\s|$)/)
     expect(link.className).not.toMatch(/(^|\s)(max-w-|min-w-0|flex-1)/)
   })
 
-  it('spreads the four tabs over the row below md, 16px apart from md, and still wraps as a safety net', () => {
-    // Below md the four items share the row (`justify-between`, 8px minimum between them, 4px below 360px: the only approved breakpoint
-    // exception), each a 44px tab; from md they are the inline list of before, 16px apart. flex-wrap stays so that a wider font
+  it('spreads the five tabs over the row below md, 12px apart from md and 16px from lg, and still wraps as a safety net', () => {
+    // Below md the five items share the row (`justify-between`, 4px minimum between them), each a 44px tab; the text steps down below
+    // 400px and again below 360px (the only approved breakpoint exceptions), or five labels do not fit a phone. From md: an inline list. flex-wrap stays so that a wider font
     // wraps the last item onto a new line instead of overflowing horizontally.
     renderAt('/')
     const list = screen.getByRole('navigation', { name: msg('Site.nav.mainLabel') }).querySelector('ul')!
     const classes = list.className.split(/\s+/)
 
     expect(classes).toEqual(
-      expect.arrayContaining(['flex-wrap', 'justify-between', 'md:justify-start', 'max-[359px]:gap-x-1', 'md:gap-x-4']),
+      expect.arrayContaining(['flex-wrap', 'justify-between', 'md:justify-start', 'md:gap-x-3', 'lg:gap-x-4']),
     )
-    expect(classes.filter((c) => /^gap-x-/.test(c))).toEqual(['gap-x-2'])
+    expect(classes.filter((c) => /^gap-x-/.test(c))).toEqual(['gap-x-1'])
+    expect(classes.filter((c) => /^(max-\[\d+px\]:)?text-/.test(c)).sort()).toEqual([
+      'max-[359px]:text-[0.8125rem]',
+      'max-[399px]:text-sm',
+      'text-[0.9375rem]',
+    ])
   })
 
   it('each link is a 44px tab below md with the current one underlined, and the plain text link from md', () => {
@@ -346,6 +353,8 @@ describe('Header navigation', () => {
         'flex',
         'min-h-11',
         'min-w-11',
+        // The narrow labels give up their 44px width where the row has no room for it; the height stays.
+        'max-[399px]:min-w-0',
         'border-b-2',
         'md:inline',
         'md:min-h-0',
@@ -383,13 +392,13 @@ describe('Header account control', () => {
     expect(cluster()).toHaveClass('shrink-0')
   })
 
-  it('keeps the desktop order: language first from md, the search link takes the 16px the old gap had; the rows are 44px only on a phone', () => {
+  it('keeps the desktop order: language first from md, the search link takes the 16px the old gap had from lg; the rows are 44px only on a phone', () => {
     renderAt('/writing')
 
     const language = screen.getByRole('navigation', { name: msg('Language.navLabel') })
     const search = screen.getByRole('link', { name: msg('Site.search.heading') })
     expect(language).toHaveClass('md:order-first')
-    expect(search).toHaveClass('md:ml-4')
+    expect(search).toHaveClass('lg:ml-4')
     const row = within(language).getAllByRole('listitem')[0]!.firstElementChild!
     expect(row).toHaveClass('min-h-11', 'md:min-h-0')
   })
@@ -471,6 +480,8 @@ describe('Header notification bell', () => {
   })
 
   it('keeps the first row at 320, 640, 768 and 1024px: the bell only from sm, the name beside the avatar hidden from md to lg', async () => {
+    // The numbers below are from the time of four nav items and a text language pill. With five items the nav is 314px (vi) or 324px (en)
+    // from md to lg, and the smaller gaps and the hidden language chevron there keep the row at 768px (measured, signed in, both languages).
     // Measured with real Inter (same method as the 320px test above): site name 145.7px, nav 286.4px. Account button without
     // a name: border 2 + padding 4 + avatar 28 + gap 6 + arrow 14 + padding 6 = 60px; with a name add 6 + the name (at most 72px up to
     // lg, 160px from lg). Slot 36px, group gap 8px.
@@ -967,14 +978,14 @@ describe('Header landmarks and keyboard order', () => {
     expect(skip.className).not.toMatch(/\bhidden\b/)
   })
 
-  it('reaches all four nav links by keyboard without a disclosure button', () => {
+  it('reaches all five nav links by keyboard without a disclosure button', () => {
     renderAt('/')
 
     const names = focusables().map((el) => el.textContent?.trim())
     for (const label of SECTIONS) {
       expect(names, `${label} must be reachable by Tab`).toContain(label)
     }
-    // No hamburger: if a menu is ever added, these four stop being unconditionally
+    // No hamburger: if a menu is ever added, these five stop being unconditionally
     // focusable and this assertion is the one that should be revisited deliberately.
     expect(screen.queryByRole('button', { name: MENU_NAME }), 'nav is a wrapping row, not a disclosure menu').toBeNull()
   })
@@ -1004,6 +1015,7 @@ const READ_GROUP = [
 const ABOUT_GROUP = [
   [footerText('links.about'), '/about'],
   [footerText('links.caseStudies'), '/case-studies'],
+  [footerText('links.skills'), '/skills'],
   [footerText('links.gallery'), '/gallery'],
   [footerText('links.rss'), '/feed.xml'],
   [footerText('links.newsletter'), '/newsletter'],
@@ -1140,8 +1152,8 @@ describe('Footer', () => {
     // The "present" pair: real pages still go through next/link (prefetch, client-side navigation), and
     // do not carry `nofollow` — search engines may follow them.
     const pages = [...READ_GROUP, ...ABOUT_GROUP].filter(([, href]) => href !== '/random' && href !== '/feed.xml')
-    // Nine: /newsletter is a real page, going through next/link like the other pages.
-    expect(pages).toHaveLength(9)
+    // Ten: /newsletter is a real page, going through next/link like the other pages.
+    expect(pages).toHaveLength(10)
     for (const [label] of pages) {
       const link = within(footer).getByRole('link', { name: label })
       expect(link, label).toHaveAttribute('data-next-link')

@@ -1,21 +1,24 @@
 import type { Metadata } from 'next'
-import { Children, type ReactNode } from 'react'
 import { getTranslations } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
+import { BAND_LINK, BandHeading } from '@/components/site/BandHeading'
 import { ContactSection } from '@/components/site/ContactSection'
 import { Container } from '@/components/site/Container'
+import { CoverArt } from '@/components/site/CoverArt'
+import { displayFont } from '@/components/site/display-font'
+import { SkillBand } from '@/components/site/SkillBand'
 import { GallerySection } from '@/components/site/GallerySection'
 import { Hero } from '@/components/site/Hero'
 import { WebSiteJsonLd } from '@/components/site/JsonLd'
 import { LanguageFallback } from '@/components/site/LanguageFallback'
-import { ListRow } from '@/components/site/ListRow'
 import { NowSection } from '@/components/site/NowSection'
-import { INLINE_LINK, SectionHeading, TOUCH_ROW } from '@/components/site/SectionHeading'
-import { BAND, SPLIT_ASIDE, SPLIT_EVEN } from '@/components/site/reader/reader-layout'
-import { SeriesEntry } from '@/components/site/SeriesEntry'
+import { PostTiles } from '@/components/site/PostTiles'
+import { HOME_LIFE, HOME_POSTS } from '@/components/site/reader/reader-layout'
+import { SeriesStack } from '@/components/site/SeriesStack'
 import { Timeline } from '@/components/site/Timeline'
 import type { Locale } from '@/i18n/config'
 import { getPosts } from '@/lib/api'
+import { journeyBesidePhotos } from '@/lib/home-layout'
 import { otherLanguageWithPosts } from '@/lib/language-fallback'
 import { getGallery } from '@/lib/gallery'
 import { getSeriesList } from '@/lib/series'
@@ -92,32 +95,25 @@ export async function generateMetadata(props: PageProps<'/[locale]'>): Promise<M
   })
 }
 
-/**
- * A framed card for a cell of a band (the introduction, the current focus). The rule that `SectionHeading` draws above its
- * heading would sit inside the card as a second line 24px under the card's own border, so the card removes it: the
- * border is the separation.
- */
-const CARD_BOX =
-  'rounded-card border border-neutral-200 p-4 sm:p-6 dark:border-neutral-800 [&>*>div:first-child]:border-t-0 [&>*>div:first-child]:pt-0'
+/** The air above and below a band of this page. Bands are separated by space and tint, never by a line over a heading. */
+const HOME_BAND = 'py-12 md:py-18'
 
-/** The introduction card is tinted and a little roomier from xl, like the contact card. */
-const INTRO_CARD = `${CARD_BOX} bg-neutral-50 xl:p-8 dark:bg-neutral-900`
+/** A tinted band runs to the lines of the frame; the Container inside it keeps the gutter of the header. */
+const PANEL = 'bg-neutral-100 dark:bg-neutral-900'
 
 /**
- * One band of the home page: a `reader` Container (the gutter of the header and footer, so the text starts under the
- * logo) holding one or two cells.
- *
- * A cell that is `null` is dropped, and a band left with one cell is that cell at full width, not a grid with a hole.
- * Today only the photos can render nothing and they are a band of their own; this is the rule for the first pair cell that can.
- * `split` is one of the two templates of reader-layout.ts, so the left/right placement stays in that file.
+ * A generated cover for the spare height between the introduction and "now", so that column ends level with the posts. The box has no
+ * height of its own (it only takes what is left) and the container query draws the cover from 7rem up: a sliver is left as air.
  */
-function Row({ split, children }: { split?: string; children: ReactNode }) {
-  const cells = Children.toArray(children)
-  if (cells.length === 0) return null
+function SpareCover() {
   return (
-    <Container width="reader" className={BAND}>
-      {cells.length > 1 && split ? <div className={split}>{cells}</div> : cells}
-    </Container>
+    <div className="min-h-0 grow basis-0 [container-type:size] max-lg:hidden print:hidden">
+      <div className="hidden h-full pt-8 [@container_(min-height:9rem)]:block">
+        <div className="h-full overflow-hidden rounded-md">
+          <CoverArt input={{ slug: 'about', inkKey: 'introduction', series: null }} />
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -128,7 +124,7 @@ const POSTS_ON_HOME = 3
 /** Three series, like the three posts: a sample and a way into /series, not a copy of it. */
 const SERIES_ON_HOME = 3
 
-/** Six photos: two rows of the 3-column grid. A sample and a way into /gallery, not a copy of it. */
+/** Six photos: a sample and a way into /gallery, not a copy of it. */
 const PHOTOS_ON_HOME = 6
 
 /**
@@ -238,7 +234,7 @@ function introParagraphs(about: About): readonly string[] {
 export default async function Home(props: PageProps<'/[locale]'>) {
   const locale = await setPageLocale(props.params)
   const t = await getTranslations({ locale, namespace: 'Site.home' })
-  const { site, profile, about, now, timeline, contact } = await getSiteContent(locale)
+  const { site, profile, about, now, timeline, contact, agentSkills } = await getSiteContent(locale)
   // In parallel: the two sources do not depend on each other, and each catches its own errors.
   const [{ kind, posts }, photos, series] = await Promise.all([postsForHome(locale), photosForHome(), seriesForHome(locale)])
   const curated = kind === 'featured'
@@ -250,115 +246,118 @@ export default async function Home(props: PageProps<'/[locale]'>) {
         )
       : null
 
+  const recommended = posts.length > 0
+  const besidePhotos = journeyBesidePhotos(timeline.entries, photos.length)
+  const journey = <Timeline data={timeline} columns={besidePhotos ? 1 : 2} />
+
+  const introduction = (
+    <section aria-labelledby="gioi-thieu" className="[overflow-wrap:anywhere]">
+      <BandHeading id="gioi-thieu" title={t('introTitle')} />
+      {/* The first two paragraphs at most, and below lg only the first: the rest is one link away on /about. */}
+      <div className="mt-3 space-y-3">
+        {introParagraphs(about)
+          .slice(0, 2)
+          .map((paragraph, index) => (
+            <p
+              key={index}
+              className={
+                index === 0
+                  ? 'line-clamp-8 max-w-[40rem] text-lg leading-[1.65]'
+                  : 'line-clamp-6 max-w-[40rem] text-neutral-700 max-lg:hidden dark:text-neutral-300'
+              }
+            >
+              {paragraph}
+            </p>
+          ))}
+      </div>
+      <p className="mt-3">
+        <Link href="/about" className={BAND_LINK}>
+          {t('aboutLink')}
+        </Link>
+      </p>
+    </section>
+  )
+
   return (
-    // No <main>: app/layout.tsx owns `<main id="main-content">`, and two main landmarks in
-    // one document make the skip link ambiguous. Every band is a `reader` <Container>, so they
-    // all share one gutter with the header and footer and line up at every width.
-    <>
+    // No <main>: app/layout.tsx owns `<main id="main-content">`, and two main landmarks in one document make the skip link ambiguous.
+    // The wrapper carries the display font, so only the pages that use it download it. The gutter of every band is the one of the
+    // header and footer (the `reader` Container; the hero, flush with the frame, repeats it).
+    <div className={`${displayFont.variable} flex flex-1 flex-col`}>
       {/* The site's identity, for a consumer that reads structured data rather than the
           page. Home page only: it describes the WebSite, and there is one of those. */}
       <WebSiteJsonLd name={site.name} locale={locale} />
-      {/* Five bands in the DOM order of the page (hero, introduction, posts, series, journey, now, photos, contact):
-          each pair is two neighbours, so the reading order of a keyboard or screen reader user did not change. */}
-      <Row split={SPLIT_EVEN}>
-        <Hero bare hero={profile.hero} github={contact.github} seeking={profile.seeking} location={profile.location} />
-        <div className={INTRO_CARD}>
-          <section aria-labelledby="gioi-thieu">
-            <SectionHeading id="gioi-thieu" title={t('introTitle')} action={{ href: '/about', label: t('aboutLink') }} />
-            <div className="mt-5 max-w-2xl space-y-4 text-base text-neutral-700 sm:mt-6 sm:text-lg dark:text-neutral-300">
-              {/* Below lg only the first paragraph: the hero right above already says who this is (two paragraphs were about 480px). */}
-              {introParagraphs(about).map((paragraph, index) => (
-                <p key={paragraph} className={index > 0 ? 'max-lg:hidden' : undefined}>
-                  {paragraph}
-                </p>
-              ))}
-            </div>
-          </section>
-        </div>
-      </Row>
 
-      <Row split={SPLIT_EVEN}>
-        {/* The id `bai-viet` stays unchanged even though the name changed: `/#bai-viet` may already sit in a link someone saved. */}
-        <section aria-labelledby="bai-viet">
-          {/* "Best posts" when this is the site owner's choice: the first three posts, and the action
-              in the heading row is the whole list. When none has been picked, the three newest posts are not
-              "best" in any sense; the title honestly says "new", and the action is every post. */}
-          <SectionHeading
-            id="bai-viet"
-            title={curated ? t('featuredTitle') : t('recentTitle')}
-            lead={curated ? t('featuredLead', { count: posts.length }) : undefined}
-            action={curated ? { href: '/start-here', label: t('fullList') } : { href: '/writing', label: t('allPosts') }}
-          />
-          {posts.length === 0 ? (
-            // Reachable only when the blog has published nothing at all — the featured
-            // query and the fallback both came back empty. Saying so is better than an
-            // empty div under a heading.
+      <Hero hero={profile.hero} github={contact.github} seeking={profile.seeking} location={profile.location} />
+
+      <Container width="reader" className={HOME_BAND}>
+        <div className={recommended ? HOME_POSTS : 'grid gap-y-12'}>
+          {/* The id `bai-viet` stays unchanged even though the name changed: `/#bai-viet` may already sit in a link someone saved. */}
+          <section aria-labelledby="bai-viet" className="flex min-w-0 flex-col">
+            {/* "Best posts" when this is the site owner's choice, with the way to the whole list. When none has been picked, the three
+                newest posts are not "best" in any sense; the title honestly says "new", and the only link is every post. */}
+            <BandHeading
+              id="bai-viet"
+              title={curated ? t('featuredTitle') : t('recentTitle')}
+              lead={curated ? t('featuredLead', { count: posts.length }) : undefined}
+              actions={[
+                ...(curated ? [{ href: '/start-here', label: t('fullList') }] : []),
+                { href: '/writing', label: t('allPosts') },
+              ]}
+            />
+            {recommended ? (
+              <PostTiles posts={posts} />
+            ) : // Reachable only when the featured query and the fallback both came back empty. Saying so is better than an empty
+            // div under a heading.
             fallbackLanguage ? (
               <LanguageFallback path="/" language={fallbackLanguage} />
             ) : (
               <p className="mt-6 text-neutral-600 dark:text-neutral-400">{t('empty')}</p>
-            )
-          ) : (
-            <ul className="mt-6 divide-y divide-neutral-200 dark:divide-neutral-800">
-              {posts.map((post) => (
-                <li key={post.id} className="py-5 first:pt-0 last:pb-0">
-                  {/* h3: the section's h2 is directly above, so a card title at h2 would put
-                      two siblings at the same level and flatten the outline.
-
-                      ListRow, same row as /writing: 3:2 thumbnail, meta with icons.
-                      No tag row: the three posts here are an invitation to read, not a table of contents. */}
-                  <ListRow post={post} headingLevel={3} showTags={false} />
-                </li>
-              ))}
-            </ul>
-          )}
-          {/* The heading row gave way to "Full list", so the way to every post sits below the
-              list. Only in the curated branch: in the other branch the heading row itself is this link, and two links
-              with the same name and target in one section are a redundant stop for the keyboard. */}
-          {curated ? (
-            <p className="mt-4 text-sm font-medium sm:mt-6">
-              <Link href="/writing" className={`${INLINE_LINK} ${TOUCH_ROW}`}>
-                {t('allPosts')} <span aria-hidden="true">→</span>
-              </Link>
-            </p>
-          ) : null}
-        </section>
-        {/* The series, right after the posts and drawn the same way: a heading row, a lead, the rows with a thumbnail. The cell is
-            dropped when there is no published series (the band then keeps the posts at full width). */}
-        {series.length > 0 ? (
-          <section aria-labelledby="series">
-            <SectionHeading
-              id="series"
-              title={t('seriesTitle')}
-              lead={t('seriesLead')}
-              action={{ href: '/series', label: t('allSeries') }}
-            />
-            <ul className="mt-6 divide-y divide-neutral-200 dark:divide-neutral-800">
-              {series.map((entry) => (
-                <li key={entry.id} className="py-5 first:pt-0 last:pb-0">
-                  <SeriesEntry series={entry} headingLevel={3} compact />
-                </li>
-              ))}
-            </ul>
+            )}
           </section>
-        ) : null}
-      </Row>
 
-      {/* The journey is the wide cell now that its entries carry highlights and technologies; "Now" is the short card beside it. */}
-      <Row split={SPLIT_ASIDE}>
-        <Timeline bare data={timeline} />
-        <div className={CARD_BOX}>
-          <NowSection bare data={now} />
+          {/* Who writes this, beside the posts; after them on a phone. Without posts the two cells share the row. */}
+          <div className={recommended ? 'flex min-w-0 flex-col' : 'grid gap-y-10 lg:grid-cols-2 lg:gap-x-16'}>
+            {introduction}
+            {recommended ? <SpareCover /> : null}
+            <div className={recommended ? 'mt-8' : undefined}>
+              <NowSection data={now} />
+            </div>
+          </div>
         </div>
-      </Row>
+      </Container>
 
-      {/* Between the journey band and "Contact": the "scroll down" spot of the profile part. A band of its own (six photos in one row
-          from lg). Returns null by itself when there are no photos or the API fails: the page then has four bands. */}
-      <GallerySection id="anh" photos={photos} headingLevel={2} />
+      {/* The full list, not a slice: which tool a skill is drawn as depends on it. Renders nothing without skills. */}
+      <SkillBand skills={agentSkills} locale={locale} />
 
-      <Row>
-        <ContactSection bare data={contact} />
-      </Row>
-    </>
+      {series.length > 0 ? (
+        // No tint: the desk of the skill band above it has the panel grey, and two grey bands run into one block.
+        <Container width="reader" className={HOME_BAND}>
+          <SeriesStack series={series} />
+        </Container>
+      ) : null}
+
+      {besidePhotos ? (
+        <Container width="reader" className={HOME_BAND}>
+          <div className={HOME_LIFE}>
+            {journey}
+            <div className="min-w-0 self-start lg:sticky lg:top-[calc(var(--site-header-visible-h)+1.5rem)]">
+              <GallerySection id="anh" photos={photos} headingLevel={2} home="column" />
+            </div>
+          </div>
+        </Container>
+      ) : (
+        <Container width="reader" className={`${HOME_BAND} space-y-12 md:space-y-18`}>
+          {journey}
+          {/* Returns null by itself when there are no photos or the API fails. */}
+          <GallerySection id="anh" photos={photos} headingLevel={2} home="band" />
+        </Container>
+      )}
+
+      <div className={PANEL}>
+        <Container width="reader" className={HOME_BAND}>
+          <ContactSection data={contact} />
+        </Container>
+      </div>
+    </div>
   )
 }

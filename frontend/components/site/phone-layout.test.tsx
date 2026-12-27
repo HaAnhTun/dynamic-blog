@@ -150,7 +150,7 @@ describe('not-found page', () => {
 describe('hero calls to action', () => {
   const { profile } = defaultSiteContent('en')
 
-  it('are buttons on a phone: the first filled, the others outlined, and underlined links from sm', () => {
+  it('are buttons of at least 44px at every width: the first filled, the others outlined', () => {
     renderWithIntl(
       <Hero hero={profile.hero} github="https://github.com/example-user" seeking={null} location={profile.location} />,
       { locale: 'en' },
@@ -158,30 +158,31 @@ describe('hero calls to action', () => {
 
     const links = screen.getAllByRole('link')
     expect(links.length).toBeGreaterThanOrEqual(3)
-    for (const link of links)
-      expect(classesOf(link)).toEqual(expect.arrayContaining(['max-sm:h-11', 'max-sm:rounded-lg', 'underline']))
-    expect(classesOf(links[0])).toContain('max-sm:bg-neutral-900')
-    for (const link of links.slice(1)) expect(classesOf(link)).toContain('max-sm:border-neutral-300')
+    for (const link of links) expect(classesOf(link)).toEqual(expect.arrayContaining(['min-h-11', 'rounded-md', 'border']))
+    expect(classesOf(links[0])).toContain('bg-neutral-900')
+    for (const link of links.slice(1)) {
+      expect(classesOf(link)).toContain('border-neutral-500')
+      expect(classesOf(link)).not.toContain('bg-neutral-900')
+    }
   })
 })
 
 describe('home timeline', () => {
-  it('has no rail on a phone: entries are separated by a hairline, and the rail comes back from sm', () => {
+  it('stacks the kind and the period over the text on a phone and gives them a column from md', () => {
     const { timeline } = defaultSiteContent('en')
-    const { container } = renderWithIntl(<Timeline data={timeline} bare />, { locale: 'en' })
+    const { container } = renderWithIntl(<Timeline data={timeline} />, { locale: 'en' })
 
-    const list = container.querySelector('ol')!
-    expect(classesOf(list)).toEqual(expect.arrayContaining(['divide-y', 'sm:divide-y-0', 'sm:border-l', 'sm:pl-6']))
-    expect(classesOf(list)).not.toContain('border-l')
-    expect(classesOf(list)).not.toContain('pl-6')
-    for (const item of Array.from(list.children)) expect(classesOf(item)).toEqual(expect.arrayContaining(['py-6', 'sm:py-0']))
+    for (const item of container.querySelectorAll('ol > li')) {
+      expect(classesOf(item)).toEqual(expect.arrayContaining(['md:grid', 'md:grid-cols-[8.5rem_minmax(0,1fr)]']))
+      expect(classesOf(item)).not.toContain('grid')
+    }
   })
 
   it('shows the first three bullets of a long entry on a phone with a button for the rest, and keeps the whole text in the page', () => {
     const { timeline } = defaultSiteContent('en')
     const highlights = ['one', 'two', 'three', 'four', 'five']
     const data = { ...timeline, entries: [{ ...timeline.entries[0]!, highlights }] }
-    const { container } = renderWithIntl(<Timeline data={data} bare />, { locale: 'en' })
+    const { container } = renderWithIntl(<Timeline data={data} />, { locale: 'en' })
 
     // Everything is in the HTML (the hidden bullets are hidden by CSS below sm only); the button names how many are folded.
     expect(container.querySelectorAll('li li')).toHaveLength(5)
@@ -202,13 +203,15 @@ describe('contact form', () => {
 })
 
 describe('language switcher', () => {
-  it('is a 44px flag below sm (no arrow), the pill from sm, and its list opens from the right edge', () => {
+  it('is a 44px flag below sm (no arrow), the pill from sm (the flag alone again from md to lg, where the nav shares the row), and its list opens from the right edge', () => {
     renderWithIntl(<LanguageSwitcher />, { locale: 'en' })
 
     const nav = screen.getByRole('navigation', { name: msg('Language.navLabel', undefined, 'en') })
     const summary = nav.querySelector('summary')!
     expect(classesOf(summary)).toEqual(expect.arrayContaining(['h-11', 'w-11', 'sm:w-auto', 'md:h-9']))
-    expect(classesOf(summary.querySelector('svg:last-of-type'))).toEqual(expect.arrayContaining(['hidden', 'sm:block']))
+    expect(classesOf(summary.querySelector('svg:last-of-type'))).toEqual(
+      expect.arrayContaining(['hidden', 'sm:max-md:block', 'lg:block']),
+    )
     const list = nav.querySelector('ul')!
     expect(classesOf(list)).toEqual(expect.arrayContaining(['right-0']))
     expect(classesOf(list)).not.toContain('left-0')

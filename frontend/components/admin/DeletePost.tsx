@@ -5,7 +5,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Trash2Icon } from '@/components/icons'
 import { ErrorAlert } from './primitives'
 import { isRedirectError } from './PostEditor'
-import { button, LABEL } from './ui'
+import SettingsGroup from './SettingsGroup'
+import { button, CONFIRM_PANEL } from './ui'
 
 export type DeletePostProps = {
   title: string
@@ -75,16 +76,24 @@ export default function DeletePost({ title, published, author, onDelete }: Delet
     }
   }
 
-  const headingId = `${id}-heading`
+  function dismiss() {
+    setError(null)
+    setConfirming(false)
+  }
+
   const promptId = `${id}-prompt`
 
   return (
-    <section aria-labelledby={headingId} className="border-t border-slate-200 pt-6">
-      <h3 id={headingId} className={LABEL}>
-        {t('heading')}
-      </h3>
+    <SettingsGroup heading={t('heading')}>
       {confirming ? (
-        <div role="group" aria-labelledby={promptId} className="rounded-lg border border-red-200 bg-red-50/60 p-4">
+        <div
+          role="group"
+          aria-labelledby={promptId}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && !pending) dismiss()
+          }}
+          className={CONFIRM_PANEL}
+        >
           {/* The bold question sits in a <strong> (inline): the group's name is the whole paragraph, starting with the question. */}
           <p id={promptId} className="text-[13px] leading-5 text-red-900">
             <strong className="font-semibold">{t('question', { title })}</strong> {published && <>{t('publishedWarning')} </>}
@@ -95,16 +104,7 @@ export default function DeletePost({ title, published, author, onDelete }: Delet
               <Trash2Icon />
               {author ? t('author.confirm') : t('forever')}
             </button>
-            <button
-              ref={cancel}
-              type="button"
-              disabled={pending}
-              onClick={() => {
-                setError(null)
-                setConfirming(false)
-              }}
-              className={button('secondary', 'sm')}
-            >
+            <button ref={cancel} type="button" disabled={pending} onClick={dismiss} className={button('secondary', 'sm')}>
               {t('cancel')}
             </button>
           </div>
@@ -112,7 +112,7 @@ export default function DeletePost({ title, published, author, onDelete }: Delet
         </div>
       ) : (
         <>
-          <p className="mb-3 text-[13px] leading-5 text-slate-600">
+          <p className="mb-3 text-[13px] leading-5 text-neutral-600">
             {published ? t(author ? 'author.hintPublished' : 'hintPublished') : t(author ? 'author.hintDraft' : 'hintDraft')}
           </p>
           <button ref={trigger} type="button" onClick={() => setConfirming(true)} className={button('danger', 'sm')}>
@@ -121,6 +121,6 @@ export default function DeletePost({ title, published, author, onDelete }: Delet
           </button>
         </>
       )}
-    </section>
+    </SettingsGroup>
   )
 }

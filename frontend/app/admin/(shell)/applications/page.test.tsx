@@ -220,7 +220,11 @@ describe('Author applications page', () => {
         name: `${msg('Admin.applications.list.reject')} ${msg('Admin.applications.list.ofApplicant', { handle: '@hubot' })}`,
       }),
     )
-    await click(within(screen.getByRole('group')).getByRole('button', { name: msg('Admin.applications.list.reject') }))
+    await click(
+      within(
+        within(screen.getByRole('list', { name: new RegExp(msg('Admin.applications.title')) })).getByRole('group'),
+      ).getByRole('button', { name: msg('Admin.applications.list.reject') }),
+    )
 
     // Swapping the onApprove/onReject props would make "Approve application" call rejectApplication.
     expect(approveApplication).toHaveBeenCalledExactlyOnceWith(application().id, '482913')

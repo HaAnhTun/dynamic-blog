@@ -1,6 +1,6 @@
 import type { APIRequestContext } from '@playwright/test'
 import { defaultSiteContent } from '../content/defaults'
-import { SERIES } from './fixtures/vi/dataset.mjs'
+import { SERIES, SKILL } from './fixtures/vi/dataset.mjs'
 import { createTemporaryPost, removeTemporaryPost } from './support/admin'
 import { API_URL } from './support/env'
 import { expect, test } from './support/fixtures'
@@ -82,6 +82,7 @@ const PAGES = [
   '/topics',
   '/archive',
   '/case-studies',
+  '/skills',
   '/about',
   '/search',
   '/search?q=java',
@@ -110,6 +111,7 @@ const STATIC: Golden[] = [
   { path: '/posts/does-not-exist', status: 404 },
   { path: '/u/does-not-exist', status: 404 },
   { path: '/case-studies/does-not-exist', status: 404 },
+  { path: '/skills/does-not-exist', status: 404 },
   { path: '/admin', redirect: { status: 307, to: '/admin/login' }, status: 200, finalPath: '/admin/login' },
   { path: '/admin/login', status: 200 },
 ]
@@ -132,7 +134,7 @@ test.describe('Golden URLs: static table', () => {
 })
 
 test.describe('Golden URLs: derived from the stack', () => {
-  test('posts, taxonomy pages, series, their feeds, case studies and media answer 200', async ({ request, backend }) => {
+  test('posts, taxonomy pages, series, their feeds, case studies, skills and media answer 200', async ({ request, backend }) => {
     const [posts, series, gallery] = await Promise.all([backend.publishedPosts(), backend.seriesList(), backend.gallery()])
     const tags = await apiList(request, '/api/v1/tags')
     const categories = await apiList(request, '/api/v1/categories')
@@ -143,6 +145,7 @@ test.describe('Golden URLs: derived from the stack', () => {
       paths.push(`/categories/${category.slug}`, `/categories/${category.slug}/feed.xml`)
     for (const item of series.slice(0, 2)) paths.push(`/series/${item.slug}`, `/series/${item.slug}/feed.xml`)
     for (const study of defaultSiteContent('vi').caseStudies.slice(0, 2)) paths.push(`/case-studies/${study.slug}`)
+    paths.push(`/skills/${SKILL.slug}`)
     for (const photo of gallery.slice(0, 2)) paths.push(`/media/${photo.image.fileName}`)
     expect(paths.length).toBeGreaterThan(5)
     for (const path of paths) {
@@ -215,7 +218,7 @@ test.describe('Golden URLs: the other locale', () => {
     })
   }
 
-  test('posts, taxonomy pages, series, feeds and case studies exist under /en', async ({ request, backend }) => {
+  test('posts, taxonomy pages, series, feeds, case studies and skills exist under /en', async ({ request, backend }) => {
     const posts = await backend.publishedPosts()
     const tags = await apiList(request, '/api/v1/tags')
     const categories = await apiList(request, '/api/v1/categories')
@@ -226,6 +229,7 @@ test.describe('Golden URLs: the other locale', () => {
       `/en/categories/${categories[0].slug}`,
       `/en/series/${SERIES.balcony.slug}`,
       `/en/case-studies/${defaultSiteContent('en').caseStudies[0].slug}`,
+      `/en/skills/${SKILL.slug}`,
       '/en/feed.xml',
     ]
     for (const path of paths) {

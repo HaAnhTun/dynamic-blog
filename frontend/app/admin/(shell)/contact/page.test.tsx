@@ -78,6 +78,10 @@ const notice = (kind: 'read' | 'delete') => viCatalog.Admin.contact.notice[kind]
 
 const action = (key: string, name = NAME) => `${msg(`Admin.contact.${key}`)} ${msg('Admin.contact.target', { name })}`
 
+const CONFIRM_DELETE = viCatalog.Admin.contact.confirmDelete.replace(/<\/?strong>/g, '')
+/** The question before a message is deleted; a message itself is a `<details>`, which is a group with no name. */
+const confirmation = () => screen.getByRole('group', { name: CONFIRM_DELETE })
+
 afterEach(() => vi.clearAllMocks())
 
 describe('Contact inbox page', () => {
@@ -140,6 +144,20 @@ describe('Contact inbox page', () => {
     expect(within(screen.getByRole('article', { name: 'Bob' })).getByText(msg('Admin.contact.unreadBadge'))).toBeInTheDocument()
   })
 
+  it('an unread message is open and a read one is a line that opens; marking as read does not close what is being read', async () => {
+    apiReturns([message(), message({ id: '2', name: 'Bob', readAt: '2026-10-14T10:00:00Z' })])
+    await renderPage()
+    const details = (name: string) => screen.getByRole('article', { name }).querySelector('details')!
+
+    expect(details(NAME).open).toBe(true)
+    expect(details('Bob').open).toBe(false)
+    // The closed line still says who wrote, about what and when.
+    expect(details('Bob').querySelector('summary')).toHaveTextContent(/Bob A question .*2026/)
+
+    await click(screen.getByRole('button', { name: action('markRead') }))
+    expect(details(NAME).open).toBe(true)
+  })
+
   it('the text is plain escaped text with its line breaks kept, never HTML', async () => {
     const hostile = '<img src=x onerror=alert(1)>\n<script>alert(2)</script>\nthird'
     apiReturns([message({ name: '<b>Bold</b>', subject: '<i>sub</i>', message: hostile })])
@@ -199,17 +217,17 @@ describe('Contact inbox page', () => {
     await renderPage()
 
     await click(screen.getByRole('button', { name: action('delete') }))
-    const group = screen.getByRole('group')
+    const group = confirmation()
     expect(within(group).getByRole('button', { name: msg('Admin.contact.cancel') })).toHaveFocus()
     expect(removeContactMessage).not.toHaveBeenCalled()
 
     await click(within(group).getByRole('button', { name: msg('Admin.contact.cancel') }))
-    expect(screen.queryByRole('group')).toBeNull()
+    expect(screen.queryByRole('group', { name: CONFIRM_DELETE })).toBeNull()
     expect(screen.getByRole('button', { name: action('delete') })).toHaveFocus()
 
     await click(screen.getByRole('button', { name: action('delete') }))
-    fireEvent.keyDown(screen.getByRole('group'), { key: 'Escape' })
-    expect(screen.queryByRole('group')).toBeNull()
+    fireEvent.keyDown(confirmation(), { key: 'Escape' })
+    expect(screen.queryByRole('group', { name: CONFIRM_DELETE })).toBeNull()
     expect(removeContactMessage).not.toHaveBeenCalled()
     expect(screen.getByRole('article', { name: NAME })).toBeInTheDocument()
   })
@@ -219,7 +237,7 @@ describe('Contact inbox page', () => {
     await renderPage()
 
     await click(within(screen.getByRole('article', { name: NAME })).getByRole('button', { name: action('delete') }))
-    await click(within(screen.getByRole('group')).getByRole('button', { name: msg('Admin.contact.delete') }))
+    await click(within(confirmation()).getByRole('button', { name: msg('Admin.contact.delete') }))
 
     expect(removeContactMessage).toHaveBeenCalledWith(ID)
     expect(screen.queryByRole('article', { name: NAME })).toBeNull()
@@ -234,9 +252,9 @@ describe('Contact inbox page', () => {
     await renderPage()
 
     await click(screen.getByRole('button', { name: action('delete') }))
-    await click(within(screen.getByRole('group')).getByRole('button', { name: msg('Admin.contact.delete') }))
+    await click(within(confirmation()).getByRole('button', { name: msg('Admin.contact.delete') }))
 
-    expect(within(screen.getByRole('group')).getByRole('alert')).toHaveTextContent('Cannot delete.')
+    expect(within(confirmation()).getByRole('alert')).toHaveTextContent('Cannot delete.')
     expect(screen.getByRole('article', { name: NAME })).toBeInTheDocument()
   })
 

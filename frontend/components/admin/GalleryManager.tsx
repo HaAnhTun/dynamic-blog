@@ -3,10 +3,11 @@
 import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { useEffect, useId, useRef, useState } from 'react'
-import { ArrowDownIcon, ArrowUpIcon, ImagesIcon, Trash2Icon } from '@/components/icons'
+import { Trash2Icon } from '@/components/icons'
 import type { Translator } from '@/i18n/translator'
 import { mediaPath } from '@/lib/media'
 import type { GalleryPhotoAdmin } from '@/lib/types'
+import { ActionBar, UNDER_LIST, useUnsavedWarning } from './ActionBar'
 import GalleryUploader, {
   PHOTO_FRAME,
   PHOTO_FRAME_SIZES,
@@ -17,9 +18,11 @@ import GalleryUploader, {
   PhotoFieldInputs,
   isOutcomeError,
 } from './GalleryUploader'
+import OrderTools from './OrderTools'
 import { isRedirectError } from './PostEditor'
-import { EmptyState, ErrorAlert } from './primitives'
-import { FOCUS_RING, H2, ICON_BUTTON, LIST, META, SECTION_DESC, STATUS_TEXT, WARN_TEXT, button } from './ui'
+import { EmptyState, ErrorAlert, ToneBadge } from './primitives'
+import { button, CONFIRM_PANEL, FOCUS_RING, H2, LIST, META, ROW_DANGER } from './ui'
+import { useKeepFocus } from './useKeepFocus'
 
 /** Result of saving the order: every image in the order the backend stored, or an error to show in place. */
 export type OrderOutcome = GalleryPhotoAdmin[] | { error: string }
@@ -75,9 +78,8 @@ async function settle<T>(action: () => Promise<T>, unreachable: string): Promise
  * is locked while a batch is uploading — an image still mid-upload is not in the list yet, and that save would
  * be rejected as if from a stale tab.
  *
- * The save-order button and the status line sit right under the heading, not at the bottom: the list can be many
- * screens long, and the heading is where focus returns after a delete, so the "image deleted" sentence appears
- * right next to where the user is.
+ * The save-order button and the status line are in the bar that stays in view: the list can be many screens long. The bar is about the
+ * order only; each image keeps its own save button.
  */
 export default function GalleryManager({ photos, onUpload, onSave, onDelete, onReorder }: GalleryManagerProps) {
   const t = useTranslations('Admin.gallery.manager')
@@ -91,9 +93,12 @@ export default function GalleryManager({ photos, onUpload, onSave, onDelete, onR
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
   const heading = useRef<HTMLHeadingElement>(null)
+  const keepFocus = useKeepFocus(pending)
+  useUnsavedWarning(dirty)
 
   /** Locks every button of the grid until the action finishes: clicking twice does not send twice. */
   async function locked<T>(action: () => Promise<T>) {
+    keepFocus()
     setError(null)
     setNotice('')
     setPending(true)
@@ -164,23 +169,46 @@ export default function GalleryManager({ photos, onUpload, onSave, onDelete, onR
       />
 
       <section aria-labelledby={headingId}>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h2 id={headingId} ref={heading} tabIndex={-1} className={`${H2} rounded-sm ${FOCUS_RING}`}>
-                {t('heading')}
-              </h2>
-              {items.length > 0 && <p className={META}>{tally}</p>}
-            </div>
-            {/* The button name inside the sentence is not split across two lines: the reader finds exactly that text on the button. */}
-            <p className={SECTION_DESC}>
-              {t.rich('hint', { nowrap: (chunks) => <span className="whitespace-nowrap">{chunks}</span> })}
-            </p>
-          </div>
-          {items.length > 0 && (
-            // DOM: button first, reminder after. From sm the row reverses so the button sits against the right edge: the reminder
-            // appearing or disappearing never pushes the button, at both widths.
-            <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 sm:flex-row-reverse">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 id={headingId} ref={heading} tabIndex={-1} className={`${H2} rounded-sm ${FOCUS_RING}`}>
+            {t('heading')}
+          </h2>
+          {items.length > 0 && <p className={META}>{tally}</p>}
+        </div>
+
+        {items.length === 0 ? (
+          <EmptyState title={t('emptyTitle')}>
+            {t.rich('emptyBody', { nowrap: (chunks) => <span className="whitespace-nowrap">{chunks}</span> })}
+          </EmptyState>
+        ) : (
+          <ol aria-label={t('orderLabel')} className={`mt-3 ${LIST}`}>
+            {items.map((photo, index) => (
+              <PhotoRow
+                key={photo.id}
+                photo={photo}
+                index={index}
+                count={items.length}
+                busy={pending}
+                onMove={(delta) => move(index, delta)}
+                onSave={(fields) => save(photo, fields)}
+                onDelete={() => remove(photo)}
+              />
+            ))}
+          </ol>
+        )}
+
+        {/* Always present, also with no image: the live region in it says that the last one was deleted. */}
+        <div className={items.length > 0 ? UNDER_LIST : notice === '' ? 'sr-only' : 'mt-5'}>
+          <ActionBar
+            dirty={dirty && items.length > 0}
+            pending={pending}
+            notice={notice}
+            moved={notice}
+            unsavedText={t('unsaved')}
+            hint={items.length === 0 ? undefined : t('orderHint')}
+            error={error === null ? undefined : <ErrorAlert>{error}</ErrorAlert>}
+          >
+            {items.length > 0 && (
               <button
                 type="button"
                 disabled={pending || uploading}
@@ -189,43 +217,8 @@ export default function GalleryManager({ photos, onUpload, onSave, onDelete, onR
               >
                 {t('saveOrder')}
               </button>
-              {dirty && <span className={WARN_TEXT}>{t('unsaved')}</span>}
-            </div>
-          )}
-        </div>
-
-        <div className="mt-3 space-y-3">
-          {error !== null && <ErrorAlert>{error}</ErrorAlert>}
-          {/* Always present: a live region must exist before its content changes for the change to be announced.
-              `min-h-6` reserves one line: the sentence appearing on save does not push the whole list down
-              right under the cursor. */}
-          <p role="status" className={`min-h-6 ${STATUS_TEXT}`}>
-            {notice}
-          </p>
-        </div>
-
-        <div className="mt-3">
-          {items.length === 0 ? (
-            <EmptyState icon={<ImagesIcon size={20} />} title={t('emptyTitle')}>
-              {t.rich('emptyBody', { nowrap: (chunks) => <span className="whitespace-nowrap">{chunks}</span> })}
-            </EmptyState>
-          ) : (
-            <ol aria-label={t('orderLabel')} className={LIST}>
-              {items.map((photo, index) => (
-                <PhotoRow
-                  key={photo.id}
-                  photo={photo}
-                  position={index + 1}
-                  first={index === 0}
-                  last={index === items.length - 1}
-                  busy={pending}
-                  onMove={(delta) => move(index, delta)}
-                  onSave={(fields) => save(photo, fields)}
-                  onDelete={() => remove(photo)}
-                />
-              ))}
-            </ol>
-          )}
+            )}
+          </ActionBar>
         </div>
       </section>
     </div>
@@ -234,19 +227,17 @@ export default function GalleryManager({ photos, onUpload, onSave, onDelete, onR
 
 function PhotoRow({
   photo,
-  position,
-  first,
-  last,
+  index,
+  count,
   busy,
   onMove,
   onSave,
   onDelete,
 }: {
   photo: GalleryPhotoAdmin
-  /** Position on screen, from 1: changes as soon as ↑↓ is pressed, even before saving. */
-  position: number
-  first: boolean
-  last: boolean
+  /** Position on screen, from 0: changes as soon as ↑↓ is pressed, even before saving. */
+  index: number
+  count: number
   busy: boolean
   onMove: (delta: -1 | 1) => void
   onSave: (fields: PhotoFields) => Promise<PhotoOutcome | undefined>
@@ -293,11 +284,16 @@ function PhotoRow({
     if (result !== undefined && result !== null) setError(result.error)
   }
 
+  function dismiss() {
+    setError(null)
+    setConfirming(false)
+  }
+
   const name = nameOf(photo, t)
   const promptId = `${id}-prompt`
 
   return (
-    <li className="@container p-4 sm:p-5">
+    <li className="@container py-4">
       <div className={PHOTO_ROW_LAYOUT}>
         <div className={PHOTO_ROW_ASIDE}>
           <span className={PHOTO_FRAME}>
@@ -311,67 +307,58 @@ function PhotoRow({
             {/* The ordinal number is for sighted users; <ol> already announces the position to screen readers. */}
             <span
               aria-hidden="true"
-              className="absolute top-2 left-2 min-w-6 rounded bg-slate-900/80 px-1.5 text-center text-xs leading-5 font-semibold tabular-nums text-white"
+              className="absolute top-2 left-2 min-w-6 rounded bg-neutral-900/80 px-1.5 text-center text-xs leading-5 font-semibold tabular-nums text-white"
             >
-              {position}
+              {index + 1}
             </span>
             {/* Real text, not aria-hidden: the status must be read out together with the image. A near-white background
-                keeps it readable on any image; a colored dot like StatusBadge, never color alone. */}
+                keeps it readable on any image; the hollow mark of every status, never color alone. */}
             {!photo.published && (
-              <span className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded bg-white/95 px-1.5 text-xs leading-5 font-medium text-amber-800 shadow-sm">
-                <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
-                {t('hiddenBadge')}
+              <span className="absolute bottom-1 left-1 flex rounded bg-white/95 px-1 py-0.5">
+                <ToneBadge label={t('hiddenBadge')} tone="text-amber-700" hollow />
               </span>
             )}
           </span>
-          <div className="flex items-center gap-1">
-            {/* aria-disabled at the first/last position instead of disabled: the button that just moved an image to the top still keeps
-                focus, not falling back to <body> midway while reordering by keyboard. */}
-            <button
-              type="button"
-              disabled={busy}
-              aria-disabled={first ? true : undefined}
-              onClick={() => onMove(-1)}
-              title={t('moveUp')}
-              className={ICON_BUTTON}
-            >
-              <ArrowUpIcon />
-              <span className="sr-only">{t('moveUpLabel', { name })}</span>
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              aria-disabled={last ? true : undefined}
-              onClick={() => onMove(1)}
-              title={t('moveDown')}
-              className={ICON_BUTTON}
-            >
-              <ArrowDownIcon />
-              <span className="sr-only">{t('moveDownLabel', { name })}</span>
-            </button>
-          </div>
         </div>
 
-        <div className="min-w-0 flex-1 space-y-5">
+        <div className="min-w-0 flex-1 space-y-3">
           <PhotoFieldInputs idPrefix={id} fields={fields} disabled={busy} onChange={setFields} />
 
           {error !== null && <ErrorAlert>{error}</ErrorAlert>}
 
-          {/* Save on the left, delete pushed to the right edge. The confirmation step replaces the delete button in place and spans the whole
-              row (w-full wraps to its own line), so the save button stays put while asking. */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* Save on the left; at the right edge the order, then delete. The confirmation step replaces the delete button and spans the
+              whole row (w-full wraps to its own line), so the save button stays put while asking. */}
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={busy || fields.altText.trim() === ''}
               onClick={() => void save()}
-              className={button('secondary', 'sm')}
+              className={button('secondary', 'sm', 'mr-auto')}
             >
               {/* Whitespace goes OUTSIDE the span: the accessible name trims leading/trailing whitespace of each child
                   element, so a leading space inside the span would glue the words together in the button name. */}
               {t('save')} <span className="sr-only">{t('photoSubject', { name })}</span>
             </button>
+            <OrderTools
+              id={photo.id}
+              index={index}
+              count={count}
+              pending={busy}
+              onMove={onMove}
+              labels={{
+                up: { text: t('moveUp'), aria: t('moveUpLabel', { name }) },
+                down: { text: t('moveDown'), aria: t('moveDownLabel', { name }) },
+              }}
+            />
             {confirming ? (
-              <div role="group" aria-labelledby={promptId} className="w-full rounded-lg border border-red-200 bg-red-50/60 p-4">
+              <div
+                role="group"
+                aria-labelledby={promptId}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape' && !busy) dismiss()
+                }}
+                className={`w-full ${CONFIRM_PANEL}`}
+              >
                 <p id={promptId} className="text-sm font-medium text-red-900">
                   {t('deleteQuestion')}
                 </p>
@@ -385,28 +372,13 @@ function PhotoRow({
                     <Trash2Icon />
                     {t('deleteConfirm')}
                   </button>
-                  <button
-                    ref={cancel}
-                    type="button"
-                    disabled={busy}
-                    onClick={() => {
-                      setError(null)
-                      setConfirming(false)
-                    }}
-                    className={button('secondary', 'sm')}
-                  >
+                  <button ref={cancel} type="button" disabled={busy} onClick={dismiss} className={button('secondary', 'sm')}>
                     {t('cancel')}
                   </button>
                 </div>
               </div>
             ) : (
-              <button
-                ref={trigger}
-                type="button"
-                disabled={busy}
-                onClick={() => setConfirming(true)}
-                className={button('danger', 'sm')}
-              >
+              <button ref={trigger} type="button" disabled={busy} onClick={() => setConfirming(true)} className={ROW_DANGER}>
                 <Trash2Icon />
                 {t('delete')} <span className="sr-only">{t('photoSubject', { name })}</span>
               </button>

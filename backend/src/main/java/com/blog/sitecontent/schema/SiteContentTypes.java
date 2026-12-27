@@ -207,4 +207,37 @@ public final class SiteContentTypes {
 
     public record CaseStudies(
             @NotNull @Size(max = 20) @UniqueIds List<@NotNull @Valid CaseStudy> items) {}
+
+    public record AgentSkillInstall(
+            @PlainText(min = 1, max = 60) String label,
+            @CommandText(max = 1000) String command) {}
+
+    /** A skill for AI agents that the owner shares; not {@link Skill}, a professional skill of the About page. */
+    public record AgentSkill(
+            @NotNull
+            @Pattern(regexp = "[a-z0-9-]{1,80}", message = "must be 1 to 80 lowercase letters, digits or hyphens")
+            String slug,
+
+            @PlainText(min = 1, max = 120) String name,
+            @PlainText(min = 1, max = 400) String summary,
+            @NotNull @Size(max = 6) List<@PlainText(min = 1, max = 40) String> agents,
+            @NotNull @Size(min = 1, max = 8) List<@PlainText(min = 1, max = 300) String> useWhen,
+            @NotNull @Size(max = 5) List<@NotNull @Valid AgentSkillInstall> install,
+            @NotNull @MarkdownBody(max = 20000) String body,
+            @SafeUrl(max = 300, nullable = true) String sourceUrl,
+
+            @Pattern(regexp = "[a-z0-9-]{1,255}", message = "must be 1 to 255 lowercase letters, digits or hyphens")
+            String postSlug,
+
+            @IsoDate(nullable = true) String updated)
+            implements Identified {
+
+        @Override
+        public String identity() {
+            return slug;
+        }
+    }
+
+    public record AgentSkills(
+            @NotNull @Size(max = 30) @UniqueIds List<@NotNull @Valid AgentSkill> items) {}
 }

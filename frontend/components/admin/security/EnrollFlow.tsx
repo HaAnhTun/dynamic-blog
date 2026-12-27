@@ -5,9 +5,11 @@ import Link from 'next/link'
 import { useEffect, useId, useRef, useState } from 'react'
 import { postMfa, recoveryCodesOf, secretOf, type EnrollmentSecret, type MfaReply } from '@/lib/mfa-client'
 import { ErrorAlert } from '../primitives'
-import { button, FOCUS_RING, H2, HINT, INPUT, LABEL } from '../ui'
+import { button, FOCUS_RING, H2, HINT, INPUT, LABEL, TEXT_LINK } from '../ui'
+import { useKeepFocus } from '../useKeepFocus'
 import RecoveryCodes from './RecoveryCodes'
 import SecretKey from './SecretKey'
+import { CODE_INPUT } from './code-input'
 
 /** What the first call (begin) needs from the person before it can start. */
 export type EnrollField = 'enrollmentCode' | 'code' | 'currentPassword'
@@ -69,6 +71,7 @@ export default function EnrollFlow({
   const [error, setError] = useState<string | null>(null)
   const [expired, setExpired] = useState(false)
   const [busy, setBusy] = useState(false)
+  const keepFocus = useKeepFocus(busy)
   const heading = useRef<HTMLHeadingElement>(null)
   const ids = { enrollmentCode: useId(), code: useId(), currentPassword: useId(), first: useId() }
 
@@ -109,6 +112,7 @@ export default function EnrollFlow({
       }
       body[name] = value
     }
+    keepFocus()
     setBusy(true)
     const reply = await postMfa(beginUrl, body)
     setBusy(false)
@@ -124,6 +128,7 @@ export default function EnrollFlow({
     setError(null)
     const code = first.trim()
     if (code === '') return setError(t('security.codeRequired'))
+    keepFocus()
     setBusy(true)
     const reply = await postMfa(confirmUrl, { code })
     setBusy(false)
@@ -137,12 +142,17 @@ export default function EnrollFlow({
     setPhase('codes')
   }
 
+  // Not once the recovery codes are shown: they are shown once.
+  function cancelOnEscape(event: React.KeyboardEvent) {
+    if (event.key === 'Escape' && !busy) onCancel?.()
+  }
+
   const problem = error !== null && (
     <div className="mt-4 space-y-2">
       <ErrorAlert>{error}</ErrorAlert>
       {expired && restartHref !== undefined && (
         <p>
-          <Link href={restartHref} className="text-sm font-medium text-slate-900 underline underline-offset-4">
+          <Link href={restartHref} className={`text-sm ${TEXT_LINK}`}>
             {t('login.mfa.back')}
           </Link>
         </p>
@@ -154,8 +164,8 @@ export default function EnrollFlow({
 
   if (phase === 'secret' && secret !== null) {
     return (
-      <section>
-        <h2 ref={heading} tabIndex={-1} className={`${H2} rounded-sm ${FOCUS_RING}`}>
+      <section onKeyDown={cancelOnEscape}>
+        <h2 ref={heading} tabIndex={-1} className={`${H2} w-fit rounded-sm ${FOCUS_RING}`}>
           {t('login.enroll.secretTitle')}
         </h2>
         <div className="mt-2">
@@ -173,15 +183,15 @@ export default function EnrollFlow({
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={7}
-            className={INPUT}
+            className={CODE_INPUT}
           />
           {problem}
           <div className="mt-4 flex flex-wrap gap-2">
-            <button type="submit" disabled={busy} className={button('primary', 'md', 'min-h-10')}>
+            <button type="submit" disabled={busy} className={button('primary')}>
               {busy ? t('login.enroll.confirming') : t('login.enroll.confirm')}
             </button>
             {onCancel !== undefined && (
-              <button type="button" onClick={onCancel} className={button('ghost', 'md')}>
+              <button type="button" onClick={onCancel} className={button('ghost')}>
                 {t('security.cancel')}
               </button>
             )}
@@ -192,8 +202,8 @@ export default function EnrollFlow({
   }
 
   return (
-    <form method="post" action={beginUrl} onSubmit={begin} noValidate className="space-y-4">
-      {lead !== undefined && <p className="text-sm leading-6 text-slate-600">{lead}</p>}
+    <form method="post" action={beginUrl} onSubmit={begin} onKeyDown={cancelOnEscape} noValidate className="space-y-4">
+      {lead !== undefined && <p className="text-sm text-neutral-600">{lead}</p>}
       {active.includes('enrollmentCode') && (
         <div>
           <label htmlFor={ids.enrollmentCode} className={LABEL}>
@@ -251,11 +261,11 @@ export default function EnrollFlow({
       )}
       {problem}
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={busy} className={button('primary', 'md', 'min-h-10')}>
+        <button type="submit" disabled={busy} className={button('primary')}>
           {busy ? t('login.enroll.starting') : t('login.enroll.start')}
         </button>
         {onCancel !== undefined && (
-          <button type="button" onClick={onCancel} className={button('ghost', 'md')}>
+          <button type="button" onClick={onCancel} className={button('ghost')}>
             {t('security.cancel')}
           </button>
         )}

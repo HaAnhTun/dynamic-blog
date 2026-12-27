@@ -159,13 +159,24 @@ Javadoc rules.
 
 ## 6. Site content and first-run setup (per-owner data)
 
-- **What it is.** The owner's profile, about, skills, now, timeline, contact (and social links), blogroll and case studies, plus the
+- **What it is.** The owner's profile, about, skills, now, timeline, contact (and social links), blogroll, case studies and shared AI agent skills, plus the
   site name, tagline and positioning, are rows of `site_content(key, locale, schema_version, data)` (`site`, `profile`, `about`,
-  `skills`, `now`, `timeline`, `contact`, `blogroll`, `case_studies`), not code. Each key has typed records with Bean Validation in
+  `skills`, `now`, `timeline`, `contact`, `blogroll`, `case_studies`, `agent_skills`), not code. Each key has typed records with Bean Validation in
   `com.blog.sitecontent.schema`; unknown properties, control characters, over-long text and any URL that is not `https://` or
   `mailto:` are rejected. Text is plain text and rendered as escaped React text; nothing in this data is HTML. The one exception is
   `about.body`, the body of the About page: Markdown kept as written (`@MarkdownBody`) and rendered by `renderMarkdown` like a post
-  (section 7). No field can carry a role, permission or credential. Case-study measurements need a `source`.
+  (section 7); the `body` of an agent skill is the same, and its install `command` keeps its line breaks (LF, `@CommandText`,
+  which refuses other control characters and invisible or text-direction ones) and is only ever shown as text. A section is at most 200,000 bytes of JSON, so long bodies limit the number of skills
+  below 30. No field can carry a role, permission or credential. Case-study measurements need a `source`.
+- **The packaged `agent_skills` is an empty list** (`content/defaults/defaults.test.ts`): an example there would be public on an
+  existing site right after an upgrade, until the owner saves the section. A test that needs a skill brings its own
+  (`frontend/test/agent-skills.ts`; `SKILL` of the E2E dataset).
+- **Agent skills on the public pages.** The band of the home page, `/skills` and `/skills/<slug>` draw a skill as a tool on a shadow
+  board (`frontend/lib/tool-art.ts`, `ToolArt`). The tool comes from the slug and from its place in the list, so call `assignTools`
+  with the full list everywhere. The colors `board`, `board-shadow`, `board-rail`, `metal*` and `link-ink` (`app/globals.css`) belong
+  to these skills: the large blue always means "a skill hangs here". The display font (`components/site/display-font.ts`,
+  `font-display`) is imported by the pages that use it only, with its variable class on a wrapper in the page, never on `<html>`.
+  Fixed ids on `/skills/<slug>` start with `_`, which no heading of the Markdown body can take.
 - **Versions.** Every key has a schema version. Older versions are upgraded through `SiteContentUpgrades` on read, write and import;
   unknown versions are rejected. Changing a shape means: raise the current version, register the upgrader, update
   `lib/site-content-types.ts`, the defaults and the tests.
@@ -375,6 +386,45 @@ changed: every phone rule is an unprefixed utility that an `sm:` utility overrid
 - **Server components and constants.** A constant exported by a `'use client'` module is a reference, not a value, when a server component
   imports it (a count compared with it is always false). Keep shared constants in a module without the directive.
 - **Tests** pin the class that carries the rule (`max-sm:min-h-11`, `sm:text-sm`) at the lowest layer that proves it; jsdom has no layout.
+
+### Home page bands
+
+- **Display type.** `font-display` (Lexend) is for headings of the pages that put `displayFont.variable` (`components/site/display-font.ts`)
+  on a wrapper inside the page; never on `<html>`, or every page downloads it. No heading there has a line height under 1.2: stacked
+  Vietnamese marks collide.
+- **Columns.** A band takes its template from `reader-layout.ts` (`HOME_*`, `CONTACT_*`). A choice that depends on how much the owner wrote is
+  made on the server in `lib/home-layout.ts`, never by measuring in the browser. A column that ends early gets a picture or a taller card,
+  never stretched text.
+- **Bands** are separated by space and tint. `BandHeading` has no rule above it, and there is no hairline between items; `SectionHeading` is
+  for the other pages.
+
+### Admin area
+
+`components/admin/ui.ts` holds the classes and its header the reasons. A page is put together from the shared parts; it does not redraw them:
+
+- **Frame.** `PAGE` for lists and forms with a side column (`WITH_RAIL`), `PAGE_NARROW` for one short list or a message; both start at the
+  same left edge. `PageHeader` takes one short sentence; a longer explanation goes into its `help`. One primary button per screen: the
+  sidebar's own button is bordered.
+- **Lists.** At most two actions of a row stay visible as quiet text (`ROW_ACTION`, `ROW_DANGER`) or one icon; a third moves all but one into
+  `RowMenu`, a native popover with plain links and buttons. A button in a closed popover cannot take the focus: whatever puts the focus back
+  after an action puts it on the menu button. Nothing appears on hover only. A question or an error of a row is a second table row
+  (`CONFIRM_PANEL`); a table that hides cells on a phone gives every place of its `<colgroup>` a width, or that second row takes space from the title.
+  Counts that filter are `Tabs`, numbers on their own `StatList`, filters the `FILTER_*` classes.
+  An ordered list has `OrderTools` at the end of each row and saves its order from an `ActionBar` (`moved`, `unsavedText`, `hint`).
+- **State.** `ToneBadge`: a filled square when readers see it or it is saved, `hollow` when not, always with its word.
+- **Forms.** `FORM_GRID` with a `span` by content (`SPAN`). A long repeatable item is a `CollapsibleItem`; its form listens with
+  `onInvalidCapture` and `openDetailsAround`, or a required field in a closed item stops the submit without a word. In a settings form `useOpenProblems` opens what the backend
+  refused, `useInitialRows` tells which rows were added here, and `useSave` gets the payload, or it never says that something is unsaved.
+  Two or three short fields per entry stay one line of fields, without a frame. The button is in an
+  `ActionBar`; it is never disabled because nothing changed. With `dirty` it also asks before an in-app link drops what was typed.
+- **Editor.** Every section of the settings column is a `SettingsGroup`; code that sends the focus into one opens it first
+  (`openDetailsAround`). E2E: `openSettingsGroup`.
+- **Focus.** A button that is `disabled` while it works calls `keepFocus()` of `useKeepFocus` first, or the browser drops the focus. A panel that
+  replaces its button gives the focus back to it on Cancel and Escape, and to the result once it is done. Escape never closes what is shown only once.
+- **Touch.** Controls are 44px high on a phone and, through `pointer-coarse:`, under a finger at any width; the sizes are in `ui.ts`.
+- **Groups.** A native `<details>` (the help of `PageHeader`, a message, an item) has the role `group` with no name: a test finds a question by
+  its name, `getByRole('group', { name })`.
+- **Tests** open a menu first; jsdom has no popover, so `vitest.setup.ts` installs the stand-in of `test/popover.ts` (E2E: `openRowMenu`).
 
 ## 9. CI supply chain (pins and scans)
 

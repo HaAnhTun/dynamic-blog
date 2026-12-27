@@ -1,121 +1,97 @@
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { BrandIcon } from '@/components/BrandIcon'
+import { titleStep, type TitleStep } from '@/lib/display-title'
 import type { Hero as HeroContent } from '@/lib/site-content-types'
-import { Container } from './Container'
 import { githubUrl } from './ContactSection'
-import { INLINE_LINK, PHONE_BUTTON, PHONE_PRIMARY, PHONE_SECONDARY } from './SectionHeading'
+import { HOME_HERO } from './reader/reader-layout'
+import { FOCUS_RING, TRANSITION } from './SectionHeading'
+import { SiteMural } from './SiteMural'
 
-/**
- * Two, and they are text links. The brief rules out the centred full-viewport hero with
- * two large buttons, and the reason holds beyond taste: a button pair implies a product
- * with a primary action, and the primary action here is reading.
- */
+const BUTTON = `inline-flex min-h-11 items-center justify-center gap-2 rounded-md border px-4 sm:px-5 text-[0.9375rem] font-medium ${FOCUS_RING} ${TRANSITION}`
+const SOLID =
+  'border-neutral-900 bg-neutral-900 text-white hover:border-neutral-700 hover:bg-neutral-700 dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:border-neutral-300 dark:hover:bg-neutral-300'
+const OUTLINED = 'border-neutral-500 hover:border-neutral-900 dark:hover:border-neutral-100'
+
+/** Reading first, so it is the filled one. */
 const CALLS_TO_ACTION = [
-  { href: '/writing', labelKey: 'readPosts' },
-  { href: '/about', labelKey: 'about' },
+  { href: '/writing', labelKey: 'readPosts', look: SOLID },
+  { href: '/about', labelKey: 'about', look: OUTLINED },
 ] as const
 
+/** The largest size of the headline by its length: a short one is the poster line, a long one still ends beside the mural. */
+const HEADLINE_SIZE: Record<TitleStep, string> = {
+  short: 'text-[clamp(2.125rem,1.2rem+3.7vw,4.5rem)]',
+  medium: 'text-[clamp(1.875rem,1.35rem+1.7vw,2.75rem)]',
+  long: 'text-[clamp(1.5rem,1.2rem+1.1vw,2rem)]',
+}
+
 /**
- * The page's single `<h1>` is the headline — what the author does — not the greeting and
- * not the name. The name is already the first thing in the header and in the document
- * title; spending the h1 on it would repeat it a third time and say nothing about the
- * site. The greeting runs above as a small eyebrow, which is what it is.
+ * The page's single `<h1>` is the headline, what the author does, not the greeting and not the name: the greeting above it already
+ * says the name, and so do the header and the document title.
  *
- * `github` is a prop, filled from the site content, so both sides of the conditional are
- * reachable from a test. Either side can be the live one: the owner may clear the field. Hence the
- * layout has to look finished with two links as well as three, and the links row is a
- * wrapping flex list rather than a three-column grid.
+ * `github` and `seeking` may be null, because the owner may clear either field, and the hero has to look finished without them. The
+ * location is only shown together with what is being sought: a line with a city alone answers nothing. No placeholder for either, no
+ * "open to work" badge, no GitHub statistics: there is no data behind such a number in this repository.
  *
- * No GitHub statistics, no follower counts, no "X years of experience". There is no data
- * behind any of those numbers in this repository and inventing one is forbidden.
+ * The hero is flush with the header and the frame lines, so it owns its gutter instead of sitting in a Container: `px-4 sm:px-6`,
+ * the gutter of the `reader` Container, keeps the text under the logo.
  */
 export function Hero({
   hero,
   github,
   seeking,
   location,
-  bare = false,
 }: {
   hero: HeroContent
   github: string | null
   seeking: string | null
   location: string
-  /** No Container and no vertical padding: the page places the header in a grid cell of a band it owns. */
-  bare?: boolean
 }) {
   const t = useTranslations('Site.hero')
-  const content = (
-    <>
-      <p className="text-sm font-medium text-neutral-600 dark:text-neutral-400">{hero.greeting}</p>
 
-      <h1 className="mt-3 max-w-3xl text-3xl font-bold tracking-tight text-balance max-sm:leading-tight sm:text-4xl">
-        {hero.headline}
-      </h1>
-
-      <p className="mt-4 max-w-2xl text-[1.0625rem] text-neutral-600 max-sm:leading-relaxed sm:mt-5 sm:text-lg dark:text-neutral-400">
-        {hero.subline}
-      </p>
-
-      {/*
-        Location and the job direction being sought — one of the three things that the opening of a
-        portfolio must answer, along with "who are you" and "main stack".
-
-        Only rendered when `profile.seeking` has a value. Today it is `null`, so this line
-        does not appear, and that is intentional: the empty slot lives in the content file, visible,
-        instead of being an invisible omission on the page. No placeholder, no
-        "looking for a suitable opportunity" — a sentence like that says nothing yet takes up room.
-
-        Not a badge, not an "Open to work" pill: this hero is deliberately not a
-        product landing page hero. A small line of text, on the same scale as the rest.
-      */}
-      {seeking && (
-        <p className="mt-3 text-[0.9375rem] text-neutral-600 sm:text-sm dark:text-neutral-400">
-          {location} · {seeking}
-        </p>
-      )}
-
-      <ul className="mt-6 flex flex-wrap gap-3 text-sm sm:mt-7 sm:gap-x-6 sm:gap-y-2">
-        {CALLS_TO_ACTION.map((cta, index) => (
-          <li key={cta.href}>
-            <Link href={cta.href} className={`${INLINE_LINK} ${PHONE_BUTTON} ${index === 0 ? PHONE_PRIMARY : PHONE_SECONDARY}`}>
-              {/* The arrow is aria-hidden so the accessible name stays the read-post link text. */}
-              {t(cta.labelKey)} <span aria-hidden="true">→</span>
-            </Link>
-          </li>
-        ))}
-
-        {github ? (
-          <li>
-            {/*
-              The GitHub mark says before the text is read that this link leaves the site. It is
-              aria-hidden, so the link name stays "GitHub". The text and arrow are wrapped in one span
-              so that `inline-flex` only inserts spacing between the mark and the text: the gap between "GitHub" and
-              "→" is still a single space, like the two invitations beside it.
-            */}
-            <a
-              href={githubUrl(github)}
-              className={`inline-flex items-center gap-2 ${INLINE_LINK} ${PHONE_BUTTON} ${PHONE_SECONDARY}`}
-              rel="me noreferrer"
-            >
-              <BrandIcon name="github" />
-              <span>
-                GitHub <span aria-hidden="true">→</span>
-              </span>
-            </a>
-          </li>
-        ) : null}
-      </ul>
-    </>
-  )
-
-  // `header` and not `main`: app/layout.tsx owns the document's only <main>.
-  // A <header> that is not a child of <body> is not a banner landmark, so this does
-  // not compete with components/site/Header.tsx for the banner role.
-  if (bare) return <header>{content}</header>
+  // `header` and not `main`: app/layout.tsx owns the document's only <main>. Inside it a <header> is not a banner landmark, so this
+  // does not compete with components/site/Header.tsx.
   return (
-    <Container as="header" width="reader" className="pt-12 pb-10 sm:pt-16">
-      {content}
-    </Container>
+    <header
+      className={`${HOME_HERO} border-b border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 print:block`}
+    >
+      <div className="flex min-w-0 flex-col justify-center px-4 py-9 [overflow-wrap:anywhere] sm:px-6 sm:py-12 lg:pe-10">
+        <p className="font-semibold">{hero.greeting}</p>
+        <h1
+          className={`font-display mt-3 leading-[1.2] font-semibold tracking-[-0.02em] text-balance ${HEADLINE_SIZE[titleStep(hero.headline)]}`}
+        >
+          {hero.headline}
+        </h1>
+        <p className="mt-5 max-w-[36rem] text-lg leading-[1.65] text-neutral-700 dark:text-neutral-300">{hero.subline}</p>
+        {seeking ? (
+          <p className="mt-3 flex max-w-[36rem] flex-wrap gap-x-4 gap-y-1 text-[0.9375rem] text-neutral-600 dark:text-neutral-400">
+            <span>{location}</span> <span>{seeking}</span>
+          </p>
+        ) : null}
+        <ul className="mt-7 flex flex-wrap gap-3">
+          {CALLS_TO_ACTION.map((cta) => (
+            <li key={cta.href}>
+              <Link href={cta.href} className={`${BUTTON} ${cta.look}`}>
+                {t(cta.labelKey)}
+              </Link>
+            </li>
+          ))}
+          {github ? (
+            <li>
+              {/* The mark says before the text is read that this link leaves the site. It is aria-hidden: the name stays "GitHub". */}
+              <a href={githubUrl(github)} className={`${BUTTON} ${OUTLINED}`} rel="me noreferrer">
+                <BrandIcon name="github" />
+                GitHub
+              </a>
+            </li>
+          ) : null}
+        </ul>
+      </div>
+      {/* The drawing is taken out of the flow, so it takes the height of the text and never adds to it. */}
+      <div className="relative aspect-[11/9] overflow-hidden sm:aspect-[11/6.5] lg:aspect-auto print:hidden">
+        <SiteMural className="absolute inset-0" />
+      </div>
+    </header>
   )
 }

@@ -6,8 +6,9 @@ import AdminOnly from '@/components/admin/AdminOnly'
 import CommentModeration from '@/components/admin/CommentModeration'
 import { Pager } from '@/components/admin/Pager'
 import { EmptyState, ErrorAlert, PageHeader } from '@/components/admin/primitives'
+import { Tabs } from '@/components/admin/Tabs'
 import { button, FOCUS_RING, INPUT, PAGE, WARN_TEXT } from '@/components/admin/ui'
-import { MessageSquareIcon, SearchIcon, XIcon } from '@/components/icons'
+import { SearchIcon, XIcon } from '@/components/icons'
 import { adminErrorMessage } from '@/lib/admin-action'
 import { SessionExpiredError, getAdminPost, listAdminComments } from '@/lib/admin-api'
 import { adminRole } from '@/lib/admin-role'
@@ -43,35 +44,20 @@ import {
  * The four status filters, as tabs (links, `aria-current` on the chosen entry). Changing the filter keeps the search box and
  * the post filter, back to the first page. No counts: each number is another backend call, for something only
  * occasionally needed.
- *
- * `px-2.5` below sm: four tabs fit one row at 320px (288px of text). `flex-wrap` is only a safety net, for a
- * font that draws wider than computed, so the page never overflows horizontally.
  */
 function StatusTabs({ state }: { state: CommentListState }) {
   const t = useTranslations('Admin.comments')
   return (
-    <nav aria-label={t('statusNav')} className="border-b border-slate-200">
-      <ul className="-mb-px flex flex-wrap gap-x-1">
-        {COMMENT_FILTERS.map(({ key, labelKey }) => {
-          const current = state.status === key
-          return (
-            <li key={key}>
-              <Link
-                href={commentListHref({ status: key, query: state.query, post: state.post })}
-                aria-current={current ? 'page' : undefined}
-                className={`inline-flex h-10 items-center border-b-2 px-2.5 text-sm font-medium whitespace-nowrap transition-colors sm:px-3 duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 outline-brand ${
-                  current
-                    ? 'border-slate-900 text-slate-900'
-                    : 'border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900'
-                }`}
-              >
-                {t(labelKey)}
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
-    </nav>
+    <Tabs
+      label={t('statusNav')}
+      className="min-w-0 lg:flex-1"
+      tabs={COMMENT_FILTERS.map(({ key, labelKey }) => ({
+        key,
+        href: commentListHref({ status: key, query: state.query, post: state.post }),
+        label: t(labelKey),
+        current: state.status === key,
+      }))}
+    />
   )
 }
 
@@ -88,22 +74,22 @@ function SearchForm({ state }: { state: CommentListState }) {
       role="search"
       action="/admin/comments"
       method="get"
-      className="flex w-full items-center gap-2 lg:w-auto"
+      className="mt-3 flex items-center gap-2 lg:mt-0 lg:w-96"
     >
       {state.status !== DEFAULT_COMMENT_FILTER && <input type="hidden" name="status" value={state.status} />}
       {state.post && <input type="hidden" name="post" value={state.post} />}
-      <div className="relative min-w-0 flex-1 lg:w-72 lg:flex-none">
+      <div className="relative min-w-0 flex-1">
         <label htmlFor="admin-comment-search" className="sr-only">
           {t('searchLabel')}
         </label>
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-500" />
+        <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-neutral-500" />
         <input
           id="admin-comment-search"
           type="search"
           name="q"
           defaultValue={state.query}
           placeholder={t('searchPlaceholder')}
-          className={`${INPUT} h-9 pl-9`}
+          className={`${INPUT} pl-9`}
         />
       </div>
       <button type="submit" className={button('secondary')}>
@@ -192,41 +178,41 @@ export default async function AdminCommentsPage({
           result.items.map((row) => [row.postId, commentListHref({ status: state.status, query: '', post: row.postId })]),
         )
       : undefined
-  const chipClass = `inline-flex max-w-full items-center gap-1 rounded-full border border-slate-300 bg-white py-0.5 pr-1.5 pl-2.5 text-slate-700 transition-colors duration-150 motion-reduce:transition-none hover:border-slate-400 hover:bg-slate-50 ${FOCUS_RING}`
+  const chipClass = `inline-flex max-w-full items-center gap-1 rounded-full border border-neutral-300 bg-white py-0.5 pr-1.5 pl-2.5 text-neutral-700 transition-colors duration-150 motion-reduce:transition-none hover:border-neutral-400 hover:bg-neutral-50 ${FOCUS_RING}`
 
   return (
     <div className={PAGE}>
-      <PageHeader title={t('title')} description={t('description')} />
+      <PageHeader title={t('title')} description={t('description')} help={t('help')} />
 
-      <StatusTabs state={state} />
-
-      <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <h2 className="shrink-0 text-sm font-medium text-slate-900">
-          {/* A space between the two parts: the accessible name concatenates the children text, without it it is "All12 comments". */}
-          {narrowed ? t('results') : filterLabel}{' '}
-          {result !== null && (
-            <span className="ml-1 font-normal text-slate-500">{t('count', { count: result.meta.totalElements })}</span>
-          )}
-        </h2>
+      <div className="lg:flex lg:items-center lg:gap-6">
+        <StatusTabs state={state} />
         <SearchForm state={state} />
       </div>
 
+      <h2 className="mt-4 text-sm font-semibold text-neutral-900">
+        {/* A space between the two parts: the accessible name concatenates the children text, without it it is "All12 comments". */}
+        {narrowed ? t('results') : filterLabel}{' '}
+        {result !== null && (
+          <span className="ml-1 font-normal text-neutral-600">{t('count', { count: result.meta.totalElements })}</span>
+        )}
+      </h2>
+
       {(narrowed || post !== null) && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
-          <span className="text-slate-500">{t('chip.label')}</span>
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px]">
+          <span className="text-neutral-600">{t('chip.label')}</span>
           {post !== null && (
             <Link href={commentListHref({ ...state, post: null, page: undefined })} className={chipClass}>
               {/* A long title wraps inside the chip, not pushing the page into horizontal overflow at 320px. */}
               <span className="min-w-0 [overflow-wrap:anywhere]">
                 {postTitle === null ? t('chip.selectedPost') : t('chip.post', { title: postTitle })}
               </span>
-              <XIcon size={14} className="text-slate-500" /> <span className="sr-only">{t('chip.removePost')}</span>
+              <XIcon size={14} className="text-neutral-500" /> <span className="sr-only">{t('chip.removePost')}</span>
             </Link>
           )}
           {narrowed && (
             <Link href={commentListHref({ ...state, query: '', page: undefined })} className={chipClass}>
               {t('chip.query', { query: state.query })}
-              <XIcon size={14} className="text-slate-500" />
+              <XIcon size={14} className="text-neutral-500" />
               {/* A space OUTSIDE the sr-only span: without it, the accessible name is "“spam”(clear this search)". */}{' '}
               <span className="sr-only">{t('chip.removeQuery')}</span>
             </Link>
@@ -236,13 +222,12 @@ export default async function AdminCommentsPage({
 
       {postFilterIgnored && <p className={`mt-2 ${WARN_TEXT}`}>{t('postFilterIgnored')}</p>}
 
-      <div className="mt-3">
+      <div className="mt-1">
         {result === null ? (
           <ErrorAlert>{loadError}</ErrorAlert>
         ) : result.items.length === 0 ? (
           narrowed ? (
             <EmptyState
-              icon={<SearchIcon size={20} />}
               title={t('empty.noMatch')}
               action={
                 <Link href={commentListHref({ status: 'all', query: '' })} className={button('secondary')}>
@@ -255,7 +240,6 @@ export default async function AdminCommentsPage({
           ) : post !== null ? (
             // Filtering by post yet empty: that post has nothing in this entry — not "no comments yet" for the whole site.
             <EmptyState
-              icon={<MessageSquareIcon size={20} />}
               title={t('empty.postNone', { filter: filterLabel })}
               action={
                 <Link href={commentListHref({ ...state, post: null, page: undefined })} className={button('secondary')}>
@@ -266,9 +250,7 @@ export default async function AdminCommentsPage({
               {t('empty.postHint')}
             </EmptyState>
           ) : (
-            <EmptyState icon={<MessageSquareIcon size={20} />} title={t(`empty.${state.status}.title`)}>
-              {t(`empty.${state.status}.hint`)}
-            </EmptyState>
+            <EmptyState title={t(`empty.${state.status}.title`)}>{t(`empty.${state.status}.hint`)}</EmptyState>
           )
         ) : (
           <CommentModeration

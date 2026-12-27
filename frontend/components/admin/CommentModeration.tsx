@@ -11,7 +11,20 @@ import type { AdminComment, CommentStatus } from '@/lib/types'
 import { ErrorAlert, ToneBadge } from './primitives'
 import { StaleListNotice } from './StaleListNotice'
 import { commentStatusLook, USER_STATUS } from './statuses'
-import { button, FOCUS_RING, META, postStatusLabel, STATUS_TEXT } from './ui'
+import {
+  button,
+  CONFIRM_PANEL,
+  FOCUS_RING,
+  META,
+  postStatusLabel,
+  ROW_ACTION,
+  ROW_DANGER,
+  STATUS_TEXT,
+  TABLE_HEAD,
+  TABLE_HEAD_CELL,
+  TABLE_ROW,
+  WAITING,
+} from './ui'
 import { focusStayedIn, useRowAction } from './useRowAction'
 
 type Outcome = AdminComment | { error: string }
@@ -50,14 +63,6 @@ const LONG_LINES = 3
 
 /** The beginning of the comment inside the button's accessible name: enough to tell apart two comments by the same author. */
 const EXCERPT = 40
-
-/** A row button: small, borderless like the Edit/Delete of the Topics page; faded with a wait cursor while pending. */
-const ROW_BUTTON = button('ghost', 'sm', 'aria-disabled:cursor-wait aria-disabled:opacity-60')
-const ROW_DANGER = button(
-  'ghost',
-  'sm',
-  'text-red-700 hover:bg-red-50 hover:text-red-800 aria-disabled:cursor-wait aria-disabled:opacity-60',
-)
 
 type Notice = { kind: 'hide' | 'restore' | 'delete'; name: string }
 
@@ -117,41 +122,47 @@ export default function CommentModeration({
   // Rows currently shown that have left the filter (hidden under the visible tab, deleted under the hidden tab, ...). Under "all" no row can leave.
   const left = statusFilter === null ? 0 : rows.filter((row) => row.status !== statusFilter).length
 
-  const th = 'py-2.5 text-[13px] font-medium text-slate-500'
-
   return (
     <>
       <table ref={table} tabIndex={-1} className={`w-full table-fixed border-collapse text-left text-sm ${FOCUS_RING}`}>
         <caption className="sr-only">{caption}</caption>
-        <thead className="border-b border-slate-200">
+        {/* By place, not by cell: a narrow screen leaves cells out (see the post list), and the question of a row spans them all. */}
+        <colgroup>
+          <col />
+          <col className="w-19 sm:w-27 md:w-44" />
+          <col className="w-0 sm:w-36 md:w-27 xl:w-50" />
+          <col className="w-0 md:w-36 xl:w-29" />
+          <col className="w-0 xl:w-27" />
+          <col className="w-0 xl:w-32" />
+        </colgroup>
+        <thead className={TABLE_HEAD}>
           <tr>
             {/* Less important columns hide progressively as the screen narrows; what they say goes on a secondary line under the content. */}
-            <th scope="col" className={`${th} pr-4`}>
+            <th scope="col" className={`${TABLE_HEAD_CELL} pr-4`}>
               {t('comment')}
             </th>
-            <th scope="col" className={`${th} hidden w-40 pr-4 md:table-cell`}>
+            <th scope="col" className={`${TABLE_HEAD_CELL} hidden pr-4 md:table-cell`}>
               {t('author')}
             </th>
-            <th scope="col" className={`${th} hidden w-44 pr-4 xl:table-cell`}>
+            <th scope="col" className={`${TABLE_HEAD_CELL} hidden pr-4 xl:table-cell`}>
               {t('post')}
             </th>
-            <th scope="col" className={`${th} hidden w-32 pr-4 xl:table-cell`}>
+            <th scope="col" className={`${TABLE_HEAD_CELL} hidden pr-4 xl:table-cell`}>
               {t('date')}
             </th>
-            <th scope="col" className={`${th} hidden w-24 pr-4 sm:table-cell`}>
+            <th scope="col" className={`${TABLE_HEAD_CELL} hidden pr-4 sm:table-cell`}>
               {t('status')}
             </th>
-            <th scope="col" className={`${th} w-24 text-right`}>
-              {t('actions')}
+            <th scope="col" className={TABLE_HEAD_CELL}>
+              <span className="sr-only">{t('actions')}</span>
             </th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((comment, index) => (
+          {rows.map((comment) => (
             <CommentRow
               key={comment.id}
               comment={comment}
-              first={index === 0}
               postFilterHref={postFilterHrefs?.[comment.postId] ?? null}
               onHide={onHide}
               onRestore={onRestore}
@@ -163,7 +174,7 @@ export default function CommentModeration({
         </tbody>
       </table>
       {/* Always present: a live region must exist before its content changes for the change to be announced. */}
-      <p role="status" className={`mt-3 ${STATUS_TEXT}`}>
+      <p role="status" className={`[&:not(:empty)]:mt-3 ${STATUS_TEXT}`}>
         {notice !== null && t.rich(`notice.${notice.kind}`, { name: notice.name, bdi: (chunks) => <bdi>{chunks}</bdi> })}
       </p>
       {left > 0 && (
@@ -184,7 +195,6 @@ type FocusTarget = 'hide' | 'restore' | 'delete' | 'cancel' | 'row' | null
 
 function CommentRow({
   comment,
-  first,
   postFilterHref,
   onHide,
   onRestore,
@@ -193,7 +203,6 @@ function CommentRow({
   announce,
 }: Omit<CommentModerationProps, 'comments' | 'caption' | 'statusFilter' | 'postFilterHrefs'> & {
   comment: AdminComment
-  first: boolean
   /** "Only this post's comments"; null means no link. */
   postFilterHref: string | null
   onChanged: (comment: AdminComment) => void
@@ -284,23 +293,14 @@ function CommentRow({
 
   return (
     <>
-      <tr
-        className={`align-top transition-colors duration-150 motion-reduce:transition-none hover:bg-slate-50/70 ${
-          first ? '' : 'border-t border-slate-100'
-        }`}
-      >
-        <td ref={cell} tabIndex={-1} className="py-4 pr-4 focus-visible:outline-2 focus-visible:-outline-offset-2 outline-brand">
-          {comment.reply && (
-            <span className="mb-1.5 inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 text-[12px] leading-5 font-medium text-slate-600">
-              {t('reply')}
-            </span>
-          )}
+      <tr className={`align-top ${TABLE_ROW} ${confirming || action.error !== null ? 'border-b-0' : ''}`}>
+        <td ref={cell} tabIndex={-1} className="py-3 pr-4 focus-visible:outline-2 focus-visible:-outline-offset-2 outline-brand">
           {/* Plain React text, never HTML or markdown: `<script>` in the comment is just text. */}
           <p
             id={contentId}
-            className={`whitespace-pre-wrap text-sm leading-6 text-slate-900 [overflow-wrap:anywhere] ${
-              expanded ? '' : 'line-clamp-3'
-            }`}
+            className={`whitespace-pre-wrap text-sm leading-5 [overflow-wrap:anywhere] ${
+              comment.status === 'DELETED' ? 'text-neutral-500' : 'text-neutral-900'
+            } ${expanded ? '' : 'line-clamp-3'}`}
           >
             {comment.content}
           </p>
@@ -310,7 +310,7 @@ function CommentRow({
               aria-expanded={expanded}
               aria-controls={contentId}
               onClick={() => setExpanded((open) => !open)}
-              className={`mt-1 rounded-sm text-[13px] font-medium text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-slate-900 hover:decoration-slate-900 ${FOCUS_RING}`}
+              className={`mt-1 rounded-sm text-[13px] font-medium text-neutral-600 pointer-coarse:py-3 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-900 hover:decoration-neutral-900 ${FOCUS_RING}`}
             >
               {/* Name it like the row buttons: each long comment gets its own name, not ten buttons all named
                   like the show-full button. Whitespace OUTSIDE the sr-only span. */}
@@ -319,10 +319,10 @@ function CommentRow({
           )}
           <RowMeta comment={comment} postFilterHref={postFilterHref} />
         </td>
-        <td className="hidden py-4 pr-4 md:table-cell">
+        <td className="hidden py-3 pr-4 md:table-cell">
           <Author comment={comment} />
         </td>
-        <td className="hidden py-4 pr-4 xl:table-cell">
+        <td className="hidden py-3 pr-4 xl:table-cell">
           <PostLink comment={comment} />
           {postFilterHref !== null && (
             <span className={`mt-1 block ${META}`}>
@@ -330,22 +330,22 @@ function CommentRow({
             </span>
           )}
         </td>
-        <td className="hidden py-4 pr-4 text-slate-600 xl:table-cell">
+        <td className="hidden py-3 pr-4 whitespace-nowrap text-neutral-700 xl:table-cell">
           <CommentDate iso={comment.createdAt} />
         </td>
-        <td className="hidden py-4 pr-4 sm:table-cell">
-          <ToneBadge label={look.label} tone={look.tone} />
+        <td className="hidden py-3 pr-4 sm:table-cell">
+          <ToneBadge label={look.label} tone={look.tone} hollow={look.hollow} />
         </td>
-        <td className="py-3 text-right">
+        <td className="py-1.5 text-right">
           {!confirming && comment.status !== 'DELETED' && (
-            <div className="flex flex-col items-end gap-1">
+            <div className="flex flex-col items-end sm:flex-row sm:justify-end">
               {comment.status === 'VISIBLE' && (
                 <button
                   ref={hideButton}
                   type="button"
                   aria-disabled={busy}
                   onClick={(event) => moderate('hide', event.currentTarget)}
-                  className={ROW_BUTTON}
+                  className={`${ROW_ACTION} px-2! pointer-coarse:min-w-11`}
                 >
                   {/* Whitespace OUTSIDE the span, and the rest of the name in ONE sr-only span: Chrome
                       inserts whitespace around each sr-only span, so splitting the name into several spans breaks the name. */}
@@ -358,12 +358,18 @@ function CommentRow({
                   type="button"
                   aria-disabled={busy}
                   onClick={(event) => moderate('restore', event.currentTarget)}
-                  className={ROW_BUTTON}
+                  className={`${ROW_ACTION} px-2! pointer-coarse:min-w-11`}
                 >
                   {t('restore')} <span className="sr-only">{target}</span>
                 </button>
               )}
-              <button ref={deleteButton} type="button" aria-disabled={busy} onClick={openConfirm} className={ROW_DANGER}>
+              <button
+                ref={deleteButton}
+                type="button"
+                aria-disabled={busy}
+                onClick={openConfirm}
+                className={`${ROW_DANGER} px-2! pointer-coarse:min-w-11`}
+              >
                 {t('delete')} <span className="sr-only">{target}</span>
               </button>
             </div>
@@ -372,8 +378,8 @@ function CommentRow({
       </tr>
 
       {confirming && (
-        <tr>
-          <td colSpan={COLUMNS} className="pb-4">
+        <tr className="border-b border-neutral-200">
+          <td colSpan={COLUMNS} className="pb-3">
             <div
               ref={confirmGroup}
               role="group"
@@ -383,19 +389,14 @@ function CommentRow({
                 event.preventDefault()
                 cancel()
               }}
-              className="rounded-lg border border-red-200 bg-red-50/60 p-4"
+              className={CONFIRM_PANEL}
             >
               <p id={promptId} className="text-[13px] leading-5 text-red-900">
                 {t.rich('confirmDelete', { strong: (chunks) => <strong className="font-semibold">{chunks}</strong> })}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {/* Focus the cancel button first: a second Enter on the same spot must cancel, not delete. */}
-                <button
-                  type="button"
-                  aria-disabled={busy}
-                  onClick={remove}
-                  className={button('dangerSolid', 'sm', 'aria-disabled:cursor-wait aria-disabled:opacity-60')}
-                >
+                <button type="button" aria-disabled={busy} onClick={remove} className={button('dangerSolid', 'sm', WAITING)}>
                   <Trash2Icon />
                   {action.pending ? t('deleting') : t('delete')}
                 </button>
@@ -404,7 +405,7 @@ function CommentRow({
                   type="button"
                   aria-disabled={busy}
                   onClick={cancel}
-                  className={button('secondary', 'sm', 'aria-disabled:cursor-wait aria-disabled:opacity-60')}
+                  className={button('secondary', 'sm', WAITING)}
                 >
                   {t('cancel')}
                 </button>
@@ -417,8 +418,8 @@ function CommentRow({
 
       {/* Hide / unhide failed: error sentence right under the row, focus stays on the button just pressed for a retry. */}
       {!confirming && action.error !== null && (
-        <tr>
-          <td colSpan={COLUMNS} className="pb-4">
+        <tr className="border-b border-neutral-200">
+          <td colSpan={COLUMNS} className="pb-3">
             <ErrorAlert>{action.error}</ErrorAlert>
           </td>
         </tr>
@@ -429,7 +430,7 @@ function CommentRow({
 
 /**
  * Secondary line under the content: what the columns hidden on narrow screens would show (status below sm, author below md,
- * post and date below xl), so a phone loses nothing; and "edited" at every screen size.
+ * post and date below xl), so a phone loses nothing; and "reply" and "edited" at every screen size.
  */
 function RowMeta({ comment, postFilterHref }: { comment: AdminComment; postFilterHref: string | null }) {
   const t = useTranslations('Admin.comments.table')
@@ -437,13 +438,14 @@ function RowMeta({ comment, postFilterHref }: { comment: AdminComment; postFilte
   const look = commentStatusLook(comment.status, tStatuses)
   const edited = comment.editedAt !== null
   return (
-    <p className={`${META} mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 ${edited ? '' : 'xl:hidden'}`}>
-      <ToneBadge label={look.label} tone={look.tone} className="sm:hidden" />
+    <p className={`${META} mt-1 flex flex-wrap items-center gap-x-3.5 ${edited || comment.reply ? '' : 'xl:hidden'}`}>
+      <ToneBadge label={look.label} tone={look.tone} hollow={look.hollow} className="sm:hidden" />
+      {comment.reply && <span>{t('reply')}</span>}
       <span className="[overflow-wrap:anywhere] md:hidden">
-        <AuthorName comment={comment} className="font-medium text-slate-700" />
+        <AuthorName comment={comment} className="font-medium text-neutral-700" />
         {comment.authorGithubLogin !== null ? ` @${comment.authorGithubLogin}` : null}
         {comment.authorStatus === 'SUSPENDED' ? (
-          <span className="text-red-700"> · {tStatuses(USER_STATUS.SUSPENDED.labelKey)}</span>
+          <span className="ml-3.5 text-red-700">{tStatuses(USER_STATUS.SUSPENDED.labelKey)}</span>
         ) : null}
       </span>
       <span className="xl:hidden">{t.rich('onPost', { post: () => <PostLink comment={comment} /> })}</span>
@@ -481,7 +483,7 @@ function AuthorName({ comment, className }: { comment: AdminComment; className: 
     <Link
       href={href}
       prefetch={false}
-      className={`rounded-sm underline decoration-slate-300 underline-offset-4 hover:decoration-slate-900 ${FOCUS_RING}`}
+      className={`rounded-sm underline decoration-neutral-300 underline-offset-4 hover:decoration-neutral-900 ${FOCUS_RING}`}
     >
       {/* Whitespace OUTSIDE the sr-only span: accessible name is the person's name followed by a see-on-the-Users-page suffix. */}
       {name} <span className="sr-only">{t('usersPageSr')}</span>
@@ -499,7 +501,7 @@ function PostFilterLink({ comment, href }: { comment: AdminComment; href: string
     <Link
       href={href}
       prefetch={false}
-      className={`rounded-sm font-medium text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-slate-900 hover:decoration-slate-900 ${FOCUS_RING}`}
+      className={`rounded-sm font-medium text-neutral-600 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-900 hover:decoration-neutral-900 ${FOCUS_RING}`}
     >
       {t('onlyThisPost')} <span className="sr-only">{t('onlyThisPostSr', { title: comment.postTitle })}</span>
     </Link>
@@ -512,7 +514,7 @@ function Author({ comment }: { comment: AdminComment }) {
     <div className="flex items-start gap-2.5">
       <Avatar name={comment.authorDisplayName} src={comment.authorAvatarUrl} size={28} className="mt-0.5" />
       <div className="min-w-0">
-        <AuthorName comment={comment} className="block font-medium text-slate-900 [overflow-wrap:anywhere]" />
+        <AuthorName comment={comment} className="block font-medium text-neutral-900 [overflow-wrap:anywhere]" />
         {/* An account with only a password and no GitHub login: never "@null". */}
         {comment.authorGithubLogin !== null && (
           <span className={`block ${META} [overflow-wrap:anywhere]`}>@{comment.authorGithubLogin}</span>
@@ -526,7 +528,7 @@ function Author({ comment }: { comment: AdminComment }) {
   )
 }
 
-const POST_LINK = `rounded-sm font-medium text-slate-900 underline decoration-slate-300 underline-offset-4 [overflow-wrap:anywhere] hover:decoration-slate-900 ${FOCUS_RING}`
+const POST_LINK = `rounded-sm text-neutral-900 underline decoration-neutral-300 underline-offset-4 [overflow-wrap:anywhere] hover:decoration-neutral-900 ${FOCUS_RING}`
 
 /**
  * The comment's post, the related-post link, always opens in a new tab so the list
@@ -547,7 +549,7 @@ function PostLink({ comment }: { comment: AdminComment }) {
         className={POST_LINK}
       >
         {comment.postTitle}{' '}
-        <span className="font-normal text-slate-500">
+        <span className="font-normal text-neutral-600">
           {t('postNotPublished', { status: lowerCase(postStatusLabel(comment.postStatus, tStatuses), locale) })}
         </span>{' '}
         <span className="sr-only">{t('newTabSr')}</span>

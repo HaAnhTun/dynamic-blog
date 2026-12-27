@@ -78,8 +78,18 @@ export default async function TopicsPage() {
 
   return (
     <div className={PAGE}>
-      <PageHeader title={t('title')} description={t('description')} />
-      <div className="grid gap-12 xl:grid-cols-2 xl:gap-10">
+      <PageHeader
+        title={t('title')}
+        description={t('description')}
+        help={
+          <>
+            <p>{t('manager.category.description')}</p>
+            <p>{t('manager.tag.description')}</p>
+            <p>{t('pathNote')}</p>
+          </>
+        }
+      />
+      <div className="grid grid-cols-1 gap-12 xl:grid-cols-2 xl:gap-14">
         <TopicManager
           kind="category"
           items={categoryItems}
@@ -89,7 +99,7 @@ export default async function TopicsPage() {
           onMerge={mergeCategoryInto}
         />
         {/* Pass the Server Action straight through, no wrapping arrow: a Server Component may only give a Server Action
-                    to a Client Component. A tag has no description, so the description parameter TopicManager sends along is dropped. */}
+            to a Client Component. A tag has no description, so the description parameter TopicManager sends along is dropped. */}
         <TopicManager
           kind="tag"
           items={tagItems}

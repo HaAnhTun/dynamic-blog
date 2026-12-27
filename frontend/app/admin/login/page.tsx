@@ -84,7 +84,7 @@ export default async function LoginPage(props: PageProps<'/admin/login'>) {
       {forbidden ? (
         // A GitHub reader clicked into /admin: being signed in yet asked for a password is confusing,
         // so this sentence comes before the form. "back to the home page" is a real link, not just text.
-        <ErrorAlert className="mt-8">
+        <ErrorAlert className="mt-6">
           {t.rich('forbidden', {
             home: (chunks) => (
               <Link
@@ -97,17 +97,17 @@ export default async function LoginPage(props: PageProps<'/admin/login'>) {
           })}
         </ErrorAlert>
       ) : null}
-      {sessionNotEnded ? <ErrorAlert className="mt-8">{t('sessionNotEnded')}</ErrorAlert> : null}
-      <div className={`${CARD} mt-8 p-6 sm:p-8`}>
+      {sessionNotEnded ? <ErrorAlert className="mt-6">{t('sessionNotEnded')}</ErrorAlert> : null}
+      <div className={`${CARD} mt-6 p-5 sm:p-6`}>
         <LoginForm next={next} />
         {githubSignIn ? (
           <>
-            <p className="my-6 flex items-center gap-3 text-[13px] text-slate-500">
-              <span className="h-px flex-1 bg-slate-200" />
+            <p className="my-5 flex items-center gap-3 text-[13px] text-neutral-600">
+              <span className="h-px flex-1 bg-neutral-200" />
               {t('or')}
-              <span className="h-px flex-1 bg-slate-200" />
+              <span className="h-px flex-1 bg-neutral-200" />
             </p>
-            <GitHubLoginLink returnTo={next} className={button('secondary', 'md', 'w-full min-h-10')}>
+            <GitHubLoginLink returnTo={next} className={button('secondary', 'md', 'w-full')}>
               {t('github')}
             </GitHubLoginLink>
             <p className={HINT}>{t('authorHint')}</p>

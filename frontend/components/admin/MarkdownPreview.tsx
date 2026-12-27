@@ -9,7 +9,7 @@ import { renderMarkdown } from '@/lib/markdown'
  */
 export default async function MarkdownPreview({ markdown }: { markdown: string }) {
   if (markdown.trim() === '') {
-    return <p className="text-slate-400">{(await getTranslations('Admin.editor'))('emptyPreview')}</p>
+    return <p className="text-neutral-400">{(await getTranslations('Admin.editor'))('emptyPreview')}</p>
   }
   // Destructured, not rendered whole. `renderMarkdown` returns `{ content, toc, problems }` — it
   // hands back a tree rather than a string so the post page can read its table of
@@ -39,7 +39,7 @@ export default async function MarkdownPreview({ markdown }: { markdown: string }
           </ul>
         </section>
       ) : null}
-      <article className="prose prose-slate max-w-none">{content}</article>
+      <article className="prose prose-neutral max-w-none">{content}</article>
     </>
   )
 }

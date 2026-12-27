@@ -1,8 +1,6 @@
 import type { Now } from '@/lib/site-content-types'
 import { Link } from '@/i18n/navigation'
-import { Container } from './Container'
-import { BAND } from './reader/reader-layout'
-import { INLINE_LINK, SectionHeading } from './SectionHeading'
+import { BAND_LINK } from './BandHeading'
 import type { Locale } from '@/i18n/config'
 import { formatDate } from '@/lib/date'
 import { useLocale, useTranslations } from 'next-intl'
@@ -30,56 +28,53 @@ function formatUpdated(lastUpdated: string, locale: Locale): string {
   return formatDate(lastUpdated, 'long', locale) ?? lastUpdated
 }
 
-export function NowSection({
-  data,
-  bare = false,
-}: {
-  data: Now
-  /** No Container and no vertical padding: the page places the section in a grid cell of a band it owns. */
-  bare?: boolean
-}) {
+/**
+ * What the owner is busy with, on a tinted card. The card takes the height its cell gives it and keeps the date at the bottom, so it
+ * ends level with the column beside it.
+ */
+export function NowSection({ data }: { data: Now }) {
   const locale = asLocale(useLocale())
   const t = useTranslations('Site.home.now')
-  const content = (
-    <>
-      <SectionHeading id="hien-tai" title={t('title')} lead={data.intro} />
-
-      <p className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
+  return (
+    <section
+      aria-labelledby="hien-tai"
+      className="flex h-full flex-col rounded-card bg-neutral-100 p-5 [overflow-wrap:anywhere] sm:p-7 dark:bg-neutral-900"
+    >
+      <h2 id="hien-tai" className="font-display text-[1.375rem] leading-[1.3] font-semibold tracking-[-0.02em]">
+        {t('title')}
+      </h2>
+      <p className="mt-2 text-neutral-700 dark:text-neutral-300">{data.intro}</p>
+      {data.items.length > 0 ? (
+        <ul className="mt-5 space-y-3.5">
+          {data.items.map((item) => (
+            <li
+              key={item.text}
+              className="relative ps-5 before:absolute before:start-0 before:top-[0.55rem] before:size-2 before:bg-neutral-900 dark:before:bg-neutral-100"
+            >
+              {item.text}
+              {/* Evidence, only when there is any: "learning X" is a claim, a link to something written about X can be checked. An
+                  item without it gets no filler link. */}
+              {item.evidence ? (
+                <span className="block">
+                  <Link href={item.evidence.href} className={BAND_LINK}>
+                    {item.evidence.label}
+                  </Link>
+                </span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <p className="mt-auto pt-6 text-sm text-neutral-600 dark:text-neutral-400">
         {/* dateTime carries the machine-readable value even when the visible text is a
             fallback, so the markup stays honest in both branches. */}
-        {t.rich('updated', {
-          date: formatUpdated(data.lastUpdated, locale),
-          time: (chunks) => <time dateTime={data.lastUpdated}>{chunks}</time>,
-        })}
+        <span className="inline-block first-letter:uppercase">
+          {t.rich('updated', {
+            date: formatUpdated(data.lastUpdated, locale),
+            time: (chunks) => <time dateTime={data.lastUpdated}>{chunks}</time>,
+          })}
+        </span>
       </p>
-
-      {/* A left rule instead of list markers. `list-disc` on a flex or grid child is the
-          kind of thing that renders differently per browser; a border never is. */}
-      <ul className="mt-6 space-y-2 border-l border-neutral-200 pl-5 text-neutral-800 dark:border-neutral-800 dark:text-neutral-200">
-        {data.items.map((item) => (
-          <li key={item.text}>
-            {item.text}
-            {/* Evidence, only when there is any. A line "currently learning X" is a claim; a link to
-                something written about X is something the reader can check alone. An item without any
-                renders nothing — padding with links is proving oneself with oneself. */}
-            {item.evidence && (
-              <>
-                {' — '}
-                <Link href={item.evidence.href} className={INLINE_LINK}>
-                  {item.evidence.label} →
-                </Link>
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
-    </>
-  )
-
-  if (bare) return <section aria-labelledby="hien-tai">{content}</section>
-  return (
-    <Container as="section" labelledBy="hien-tai" width="reader" className={BAND}>
-      {content}
-    </Container>
+    </section>
   )
 }

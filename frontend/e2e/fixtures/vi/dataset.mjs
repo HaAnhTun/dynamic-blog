@@ -77,6 +77,20 @@ export const POSTS = {
   gears: 'chinh-derailleur',
 }
 
+/** The shared AI agent skill: the packaged defaults share none, so the specs of the skills pages need this one. */
+export const SKILL = {
+  slug: 'sample-skill',
+  name: 'Nhắc lịch tưới',
+  summary: 'Một skill bịa ra cho bộ kiểm thử: nhắc agent kiểm tra đất trước khi đề nghị tưới.',
+  agents: ['Agent mẫu'],
+  useWhen: ['Bạn muốn agent hỏi độ ẩm của đất trước khi khuyên tưới thêm.'],
+  install: [{ label: 'Agent mẫu', command: 'git clone https://example.com/sample-skill.git skills/sample-skill' }],
+  body: 'Skill này chỉ tồn tại trong bộ dữ liệu kiểm thử.',
+  sourceUrl: 'https://example.com/sample-skill',
+  postSlug: null,
+  updated: '2026-01-15',
+}
+
 /** A word that is in the titles or the text of several posts. */
 export const SEARCH_TERM = 'compost'
 /** A technical name that only the code of `POSTS.script` contains. */

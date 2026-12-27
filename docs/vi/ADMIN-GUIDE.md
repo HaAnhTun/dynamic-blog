@@ -72,8 +72,8 @@ Những quy tắc đáng biết:
 ## Khu vực quản trị
 
 Đăng nhập ở `/admin/login`: email và mật khẩu (hoặc GitHub), rồi mã 6 chữ số của ứng dụng xác thực. Lần đầu một quản trị viên đăng nhập,
-trang sẽ đăng ký ứng dụng đó ([Bảo mật](#bảo-mật-xác-minh-hai-bước-và-mật-khẩu)). Thanh bên trái (nút "Menu" trên điện thoại) hiện, với một ADMIN: Bài viết, Thống kê, Chủ đề, Series,
-Bài viết hay, Ảnh, Bình luận, Người dùng, Đơn tác giả, Newsletter, Liên hệ, Bảo mật và Cài đặt. Một AUTHOR thấy "Bài viết của tôi", Thống kê và Bảo mật. Một
+trang sẽ đăng ký ứng dụng đó ([Bảo mật](#bảo-mật-xác-minh-hai-bước-và-mật-khẩu)). Thanh bên trái (nút "Menu" trên điện thoại) hiện, với một ADMIN, ba nhóm: Nội dung (Bài viết, Chủ đề, Series,
+Bài viết hay, Ảnh), Độc giả (Thống kê, Bình luận, Liên hệ, Newsletter, Người dùng, Đơn tác giả) và Site (Cài đặt, Bảo mật). Một AUTHOR thấy "Bài viết của tôi", Thống kê và Bảo mật. Một
 trang cần vai trò khác sẽ hiện "Trang này chỉ dành cho quản trị viên". Trang quản trị có bộ chuyển ngôn ngữ riêng (lưu bằng
 cookie), độc lập với các ngôn ngữ của site.
 
@@ -81,6 +81,10 @@ Trang đầu tiên là danh sách bài viết, có phần tổng quan, ô tìm k
 ngôn ngữ, và thao tác hàng loạt trên các bài đã chọn (đăng, gỡ, xoá; từ 1 tới 20 bài mỗi lần). Khối "Cần chú ý" đếm các bản nháp
 chưa có chuyên mục, các Bài viết hay chưa được đăng, các bài chưa có mô tả ngắn và các bài chưa có thẻ; mỗi dòng là một bộ lọc, và
 không dòng nào chặn việc đăng.
+
+Mỗi dòng có tiêu đề (mở trình soạn bài), một biểu tượng mở bài trên blog, hoặc bản xem trước khi bài còn là bản nháp, và nút **Thao tác
+khác**: xem trước, xem trên blog, tải gói ZIP, đăng hoặc gỡ, Bài viết hay, xoá. Trong cả trang quản trị, ô vuông nhỏ tô đặc nghĩa là độc giả
+thấy được hoặc đã lưu; ô rỗng nghĩa là chưa.
 
 ## Bảo mật: xác minh hai bước và mật khẩu
 
@@ -126,8 +130,10 @@ quản trị viên mất điện thoại cần người quản lý máy chủ ([
 Mọi thứ "về một con người" là dữ liệu, không phải mã, và nằm ở **Quản trị, Cài đặt** (`/admin/settings`, trang "Nội dung site",
 chỉ ADMIN). Phần mềm không có sẵn thông tin nào về chủ site; một bản cài mới hiện nội dung giữ chỗ trung tính.
 
-Trang liệt kê các mục. Mỗi mục được sửa **theo từng ngôn ngữ**: chọn "Ngôn ngữ của nội dung" ở đầu trang, và mỗi mục hiện thêm bản
-của ngôn ngữ kia để tham khảo.
+Trang liệt kê các mục và trạng thái của từng ngôn ngữ: đã lưu hay chưa lưu. Mỗi mục được sửa **theo từng ngôn ngữ**: chọn "Ngôn ngữ của nội dung" ở đầu trang, và mỗi mục hiện thêm bản
+của ngôn ngữ kia để tham khảo. Thanh có nút **Lưu** luôn nằm ở cuối cửa sổ; nó còn báo khi có thay đổi chưa lưu,
+và bạn được hỏi lại trước khi một liên kết hay việc đóng tab làm mất chúng. Các mục khác và các phiên bản trước nằm bên cạnh form (dưới form trên
+điện thoại).
 
 | Mục | Chứa gì |
 |---|---|
@@ -140,11 +146,25 @@ của ngôn ngữ kia để tham khảo.
 | Liên hệ | Email, liên kết GitHub, một ghi chú ngắn và các liên kết khác. |
 | Blog nên đọc | Những site đáng đọc. |
 | Case study | Bài viết có vấn đề, giải pháp và kết quả đo được (một số đo cần có nguồn). |
+| Skill cho AI agent | Các skill bạn viết cho AI agent và chia sẻ trên blog. Không phải kỹ năng nghề nghiệp ở mục Kỹ năng. |
+
+**Biểu mẫu skill cho AI agent.** Mỗi skill có tên, mã định danh (dùng trong địa chỉ trang của nó), tóm tắt, các agent dùng được
+(mỗi dòng một agent, tối đa 6), khi nào nên dùng (mỗi dòng một trường hợp, từ 1 đến 8), tối đa 5 lệnh cài đặt (một nhãn và một
+lệnh, lệnh có thể gồm nhiều dòng; nó được hiện dưới dạng văn bản, không bao giờ được chạy và không được chứa ký tự ẩn hay ký tự đổi hướng chữ), phần mô tả Markdown tùy chọn với cùng
+các khối như bài viết (tối đa 20000 ký tự), liên kết mã nguồn `https://` tùy chọn, slug của một bài viết liên quan và ngày cập nhật
+lần cuối. Tối đa 30 skill, ít hơn nếu mô tả dài (một mục chứa tối đa 200.000 byte); **Thêm một skill cho AI agent** và
+các biểu tượng trên dòng của skill (chuyển lên, chuyển xuống, xoá) đổi danh sách. Mỗi skill là một dòng, mở ra để thấy các ô. Danh sách trống vẫn hợp lệ, và đó là trạng thái ban đầu của biểu mẫu: trang
+mới hoặc trang vừa nâng cấp không chia sẻ skill nào cho đến khi bạn thêm và lưu.
+
+Các skill hiện ở `/skills` (mục **Skill** trên menu), mỗi skill có một trang riêng `/skills/<mã định danh>`. Skill đầu danh sách được
+hiện lớn nhất, nên hãy đặt skill bạn muốn giới thiệu lên đầu. Mỗi skill có một dụng cụ được vẽ theo mã định danh; thêm skill mới ở đầu danh
+sách thì các skill khác giữ nguyên dụng cụ của mình. Nút chép chép lệnh đúng như bạn đã nhập. Bài viết liên quan chỉ hiện khi nó đang được
+đăng. Khi danh sách trống, trang nói rằng chưa có skill nào được chia sẻ, và mục trên menu vẫn còn.
 
 **Biểu mẫu dòng thời gian.** Mục Dòng thời gian là một biểu mẫu, không phải ô JSON. Mỗi mục có loại (kinh nghiệm hoặc học vấn), vị trí
 hoặc bằng cấp, công ty hoặc trường, một liên kết (`https://`) mà tên dẫn tới, thời gian (văn bản tự do như `09/2023 - Hiện tại`), địa
 điểm, bộ phận, mô tả ngắn, các điểm nổi bật (mỗi dòng một gạch đầu dòng, tối đa 12) và công nghệ (mỗi dòng một công nghệ, hiển thị
-dạng nhãn, tối đa 30). **Thêm một mục**, **Xoá**, **Lên** và **Xuống** đổi danh sách và thứ tự các trang công khai hiển thị. Logo chỉ
+dạng nhãn, tối đa 30). **Thêm một mục** và các biểu tượng của mục (chuyển lên, chuyển xuống, xoá) đổi danh sách và thứ tự các trang công khai hiển thị. Logo chỉ
 đến từ việc nhập gói ZIP ([bên dưới](#xuất-và-nhập-cả-hồ-sơ-bằng-một-gói-zip)): biểu mẫu hiện logo, giữ nguyên khi bạn lưu và có
 **Gỡ logo**, nhưng không tải logo lên được. Biểu mẫu báo danh sách quá dài trước khi cho lưu. Một mục cũ chỉ có tiêu đề, công ty hoặc
 trường, thời gian và mô tả vẫn hợp lệ.
@@ -162,8 +182,8 @@ Cần biết:
 - **Xuất và nhập (JSON).** "Tải bản <ngôn ngữ> (JSON)" xuất các mục đã lưu của một ngôn ngữ. Nhập nhận một tệp do chức năng xuất
   tạo ra (tối đa 512 KiB; ngôn ngữ được đọc từ trong tệp); mọi mục được kiểm tra trước và nếu có chỗ nào sai thì không nhập gì cả.
 - **Máy chủ kiểm tra mọi thứ.** Văn bản là văn bản thuần và được hiển thị đã thoát ký tự, còn ô liên kết nhận `https://` hoặc
-  `mailto:`; ngoại lệ duy nhất là **Phần thân trang** của trang Giới thiệu ([bên dưới](#nhập-từ-tệp-markdown)), được viết bằng
-  Markdown như bài viết. Không trường nào mang được vai trò hay quyền. Lưu, khôi phục và nhập đều bị giới hạn tần suất (60 lần
+  `mailto:`; ngoại lệ là **Phần thân trang** của trang Giới thiệu ([bên dưới](#nhập-từ-tệp-markdown)) và phần mô tả của skill cho
+  AI agent, được viết bằng Markdown như bài viết. Không trường nào mang được vai trò hay quyền. Lưu, khôi phục và nhập đều bị giới hạn tần suất (60 lần
   mỗi 10 phút cho mỗi quản trị viên).
 - **Lưu xong hiện ngay** trên các trang công khai. Điều này giả định một backend và một tiến trình Next, đúng như compose chạy.
 - **Ngôn ngữ hiện ở chế độ chỉ đọc** ở đầu trang ("Ngôn ngữ mặc định ... Ngôn ngữ đang bật ..."): chúng là thiết lập triển khai
@@ -194,7 +214,7 @@ Thay vì điền từng mục bằng tay, hãy nhập cả hồ sơ từ một t
 Tệp chỉ là văn bản, không bao giờ là mã. Nó không đặt được vai trò, quyền, mật khẩu hay bất kỳ thiết lập bảo mật nào, và backend
 kiểm tra rồi phân tích lại nó lúc áp dụng (xác nhận đó đúng là tệp bạn đã xem thử). Nhật ký nhập lưu ai, khi nào, một mã băm và số
 lượng, không bao giờ lưu nội dung. Định dạng bao gồm Chung, Danh tính, Mục tiêu nghề nghiệp, Giới thiệu, Kỹ năng, Hiện tại, Dòng
-thời gian, Liên hệ và Blog nên đọc; case study và ảnh đại diện vẫn nằm ở trình soạn thảo riêng của chúng.
+thời gian, Liên hệ và Blog nên đọc; case study, agent skills và ảnh đại diện vẫn nằm ở trình soạn thảo riêng của chúng.
 
 **Phần thân trang Giới thiệu.** Trang Giới thiệu không phải một bộ phần tử cố định. Ngoài phần mở đầu và các mục, trình soạn thảo
 Giới thiệu có ô **Phần thân trang** (tối đa 20000 ký tự) dùng cùng Markdown và các [khối](../content-blocks.md) như bài viết: hộp
@@ -269,7 +289,7 @@ gán logo cho một mục dòng thời gian bằng tệp viết tay, thêm dòng
 
 ## Nội dung mẫu
 
-Ở trang Cài đặt, khung **Nội dung mẫu** có nút **Nạp nội dung mẫu** (chỉ ADMIN). Nó thêm bốn bài viết đã đăng (một bài "chào mừng"
+Ở trang Cài đặt, trong phần **Công cụ**, **Nội dung mẫu** có nút **Nạp nội dung mẫu** (chỉ ADMIN). Nó thêm bốn bài viết đã đăng (một bài "chào mừng"
 và một bài "viết bằng Markdown", mỗi bài có bản tiếng Anh và tiếng Việt, liên kết làm bản dịch), series "Bắt đầu", chuyên mục
 "Hướng dẫn" và các thẻ "welcome" và "markdown". Nó báo đã tạo gì và giữ nguyên gì; bấm lần nữa không đổi gì. Các bài thuộc về
 bạn; sửa hoặc xoá lúc nào cũng được. Chúng cũng xếp một lượt gửi newsletter vào hàng đợi như mọi lần đăng lần đầu, nên hãy nạp
@@ -289,7 +309,8 @@ cho đến khi bạn tách bài (đoạn mã dài thì tách thành nhiều kh�
 Việc tô màu mã có giới hạn: dòng từ 300 ký tự trở lên, khối mã từ khoảng 375 dòng trở lên và phần mã vượt quá 120.000 ký tự hoặc 2.000 dòng
 trong một bài được hiện không tô màu (nội dung vẫn đầy đủ). Bài bạn gỡ xuất bản hoặc xoá ở đây biến mất khỏi site ngay; bài bị đổi ngoài trang
 quản trị (một script, API) có thể còn hiện tối đa một giờ, và CDN đặt phía trước giữ nguyên cho đến khi bạn purge
-([Cài đặt](INSTALL.md#cdn-đặt-phía-trước)). Xoá bài nằm ở cuối cột cài đặt. **Quản trị viên xoá hẳn**: ảnh bìa, ảnh trong
+([Cài đặt](INSTALL.md#cdn-đặt-phía-trước)). Xoá bài nằm ở cuối cột cài đặt.
+Các mục của cột này mở ra khi bấm vào; mục đang đóng cho biết bên trong có gì, chẳng hạn “2 ảnh”. **Quản trị viên xoá hẳn**: ảnh bìa, ảnh trong
 bài, các phiên bản cũ, slug cũ, bình luận, lượt thích và bài đã lưu của độc giả cùng bản ghi newsletter đi theo bài. **Tác giả xoá thì
 bài chỉ bị ẩn**: bài rời khỏi site, tìm kiếm và danh sách của tác giả, còn mọi thứ thuộc về người khác được giữ nguyên (bình luận,
 lượt thích, bài đã lưu, bản ghi newsletter, ảnh). Địa chỉ của bài vẫn bị giữ chỗ, và bài rời khỏi nhóm bản dịch, nên bản dịch còn lại có thể được liên kết với bài khác. Quản trị viên thấy bài bị ẩn trong danh sách với nhãn
@@ -460,7 +481,7 @@ Gói được kiểm tra về an toàn trước hết: mục nén có đường 
 **Tải gói ZIP** lưu một bài viết thành gói ZIP theo đúng [định dạng mà phần nhập bài viết đọc](../post-file-format.md#zip-packages), nên
 chuyển đổi được hai chiều: gói bạn nhập sẽ thành bài viết, và bài viết bạn tải về là một gói mà phần nhập đọc lại thành đúng bài
 viết đó. Không có gì mới phải học. Nút nằm ở mục **Tải về và nhân bản** trong trình soạn bài, và mỗi dòng của danh sách bài viết
-có một liên kết **Tải gói ZIP**.
+có một liên kết **Tải gói ZIP** trong nút **Thao tác khác**.
 
 - **Trong gói có gì.** `article.md` ở gốc: phần đầu tệp (`title`, `slug`, `language`, `excerpt`, `category`, `tags`, `featured`,
   `status`, `translation_of` khi bài có bản dịch đã đăng, và `series`, `series_part`, `series_description` khi bài thuộc một series
@@ -485,14 +506,14 @@ có một liên kết **Tải gói ZIP**.
 
 - **Chủ đề** (`/admin/topics`): thêm, đổi tên và xoá chuyên mục và thẻ, đặt cho mỗi mục một tên đã dịch theo từng ngôn ngữ, và viết
   mô tả (cũng dịch được) cho chuyên mục (thẻ không có mô tả). Đổi tên không bao giờ đổi slug, nên liên kết cũ vẫn dùng được. Một chuyên mục còn bài viết, kể cả bản nháp, thì
-  không xoá được; thay cho nút xoá có một liên kết tới đúng những bài đó, và bạn có thể chuyển các bài sang chuyên mục khác rồi
+  không xoá được; thay cho nút xoá, menu **Thao tác khác** có một liên kết tới đúng những bài đó, và bạn có thể chuyển các bài sang chuyên mục khác rồi
   xoá, hoặc gộp hai chủ đề. Xoá một thẻ gỡ nó khỏi mọi bài. Các trang chuyên mục và thẻ công khai chỉ tồn tại khi còn một bài đã
   đăng.
 - **Series** (`/admin/series`): một series gom các bài theo thứ tự đọc ("Phần n trên m"). Tạo nó, gán bài và sắp thứ tự các phần.
   Tên và mô tả có thể dịch, ngay trên trang của series sau khi tạo. Bài của mọi ngôn ngữ có thể nằm trong một series. Một lần nhập
   cũng có thể tạo series và đưa bài vào đúng phần nó khai; khi bạn lưu thứ tự ở đây, mọi bài còn lại trong series vẫn giữ phần đã khai.
 - **Bài viết hay** (`/admin/curated`): danh sách có thứ tự đứng sau `/start-here`; ba bài đã đăng đầu tiên cũng hiện ở trang chủ.
-  Thêm hoặc bỏ có hiệu lực ngay; thứ tự mới cần "Lưu thứ tự".
+  Thêm hoặc bỏ có hiệu lực ngay; thứ tự mới cần "Lưu thứ tự", và rời trang trước đó thì được hỏi lại.
 - **Ảnh** (`/admin/gallery`): tải lên nhiều ảnh, sửa chú thích, văn bản thay thế và ngày chụp (đọc từ EXIF khi bạn để trống), ẩn
   hoặc hiện, sắp xếp lại, xoá. Ảnh bị ẩn không được liệt kê ở đâu cả.
 - **Hình ảnh** được lưu trong cơ sở dữ liệu và bị giới hạn bởi `MEDIA_MAX_TOTAL_SIZE`; chỉ nhận JPEG, PNG và WebP; ảnh lớn được
@@ -503,13 +524,13 @@ có một liên kết **Tải gói ZIP**.
 - **Bình luận** (`/admin/comments`): mọi bình luận trên mọi bài, mới nhất trước, lọc được theo trạng thái và tìm được theo nội dung
   hoặc tác giả. Một bình luận bị ẩn có thể hiện lại; một bình luận đã xoá thì không (độc giả không còn thấy, quản trị viên vẫn
   thấy). Danh sách không bao giờ hiện email.
-- **Người dùng** (`/admin/users`): tạm khoá và mở khoá tài khoản độc giả, và đổi vai trò sau khi bạn nhập lại tên đăng nhập của
+- **Người dùng** (`/admin/users`): menu ở cuối mỗi dòng chứa mọi thao tác với tài khoản đó. Tạm khoá và mở khoá tài khoản độc giả, và đổi vai trò sau khi bạn nhập lại tên đăng nhập của
   người đó. Một người dùng bị tạm khoá không còn bình luận hay thích được và bị đăng xuất ở lần tải trang kế tiếp; không có gì bị
   xoá, và bài của một tác giả bị tạm khoá rời khỏi kết quả tìm kiếm. Với một tác giả mất cả thiết bị **lẫn** mã khôi phục, "Đặt lại xác minh hai
-  bước" trên dòng của họ (hỏi mã của chính bạn và cần một lần đăng nhập gần đây) xoá lần đăng ký của tác giả và đăng xuất họ; lần đăng
-  nhập kế tiếp có thể đăng ký lại. Nó không áp dụng cho quản trị viên khác: đó là việc của người quản lý máy chủ. **Phiên đăng nhập** trên
-  một dòng liệt kê những nơi tài khoản đó đang đăng nhập (lúc bắt đầu và lần dùng gần nhất, không có thiết bị hay địa chỉ) và kết thúc
-  được từng phiên: trình duyệt đó bị đăng xuất ngay và người đó đăng nhập lại. **Ẩn danh hoá** trên dòng của một độc giả dành cho người yêu cầu
+  bước" trong menu của họ (hỏi mã của chính bạn và cần một lần đăng nhập gần đây) xoá lần đăng ký của tác giả và đăng xuất họ; lần đăng
+  nhập kế tiếp có thể đăng ký lại. Nó không áp dụng cho quản trị viên khác: đó là việc của người quản lý máy chủ. **Phiên đăng nhập** trong
+  menu liệt kê những nơi tài khoản đó đang đăng nhập (lúc bắt đầu và lần dùng gần nhất, không có thiết bị hay địa chỉ) và kết thúc
+  được từng phiên: trình duyệt đó bị đăng xuất ngay và người đó đăng nhập lại. **Ẩn danh hoá** trong menu của một độc giả dành cho người yêu cầu
   xoá dữ liệu: sau khi bạn gõ lại tên đăng nhập, tên, tài khoản GitHub, ảnh, trang hồ sơ, các phiên, lượt thích, bài đã lưu, thông báo và
   nội dung các bình luận đang ẩn hoặc đã xoá của họ bị xoá vĩnh viễn ([Bảo mật](../SECURITY.md#erasing-a-reader-account), tiếng Anh).
   **Hãy tự kiểm tra phần còn lại:** bình luận đang hiển thị giữ nguyên nội dung, trong đó có thể nêu tên người đó; bài viết của một người
@@ -537,7 +558,7 @@ một AUTHOR đăng bài lần đầu, newsletter của bài được **giữ l�
 bài do tác giả viết) được xếp hàng ngay. Các newsletter đang giữ được liệt kê đầu trang `/admin/newsletter`, kèm tiêu đề và đoạn trích
 đúng như người đăng ký sẽ đọc (đoạn trích bị cắt ở 300 ký tự), tác giả, ngôn ngữ và số người đăng ký đã xác nhận cùng ngôn ngữ sẽ nhận
 được. **Duyệt gửi** xếp thư vào hàng đợi: tiêu đề, đoạn trích và ngôn ngữ bạn vừa thấy được lưu cùng với nó, nên sửa bài về sau không làm đổi
-thư hay người nhận. Nếu tác giả sửa bài sau khi bạn mở trang, lần duyệt gửi bị từ chối ("bài đã được sửa"), không có gì được gửi và thẻ hiện
+thư hay người nhận. Nếu tác giả sửa bài sau khi bạn mở trang, lần duyệt gửi bị từ chối ("bài đã được sửa"), không có gì được gửi và danh sách hiện
 nội dung mới: hãy đọc lại rồi duyệt gửi lần nữa. **Từ chối** giữ lại một bản ghi và không bao giờ gửi; bài viết không bị đụng tới. Newsletter đang giữ của một bài hiện không được
 đăng sẽ đợi cho tới khi bài được đăng lại. Không có hạn: newsletter đang giữ ở nguyên đó cho tới khi bạn quyết định. Việc duyệt hay từ
 chối được ghi log kèm id bài và id tài khoản của bạn (không có nội dung).
@@ -572,8 +593,8 @@ tin nhắn được **lưu trước**, nên không mất dù email tắt hay g�
 | Bạn thấy hoặc làm gì | Cách hoạt động |
 |---|---|
 | Một tin nhắn | Tên, email dạng liên kết mở chương trình thư của bạn, tiêu đề (hoặc "không có tiêu đề"), ngày giờ theo UTC, ngôn ngữ của trang đã gửi, và toàn bộ nội dung với các dòng xuống hàng của khách. Nội dung luôn hiện dưới dạng văn bản thuần, không bao giờ là HTML hay Markdown. |
-| Chưa đọc | Tin mới có nhãn "Chưa đọc" và một vạch bên trái. Đầu trang đếm số tin chưa đọc của cả hộp thư, không chỉ của trang bạn đang xem. |
-| Đánh dấu đã đọc | Nút trên tin chưa đọc. Nó chỉ đổi nhãn; không có gì được gửi tới khách. |
+| Chưa đọc | Tin mới đang mở và có dấu "Chưa đọc" màu xanh; tin đã đọc là một dòng (tên, tiêu đề, thời gian), bấm vào thì mở ra. Đầu trang đếm số tin chưa đọc của cả hộp thư, không chỉ của trang bạn đang xem. |
+| Đánh dấu đã đọc | Nút trên tin chưa đọc. Nó chỉ đổi dấu; không có gì được gửi tới khách. |
 | Xoá | Hỏi xác nhận, rồi xoá hẳn tin nhắn. Không khôi phục được. |
 
 **Bản sao qua email:** đặt `CONTACT_RECIPIENT` trong `.env` là một địa chỉ thì mỗi tin mới còn được gửi tới đó dạng văn bản thuần,

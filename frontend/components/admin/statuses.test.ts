@@ -7,10 +7,12 @@ import {
   COMMENT_STATUS,
   USER_ROLE,
   USER_STATUS,
+  authorApplicationStatusLook,
   commentStatusLook,
   roleLabel,
   userStatusLook,
 } from './statuses'
+import { postStatusMark } from './ui'
 import { msg } from '@/test/render-intl'
 
 const t = translatorFor('vi', 'Admin.statuses')
@@ -23,7 +25,8 @@ function oklchOf(color: string): [number, number, number] {
   const start = THEME.indexOf(key)
   if (start === -1) throw new Error(`Color ${color} not found in the Tailwind theme.css`)
   const [lightness, chroma, hue] = THEME.slice(start + key.length, THEME.indexOf(')', start)).split(' ')
-  return [Number.parseFloat(lightness!) / 100, Number(chroma), Number(hue)]
+  // A grey has no hue: the theme writes `none`, which counts as 0.
+  return [Number.parseFloat(lightness!) / 100, Number(chroma), hue === 'none' ? 0 : Number(hue)]
 }
 
 /** WCAG relative luminance: OKLCH → OKLab → linear sRGB (clipped to [0, 1] like the browser). */
@@ -56,6 +59,7 @@ describe('statuses', () => {
     expect(commentStatusLook('HIDDEN', t)).toEqual({
       label: msg('Admin.statuses.comment.HIDDEN'),
       tone: COMMENT_STATUS.HIDDEN.tone,
+      hollow: true,
     })
   })
 
@@ -70,16 +74,28 @@ describe('statuses', () => {
     expect(Object.keys(USER_ROLE)).toEqual(['USER', 'AUTHOR', 'ADMIN'])
   })
 
+  it('the mark is filled for what readers see or what is in force, hollow for the rest', () => {
+    expect(['VISIBLE', 'HIDDEN', 'DELETED'].map((status) => commentStatusLook(status, t).hollow)).toEqual([false, true, true])
+    expect(['ACTIVE', 'SUSPENDED'].map((status) => userStatusLook(status, t).hollow)).toEqual([false, true])
+    expect(['PENDING', 'APPROVED', 'REJECTED'].map((s) => authorApplicationStatusLook(s, t).hollow)).toEqual([true, false, true])
+    expect(['PUBLISHED', 'DRAFT', 'ARCHIVED', 'SCHEDULED'].map((status) => postStatusMark(status).hollow)).toEqual([
+      false,
+      true,
+      true,
+      false,
+    ])
+  })
+
   it('an unknown value (the backend adds one later) shows its name verbatim, never an empty cell', () => {
-    expect(commentStatusLook('SPAM', t)).toEqual({ label: 'SPAM', tone: 'text-slate-600' })
-    expect(userStatusLook('BANNED', t)).toEqual({ label: 'BANNED', tone: 'text-slate-600' })
+    expect(commentStatusLook('SPAM', t)).toEqual({ label: 'SPAM', tone: 'text-neutral-600' })
+    expect(userStatusLook('BANNED', t)).toEqual({ label: 'BANNED', tone: 'text-neutral-600' })
     expect(roleLabel('EDITOR', t)).toBe('EDITOR')
   })
 
   it('the contrast measurement matches the known figures of the Tailwind 4 palette', () => {
     // Calibrates the measurement below itself: the pale tones fail the standard, the tone in use passes.
-    expect(contrastOnWhite('text-slate-400')).toBeCloseTo(2.63, 1)
-    expect(contrastOnWhite('text-slate-500')).toBeCloseTo(4.77, 1)
+    expect(contrastOnWhite('text-neutral-400')).toBeCloseTo(2.59, 1)
+    expect(contrastOnWhite('text-neutral-500')).toBeCloseTo(4.73, 1)
     expect(contrastOnWhite('text-amber-500')).toBeCloseTo(2.15, 1)
     expect(contrastOnWhite('text-emerald-500')).toBeCloseTo(2.46, 1)
     expect(contrastOnWhite('text-red-500')).toBeCloseTo(3.82, 1)

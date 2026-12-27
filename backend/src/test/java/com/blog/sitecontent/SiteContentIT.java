@@ -483,6 +483,46 @@ class SiteContentIT extends AbstractIntegrationTest {
         assertThat(rowCount()).isZero();
     }
 
+    // --- Agent skills --------------------------------------------------------------------------------------
+
+    @Test
+    void agent_skills_are_saved_read_by_anyone_and_come_back_from_an_export() throws Exception {
+        String skills = fixture("agent_skills");
+        putOk("agent_skills", locale, skills);
+        putOk("agent_skills", locale, "{\"items\":[]}");
+        putOk("agent_skills", locale, skills);
+
+        JsonNode published =
+                data(mockMvc.perform(get(PUBLIC).param("locale", locale)).andExpect(status().isOk()));
+        assertThat(published.path("sections").path("agent_skills")).isEqualTo(objectMapper.readTree(skills));
+        assertThat(revisionCount("agent_skills")).isEqualTo(2);
+
+        String file = mockMvc.perform(
+                        get(ADMIN + "/export").param("locale", locale).header("Authorization", admin))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        wipe();
+        JsonNode imported = data(importDocument(file).andExpect(status().isOk()));
+        assertThat(statuses(imported)).containsExactly("agent_skills:created");
+        JsonNode restored =
+                data(mockMvc.perform(get(PUBLIC).param("locale", locale)).andExpect(status().isOk()));
+        assertThat(restored.path("sections").path("agent_skills")).isEqualTo(objectMapper.readTree(skills));
+    }
+
+    @Test
+    void an_author_cannot_write_agent_skills() throws Exception {
+        assertThat(send(
+                        put(ADMIN + "/agent_skills")
+                                .param("locale", locale)
+                                .contentType(APPLICATION_JSON)
+                                .content(payloadBody(1, fixture("agent_skills"))),
+                        author))
+                .isEqualTo(403);
+        assertThat(rowCount()).isZero();
+    }
+
     // --- Authorization -------------------------------------------------------------------------------------
 
     @Test

@@ -10,7 +10,7 @@ import { ErrorAlert, ToneBadge } from './primitives'
 import { StaleListNotice } from './StaleListNotice'
 import { authorApplicationStatusLook, USER_STATUS } from './statuses'
 import { StepUpCodeField } from './StepUpCodeField'
-import { button, INPUT, LABEL, LIST, META, STATUS_TEXT } from './ui'
+import { button, CONFIRM_PANEL, INPUT, LABEL, LIST, META, ROW_ACTION, ROW_DANGER, STATUS_TEXT, TEXT_LINK, WAITING } from './ui'
 import { focusStayedIn, useRowAction } from './useRowAction'
 
 type Outcome = AdminAuthorApplication | { error: string }
@@ -29,14 +29,11 @@ export type AuthorApplicationListProps = {
   onReject: (id: string) => Promise<Outcome>
 }
 
-const ROW_BUTTON = button('ghost', 'sm', 'aria-disabled:cursor-wait aria-disabled:opacity-60')
-const ROW_DANGER = button(
-  'ghost',
-  'sm',
-  'text-red-700 hover:bg-red-50 hover:text-red-800 aria-disabled:cursor-wait aria-disabled:opacity-60',
-)
-
 type Notice = { kind: 'approved' | 'rejected'; handle: string }
+
+/** Longer than that, the first three lines do not hold the reason on a wide screen: the rest is behind a button. Counted, not measured. */
+const LONG_CHARS = 280
+const LONG_LINES = 3
 
 /** How the applicant is referred to, as on the Users page: "@login", or the display name when there is none. */
 function handleOf(applicant: AuthorApplicant): string {
@@ -119,7 +116,7 @@ export default function AuthorApplicationList({
         ))}
       </ul>
       {/* Always present: a live region must exist before its content changes for the change to be announced. */}
-      <p role="status" className={`mt-3 ${STATUS_TEXT}`}>
+      <p role="status" className={`[&:not(:empty)]:mt-3 ${STATUS_TEXT}`}>
         {notice !== null && t.rich(`notice.${notice.kind}`, { handle: notice.handle, bdi: (chunks) => <bdi>{chunks}</bdi> })}
       </p>
       {left > 0 && (
@@ -159,6 +156,7 @@ function ApplicationRow({
   const tStatuses = useTranslations('Admin.statuses')
   const id = useId()
   const [panel, setPanel] = useState<Panel | null>(null)
+  const [expanded, setExpanded] = useState(false)
   const action = useRowAction('Author application decision')
   const row = useRef<HTMLLIElement>(null)
   const approveButton = useRef<HTMLButtonElement>(null)
@@ -181,6 +179,8 @@ function ApplicationRow({
   const pending = application.status === 'PENDING'
   const promptId = `${id}-prompt`
   const busy = action.pending || undefined
+  const reason = application.motivation ?? ''
+  const long = reason.length > LONG_CHARS || reason.split('\n').length > LONG_LINES
 
   function open(next: Panel) {
     if (action.busy()) return
@@ -216,20 +216,16 @@ function ApplicationRow({
   const look = authorApplicationStatusLook(application.status, tStatuses)
 
   return (
-    <li ref={row} tabIndex={-1} className="px-4 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 outline-brand">
+    <li ref={row} tabIndex={-1} className="py-3 focus-visible:outline-2 focus-visible:-outline-offset-2 outline-brand">
       <div className="flex items-start gap-3">
-        <Avatar name={applicant.displayName} src={applicant.avatarUrl} size={32} />
+        <Avatar name={applicant.displayName} src={applicant.avatarUrl} size={28} />
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-x-2">
             {/* <bdi>: a right-to-left name does not reorder the text around it. */}
-            <bdi className="font-medium text-slate-900 [overflow-wrap:anywhere]">{applicant.displayName}</bdi>
-            {self && (
-              <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 text-[12px] leading-5 font-medium text-slate-600">
-                {t('you')}
-              </span>
-            )}
+            <bdi className="text-sm font-semibold text-neutral-900 [overflow-wrap:anywhere]">{applicant.displayName}</bdi>
+            {self && <span className={META}>{t('you')}</span>}
           </p>
-          <p className={`${META} flex flex-wrap gap-x-3`}>
+          <p className={`${META} flex flex-wrap gap-x-3.5`}>
             {/* An account with only a password and no GitHub login: never "@null". */}
             {applicant.githubLogin !== null && <span className="[overflow-wrap:anywhere]">@{applicant.githubLogin}</span>}
             <span>{t.rich('submittedOn', { date: () => <ApplicationDate iso={application.createdAt} /> })}</span>
@@ -247,25 +243,55 @@ function ApplicationRow({
           </p>
           {/* Plain React text, never HTML or markdown: `<script>` in the reason is just text. */}
           {application.motivation !== null ? (
-            <p className="mt-2 text-sm leading-6 whitespace-pre-wrap text-slate-800 [overflow-wrap:anywhere]">
-              {application.motivation}
-            </p>
+            <>
+              <p
+                id={`${id}-reason`}
+                className={`mt-1.5 max-w-3xl text-sm leading-5 whitespace-pre-wrap text-neutral-900 [overflow-wrap:anywhere] ${
+                  long && !expanded ? 'line-clamp-3' : ''
+                }`}
+              >
+                {application.motivation}
+              </p>
+              {long && (
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  aria-controls={`${id}-reason`}
+                  onClick={() => setExpanded((open) => !open)}
+                  className={`mt-1 text-[13px] pointer-coarse:py-3 ${TEXT_LINK}`}
+                >
+                  {expanded ? t('collapse') : t('expand')} <span className="sr-only">{t('ofApplicant', { handle })}</span>
+                </button>
+              )}
+            </>
           ) : (
-            <p className="mt-2 text-sm leading-6 text-slate-500">{t('noReason')}</p>
+            <p className="mt-1.5 text-sm leading-5 text-neutral-600">{t('noReason')}</p>
           )}
         </div>
         {pending && !self && panel === null && (
-          <div className="flex shrink-0 flex-col items-end gap-1">
-            <button ref={approveButton} type="button" aria-disabled={busy} onClick={() => open('approve')} className={ROW_BUTTON}>
+          <div className="-mt-1 flex shrink-0 flex-col items-end sm:flex-row">
+            <button
+              ref={approveButton}
+              type="button"
+              aria-disabled={busy}
+              onClick={() => open('approve')}
+              className={`${ROW_ACTION} px-2! pointer-coarse:min-w-11`}
+            >
               {/* Whitespace OUTSIDE the span, the rest of the name in ONE sr-only span (see UserTable). */}
               {t('approve')} <span className="sr-only">{t('ofApplicant', { handle })}</span>
             </button>
-            <button ref={rejectButton} type="button" aria-disabled={busy} onClick={() => open('reject')} className={ROW_DANGER}>
+            <button
+              ref={rejectButton}
+              type="button"
+              aria-disabled={busy}
+              onClick={() => open('reject')}
+              className={`${ROW_DANGER} px-2! pointer-coarse:min-w-11`}
+            >
               {t('reject')} <span className="sr-only">{t('ofApplicant', { handle })}</span>
             </button>
           </div>
         )}
-        {!pending && <ToneBadge label={look.label} tone={look.tone} className="shrink-0" />}
+        {!pending && <ToneBadge label={look.label} tone={look.tone} hollow={look.hollow} className="shrink-0" />}
       </div>
 
       {panel === 'approve' && (
@@ -290,7 +316,7 @@ function ApplicationRow({
             event.preventDefault()
             close()
           }}
-          className="mt-3 rounded-lg border border-red-200 bg-red-50/60 p-4"
+          className={`mt-3 ${CONFIRM_PANEL}`}
         >
           <p id={promptId} className="text-[13px] leading-5 text-red-900">
             {t.rich('confirmReject', {
@@ -305,7 +331,7 @@ function ApplicationRow({
               type="button"
               aria-disabled={busy}
               onClick={() => decide('reject')}
-              className={button('dangerSolid', 'sm', 'aria-disabled:cursor-wait aria-disabled:opacity-60')}
+              className={button('dangerSolid', 'sm', WAITING)}
             >
               {action.pending ? t('rejecting') : t('reject')}
             </button>
@@ -314,7 +340,7 @@ function ApplicationRow({
               type="button"
               aria-disabled={busy}
               onClick={close}
-              className={button('secondary', 'sm', 'aria-disabled:cursor-wait aria-disabled:opacity-60')}
+              className={button('secondary', 'sm', WAITING)}
             >
               {t('cancel')}
             </button>
@@ -390,7 +416,7 @@ function ApprovePanel({
         event.preventDefault()
         onCancel()
       }}
-      className="mt-3 rounded-lg border border-red-200 bg-red-50/60 p-4"
+      className={`mt-3 ${CONFIRM_PANEL}`}
     >
       <p id={promptId} className="text-[13px] leading-5 text-red-900">
         {t.rich('confirmApprove', { handle, strong: (chunks) => <strong className="font-semibold">{chunks}</strong>, bdi })}
@@ -440,9 +466,7 @@ function ApprovePanel({
             className={button(
               'dangerSolid',
               'sm',
-              pending
-                ? 'aria-disabled:cursor-wait aria-disabled:opacity-60'
-                : 'aria-disabled:cursor-not-allowed aria-disabled:opacity-60',
+              pending ? WAITING : 'aria-disabled:cursor-not-allowed aria-disabled:opacity-60',
             )}
           >
             {pending ? t('approving') : t('approveApplication')}
@@ -451,7 +475,7 @@ function ApprovePanel({
             type="button"
             aria-disabled={pending || undefined}
             onClick={onCancel}
-            className={button('secondary', 'sm', 'aria-disabled:cursor-wait aria-disabled:opacity-60')}
+            className={button('secondary', 'sm', WAITING)}
           >
             {t('cancel')}
           </button>

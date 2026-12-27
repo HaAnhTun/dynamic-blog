@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { CATEGORIES, POSTS, SEARCH_TERM, SERIES, TAGS } from './fixtures/vi/dataset.mjs'
+import { CATEGORIES, POSTS, SEARCH_TERM, SERIES, SKILL, TAGS } from './fixtures/vi/dataset.mjs'
 import { expect, test } from './support/fixtures'
 import { accountButton, headerLoginLink, loginWithGitHub, mockUser } from './support/github'
 import {
@@ -8,6 +8,7 @@ import {
   EXPLORE_CURRENT,
   NOT_FOUND_PATHS,
   POST_PATH,
+  SKILL_PATHS,
   exploreLinks,
   openPage,
   openSiteSidebar,
@@ -21,6 +22,7 @@ const NAV = [
   { label: msg('Site.footer.links.writing'), href: '/writing' },
   { label: msg('Site.footer.links.startHere'), href: '/start-here' },
   { label: msg('Site.footer.links.caseStudies'), href: '/case-studies' },
+  { label: msg('Site.footer.links.skills'), href: '/skills' },
   { label: msg('Site.footer.links.about'), href: '/about' },
 ]
 
@@ -37,13 +39,15 @@ const CURRENT: [path: string, current: string | null][] = [
   [`/tags/${TAGS.soil.slug}`, msg('Site.footer.links.writing')],
   ['/start-here', msg('Site.footer.links.startHere')],
   ['/case-studies', msg('Site.footer.links.caseStudies')],
+  ['/skills', msg('Site.footer.links.skills')],
+  [`/skills/${SKILL.slug}`, msg('Site.footer.links.skills')],
   ['/about', msg('Site.footer.links.about')],
   ['/gallery', msg('Site.footer.links.about')],
   ['/search', null],
 ]
 
 test.describe('Header', () => {
-  test('four entries, the right labels and targets, no more "Home"', async ({ page }) => {
+  test('five entries, the right labels and targets, no more "Home"', async ({ page }) => {
     await page.goto(localePath('/writing'))
     const links = page.getByRole('navigation', { name: msg('Site.nav.mainLabel') }).getByRole('link')
     await expect(links).toHaveText(NAV.map((item) => item.label))
@@ -106,7 +110,7 @@ test.describe('Header', () => {
     await expect(field).toHaveValue(`${SEARCH_TERM}/`)
   })
 
-  test('at 320px the four entries sit on one row, with the real Inter font', async ({ page }) => {
+  test('at 320px the five entries sit on one row, with the real Inter font', async ({ page }) => {
     await page.goto(localePath('/writing'))
     await setLayoutWidth(page, 320, 640)
     const links = page.getByRole('navigation', { name: msg('Site.nav.mainLabel') }).getByRole('link')
@@ -121,7 +125,7 @@ test.describe('Header', () => {
     })
     expect(layout.font, 'the nav uses Inter').toMatch(/inter/i)
     expect(layout.interLoaded, 'the Inter font is loaded, not measured on a fallback font').toBe(true)
-    expect(new Set(layout.tops).size, `top of the four entries: ${layout.tops.join(', ')}`).toBe(1)
+    expect(new Set(layout.tops).size, `top of the five entries: ${layout.tops.join(', ')}`).toBe(1)
     expect(Math.max(...layout.rights)).toBeLessThanOrEqual(320)
   })
 
@@ -181,7 +185,7 @@ const THEME_BUTTON_PREFIX = msg('Site.shell.themeToggle.title', { current: 'syst
 
 /**
  * The header at the current width: the site name, search, theme button and
- * account button on ONE row, the site name does not wrap, nothing goes past the right edge; the four nav entries on one
+ * account button on ONE row, the site name does not wrap, nothing goes past the right edge; the five nav entries on one
  * row below. Measured after the real Inter font has loaded, like the 320px test above.
  */
 async function expectHeaderRows(page: Page, account: Locator): Promise<void> {
@@ -218,8 +222,8 @@ async function expectHeaderRows(page: Page, account: Locator): Promise<void> {
     .getByRole('navigation', { name: msg('Site.nav.mainLabel') })
     .getByRole('link')
     .evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().top)))
-  expect(navTops, 'four nav entries').toHaveLength(4)
-  expect(new Set(navTops).size, `top of the four entries: ${navTops.join(', ')}`).toBe(1)
+  expect(navTops, 'five nav entries').toHaveLength(5)
+  expect(new Set(navTops).size, `top of the five entries: ${navTops.join(', ')}`).toBe(1)
   expect(navTops[0], 'the nav sits on the row below the buttons').toBeGreaterThanOrEqual(
     Math.max(...Object.values(boxes).map((box) => box.bottom)),
   )
@@ -292,7 +296,7 @@ test.describe('Sidebar Explore group (BROWSE pages)', () => {
     await expect(onStudy.locator('[aria-current="page"]')).toHaveAttribute('href', localePath('/case-studies/example-case-study'))
   })
 
-  test('the Explore navigation exists on every BROWSE page and on none of the CARD, home, about, post and not-found pages', async ({
+  test('the Explore navigation exists on every BROWSE page and on none of the CARD, home, about, skills, post and not-found pages', async ({
     page,
   }) => {
     test.setTimeout(180_000)
@@ -303,7 +307,7 @@ test.describe('Sidebar Explore group (BROWSE pages)', () => {
       await expect(named(), path).toHaveCount(1)
       await expect(siteSidebar(page), path).toHaveCount(1)
     }
-    for (const path of [...CARD_PATHS, '/', '/about', POST_PATH, ...NOT_FOUND_PATHS]) {
+    for (const path of [...CARD_PATHS, '/', '/about', ...SKILL_PATHS, POST_PATH, ...NOT_FOUND_PATHS]) {
       await openPage(page, path)
       // The post page's own Explore group is an unlabelled list in its left rail (no navigation of that name), checked open as well.
       const rail = page.getByRole('complementary', { name: msg('Site.reader.leftLabel') })
@@ -328,6 +332,7 @@ test('footer: the "Read" and "About me" groups, "Read a random post" nofollow, R
   await expect(footer.getByRole('list', { name: msg('Site.footer.aboutTitle') }).getByRole('link')).toHaveText([
     msg('Site.footer.links.about'),
     msg('Site.footer.links.caseStudies'),
+    msg('Site.footer.links.skills'),
     msg('Site.footer.links.gallery'),
     'RSS',
     msg('Site.newsletter.page.title'),

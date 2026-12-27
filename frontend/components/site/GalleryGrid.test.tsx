@@ -358,3 +358,33 @@ describe('GalleryGrid', () => {
     })
   })
 })
+
+describe('GalleryGrid space of the justified layout', () => {
+  const wide = { ...photo(1), image: { ...photo(1).image, width: 1600, height: 1200 } }
+
+  it('`row` keeps every photo in one row from lg, where the caps are lifted so it ends at the right edge', () => {
+    const { container } = render(<GalleryGrid photos={[wide]} layout="justified" space="row" />)
+    const list = container.querySelector('ul')!
+
+    for (const cls of ['lg:flex-nowrap', 'lg:[--grow:100]', 'lg:[--portrait-grow:100]']) expect(list.classList).toContain(cls)
+    // The spare cell would take a share of that row.
+    expect(list.lastElementChild!.classList).toContain('lg:hidden')
+  })
+
+  it('`page` is the default and keeps the classes of /gallery', () => {
+    const { container } = render(<GalleryGrid photos={[wide]} layout="justified" />)
+    const list = container.querySelector('ul')!
+
+    expect(list.classList).toContain('lg:[--row-h:14.5rem]')
+    expect(list.classList).not.toContain('lg:flex-nowrap')
+    expect(list.lastElementChild!.classList).not.toContain('lg:hidden')
+  })
+
+  it('asks for smaller files in the narrow column', () => {
+    const image = { width: 1600, height: 1200 }
+    expect(justifiedSizes(image, 'column')).toBe(
+      '(min-width: 1280px) 17rem, (min-width: 1024px) 11rem, (min-width: 640px) 20rem, 100vw',
+    )
+    expect(justifiedSizes(image, 'row')).toBe(justifiedSizes(image))
+  })
+})

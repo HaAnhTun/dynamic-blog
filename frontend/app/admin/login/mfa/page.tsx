@@ -29,7 +29,7 @@ export default async function MfaPage(props: PageProps<'/admin/login/mfa'>) {
   const { site } = await getDefaultSiteContent()
   return (
     <LoginFrame siteName={site.name} title={t('title')}>
-      <div className={`${CARD} mt-8 p-6 sm:p-8`}>
+      <div className={`${CARD} mt-6 p-5 sm:p-6`}>
         <MfaForm next={next} />
       </div>
     </LoginFrame>

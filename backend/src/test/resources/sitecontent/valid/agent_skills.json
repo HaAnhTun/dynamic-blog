@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "slug": "example-skill",
+      "name": "Example skill",
+      "summary": "An invented skill that shows the shape of an entry.",
+      "agents": ["Example agent"],
+      "useWhen": ["You want to see how a skill is described."],
+      "install": [
+        {
+          "label": "Example agent",
+          "command": "git clone https://example.com/example-skill.git\ncp -r example-skill skills/"
+        }
+      ],
+      "body": "## What it does\n\nNothing: it is an example.",
+      "sourceUrl": "https://example.com/example-skill",
+      "postSlug": null,
+      "updated": "2026-01-31"
+    }
+  ]
+}

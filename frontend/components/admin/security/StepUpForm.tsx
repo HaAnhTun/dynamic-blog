@@ -5,6 +5,7 @@ import { useId, useState } from 'react'
 import { postMfa } from '@/lib/mfa-client'
 import { ErrorAlert } from '../primitives'
 import { button, INPUT, LABEL } from '../ui'
+import { useKeepFocus } from '../useKeepFocus'
 import type { FailedReply } from './EnrollFlow'
 
 /**
@@ -45,12 +46,14 @@ export default function StepUpForm({
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const keepFocus = useKeepFocus(busy)
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
     if (code.trim() === '') return setError(t('codeRequired'))
     if (withPassword && password === '') return setError(t('password.currentRequired'))
+    keepFocus()
     setBusy(true)
     const reply = await postMfa(url, withPassword ? { code: code.trim(), currentPassword: password } : { code: code.trim() })
     setBusy(false)
@@ -64,8 +67,17 @@ export default function StepUpForm({
   }
 
   return (
-    <form method="post" action={url} onSubmit={submit} noValidate className="space-y-4">
-      {lead !== undefined && <p className="text-sm leading-6 text-slate-600">{lead}</p>}
+    <form
+      method="post"
+      action={url}
+      onSubmit={submit}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && !busy) onCancel()
+      }}
+      noValidate
+      className="space-y-4"
+    >
+      {lead !== undefined && <p className="text-sm text-neutral-600">{lead}</p>}
       <div>
         <label htmlFor={codeId} className={LABEL}>
           {t('currentCode')}
@@ -100,10 +112,10 @@ export default function StepUpForm({
       )}
       {error !== null && <ErrorAlert>{error}</ErrorAlert>}
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={busy} className={button(danger ? 'dangerSolid' : 'primary', 'md', 'min-h-10')}>
+        <button type="submit" disabled={busy} className={button(danger ? 'dangerSolid' : 'primary')}>
           {busy ? workingLabel : submitLabel}
         </button>
-        <button type="button" onClick={onCancel} className={button('ghost', 'md')}>
+        <button type="button" onClick={onCancel} className={button('ghost')}>
           {t('cancel')}
         </button>
       </div>

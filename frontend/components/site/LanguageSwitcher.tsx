@@ -105,10 +105,10 @@ export function LanguageSwitcher({ className }: { className?: string }) {
         <summary
           aria-label={`${t('navLabel')}: ${LANGUAGE_NAMES[current as Locale] ?? current}`}
           lang={current}
-          className={`${TRANSITION} ${ICON_TAP_TARGET} inline-flex h-11 w-11 cursor-pointer list-none items-center justify-center gap-1.5 rounded-md border border-neutral-200 text-sm sm:w-auto sm:px-2.5 md:h-9 font-medium text-neutral-600 select-none hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-neutral-800 dark:text-neutral-400 [&::-webkit-details-marker]:hidden`}
+          className={`${TRANSITION} ${ICON_TAP_TARGET} inline-flex h-11 w-11 cursor-pointer list-none items-center justify-center gap-1.5 rounded-md border border-neutral-200 text-sm sm:w-auto sm:px-2.5 md:h-9 md:max-lg:w-9 md:max-lg:px-0 font-medium text-neutral-600 select-none hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-neutral-800 dark:text-neutral-400 [&::-webkit-details-marker]:hidden`}
         >
           <LanguageFlag locale={current as Locale} />
-          <ChevronRightIcon size={14} className="hidden rotate-90 group-open:-rotate-90 sm:block" />
+          <ChevronRightIcon size={14} className="hidden rotate-90 group-open:-rotate-90 sm:max-md:block lg:block" />
         </summary>
         <ul className="absolute top-full right-0 z-40 mt-2 w-48 rounded-md border border-neutral-200 bg-white py-1 text-sm shadow-lg dark:border-neutral-800 dark:bg-neutral-900">
           {LOCALES.map((locale) => {

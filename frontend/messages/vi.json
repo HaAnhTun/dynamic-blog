@@ -399,6 +399,7 @@
         "random": "Đọc ngẫu nhiên",
         "about": "Giới thiệu",
         "caseStudies": "Case study",
+        "skills": "Skill",
         "gallery": "Ảnh",
         "rss": "RSS",
         "newsletter": "Nhận bài qua email"
@@ -555,6 +556,48 @@
       "value": "Giá trị",
       "source": "Nguồn"
     },
+    "agentSkills": {
+      "title": "Skill cho AI agent",
+      "howToTitle": "Cách dùng một skill",
+      "steps": {
+        "copyTitle": "Chép lệnh cài",
+        "copyText": "Mở mã nguồn đọc trước khi cài.",
+        "runTitle": "Chạy trên máy bạn",
+        "runText": "Lệnh đặt skill vào thư mục mà agent đọc.",
+        "askTitle": "Giao việc cho agent",
+        "askText": "Agent mở skill ra khi việc khớp với mô tả."
+      },
+      "boardTitle": "Skill mình chia sẻ",
+      "seeAll": "{count, plural, =1 {Xem trang skill} other {Xem cả # skill}}",
+      "boardLabel": "Chọn một skill",
+      "howToUse": "Xem cách dùng",
+      "worksWith": "Dùng với {agents}",
+      "updated": "Cập nhật {date}",
+      "copy": "Chép lệnh",
+      "copyName": "Chép lệnh cài {name} ({label})",
+      "copyInstall": "Chép lệnh cài",
+      "copyInstallName": "Chép lệnh cài {name}",
+      "copied": "Đã chép",
+      "copiedStatus": "Đã chép lệnh cài.",
+      "copyFailed": "Không tự chép được. Lệnh đã được bôi chọn, bạn hãy chép bằng tay.",
+      "commandLabel": "Lệnh cài {name} ({label})",
+      "emptyHookTitle": "Móc này còn trống",
+      "emptyHookText": "Có việc nào bạn phải giải thích lại cho agent mỗi ngày? Kể cho mình, có thể nó thành skill tiếp theo.",
+      "suggest": "Gợi ý một skill",
+      "none": "Chưa có skill nào được chia sẻ.",
+      "readPosts": "Đọc bài viết",
+      "allSkills": "Tất cả skill",
+      "installTitle": "Cài đặt",
+      "readFirst": "Agent sẽ làm theo những gì skill viết, nên bạn hãy đọc trước khi cài. Trang này chỉ hiện lệnh, không chạy gì cả.",
+      "whenTitle": "Dùng khi nào",
+      "factsLabel": "Thông tin về skill",
+      "agentsLabel": "Dùng với",
+      "updatedLabel": "Cập nhật",
+      "sourceLabel": "Mã nguồn",
+      "relatedLabel": "Bài viết liên quan",
+      "othersTitle": "Skill khác",
+      "notFoundTitle": "Không tìm thấy skill"
+    },
     "userProfile": {
       "notFoundTitle": "Không tìm thấy người dùng",
       "descriptionAuthor": "Hồ sơ của {name} và {count, plural, other {# bài viết}} đã đăng.",
@@ -614,6 +657,7 @@
       "writing": "Ghi chép về lập trình, kiến trúc hệ thống và cách mình làm việc.",
       "startHere": "Những bài nên đọc trước trên blog của {name}, xếp theo thứ tự nên đọc.",
       "caseStudies": "Case study cho các dự án cá nhân: bài toán, ràng buộc, giải pháp, kết quả đo được, và thứ sẽ làm khác nếu làm lại.",
+      "skills": "Mỗi skill là một file hướng dẫn mà AI agent đọc khi gặp đúng việc. Mình viết cho công việc của mình và chia sẻ lại ở đây.",
       "about": "Mình là ai, làm với cái gì, thích xây cái gì, đang học gì và viết gì ở đây.",
       "topics": "Mọi chuyên mục và thẻ trên blog, kèm số bài.",
       "archive": "Mọi bài đã đăng, theo tháng, mới nhất trước.",
@@ -757,6 +801,7 @@
       "writing": "Viết",
       "startHere": "Bài viết hay",
       "caseStudies": "Case study",
+      "skills": "Skill",
       "about": "Giới thiệu"
     },
     "pagination": {
@@ -925,8 +970,9 @@
         },
         "page": {
           "title": "Nhập bài viết",
-          "description": "Tải lên các tệp Markdown hoặc gói ZIP (một bài viết cùng ảnh của nó, gồm cả gói ZIP tải về từ trang sửa bài), xem trước những gì sẽ thay đổi rồi xác nhận. Bài nhập vào luôn là bản nháp và không có gì được ghi trước khi bạn xác nhận.",
-          "back": "Tất cả bài viết"
+          "description": "Bài nhập vào luôn là bản nháp và không có gì được ghi trước khi bạn xác nhận.",
+          "back": "Tất cả bài viết",
+          "help": "Tải lên các tệp Markdown hoặc gói ZIP (một bài viết cùng ảnh của nó, gồm cả gói ZIP tải về từ trang sửa bài), xem trước những gì sẽ thay đổi rồi xác nhận."
         },
         "route": {
           "badLocale": "Ngôn ngữ không xác định.",
@@ -1188,7 +1234,8 @@
         "announceFeatured": "Đã thêm {title} vào Bài viết hay.",
         "announceUnfeatured": "Đã bỏ {title} khỏi Bài viết hay.",
         "announceDeleted": "Đã xoá bài {title}.",
-        "announceDeletedElsewhere": "Bài {title} đã bị xoá ở nơi khác."
+        "announceDeletedElsewhere": "Bài {title} đã bị xoá ở nơi khác.",
+        "viewOnBlog": "Xem trên blog"
       },
       "translations": {
         "heading": "Bản dịch",
@@ -1382,7 +1429,13 @@
       "blockProblemsTitle": "Vấn đề với các khối trong nội dung này",
       "blockProblemLine": "Dòng {line}: {message}",
       "languageLabel": "Ngôn ngữ",
-      "languageHint": "Ngôn ngữ của bài viết này. Các ngôn ngữ khác là những bài riêng, được liên kết ở mục Bản dịch."
+      "languageHint": "Ngôn ngữ của bài viết này. Các ngôn ngữ khác là những bài riêng, được liên kết ở mục Bản dịch.",
+      "groupDetails": "Thông tin",
+      "groupEmpty": "Chưa có",
+      "groupSet": "Đã có",
+      "groupImages": "{count, plural, other {# ảnh}}",
+      "groupVersions": "{count, plural, other {# phiên bản}}",
+      "jumpToSettings": "Tới phần cài đặt bài viết"
     },
     "login": {
       "tooManyAttempts": "Bạn thử đăng nhập quá nhiều lần. Đợi khoảng {minutes} phút rồi thử lại.",
@@ -1479,7 +1532,6 @@
       "role": "Vai trò <strong>{role}</strong>",
       "logout": "Đăng xuất",
       "logoutFailed": "Chưa đăng xuất được, bạn vẫn đang đăng nhập. Hãy thử lại.",
-      "subtitle": "Quản trị blog",
       "menu": "Menu",
       "postDeleted": "Đã xoá bài viết.",
       "loading": "Đang tải…",
@@ -1495,6 +1547,11 @@
         "title": "Không tìm thấy trang",
         "body": "Mục này không còn tồn tại, hoặc đường dẫn không đúng. Có thể nó vừa bị xoá.",
         "toPosts": "Về trang Bài viết"
+      },
+      "groups": {
+        "content": "Nội dung",
+        "readers": "Độc giả",
+        "site": "Site"
       }
     },
     "security": {
@@ -1602,7 +1659,16 @@
         "scope": "Gồm ảnh bìa, ảnh gallery và ảnh trong bài: một hạn mức chung cho mọi lần tải lên.",
         "danger": "Gần hết dung lượng: hết hạn mức thì mọi lần tải ảnh lên đều bị từ chối. Xoá bớt ảnh không còn dùng.",
         "warn": "Sắp đầy: nên xoá bớt ảnh không còn dùng trước khi tải thêm."
-      }
+      },
+      "moreActions": "Thao tác khác",
+      "moreActionsAria": "Thao tác khác: {title}",
+      "aboutPage": "Về trang này",
+      "unsaved": "Có thay đổi chưa lưu",
+      "leaveQuestion": "Có thay đổi chưa lưu. Rời trang bây giờ thì mất các thay đổi đó.",
+      "saving": "Đang lưu…",
+      "untitled": "Chưa đặt tên",
+      "optional": "không bắt buộc",
+      "itemProblem": "Cần sửa"
     },
     "statuses": {
       "post": {
@@ -1638,12 +1704,10 @@
       "copy": {
         "admin": {
           "title": "Bài viết",
-          "lead": "Mọi bài của blog, mới tạo đứng trước. Bản nháp chỉ hiện ở đây cho tới khi được đăng.",
           "empty": "Mọi bài của blog nằm ở đây, kể cả bản nháp chưa ai thấy."
         },
         "author": {
           "title": "Bài viết của tôi",
-          "lead": "Bài bạn viết, mới tạo đứng trước. Bản nháp chỉ hiện ở đây cho tới khi được đăng.",
           "empty": "Bài bạn viết nằm ở đây, kể cả bản nháp chưa đăng."
         }
       },
@@ -1711,9 +1775,10 @@
       },
       "meta": {
         "edited": "sửa <time>{date}</time>",
-        "seriesPart": "{title} · phần {position}",
+        "seriesPart": "{title}, phần {position}",
         "featured": "Bài viết hay",
         "featuredRanked": "Bài viết hay #{rank}",
+        "views": "{count, plural, other {# lượt xem}}",
         "readingMinutes": "{minutes} phút đọc",
         "view": "Xem",
         "viewSr": "“{title}” trên blog (tab mới)"
@@ -1723,7 +1788,8 @@
         "status": "Trạng thái",
         "publishedOn": "Ngày đăng",
         "views": "Lượt xem",
-        "caption": "Bài viết ({filter}{searched, select, yes {, tìm “{query}”} other {}}{sort, select, updated {, sửa gần đây trước} views {, đọc nhiều nhất trước} other {}}), trang {page}/{totalPages}"
+        "caption": "Bài viết ({filter}{searched, select, yes {, tìm “{query}”} other {}}{sort, select, updated {, sửa gần đây trước} views {, đọc nhiều nhất trước} other {}}), trang {page}/{totalPages}",
+        "actions": "Thao tác"
       },
       "noPosts": {
         "title": "Chưa có bài nào.",
@@ -1813,7 +1879,8 @@
     },
     "comments": {
       "title": "Bình luận",
-      "description": "Bình luận của độc giả trên mọi bài, mới nhất trước. Ẩn là gỡ khỏi trang bài mà vẫn hiện lại được; xoá là gỡ hẳn. Nội dung luôn còn ở đây để tra lại.",
+      "description": "Bình luận của độc giả trên mọi bài, mới nhất trước.",
+      "help": "Ẩn là gỡ khỏi trang bài mà vẫn hiện lại được; xoá là gỡ hẳn. Nội dung luôn còn ở đây để tra lại.",
       "statusNav": "Lọc theo trạng thái",
       "filters": {
         "all": "Tất cả",
@@ -1895,7 +1962,8 @@
     },
     "users": {
       "title": "Người dùng",
-      "description": "Mọi tài khoản của blog: độc giả đăng nhập bằng GitHub, tác giả và quản trị viên. Tạm khoá một độc giả là đăng xuất họ và chặn bình luận, thích bài; mở khoá thì họ đăng nhập lại được. Đổi vai trò phải gõ lại login GitHub (hoặc tên) của người đó để xác nhận, và họ sẽ phải đăng nhập lại.",
+      "description": "Mọi tài khoản trên blog: độc giả, tác giả và quản trị viên.",
+      "help": "Tạm khoá một độc giả là đăng xuất họ và chặn bình luận, thích bài; mở khoá thì họ đăng nhập lại được. Đổi vai trò phải gõ lại login GitHub (hoặc tên) của người đó để xác nhận, và họ sẽ phải đăng nhập lại.",
       "searchLabel": "Tìm theo tên hoặc login GitHub",
       "searchPlaceholder": "Tìm theo tên hoặc login GitHub…",
       "roleLabel": "Vai trò",
@@ -1981,7 +2049,8 @@
     },
     "applications": {
       "title": "Đơn tác giả",
-      "description": "Độc giả xin quyền viết bài. Duyệt là trao vai trò Tác giả: phải gõ lại login GitHub (hoặc tên) của người đó để xác nhận, và họ phải đăng nhập lại. Từ chối thì họ nộp lại được sau 30 ngày.",
+      "description": "Độc giả xin quyền viết bài.",
+      "help": "Duyệt là trao vai trò Tác giả: phải gõ lại login GitHub (hoặc tên) của người đó để xác nhận, và họ phải đăng nhập lại. Từ chối thì họ nộp lại được sau 30 ngày.",
       "statusNav": "Lọc theo trạng thái",
       "count": "{count, plural, other {# đơn}}",
       "empty": {
@@ -2010,6 +2079,8 @@
         "rejectedOn": "Từ chối <date></date>",
         "currentRole": "Đang là {role, select, ADMIN {quản trị viên} other {tác giả}}",
         "noReason": "Không ghi lý do.",
+        "expand": "Xem đầy đủ",
+        "collapse": "Thu gọn",
         "approve": "Duyệt",
         "reject": "Từ chối",
         "ofApplicant": "đơn của {handle}",
@@ -2031,11 +2102,13 @@
     },
     "newsletter": {
       "title": "Newsletter",
-      "description": "Người đọc đăng ký ở /newsletter và xác nhận qua email; mỗi bài, khi quản trị viên đăng lần đầu (hoặc được duyệt ở đây sau khi tác giả đăng), được gửi cho người đã xác nhận. Trang này chỉ có số đếm, không có địa chỉ nào.",
+      "description": "Người đăng ký và các lần gửi, chỉ là số đếm: không hiện địa chỉ nào.",
+      "help": "Người đọc đăng ký ở /newsletter và xác nhận qua email; mỗi bài, khi quản trị viên đăng lần đầu (hoặc được duyệt ở đây sau khi tác giả đăng), được gửi cho người đã xác nhận.",
       "transport": "Thư đi qua transport đã cấu hình (<code>NEWSLETTER_TRANSPORT</code>). Mặc định chỉ ghi log, không gửi email nào.",
       "held": {
         "title": "Chờ duyệt",
-        "description": "Bài của tác giả chưa được gửi cho người đăng ký cho đến khi bạn duyệt. Duyệt gửi để gửi bài cho những người đã xác nhận có cùng ngôn ngữ với bài, hoặc từ chối: lần gửi được giữ lại làm bản ghi và không bao giờ được gửi. Bài viết không bị thay đổi. Nội dung hiện ở đây là những gì người đăng ký sẽ đọc. Nếu tác giả sửa bài sau khi trang này tải, lần duyệt gửi sẽ bị từ chối và nội dung mới được hiện ra để bạn đọc lại. Sau khi duyệt, tiêu đề, đoạn trích và ngôn ngữ được lưu lại, nên sửa bài về sau không làm đổi thư hay người nhận.",
+        "description": "Bài của tác giả chưa được gửi cho người đăng ký cho đến khi bạn duyệt.",
+        "help": "Duyệt gửi để gửi bài cho những người đã xác nhận có cùng ngôn ngữ với bài, hoặc từ chối: lần gửi được giữ lại làm bản ghi và không bao giờ được gửi. Bài viết không bị thay đổi. Nội dung hiện ở đây là những gì người đăng ký sẽ đọc. Nếu tác giả sửa bài sau khi trang này tải, lần duyệt gửi sẽ bị từ chối và nội dung mới được hiện ra để bạn đọc lại. Sau khi duyệt, tiêu đề, đoạn trích và ngôn ngữ được lưu lại, nên sửa bài về sau không làm đổi thư hay người nhận.",
         "listLabel": "Các thư đang chờ duyệt",
         "more": "Danh sách này chỉ hiện {count} thư cũ nhất. Hãy duyệt hoặc từ chối bớt để xem các thư còn lại.",
         "by": "Tác giả {name}",
@@ -2120,7 +2193,8 @@
     },
     "contact": {
       "title": "Tin nhắn liên hệ",
-      "description": "Những gì khách gửi qua biểu mẫu liên hệ, mới nhất trước. Mọi tin nhắn đều được giữ ở đây. Khi đặt <code>CONTACT_RECIPIENT</code>, tin nhắn còn được gửi email tới địa chỉ đó.",
+      "description": "Những gì khách gửi qua biểu mẫu liên hệ, mới nhất trước.",
+      "help": "Mọi tin nhắn đều được giữ ở đây. Khi đặt <code>CONTACT_RECIPIENT</code>, tin nhắn còn được gửi email tới địa chỉ đó.",
       "listLabel": "Tin nhắn",
       "count": "{count, plural, other {# tin nhắn}}",
       "unreadCount": "{count, plural, =0 {không có tin chưa đọc} other {# chưa đọc}}",
@@ -2150,7 +2224,7 @@
     },
     "topics": {
       "title": "Chủ đề",
-      "description": "Chuyên mục và thẻ của các bài — đúng những gì người đọc thấy ở trang Chủ đề. Đổi tên không đổi đường dẫn công khai.",
+      "description": "Chuyên mục và thẻ mà người đọc thấy ở trang Chủ đề.",
       "nameRequired": "Hãy nhập tên.",
       "pickOtherCategory": "Hãy chọn một chuyên mục khác để chuyển bài sang.",
       "pickOtherTag": "Hãy chọn một thẻ khác để gộp vào.",
@@ -2182,7 +2256,7 @@
           "title": "Chuyên mục",
           "description": "Nhóm chính của bài: mỗi bài một chuyên mục, và bài phải có chuyên mục mới đăng được. Chuyên mục còn bài thì chưa xoá được.",
           "empty": "Chưa có chuyên mục nào.",
-          "emptyHint": "Tạo chuyên mục đầu tiên ở ô bên dưới, hoặc ngay trong trình soạn bài lúc chọn chuyên mục.",
+          "emptyHint": "Tạo chuyên mục đầu tiên ở ô bên trên, hoặc ngay trong trình soạn bài lúc chọn chuyên mục.",
           "listLabel": "Danh sách chuyên mục",
           "added": "Đã thêm chuyên mục “{name}”.",
           "saved": "Đã lưu chuyên mục “{name}”.",
@@ -2203,7 +2277,7 @@
           "title": "Thẻ",
           "description": "Nhãn phụ, mỗi bài gắn được nhiều thẻ. Xoá một thẻ chỉ gỡ nó khỏi các bài; bài còn nguyên.",
           "empty": "Chưa có thẻ nào.",
-          "emptyHint": "Tạo thẻ ở ô bên dưới, hoặc ngay trong trình soạn bài.",
+          "emptyHint": "Tạo thẻ ở ô bên trên, hoặc ngay trong trình soạn bài.",
           "listLabel": "Danh sách thẻ",
           "added": "Đã thêm thẻ “{name}”.",
           "saved": "Đã lưu thẻ “{name}”.",
@@ -2227,11 +2301,12 @@
         "translatedNameLabel": "Tên bằng {language}",
         "translatedNamePlaceholder": "Tên (để trống: dùng tên gốc)",
         "translatedDescriptionLabel": "Mô tả bằng {language}"
-      }
+      },
+      "pathNote": "Đổi tên không đổi đường dẫn công khai."
     },
     "series": {
       "title": "Series",
-      "description": "Series gom các bài theo thứ tự đọc. Trang <link>Series</link> chỉ hiện series có ít nhất một bài đã đăng, và chỉ các bài đã đăng của nó.",
+      "description": "Series gom các bài theo thứ tự đọc.",
       "countNone": "Chưa có bài",
       "countAll": "{total} bài",
       "countPartlyPublished": "{total} bài · {published} đã đăng",
@@ -2239,7 +2314,7 @@
       "hiddenOnSite": "Chưa hiện trên trang",
       "create": "Tạo series",
       "emptyTitle": "Chưa có series nào.",
-      "emptyBody": "Một series xếp các bài liên quan thành một mạch đọc có thứ tự. Đặt tên ở form bên dưới, rồi thêm bài ở trang tiếp theo.",
+      "emptyBody": "Một series xếp các bài liên quan thành một mạch đọc có thứ tự. Đặt tên ở trên, rồi thêm bài ở trang tiếp theo.",
       "listLabel": "Danh sách series",
       "createHeading": "Tạo series mới",
       "createHint": "Tạo xong sẽ tới trang sửa của series, nơi thêm bài và xếp thứ tự.",
@@ -2247,11 +2322,10 @@
       "edit": {
         "title": "Sửa series",
         "allSeries": "Tất cả series",
-        "description": "Xếp các phần và sửa thông tin của series “{title}”.",
         "viewOnBlogTitle": "Mở series trên blog ở tab mới",
         "viewOnBlog": "Xem trên blog",
         "partsHeading": "Các phần",
-        "partsHint": "Thứ tự ở đây là thứ tự đọc. Thêm, bỏ hay đổi chỗ đều chỉ có hiệu lực khi bấm “Lưu thứ tự”. Trang công khai chỉ hiện các phần đã đăng và tự đánh số lại; một bài đang ở series khác sẽ được chuyển sang đây.",
+        "partsHint": "Thứ tự ở đây là thứ tự đọc. Trang công khai chỉ hiện các phần đã đăng và tự đánh số lại; một bài đang ở series khác sẽ được chuyển sang đây.",
         "infoHeading": "Thông tin"
       },
       "delete": {
@@ -2285,7 +2359,7 @@
         "orderSaved": "Đã lưu thứ tự.",
         "unreachable": "Không kết nối được máy chủ, thử lại sau.",
         "emptyTitle": "Series chưa có phần nào.",
-        "emptyBodyAdd": "Thêm bài từ ô bên dưới, xếp theo thứ tự đọc, rồi bấm “Lưu thứ tự”.",
+        "emptyBodyAdd": "Thêm bài từ ô bên trên, xếp theo thứ tự đọc, rồi bấm “Lưu thứ tự”.",
         "emptyBodyWriteFirst": "Chưa có bài nào để thêm: viết một bài trước, rồi quay lại đây.",
         "orderLabel": "Thứ tự các phần",
         "notShown": "{status} · chưa hiện trên trang",
@@ -2306,11 +2380,12 @@
         "save": "Lưu thứ tự",
         "unsaved": "Thay đổi chưa lưu.",
         "saveReminder": "Thêm, bỏ hay đổi chỗ đều chỉ có hiệu lực khi lưu."
-      }
+      },
+      "publicNote": "Trang <link>Series</link> chỉ hiện series có ít nhất một bài đã đăng, và chỉ các bài đã đăng của nó."
     },
     "gallery": {
       "title": "Ảnh",
-      "description": "Thứ tự ở đây là thứ tự trên trang <link>Ảnh</link>, và vài ảnh đầu hiện ở trang chủ và trang Giới thiệu. Ảnh đang ẩn không được liệt kê ở đâu trên trang.",
+      "description": "Theo đúng thứ tự trên trang <link>Ảnh</link>. Vài ảnh đầu cũng hiện trên trang chủ và trang Giới thiệu.",
       "errors": {
         "altRequired": "Hãy nhập mô tả ảnh (alt).",
         "badDate": "Ngày chụp phải có dạng năm-tháng-ngày.",
@@ -2329,7 +2404,6 @@
         "tally": "{count} ảnh",
         "tallyWithHidden": "{count} ảnh · {hidden} đang ẩn",
         "heading": "Ảnh hiện có",
-        "hint": "Ảnh mới tải lên đứng đầu. Sửa và xoá có hiệu lực ngay; thứ tự đổi bằng ↑ ↓ chỉ được lưu khi bấm <nowrap>“Lưu thứ tự”</nowrap>.",
         "saveOrder": "Lưu thứ tự",
         "unsaved": "Thứ tự chưa lưu.",
         "emptyTitle": "Chưa có ảnh nào.",
@@ -2345,7 +2419,8 @@
         "deleteQuestion": "Xoá ảnh này? Không hoàn tác được.",
         "deleteConfirm": "Xoá vĩnh viễn",
         "cancel": "Huỷ",
-        "delete": "Xoá"
+        "delete": "Xoá",
+        "orderHint": "Sửa và xoá có hiệu lực ngay; chỉ đổi chỗ mới cần lưu."
       },
       "fields": {
         "altLabel": "Mô tả ảnh (alt)",
@@ -2362,7 +2437,6 @@
         "done": "Đã tải {uploaded}/{total} ảnh.",
         "doneWithFailures": "Đã tải {uploaded}/{total} ảnh. {failed} ảnh lỗi, xem lý do ngay dưới ảnh đó.",
         "heading": "Tải ảnh lên",
-        "intro": "Chọn hoặc kéo thả nhiều ảnh một lúc, điền mô tả cho từng ảnh, rồi tải lên một lượt.",
         "dropPrompt": "Kéo thả ảnh vào đây, hoặc",
         "choose": "Chọn ảnh",
         "chooseHint": "JPEG, PNG hoặc WebP, chọn được nhiều ảnh. Ảnh lớn được thu nhỏ trong trình duyệt trước khi gửi.",
@@ -2373,11 +2447,12 @@
         "dateHint": "Bỏ trống thì lấy ngày chụp ghi trong ảnh, nếu có.",
         "upload": "Tải lên",
         "altNeeded": "Mỗi ảnh cần mô tả (alt) trước khi tải lên."
-      }
+      },
+      "help": "Ảnh mới tải lên đứng đầu. Ảnh đang ẩn không được liệt kê ở đâu trên trang."
     },
     "curated": {
       "title": "Bài viết hay",
-      "description": "Thứ tự ở đây là thứ tự trên trang <link>Bài viết hay</link>; ba bài đã đăng đầu tiên hiện trên trang chủ. Thêm hay bỏ một bài có hiệu lực ngay, còn đổi thứ tự cần bấm “Lưu thứ tự”.",
+      "description": "Theo đúng thứ tự trên trang <link>Bài viết hay</link>. Ba bài đã đăng đầu tiên cũng hiện trên trang chủ.",
       "missingPost": "Một bài trong danh sách không còn tồn tại, hãy tải lại trang.",
       "unreachable": "Không kết nối được máy chủ, thử lại sau.",
       "movedTo": "“{title}” giờ ở vị trí {position}.",
@@ -2385,7 +2460,7 @@
       "added": "Đã thêm “{title}”.",
       "removed": "Đã bỏ “{title}” khỏi Bài viết hay.",
       "emptyTitle": "Chưa có bài nào được chọn.",
-      "emptyBodyAdd": "Trang /start-here và trang chủ lấy bài từ danh sách này. Thêm một bài đã đăng từ ô bên dưới.",
+      "emptyBodyAdd": "Trang /start-here và trang chủ lấy bài từ danh sách này. Thêm một bài đã đăng từ ô bên trên.",
       "emptyBodyPublishFirst": "Trang /start-here và trang chủ lấy bài từ danh sách này. Đăng một bài trước, rồi quay lại đây để chọn nó.",
       "orderLabel": "Thứ tự Bài viết hay",
       "onHome": "Hiện trên trang chủ",
@@ -2415,6 +2490,9 @@
       "listLabel": "Các mục nội dung",
       "deployment": "Ngôn ngữ mặc định: {defaultLocale}. Ngôn ngữ đang bật: {enabled}. Đây là cấu hình triển khai: đổi trong cấu hình máy chủ, không đổi ở đây.",
       "editAria": "Sửa {section} bằng {language}",
+      "edit": "Sửa",
+      "tableSection": "Mục",
+      "tools": "Công cụ",
       "allSettings": "Nội dung site",
       "languageSwitch": "Ngôn ngữ của nội dung",
       "notSaved": "Ngôn ngữ này chưa lưu gì. Biểu mẫu bắt đầu từ nội dung mặc định đi kèm; lưu sẽ tạo nội dung.",
@@ -2431,7 +2509,7 @@
       },
       "status": {
         "saved": "Đã lưu",
-        "missing": "Thiếu bản dịch"
+        "missing": "Chưa lưu"
       },
       "sections": {
         "site": {
@@ -2469,6 +2547,10 @@
         "case_studies": {
           "title": "Case study",
           "description": "Bài phân tích gồm vấn đề, giải pháp và kết quả đo được."
+        },
+        "agent_skills": {
+          "title": "Skill cho AI agent",
+          "description": "Skill bạn viết cho AI agent và chia sẻ trên blog. Kỹ năng nghề nghiệp nằm ở mục Kỹ năng."
         }
       },
       "errors": {
@@ -2772,7 +2854,47 @@
         "nothingNew": "Không tạo thêm gì: nội dung mẫu đã có sẵn.",
         "skipped": "Đã có sẵn, giữ nguyên: {skipped, plural, other {# mục}}.",
         "unreachable": "Không kết nối được máy chủ. Kiểm tra kết nối và thử lại."
-      }
+      },
+      "agentSkills": {
+        "skills": "Các skill cho AI agent",
+        "addSkill": "Thêm một skill cho AI agent",
+        "skillTitle": "Skill cho AI agent {n}",
+        "untitled": "một skill chưa có tên",
+        "moveUp": "Lên",
+        "moveDown": "Xuống",
+        "moveUpAria": "Chuyển {title} lên",
+        "moveDownAria": "Chuyển {title} xuống",
+        "name": "Tên",
+        "slug": "Mã định danh",
+        "slugHint": "Chữ thường không dấu, số, gạch ngang; không trùng. Nằm trong địa chỉ trang.",
+        "summary": "Tóm tắt",
+        "summaryHint": "Một hoặc hai câu: skill làm được gì.",
+        "agents": "Dùng được với",
+        "agentsHint": "Mỗi dòng một agent. Tối đa {max} dòng, {length} ký tự/dòng.",
+        "useWhen": "Khi nào nên dùng",
+        "useWhenHint": "Mỗi dòng một trường hợp, ít nhất một. Tối đa {max} dòng, {length} ký tự/dòng.",
+        "tooMany": "Quá nhiều dòng: tối đa {max}.",
+        "tooLong": "Có dòng dài hơn {length} ký tự.",
+        "install": "Lệnh cài đặt của skill {n}",
+        "addInstall": "Thêm một lệnh cài đặt",
+        "installTitle": "Lệnh cài đặt {n}",
+        "installLabel": "Nhãn",
+        "installLabelHint": "Ví dụ tên của agent.",
+        "command": "Lệnh",
+        "commandHint": "Người đọc thấy lệnh ở dạng văn bản và sao chép nguyên văn. Có thể nhiều dòng và không bao giờ được chạy ở đây.",
+        "commandHidden": "Lệnh có ký tự ẩn hoặc ký tự đổi hướng chữ. Hãy xoá lệnh và gõ lại.",
+        "body": "Mô tả chi tiết (Markdown)",
+        "bodyHint": "Dùng cùng Markdown và các khối như bài viết.",
+        "bodyPrompt": "Tải lời nhắc soạn bài",
+        "bodyCount": "{count} / {max} ký tự",
+        "sourceUrl": "Liên kết mã nguồn",
+        "sourceUrlHint": "Địa chỉ bắt đầu bằng https://.",
+        "postSlug": "Bài viết liên quan",
+        "postSlugHint": "Slug của một bài viết trên blog này.",
+        "updated": "Cập nhật lần cuối"
+      },
+      "otherSections": "Mục khác",
+      "listCount": "{count} trong tối đa {max}"
     },
     "sessions": {
       "started": "Đăng nhập lúc {date}",

@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState } from 'react'
+import { CheckIcon, ListIcon, LogOutIcon, ShieldIcon, Trash2Icon, UsersIcon } from '@/components/icons'
 import { Avatar } from '@/components/site/Avatar'
 import { formatDate } from '@/lib/date'
 import { asLocale } from '@/lib/format'
@@ -10,11 +11,12 @@ import { AnonymisePanel } from './AnonymisePanel'
 import { MfaResetPanel } from './MfaResetPanel'
 import { ErrorAlert, ToneBadge } from './primitives'
 import { RoleChangePanel } from './RoleChangePanel'
+import { MENU_ITEM, MENU_ITEM_DANGER, MenuDivider, RowMenu } from './RowMenu'
 import type { EndSessionOutcome } from './SessionList'
 import { SessionsPanel } from './SessionsPanel'
 import { StaleListNotice } from './StaleListNotice'
 import { roleLabel, userStatusLook } from './statuses'
-import { button, FOCUS_RING, META, STATUS_TEXT } from './ui'
+import { button, CONFIRM_PANEL, FOCUS_RING, META, STATUS_TEXT, TABLE_HEAD, TABLE_HEAD_CELL, TABLE_ROW, WAITING } from './ui'
 import { focusStayedIn, useRowAction } from './useRowAction'
 
 type Outcome = AdminUser | { error: string }
@@ -56,13 +58,6 @@ export type UserTableProps = {
 /** Column count: the confirmation row and the error row span the full table width. */
 const COLUMNS = 6
 
-const ROW_BUTTON = button('ghost', 'sm', 'aria-disabled:cursor-wait aria-disabled:opacity-60')
-const ROW_DANGER = button(
-  'ghost',
-  'sm',
-  'text-red-700 hover:bg-red-50 hover:text-red-800 aria-disabled:cursor-wait aria-disabled:opacity-60',
-)
-
 type Notice = { kind: 'suspended' | 'unsuspended' | 'roleChanged' | 'mfaReset' | 'anonymised'; handle: string; role?: string }
 
 /** How an account is referred to in buttons and questions: "@login" like on GitHub, or the display name when there is none. */
@@ -73,7 +68,8 @@ function handleOf(user: AdminUser): string {
 /**
  * The table of the Users page: who has an account, role, status,
  * join date, last login; suspend / unsuspend readers, change roles, end sessions and anonymise a reader right on the row.
- * An anonymised row has no buttons: nothing can be done to it.
+ * All of it is in the menu of the row (RowMenu); what needs a question or shows a list opens in a second table row below it.
+ * An anonymised row has no menu: nothing can be done to it.
  *
  * The row of the logged-in person never has buttons. Suspend / unsuspend only on USER-role rows;
  * the change-role button on every other row, through RoleChangePanel (retype the login to confirm). Suspending logs
@@ -126,42 +122,48 @@ export default function UserTable({
     (row) => (statusFilter !== null && row.status !== statusFilter) || (roleFilter !== null && row.role !== roleFilter),
   ).length
 
-  const th = 'py-2.5 text-[13px] font-medium text-slate-500'
-
   return (
     <>
       <table ref={table} tabIndex={-1} className={`w-full table-fixed border-collapse text-left text-sm ${FOCUS_RING}`}>
         <caption className="sr-only">{caption}</caption>
-        <thead className="border-b border-slate-200">
+        {/* By place, not by cell: a narrow screen leaves cells out (see the post list), and the panel of a row spans them all. */}
+        <colgroup>
+          <col />
+          <col className="w-11 sm:w-29" />
+          <col className="w-0 sm:w-43" />
+          <col className="w-0 sm:w-11 md:w-31" />
+          <col className="w-0 md:w-11 xl:w-58" />
+          <col className="w-0 xl:w-11" />
+        </colgroup>
+        <thead className={TABLE_HEAD}>
           <tr>
             {/* Less important columns hide progressively as the screen narrows; what they say goes on a secondary line under the name. */}
-            <th scope="col" className={`${th} pr-4`}>
+            <th scope="col" className={`${TABLE_HEAD_CELL} pr-4`}>
               {t('user')}
             </th>
-            <th scope="col" className={`${th} hidden w-24 pr-4 sm:table-cell`}>
+            <th scope="col" className={`${TABLE_HEAD_CELL} hidden pr-4 sm:table-cell`}>
               {t('role')}
             </th>
-            <th scope="col" className={`${th} hidden w-36 pr-4 sm:table-cell`}>
+            <th scope="col" className={`${TABLE_HEAD_CELL} hidden pr-4 sm:table-cell`}>
               {t('status')}
             </th>
-            <th scope="col" className={`${th} hidden w-32 pr-4 md:table-cell`}>
+            <th scope="col" className={`${TABLE_HEAD_CELL} hidden pr-4 md:table-cell`}>
               {t('joined')}
             </th>
-            <th scope="col" className={`${th} hidden w-40 pr-4 xl:table-cell`}>
+            <th scope="col" className={`${TABLE_HEAD_CELL} hidden pr-4 xl:table-cell`}>
               {t('lastLogin')}
             </th>
-            <th scope="col" className={`${th} w-28 text-right`}>
-              {t('actions')}
+            <th scope="col" className={TABLE_HEAD_CELL}>
+              <span className="sr-only">{t('actions')}</span>
             </th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((user, index) => (
+          {rows.map((user) => (
             <UserRow
               key={user.id}
               user={user}
               self={selfId !== null && user.id === selfId}
-              first={index === 0}
               onSuspend={onSuspend}
               onUnsuspend={onUnsuspend}
               onChangeRole={onChangeRole}
@@ -176,7 +178,7 @@ export default function UserTable({
         </tbody>
       </table>
       {/* Always present: a live region must exist before its content changes for the change to be announced. */}
-      <p role="status" className={`mt-3 ${STATUS_TEXT}`}>
+      <p role="status" className={`[&:not(:empty)]:mt-3 ${STATUS_TEXT}`}>
         {notice !== null &&
           t.rich(`notice.${notice.kind}`, {
             handle: notice.handle,
@@ -201,12 +203,11 @@ export default function UserTable({
 type Panel = 'suspend' | 'role' | 'mfa' | 'sessions' | 'anonymise'
 
 /** Where focus must go after the next render of the row; null leaves it alone. */
-type FocusTarget = 'suspend' | 'unsuspend' | 'cancel' | 'role' | 'mfa' | 'sessions' | 'anonymise' | 'name' | null
+type FocusTarget = 'menu' | 'cancel' | 'name' | null
 
 function UserRow({
   user,
   self,
-  first,
   onSuspend,
   onUnsuspend,
   onChangeRole,
@@ -222,7 +223,6 @@ function UserRow({
 > & {
   user: AdminUser
   self: boolean
-  first: boolean
   onChanged: (user: AdminUser) => void
   announce: (notice: Notice | null) => void
 }) {
@@ -232,35 +232,22 @@ function UserRow({
   const [panel, setPanel] = useState<Panel | null>(null)
   // One lock for the whole row: cannot suspend while a role change is in progress, and vice versa.
   const action = useRowAction('User account change')
-  const suspendButton = useRef<HTMLButtonElement>(null)
-  const unsuspendButton = useRef<HTMLButtonElement>(null)
-  const roleButton = useRef<HTMLButtonElement>(null)
-  const mfaButton = useRef<HTMLButtonElement>(null)
-  const sessionsButton = useRef<HTMLButtonElement>(null)
-  const anonymiseButton = useRef<HTMLButtonElement>(null)
+  const menuButton = useRef<HTMLButtonElement>(null)
   const nameText = useRef<HTMLElement>(null)
   const cancelButton = useRef<HTMLButtonElement>(null)
   const confirmGroup = useRef<HTMLDivElement>(null)
   const roleGroup = useRef<HTMLDivElement>(null)
   const mfaGroup = useRef<HTMLDivElement>(null)
   const anonymiseGroup = useRef<HTMLDivElement>(null)
-  // Remember the KIND of target, not the element: the button to focus only exists after the next render (see CommentModeration).
+  // Remember the KIND of target, not the element: Cancel only exists after the next render. The actions sit in a closed menu, which takes
+  // no focus, so whatever opened a panel, its focus goes back to the menu button.
   const focusNext = useRef<FocusTarget>(null)
 
   useEffect(() => {
     const target = focusNext.current
     if (target === null) return
     focusNext.current = null
-    const element = {
-      suspend: suspendButton,
-      unsuspend: unsuspendButton,
-      cancel: cancelButton,
-      role: roleButton,
-      mfa: mfaButton,
-      sessions: sessionsButton,
-      anonymise: anonymiseButton,
-      name: nameText,
-    }[target].current
+    const element = { menu: menuButton, cancel: cancelButton, name: nameText }[target].current
     element?.focus()
   }, [user.status, user.role, user.anonymised, panel])
 
@@ -278,11 +265,11 @@ function UserRow({
     setPanel(next)
   }
 
-  /** Cancel: focus returns to the exact button that opened the panel. */
+  /** Cancel: focus returns to the menu the panel was opened from. */
   function close() {
     if (action.busy()) return
     action.setError(null)
-    focusNext.current = panel ?? 'suspend'
+    focusNext.current = 'menu'
     setPanel(null)
   }
 
@@ -292,8 +279,8 @@ function UserRow({
       () => onSuspend(user.id),
       (updated) => {
         if (updated === null) return
-        // The button replacing suspend is the undo button, unsuspend; the row's label becomes the suspended label.
-        if (focusStayedIn(confirmGroup.current)) focusNext.current = 'unsuspend'
+        // The menu now offers the undo, unsuspend; the row's label becomes the suspended label.
+        if (focusStayedIn(confirmGroup.current)) focusNext.current = 'menu'
         setPanel(null)
         onChanged(updated)
         announce({ kind: 'suspended', handle })
@@ -307,7 +294,7 @@ function UserRow({
       () => onChangeRole(user.id, role, code),
       (updated) => {
         if (updated === null) return
-        if (focusStayedIn(roleGroup.current)) focusNext.current = 'role'
+        if (focusStayedIn(roleGroup.current)) focusNext.current = 'menu'
         setPanel(null)
         onChanged(updated)
         announce({ kind: 'roleChanged', handle, role: roleLabel(updated.role, tStatuses) })
@@ -321,7 +308,7 @@ function UserRow({
       () => onResetMfa(user.id, code),
       (done) => {
         if (done === null) return
-        if (focusStayedIn(mfaGroup.current)) focusNext.current = 'mfa'
+        if (focusStayedIn(mfaGroup.current)) focusNext.current = 'menu'
         setPanel(null)
         announce({ kind: 'mfaReset', handle })
       },
@@ -343,13 +330,12 @@ function UserRow({
     )
   }
 
-  function unsuspend(origin: HTMLButtonElement) {
+  function unsuspend() {
     announce(null)
     void action.run(
       () => onUnsuspend(user.id),
       (updated) => {
         if (updated === null) return
-        if (updated.status !== user.status && focusStayedIn(origin)) focusNext.current = 'suspend'
         onChanged(updated)
         announce({ kind: 'unsuspended', handle })
       },
@@ -360,107 +346,92 @@ function UserRow({
 
   return (
     <>
-      <tr
-        className={`align-top transition-colors duration-150 motion-reduce:transition-none hover:bg-slate-50/70 ${
-          first ? '' : 'border-t border-slate-100'
-        }`}
-      >
-        <td className="py-3.5 pr-4">
-          <div className="flex items-start gap-3">
-            <Avatar name={name} src={user.avatarUrl} size={32} />
+      <tr className={`${TABLE_ROW} ${panel !== null || action.error !== null ? 'border-b-0' : ''}`}>
+        <td className="py-2.5 pr-2 sm:py-2 sm:pr-4">
+          <div className="flex items-start gap-3 sm:items-center">
+            <Avatar name={name} src={user.avatarUrl} size={28} />
             <div className="min-w-0">
               <p className="flex flex-wrap items-center gap-x-2">
                 {/* <bdi>: a right-to-left name does not reorder the text around it. */}
-                <bdi ref={nameText} tabIndex={-1} className="font-medium text-slate-900 [overflow-wrap:anywhere]">
+                <bdi ref={nameText} tabIndex={-1} className="font-semibold text-neutral-900 [overflow-wrap:anywhere]">
                   {name}
                 </bdi>
-                {self && (
-                  <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 text-[12px] leading-5 font-medium text-slate-600">
-                    {t('you')}
-                  </span>
-                )}
+                {self && <span className={META}>{t('you')}</span>}
               </p>
-              {/* An account with only a password and no GitHub login: never "@null". */}
-              {user.githubLogin !== null && <p className={`${META} [overflow-wrap:anywhere]`}>@{user.githubLogin}</p>}
               <RowMeta user={user} />
             </div>
           </div>
         </td>
-        <td className="hidden py-3.5 pr-4 text-slate-700 sm:table-cell">{roleLabel(user.role, tStatuses)}</td>
-        <td className="hidden py-3.5 pr-4 sm:table-cell">
-          <ToneBadge label={look.label} tone={look.tone} />
+        <td className="hidden py-2 pr-4 text-neutral-700 sm:table-cell">{roleLabel(user.role, tStatuses)}</td>
+        <td className="hidden py-2 pr-4 sm:table-cell">
+          <ToneBadge label={look.label} tone={look.tone} hollow={look.hollow} />
         </td>
-        <td className="hidden py-3.5 pr-4 text-slate-600 md:table-cell">
+        <td className="hidden py-2 pr-4 whitespace-nowrap text-neutral-700 md:table-cell">
           <UserDate iso={user.createdAt} />
         </td>
-        <td className="hidden py-3.5 pr-4 text-slate-600 xl:table-cell">
+        <td className="hidden py-2 pr-4 text-neutral-700 xl:table-cell">
           <LastLogin iso={user.lastLoginAt} />
         </td>
-        <td className="py-3 text-right">
-          {!self && !user.anonymised && panel === null && (
-            // Narrow column (w-28): the two buttons stack, so they do not widen the table on a phone.
-            <div className="flex flex-col items-end gap-1">
-              {reader && user.status === 'ACTIVE' && (
-                <button
-                  ref={suspendButton}
-                  type="button"
-                  aria-disabled={busy}
-                  onClick={() => open('suspend')}
-                  className={ROW_DANGER}
-                >
-                  {/* Whitespace OUTSIDE the span, the rest of the name in ONE sr-only span (Chrome inserts
-                      whitespace around each sr-only span). */}
-                  {t('suspend')} <span className="sr-only">{handle}</span>
-                </button>
-              )}
-              {reader && user.status === 'SUSPENDED' && (
-                <button
-                  ref={unsuspendButton}
-                  type="button"
-                  aria-disabled={busy}
-                  onClick={(event) => unsuspend(event.currentTarget)}
-                  className={ROW_BUTTON}
-                >
-                  {t('unsuspend')} <span className="sr-only">{handle}</span>
-                </button>
-              )}
-              <button ref={roleButton} type="button" aria-disabled={busy} onClick={() => open('role')} className={ROW_BUTTON}>
-                {t('changeRole')} <span className="sr-only">{handle}</span>
+        <td className="py-1 text-right align-top sm:py-2 sm:align-middle">
+          {!self && !user.anonymised && (
+            <RowMenu subject={handle} pending={action.pending} buttonRef={menuButton}>
+              {/* Whitespace OUTSIDE the span, the rest of the name in ONE sr-only span (Chrome inserts whitespace around each sr-only span). */}
+              <button type="button" aria-disabled={busy} onClick={() => open('role')} className={MENU_ITEM}>
+                <UsersIcon />
+                <span>
+                  {t('changeRole')} <span className="sr-only">{handle}</span>
+                </span>
               </button>
-              <button
-                ref={sessionsButton}
-                type="button"
-                aria-disabled={busy}
-                onClick={() => open('sessions')}
-                className={ROW_BUTTON}
-              >
-                {t('sessions')} <span className="sr-only">{handle}</span>
+              <button type="button" aria-disabled={busy} onClick={() => open('sessions')} className={MENU_ITEM}>
+                <ListIcon />
+                <span>
+                  {t('sessions')} <span className="sr-only">{handle}</span>
+                </span>
               </button>
-              {reader && (
-                <button
-                  ref={anonymiseButton}
-                  type="button"
-                  aria-disabled={busy}
-                  onClick={() => open('anonymise')}
-                  className={ROW_DANGER}
-                >
-                  {t('anonymise')} <span className="sr-only">{handle}</span>
-                </button>
-              )}
               {/* Only an author can have lost a device that an administrator may reset: an administrator's own is the server owner's. */}
               {user.role === 'AUTHOR' && (
-                <button ref={mfaButton} type="button" aria-disabled={busy} onClick={() => open('mfa')} className={ROW_BUTTON}>
-                  {t('resetMfa')} <span className="sr-only">{handle}</span>
+                <button type="button" aria-disabled={busy} onClick={() => open('mfa')} className={MENU_ITEM}>
+                  <ShieldIcon />
+                  <span>
+                    {t('resetMfa')} <span className="sr-only">{handle}</span>
+                  </span>
                 </button>
               )}
-            </div>
+              {reader && (
+                <>
+                  <MenuDivider />
+                  {user.status === 'ACTIVE' && (
+                    <button type="button" aria-disabled={busy} onClick={() => open('suspend')} className={MENU_ITEM_DANGER}>
+                      <LogOutIcon />
+                      <span>
+                        {t('suspend')} <span className="sr-only">{handle}</span>
+                      </span>
+                    </button>
+                  )}
+                  {user.status === 'SUSPENDED' && (
+                    <button type="button" aria-disabled={busy} onClick={unsuspend} className={MENU_ITEM}>
+                      <CheckIcon />
+                      <span>
+                        {t('unsuspend')} <span className="sr-only">{handle}</span>
+                      </span>
+                    </button>
+                  )}
+                  <button type="button" aria-disabled={busy} onClick={() => open('anonymise')} className={MENU_ITEM_DANGER}>
+                    <Trash2Icon />
+                    <span>
+                      {t('anonymise')} <span className="sr-only">{handle}</span>
+                    </span>
+                  </button>
+                </>
+              )}
+            </RowMenu>
           )}
         </td>
       </tr>
 
       {panel === 'role' && (
-        <tr>
-          <td colSpan={COLUMNS} className="pb-4">
+        <tr className="border-b border-neutral-200">
+          <td colSpan={COLUMNS} className="pt-1 pb-3 sm:pl-10">
             <RoleChangePanel
               ref={roleGroup}
               user={user}
@@ -475,8 +446,8 @@ function UserRow({
       )}
 
       {panel === 'mfa' && (
-        <tr>
-          <td colSpan={COLUMNS} className="pb-4">
+        <tr className="border-b border-neutral-200">
+          <td colSpan={COLUMNS} className="pt-1 pb-3 sm:pl-10">
             <MfaResetPanel
               ref={mfaGroup}
               handle={handle}
@@ -490,8 +461,8 @@ function UserRow({
       )}
 
       {panel === 'anonymise' && (
-        <tr>
-          <td colSpan={COLUMNS} className="pb-4">
+        <tr className="border-b border-neutral-200">
+          <td colSpan={COLUMNS} className="pt-1 pb-3 sm:pl-10">
             <AnonymisePanel
               ref={anonymiseGroup}
               user={user}
@@ -506,8 +477,8 @@ function UserRow({
       )}
 
       {panel === 'sessions' && (
-        <tr>
-          <td colSpan={COLUMNS} className="pb-4">
+        <tr className="border-b border-neutral-200">
+          <td colSpan={COLUMNS} className="pt-1 pb-3 sm:pl-10">
             <SessionsPanel
               handle={handle}
               onLoad={() => onListSessions(user.id)}
@@ -519,8 +490,8 @@ function UserRow({
       )}
 
       {panel === 'suspend' && (
-        <tr>
-          <td colSpan={COLUMNS} className="pb-4">
+        <tr className="border-b border-neutral-200">
+          <td colSpan={COLUMNS} className="pt-1 pb-3 sm:pl-10">
             <div
               ref={confirmGroup}
               role="group"
@@ -530,7 +501,7 @@ function UserRow({
                 event.preventDefault()
                 close()
               }}
-              className="rounded-lg border border-red-200 bg-red-50/60 p-4"
+              className={CONFIRM_PANEL}
             >
               <p id={promptId} className="text-[13px] leading-5 text-red-900">
                 {t.rich('confirmSuspend', {
@@ -541,12 +512,7 @@ function UserRow({
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {/* Focus the cancel button first: a second Enter on the same spot must cancel, not suspend. */}
-                <button
-                  type="button"
-                  aria-disabled={busy}
-                  onClick={suspend}
-                  className={button('dangerSolid', 'sm', 'aria-disabled:cursor-wait aria-disabled:opacity-60')}
-                >
+                <button type="button" aria-disabled={busy} onClick={suspend} className={button('dangerSolid', 'sm', WAITING)}>
                   {action.pending ? t('suspending') : t('suspend')}
                 </button>
                 <button
@@ -554,7 +520,7 @@ function UserRow({
                   type="button"
                   aria-disabled={busy}
                   onClick={close}
-                  className={button('secondary', 'sm', 'aria-disabled:cursor-wait aria-disabled:opacity-60')}
+                  className={button('secondary', 'sm', WAITING)}
                 >
                   {t('cancel')}
                 </button>
@@ -565,10 +531,10 @@ function UserRow({
         </tr>
       )}
 
-      {/* Unsuspend failed: error sentence right under the row, focus stays on the button just pressed for a retry. */}
+      {/* Unsuspend failed: error sentence right under the row, focus stays on the menu button for a retry. */}
       {panel === null && action.error !== null && (
-        <tr>
-          <td colSpan={COLUMNS} className="pb-4">
+        <tr className="border-b border-neutral-200">
+          <td colSpan={COLUMNS} className="pt-1 pb-3 sm:pl-10">
             <ErrorAlert>{action.error}</ErrorAlert>
           </td>
         </tr>
@@ -577,17 +543,19 @@ function UserRow({
   )
 }
 
-/** What the columns hidden on narrow screens would show (role, status below sm; joined below md; login below xl). */
+/** The login, and what the columns hidden on narrow screens would show (role, status below sm; joined below md; last sign-in below xl). */
 function RowMeta({ user }: { user: AdminUser }) {
   const t = useTranslations('Admin.users.table')
   const tStatuses = useTranslations('Admin.statuses')
   const look = userStatusLook(user.status, tStatuses)
   return (
-    <p className={`${META} mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 xl:hidden`}>
+    <p className={`${META} flex flex-wrap items-center gap-x-3.5`}>
+      {/* An account with only a password and no GitHub login: never "@null". */}
+      {user.githubLogin !== null && <span className="[overflow-wrap:anywhere]">@{user.githubLogin}</span>}
       <span className="sm:hidden">{roleLabel(user.role, tStatuses)}</span>
-      <ToneBadge label={look.label} tone={look.tone} className="sm:hidden" />
+      <ToneBadge label={look.label} tone={look.tone} hollow={look.hollow} className="sm:hidden" />
       <span className="md:hidden">{t.rich('joinedOn', { date: () => <UserDate iso={user.createdAt} /> })}</span>
-      <span>
+      <span className="xl:hidden">
         {user.lastLoginAt === null ? (
           <LastLogin iso={null} />
         ) : (
@@ -608,5 +576,5 @@ function UserDate({ iso }: { iso: string }) {
 /** `lastLoginAt` only records GitHub logins: a password-only account is always null. */
 function LastLogin({ iso }: { iso: string | null }) {
   const t = useTranslations('Admin.users.table')
-  return iso === null ? <span className="text-slate-500">{t('neverLoggedIn')}</span> : <UserDate iso={iso} />
+  return iso === null ? <span className="text-neutral-600">{t('neverLoggedIn')}</span> : <UserDate iso={iso} />
 }

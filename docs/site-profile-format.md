@@ -329,5 +329,5 @@ The About page and the timeline can carry images. Upload a `.zip` instead of a `
 
 ## Not supported in version 1
 
-Case studies, the avatar and any binary other than the images of a package (the About photo, the About page body images and the timeline logos), images in any other section, articles, and any AI provider integration. Case studies keep their editor in
+Case studies, agent skills, the avatar and any binary other than the images of a package (the About photo, the About page body images and the timeline logos), images in any other section, articles, and any AI provider integration. Case studies keep their editor in
 `Admin > Settings`; they can be added later as one more section descriptor.

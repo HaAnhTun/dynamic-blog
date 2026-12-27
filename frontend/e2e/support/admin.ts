@@ -1,4 +1,4 @@
-import { expect, type Browser, type Page, type TestInfo } from '@playwright/test'
+import { expect, type Browser, type Locator, type Page, type TestInfo } from '@playwright/test'
 import type { Backend } from './backend'
 import { liveAdminPair, sessionCookies } from './admin-session'
 import { ADMIN_EMAIL, ADMIN_PASSWORD } from './env'
@@ -48,6 +48,22 @@ export async function loginAsAdmin(page: Page): Promise<void> {
   await page.goto('/admin')
   await expect(page).toHaveURL(/\/admin$/)
   await expect(page.getByRole('heading', { level: 1, name: msg('Site.about.readNextLinks.writing') })).toBeVisible()
+}
+
+/** Opens the menu of a row of an admin list (components/admin/RowMenu.tsx), named after the row, and returns the group of its items. */
+export async function openRowMenu(page: Page, title: string): Promise<Locator> {
+  await page.getByRole('button', { name: msg('Admin.common.moreActionsAria', { title }), exact: true }).click()
+  const menu = page.getByRole('group', { name: title, exact: true })
+  await expect(menu).toBeVisible()
+  return menu
+}
+
+/** Opens a closed group of the editor's settings column (components/admin/SettingsGroup.tsx) by its heading, and returns its region. */
+export async function openSettingsGroup(page: Page, heading: string, options?: { timeout?: number }): Promise<Locator> {
+  const group = page.getByRole('region', { name: heading, exact: true })
+  await group.getByRole('heading', { name: heading, exact: true }).click(options)
+  await expect(group.locator('details')).toHaveAttribute('open')
+  return group
 }
 
 export type SecondStepProof = 'totp' | 'recovery'
@@ -218,7 +234,7 @@ export async function removeTemporaryPost(
     const page = await context.newPage()
     await loginAsAdmin(page)
     await page.goto(`/admin/posts/${post.id}/edit`, { timeout: CHORE_STEP_MS })
-    const remove = page.getByRole('region', { name: msg('Admin.posts.delete.heading') })
+    const remove = await openSettingsGroup(page, msg('Admin.posts.delete.heading'), { timeout: CHORE_STEP_MS })
     await remove.getByRole('button', { name: msg('Admin.posts.delete.heading') }).click({ timeout: CHORE_STEP_MS })
     await remove.getByRole('button', { name: msg('Admin.posts.delete.forever') }).click({ timeout: CHORE_STEP_MS })
     await expect(page).toHaveURL(/\/admin\?deleted=/, { timeout: CHORE_STEP_MS })

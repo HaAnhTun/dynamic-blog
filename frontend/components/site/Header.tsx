@@ -238,27 +238,28 @@ export function Header({ siteName, galleryLead }: { siteName: string; galleryLea
             The language slot is the flag alone below sm (no chevron), like the three slots beside it.
 
             the notification bell sits between the theme button and the account button, only when signed in
-            and only from sm: below sm the bell yields to the dot on the avatar. From md to lg the name beside the avatar is
-            hidden so the button group still fits one row.
+            and only from sm: below sm the bell yields to the dot on the avatar. From md to lg the name beside the avatar and the chevron of
+            the language are hidden and the gaps are smaller, so that five items, the bell and the avatar still fit one row at 768px
+            (measured: without this the group drops to a second row up to 850px); the site name is cut before anything wraps.
 
             `gap-y-*` is why there is no `justify-between`: with wrapping, space-between
             on the first row would push the name and the controls apart and then strand
             the nav underneath with a different left edge.
           */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 md:gap-x-6 md:gap-y-2 md:py-4">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 md:gap-x-4 md:gap-y-2 md:py-4 lg:gap-x-6">
             <Link
               href="/"
               // The site name is the way home since the home item left the nav, so it also takes
               // aria-current at '/': screen reader users still hear where they are.
               aria-current={pathname === '/' ? 'page' : undefined}
-              // Below md the name takes the room the controls leave, whatever their width, and is cut with an ellipsis when it is longer:
+              // Below lg the name takes the room the controls leave, whatever their width, and is cut with an ellipsis when it is longer:
               // `flex-1` with `min-w-0` gives it a zero basis, so the line break never counts the name and it shares the first row with
               // the controls (188px below sm; wider from sm, with the sign-in text, the language chevron, the bell and the account name),
               // and `max-w-max` keeps the link no wider than its text, so the free space still goes to `mr-auto` and the tap target does
               // not stretch. A site name is whatever the owner typed (the packaged default is 119px at 16px, the room is 88px at 320px).
-              className={`mr-auto text-base font-semibold tracking-tight text-neutral-900 max-md:inline-flex max-md:max-w-max max-md:min-h-11 max-md:min-w-0 max-md:flex-1 max-md:items-center dark:text-neutral-100 ${LINK_BASE}`}
+              className={`mr-auto text-base font-semibold tracking-tight text-neutral-900 max-lg:inline-flex max-lg:max-w-max max-md:min-h-11 max-lg:min-w-0 max-lg:flex-1 max-lg:items-center dark:text-neutral-100 ${LINK_BASE}`}
             >
-              <span className="min-w-0 max-md:truncate">{siteName}</span>
+              <span className="min-w-0 max-lg:truncate">{siteName}</span>
             </Link>
 
             <nav
@@ -267,12 +268,13 @@ export function Header({ siteName, galleryLead }: { siteName: string; galleryLea
               className="order-last w-full md:order-none md:w-auto"
             >
               {/*
-                Below md the four items are tabs that share the row (`justify-between`, each at least 44px tall); from md they are the
-                inline list of before: 16px between them, narrowing to 12px below 360px — `max-[359px]:` is the only approved
-                breakpoint exception, only here. `flex-wrap` stays as a safety net: with a font wider than Inter, the last item
+                Below md the five items are tabs that share the row (`justify-between`, each 44px tall); from md they are an inline list
+                with 12px between them, 16px from lg. Five labels take 291px of text at 15px (English, the longer one) and a phone of 390px has 358px,
+                so the text and the side padding step down with the screen: 15px from 400px, 14px from 360px, 13px without padding below.
+                `max-[399px]:` and `max-[359px]:` are the only approved breakpoint exceptions, only here. `flex-wrap` stays as a safety net: with a font wider than Inter, the last item
                 drops to a new line instead of pushing the page into horizontal overflow. QA measured with Playwright using real Inter.
               */}
-              <ul className="flex flex-wrap items-center justify-between gap-x-2 text-[0.9375rem] md:justify-start md:gap-x-4 md:gap-y-1 md:text-sm max-[359px]:gap-x-1 max-[359px]:text-sm">
+              <ul className="flex flex-wrap items-center justify-between gap-x-1 text-[0.9375rem] md:justify-start md:gap-x-3 md:gap-y-1 lg:gap-x-4 md:text-sm max-[399px]:text-sm max-[359px]:text-[0.8125rem]">
                 {navItems.map((item) => {
                   const current = isCurrentSection(pathname, item)
                   return (
@@ -285,7 +287,7 @@ export function Header({ siteName, galleryLead }: { siteName: string; galleryLea
                         aria-current={current ? 'page' : undefined}
                         // Below md the link is a 44px tab with its own underline (the current one in brand color), so the tap-area ::after is
                         // switched off there; from md TAP_TARGET enlarges the 17px text as before.
-                        className={`${LINK_BASE} ${TAP_TARGET} flex min-h-11 min-w-11 items-center justify-center border-b-2 px-1 max-md:after:hidden max-[359px]:px-0.5 md:inline md:min-h-0 md:border-b-0 md:px-0 ${
+                        className={`${LINK_BASE} ${TAP_TARGET} flex min-h-11 min-w-11 items-center justify-center border-b-2 px-1 max-md:after:hidden max-[399px]:min-w-0 max-[399px]:px-0.5 max-[359px]:px-0 md:inline md:min-h-0 md:border-b-0 md:px-0 ${
                           current
                             ? 'border-brand font-medium text-brand'
                             : 'border-transparent text-neutral-600 dark:text-neutral-400'
@@ -312,7 +314,7 @@ export function Header({ siteName, galleryLead }: { siteName: string; galleryLea
                 onFocus={prefetchPalette}
                 onTouchStart={prefetchPalette}
                 // ICON_SLOT: 44px on a phone, 36px from md like the controls beside it; ICON_TAP_TARGET widens the hit area.
-                className={`inline-flex md:ml-4 ${ICON_SLOT} items-center justify-center rounded-md border border-neutral-200 text-neutral-600 hover:border-brand hover:text-brand dark:border-neutral-800 dark:text-neutral-400 ${LINK_BASE} ${ICON_TAP_TARGET}`}
+                className={`inline-flex lg:ml-4 ${ICON_SLOT} items-center justify-center rounded-md border border-neutral-200 text-neutral-600 hover:border-brand hover:text-brand dark:border-neutral-800 dark:text-neutral-400 ${LINK_BASE} ${ICON_TAP_TARGET}`}
               >
                 {/* Icon-only control: the SVG is aria-hidden and the name comes from the
                     visually hidden text, so the link is not announced as "link" alone. */}
@@ -332,7 +334,7 @@ export function Header({ siteName, galleryLead }: { siteName: string; galleryLea
                 <span className="sr-only">{t('search')}</span>
               </Link>
 
-              {/* In the group at every width: between md and lg the name, the nav and the controls still fit one row (measured at 768px). From md it is drawn first (`md:order-first`) and the search link takes the 16px margin that the old 24px gap between the two had, so the desktop row is nav, language, search, theme, account as before; below md the order is the phone order. */}
+              {/* In the group at every width: between md and lg the name, the nav and the controls still fit one row (measured at 768px). From md it is drawn first (`md:order-first`) and from lg the search link takes the 16px margin that the old 24px gap between the two had, so the desktop row is nav, language, search, theme, account as before; below md the order is the phone order. */}
               <LanguageSwitcher className="md:order-first" />
 
               <ThemeToggle />

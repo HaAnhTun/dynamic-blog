@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { type Ref, useEffect, useId, useRef, useState } from 'react'
 import { ErrorAlert } from './primitives'
-import { button, INPUT, LABEL } from './ui'
+import { button, INPUT, LABEL, CONFIRM_PANEL, WAITING } from './ui'
 
 /**
  * The confirmation step under a UserTable row that resets the two-step verification of an AUTHOR who lost the device and the recovery
@@ -53,7 +53,7 @@ export function MfaResetPanel({
         event.preventDefault()
         onCancel()
       }}
-      className="rounded-lg border border-red-200 bg-red-50/60 p-4"
+      className={CONFIRM_PANEL}
     >
       <p id={promptId} className="text-[13px] leading-5 text-red-900">
         {t.rich('resetMfaConfirm', {
@@ -93,7 +93,7 @@ export function MfaResetPanel({
           type="button"
           aria-disabled={pending || undefined}
           onClick={onCancel}
-          className={button('secondary', 'sm', 'aria-disabled:cursor-wait aria-disabled:opacity-60')}
+          className={button('secondary', 'sm', WAITING)}
         >
           {t('cancel')}
         </button>

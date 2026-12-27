@@ -1,13 +1,13 @@
 /**
  * Loads the neutral E2E dataset (e2e/fixtures/vi/dataset.mjs) through the admin API, the way an administrator would write it:
- * categories, tags, series, published posts, a cover picture, English translations and the "Best posts" order. It is run by
+ * categories, tags, series, published posts, a cover picture, English translations, the "Best posts" order and one AI agent skill. It is run by
  * `node scripts/e2e-bootstrap.mjs --dataset`, after the packaged sample content and before the frontend build (the public pages are
  * prerendered from the data). A stack that already holds the dataset is left alone.
  *
  * Plain ESM with no dependency, like the bootstrap.
  */
 import { readFileSync } from 'node:fs'
-import { CATEGORIES, DATASET, FEATURED, SERIES, TAGS } from '../e2e/fixtures/vi/dataset.mjs'
+import { CATEGORIES, DATASET, FEATURED, SERIES, SKILL, TAGS } from '../e2e/fixtures/vi/dataset.mjs'
 import { API, call } from './e2e-stack.mjs'
 
 const COVER = new URL('../e2e/fixtures/cover.jpg', import.meta.url)
@@ -100,5 +100,7 @@ export async function loadDataset(token) {
     await must('POST', `/api/v1/admin/posts/${draft.id}/publish`, token)
   }
   await must('PUT', '/api/v1/admin/posts/featured-order', token, { postIds: FEATURED.map((slug) => ids[slug]) })
+  // Saved for the default language only: the other one falls back to it.
+  await must('PUT', '/api/v1/admin/site-content/agent_skills?locale=vi', token, { schemaVersion: 1, payload: { items: [SKILL] } })
   console.log(`E2E dataset loaded: ${DATASET.length} posts in two series.`)
 }

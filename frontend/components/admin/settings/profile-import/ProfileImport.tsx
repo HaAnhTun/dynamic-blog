@@ -12,7 +12,7 @@ import { checkProfileFile } from '@/lib/site-import'
 import type { ApplyResult, ImportMode, ImportPreview, ImportStatus, LastImport, UndoResult } from '@/lib/admin-site-import'
 import { isRedirectError } from '../../redirect-error'
 import { ErrorAlert } from '../../primitives'
-import { CARD, H2, INPUT, LABEL, LIST, META, SECTION_DESC, STATUS_TEXT, TEXT_LINK, button } from '../../ui'
+import { CONFIRM_PANEL, H2, HINT, LABEL, LIST, META, SECTION_DESC, SELECT, STATUS_TEXT, TEXT_LINK, button } from '../../ui'
 import FileDrop from './FileDrop'
 import SectionCard from './SectionCard'
 import { problemText } from './problem'
@@ -267,70 +267,78 @@ export default function ProfileImport({
   const undoNamesLast = ownId === null && current !== null
 
   return (
-    <div className="space-y-6">
-      <p role="status" aria-live="polite" className={STATUS_TEXT}>
+    <div>
+      {/* Always there, so that what happens is announced; empty, it takes no room. */}
+      <p role="status" aria-live="polite" className={`[&:not(:empty)]:mb-5 ${STATUS_TEXT}`}>
         {status}
       </p>
 
-      <section aria-labelledby={`${id}-a`} className={`p-5 sm:p-6 ${CARD}`}>
-        <h2 id={`${id}-a`} className={H2}>
-          {t('template.heading')}
-        </h2>
-        <p className={SECTION_DESC}>{t('template.intro')}</p>
-        <div className="mt-4 max-w-xs">
-          <label htmlFor={`${id}-language`} className={LABEL}>
-            {t('template.language')}
-          </label>
-          <select id={`${id}-language`} value={language} onChange={(event) => setLanguage(event.target.value)} className={INPUT}>
-            {LOCALES.map((code) => (
-              <option key={code} value={code}>
-                {tLocales(code)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <a href={`/admin/settings/import/template?locale=${language}`} download className={button('secondary')}>
-            {t('template.download')}
-          </a>
-          <a href={`/admin/settings/import/export?locale=${language}`} download className={button('secondary')}>
-            {t('template.export')}
-          </a>
-          <a href={`/admin/settings/import/export?locale=${language}&format=zip`} download className={button('secondary')}>
-            {t('template.exportZip')}
-          </a>
-        </div>
-        <p className={`mt-3 ${STATUS_TEXT}`}>{t('template.exportHint')}</p>
-      </section>
-
-      <section aria-labelledby={`${id}-b`} className={`p-5 sm:p-6 ${CARD}`}>
-        <h2 id={`${id}-b`} className={H2}>
-          {t('file.heading')}
-        </h2>
-        <p className={SECTION_DESC}>{t('file.intro')}</p>
-        <div className="mt-4">
-          <FileDrop
-            errorId={error === null ? undefined : `${id}-error`}
-            file={file}
-            onFile={(next) => void choose(next)}
-            onRemove={reset}
-            disabled={phase === 'applying' || undoPhase === 'undoing'}
-            accept=".md,.zip,text/markdown,application/zip,application/x-zip-compressed"
-          />
-        </div>
-        {error !== null && (
-          <div id={`${id}-error`} className="mt-3">
-            <ErrorAlert>{error}</ErrorAlert>
+      <div className="grid items-start gap-x-14 gap-y-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <section aria-labelledby={`${id}-a`}>
+          <h2 id={`${id}-a`} className={H2}>
+            {t('template.heading')}
+          </h2>
+          <p className={SECTION_DESC}>{t('template.intro')}</p>
+          <div className="mt-4">
+            <label htmlFor={`${id}-language`} className={LABEL}>
+              {t('template.language')}
+            </label>
+            <select
+              id={`${id}-language`}
+              value={language}
+              onChange={(event) => setLanguage(LOCALES.find((code) => code === event.target.value) ?? language)}
+              className={SELECT}
+            >
+              {LOCALES.map((code) => (
+                <option key={code} value={code}>
+                  {tLocales(code)}
+                </option>
+              ))}
+            </select>
           </div>
-        )}
-      </section>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <a href={`/admin/settings/import/template?locale=${language}`} download className={button('secondary')}>
+              {t('template.download')}
+            </a>
+            <a href={`/admin/settings/import/export?locale=${language}`} download className={button('secondary')}>
+              {t('template.export')}
+            </a>
+            <a href={`/admin/settings/import/export?locale=${language}&format=zip`} download className={button('secondary')}>
+              {t('template.exportZip')}
+            </a>
+          </div>
+          <p className={HINT}>{t('template.exportHint')}</p>
+        </section>
+
+        <section aria-labelledby={`${id}-b`}>
+          <h2 id={`${id}-b`} className={H2}>
+            {t('file.heading')}
+          </h2>
+          <p className={SECTION_DESC}>{t('file.intro')}</p>
+          <div className="mt-4">
+            <FileDrop
+              errorId={error === null || preview !== null ? undefined : `${id}-error`}
+              file={file}
+              onFile={(next) => void choose(next)}
+              onRemove={reset}
+              disabled={phase === 'applying' || undoPhase === 'undoing'}
+              accept=".md,.zip,text/markdown,application/zip,application/x-zip-compressed"
+            />
+          </div>
+          {error !== null && preview === null && (
+            <div id={`${id}-error`} className="mt-3">
+              <ErrorAlert>{error}</ErrorAlert>
+            </div>
+          )}
+        </section>
+      </div>
 
       {preview !== null && phase !== 'applied' && (
-        <section aria-labelledby={`${id}-c`} className={`p-5 sm:p-6 ${CARD}`}>
+        <section aria-labelledby={`${id}-c`} className="mt-10">
           <h2 id={`${id}-c`} ref={previewHeading} tabIndex={-1} className={`${H2} outline-none`}>
             {t('preview.heading')}
           </h2>
-          <p className="mt-1 break-words text-sm font-medium text-slate-800">
+          <p className="mt-1 break-words text-sm font-medium text-neutral-800">
             {preview.willWriteTo === null
               ? t('preview.noLanguage')
               : t('preview.willWriteTo', { language: languageName(preview.willWriteTo) })}
@@ -338,7 +346,7 @@ export default function ProfileImport({
           <p className={`mt-1 ${META}`}>{t('preview.nothingWritten')}</p>
           {file !== null && isPackageName(file.name) && <p className={`mt-1 ${META}`}>{t('preview.packageNote')}</p>}
           {preview.pack != null && (
-            <div className="mt-2 space-y-1 text-sm text-slate-700">
+            <div className="mt-2 space-y-1 text-sm text-neutral-700">
               <p>
                 {tPreview('package.facts', {
                   assets: preview.pack.assets,
@@ -353,7 +361,7 @@ export default function ProfileImport({
             </div>
           )}
           {(preview.notes ?? []).length > 0 && (
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-neutral-700">
               {(preview.notes ?? []).map((note, index) => (
                 <li key={index} className="break-words">
                   {note.code === 'asset_unused' && note.key !== null
@@ -391,11 +399,11 @@ export default function ProfileImport({
 
           {preview.ignoredTotal > 0 && (
             <div className="mt-4">
-              <h3 className="text-sm font-semibold text-slate-900">
+              <h3 className="text-sm font-semibold text-neutral-900">
                 {t('preview.ignoredHeading', { count: preview.ignoredTotal })}
               </h3>
               <p className={META}>{t('preview.ignoredHint')}</p>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-neutral-700">
                 {ignored.map((item, index) => (
                   <li key={index} className="break-words">
                     {t('preview.ignoredItem', { kind: item.kind, name: item.name, line: item.line ?? 0 })}
@@ -410,7 +418,7 @@ export default function ProfileImport({
 
           <fieldset className="mt-6">
             <legend className={LABEL}>{t('mode.legend')}</legend>
-            <div className="space-y-3">
+            <div className="grid gap-x-8 gap-y-3 lg:max-w-4xl lg:grid-cols-2">
               {MODES.map((value) => (
                 <div key={value} className="flex items-start gap-2">
                   <input
@@ -422,10 +430,10 @@ export default function ProfileImport({
                     disabled={busy}
                     aria-describedby={`${id}-mode-${value}-hint`}
                     onChange={() => setMode(value)}
-                    className="mt-1 h-4 w-4 shrink-0 accent-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand"
+                    className="mt-1 h-4 w-4 shrink-0 accent-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand"
                   />
                   <div className="min-w-0">
-                    <label htmlFor={`${id}-mode-${value}`} className="text-sm font-medium text-slate-800">
+                    <label htmlFor={`${id}-mode-${value}`} className="text-sm font-medium text-neutral-800">
                       {t(`mode.${value}.label`)}
                     </label>
                     <p id={`${id}-mode-${value}-hint`} className={META}>
@@ -437,6 +445,8 @@ export default function ProfileImport({
             </div>
           </fieldset>
 
+          {/* A refused apply is told where the button was pressed: the step with the file is a long way up. */}
+          {error !== null && <ErrorAlert className="mt-6">{error}</ErrorAlert>}
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <button
               ref={applyButton}
@@ -453,11 +463,11 @@ export default function ProfileImport({
       )}
 
       {phase === 'applied' && applied !== null && (
-        <section aria-labelledby={`${id}-d`} className={`p-5 sm:p-6 ${CARD}`}>
+        <section aria-labelledby={`${id}-d`} className="mt-10">
           <h2 id={`${id}-d`} ref={resultHeading} tabIndex={-1} className={`${H2} outline-none`}>
             {t('result.heading')}
           </h2>
-          <p className="mt-1 text-sm text-slate-800">
+          <p className="mt-1 text-sm text-neutral-800">
             {t('result.summary', {
               created: count('created'),
               updated: count('updated'),
@@ -465,7 +475,7 @@ export default function ProfileImport({
               skipped: count('skipped'),
             })}
           </p>
-          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-700">
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-neutral-700">
             {applied.sections.map((section) => (
               <li key={section.id} className="break-words">
                 {t('result.section', { name: headingOf(section.id) ?? section.id, status: section.status })}
@@ -484,12 +494,12 @@ export default function ProfileImport({
       )}
 
       {(undoTarget !== null || undone !== null || undoError !== null) && (
-        <section aria-labelledby={`${id}-u`} className={`p-5 sm:p-6 ${CARD}`}>
+        <section aria-labelledby={`${id}-u`} className="mt-10">
           <h2 id={`${id}-u`} ref={undoHeading} tabIndex={-1} className={`${H2} outline-none`}>
             {t('undo.heading')}
           </h2>
           {undone !== null ? (
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-neutral-700">
               {undone.sections.map((section) => (
                 <li key={section.key}>{t('undo.section', { key: section.key, status: section.status })}</li>
               ))}
@@ -523,8 +533,8 @@ export default function ProfileImport({
               )}
               <div id={`${id}-confirm`} className="mt-3">
                 {(undoPhase === 'confirm' || undoPhase === 'undoing') && (
-                  <div className="space-y-3 rounded-md border border-slate-200 bg-slate-50 p-3">
-                    <p className="text-sm text-slate-800">{t('undo.confirmText')}</p>
+                  <div className={`space-y-3 ${CONFIRM_PANEL}`}>
+                    <p className="text-sm text-red-900">{t('undo.confirmText')}</p>
                     <div className="flex flex-wrap gap-2">
                       <button
                         type="button"

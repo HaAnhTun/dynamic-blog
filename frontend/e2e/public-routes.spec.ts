@@ -234,8 +234,8 @@ test.describe('Public pages return 200 with their main content', () => {
     }
   })
 
-  test('/case-studies and /search still return 200', async ({ page }) => {
-    for (const path of ['/case-studies', '/search', `/search?q=${SEARCH_TERM}`]) {
+  test('/case-studies, /skills and /search still return 200', async ({ page }) => {
+    for (const path of ['/case-studies', '/skills', '/search', `/search?q=${SEARCH_TERM}`]) {
       const response = await page.goto(path)
       expect(response?.status(), path).toBe(200)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

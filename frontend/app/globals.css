@@ -42,6 +42,15 @@
    (0,1,0) of [data-theme='dark']: it wins even if the order changes. Guarded by app/globals.test.ts. */
 :root {
   color-scheme: light;
+  /* The board that the shared skills hang on (home page and /skills) and the tools on it. `link-ink` is the brand blue for small text on a
+     tinted panel, where the brand itself is under 4.5:1. */
+  --board: oklch(0.47 0.145 252);
+  --board-shadow: oklch(0.38 0.12 253);
+  --board-rail: oklch(0.33 0.1 254);
+  --metal: #eef3f8;
+  --metal-sheet: #9fb0c0;
+  --metal-line: #7f93a8;
+  --link-ink: oklch(0.5 0.16 250);
 }
 
 /* The brand blue, lightened for the dark theme — a WCAG AA fix with a measurement behind
@@ -67,6 +76,13 @@
 [data-theme='dark'] {
   --color-brand: #4da3ff;
   color-scheme: dark;
+  --board: oklch(0.33 0.1 253);
+  --board-shadow: oklch(0.245 0.07 254);
+  --board-rail: oklch(0.2 0.05 255);
+  --metal: #d6dee7;
+  --metal-sheet: #b9c4d0;
+  --metal-line: #64788d;
+  --link-ink: #4da3ff;
 }
 
 :root:has([data-admin]) {
@@ -91,6 +107,15 @@
 @theme inline {
   --font-sans:
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* Set by components/site/display-font.ts on a wrapper of the pages that use it; elsewhere it falls back to Inter. */
+  --font-display: var(--font-lexend, var(--font-inter)), ui-sans-serif, system-ui, sans-serif;
+  --color-board: var(--board);
+  --color-board-shadow: var(--board-shadow);
+  --color-board-rail: var(--board-rail);
+  --color-metal: var(--metal);
+  --color-metal-sheet: var(--metal-sheet);
+  --color-metal-line: var(--metal-line);
+  --color-link-ink: var(--link-ink);
 }
 
 /* Dark mode is driven by data-theme on <html>, set by the boot script in
@@ -461,6 +486,14 @@ on page change) stop below the header, whether it is hidden or shown. Guarded by
   --site-header-visible-h: 0px;
 }
 
+/* The tool that lands on the desk when a skill is picked on the board (components/site/SkillDesk.tsx). */
+@keyframes skill-land {
+  from {
+    transform: translateY(-5rem) rotate(-14deg);
+    opacity: 0;
+  }
+}
+
 html {
   scroll-padding-top: var(--site-header-h);
   /* The scrollbar's lane is always reserved. Without it a page too short to scroll (an English /series, /topics or /archive with
@@ -567,4 +600,61 @@ html:has(dialog[open]:modal) {
   .prose .heading-anchor {
     display: none;
   }
+}
+
+/* The admin area: components/admin/RowMenu.tsx and ActionBar.tsx.
+
+   The row menu is a native popover. The plain rules draw it as a sheet at the bottom of the window with touch-sized items: on a phone, and
+   in a browser that cannot place it beside its button. From sm, where the browser can, it hangs under the button that opened it (the
+   implicit anchor of `popovertarget`), or above it when there is no room below. It is the only shadow of the admin, because it is the only
+   thing that lies above the page. No `display` here: it would beat the browser's `display: none` of a closed popover. */
+.row-menu {
+  --row-menu-item: 2.75rem;
+  inset: auto 8px 8px;
+  margin: 0;
+  width: auto;
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: 12px;
+  background-color: #fff;
+  color: var(--color-neutral-900);
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.12);
+}
+
+.row-menu::backdrop {
+  background-color: rgb(0 0 0 / 0.3);
+}
+
+@media (width >= 40rem) {
+  @supports (position-area: block-end) {
+    .row-menu {
+      --row-menu-item: 2rem;
+      position-area: block-end span-inline-start;
+      position-try-fallbacks: flip-block;
+      inset: auto;
+      margin: 4px 0;
+      width: 15rem;
+      border-radius: 8px;
+    }
+
+    .row-menu::backdrop {
+      background-color: transparent;
+    }
+  }
+}
+
+/* A finger needs the same height beside the button, on a tablet. */
+@media (pointer: coarse) {
+  .row-menu {
+    --row-menu-item: 2.75rem;
+  }
+}
+
+/* What takes the focus stops above the save bar. (Below the bar of the admin menu on a phone: a scroll margin in the admin layout; the
+   scroll padding at the top belongs to the public header, see `--site-header-h`.) */
+:root:has([data-action-bar]) {
+  scroll-padding-bottom: 6rem;
 }

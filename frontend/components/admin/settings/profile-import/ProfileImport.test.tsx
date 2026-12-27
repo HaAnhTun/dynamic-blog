@@ -193,7 +193,7 @@ describe('ProfileImport idle state', () => {
     const child = screen.getByText(p('file.dropTitle'))
 
     fireEvent.dragOver(label)
-    expect(label).toHaveClass('bg-slate-100')
+    expect(label).toHaveClass('bg-neutral-100')
     // jsdom has no DragEvent, so the related target is set on the event by hand.
     const leave = (relatedTarget: EventTarget | null) => {
       const event = createEvent.dragLeave(label)
@@ -201,12 +201,12 @@ describe('ProfileImport idle state', () => {
       fireEvent(label, event)
     }
     leave(child)
-    expect(label).toHaveClass('bg-slate-100')
+    expect(label).toHaveClass('bg-neutral-100')
     leave(document.body)
-    expect(label).not.toHaveClass('bg-slate-100')
+    expect(label).not.toHaveClass('bg-neutral-100')
     fireEvent.dragOver(label)
     leave(null)
-    expect(label).not.toHaveClass('bg-slate-100')
+    expect(label).not.toHaveClass('bg-neutral-100')
   })
 
   it('a refusal of the file is announced by an alert that also describes the input', async () => {
@@ -478,7 +478,9 @@ describe('ProfileImport apply', () => {
 
     await click(p('apply', { count: 2 }))
 
-    expect(screen.getByRole('alert')).toHaveTextContent(p('errors.codes.SITE_IMPORT_HASH_MISMATCH'))
+    // Beside the button that was pressed, not in the step with the file.
+    const region = screen.getByRole('region', { name: p('preview.heading') })
+    expect(within(region).getByRole('alert')).toHaveTextContent(p('errors.codes.SITE_IMPORT_HASH_MISMATCH'))
     expect(screen.getByRole('button', { name: p('apply', { count: 2 }) })).toBeEnabled()
     expect(screen.queryByText(p('result.heading'))).not.toBeInTheDocument()
   })

@@ -490,8 +490,8 @@ cd frontend && node scripts/e2e-bootstrap.mjs --sample-content --dataset
 
 The dataset (`e2e/fixtures/vi/dataset.mjs`, loaded by `scripts/e2e-dataset.mjs` through the admin API) is invented content about a
 balcony garden and a bicycle: two categories, four tags, two series with descriptions, eleven posts (a long one with a table of
-contents and a cover, one with a table wider than a phone, one with a code block), three English translations and the "Best posts"
-order. It is not part of the product, and no real person's content may be put in it. A spec that needs a post of a particular shape takes
+contents and a cover, one with a table wider than a phone, one with a code block), three English translations, the "Best posts"
+order and one AI agent skill (the packaged defaults share none). It is not part of the product, and no real person's content may be put in it. A spec that needs a post of a particular shape takes
 its slug from that file and reads the rest from the backend. The bootstrap leaves a stack that already holds the dataset alone.
 
 The administrator cannot sign in with a password alone: two-step verification is mandatory, and the first sign-in of a new stack is

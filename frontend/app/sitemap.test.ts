@@ -33,6 +33,19 @@ vi.mock('@/lib/taxonomy', () => ({ getCategories: vi.fn(), getTags: vi.fn() }))
 // of a freshly upgraded site, so the old tests see exactly the set of URLs they always saw.
 vi.mock('@/lib/series', () => ({ getSeriesList: vi.fn() }))
 vi.mock('@/lib/stats', () => ({ getStats: vi.fn() }))
+// The packaged defaults share no skill, so the list is this file's own; `packaged` serves the defaults as they are.
+const siteContent = vi.hoisted(() => ({ packaged: false }))
+vi.mock('@/lib/site-content', async () => {
+  const { defaultSiteContent } = await import('@/content/defaults')
+  const { agentSkills } = await import('@/test/agent-skills')
+  return {
+    SITE_CONTENT_TAG: 'site-content',
+    getSiteContent: async (locale: 'vi' | 'en') => ({
+      ...defaultSiteContent(locale),
+      ...(siteContent.packaged ? {} : { agentSkills: agentSkills(2) }),
+    }),
+  }
+})
 
 const ORIGIN = 'https://blog.example.com'
 
@@ -45,12 +58,15 @@ const STATIC_URLS = [
   `${ORIGIN}/topics`,
   `${ORIGIN}/archive`,
   `${ORIGIN}/case-studies`,
+  `${ORIGIN}/skills`,
   `${ORIGIN}/about`,
   `${ORIGIN}/search`,
 ]
 
 const CASE_STUDY_SLUGS = defaultSiteContent(DEFAULT_LOCALE).caseStudies.map((study) => study.slug)
 const CASE_STUDY_URLS = CASE_STUDY_SLUGS.map((slug) => `${ORIGIN}/case-studies/${slug}`)
+const SKILL_SLUGS = ['skill-1', 'skill-2']
+const SKILL_URLS = SKILL_SLUGS.map((slug) => `${ORIGIN}/skills/${slug}`)
 
 function series(slug: string, latestPublishedAt: string): SeriesSummary {
   return {
@@ -151,6 +167,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  siteContent.packaged = false
   vi.unstubAllEnvs()
   vi.restoreAllMocks()
 })
@@ -174,6 +191,7 @@ describe('the URL set', () => {
       new Set([
         ...STATIC_URLS,
         ...CASE_STUDY_URLS,
+        ...SKILL_URLS,
         `${ORIGIN}/gallery`,
         `${ORIGIN}/posts/bai-viet-1`,
         `${ORIGIN}/posts/bai-viet-2`,
@@ -184,6 +202,17 @@ describe('the URL set', () => {
         `${ORIGIN}/series/series-a`,
       ]),
     )
+  })
+
+  it('lists no skill with the packaged defaults: only the /skills page itself', async () => {
+    siteContent.packaged = true
+    stubPosts([[]])
+    stubTaxonomy()
+
+    const listed = urls(await sitemap())
+
+    expect(listed).toContain(`${ORIGIN}/skills`)
+    expect(listed.filter((url) => url.startsWith(`${ORIGIN}/skills/`))).toEqual([])
   })
 
   it('promises no /projects URL, because no route serves one any more', async () => {
@@ -232,11 +261,11 @@ describe('the URL set', () => {
     const entries = await sitemap()
 
     // Guards against a vacuous loop: the body below proves nothing over an empty list.
-    // Eighteen plus the case studies of the packaged defaults (CASE_STUDY_SLUGS) with these stubs — nine static paths, /gallery, the case studies, two published
+    // Nineteen plus the case studies of the packaged defaults and the skills of this file with these stubs — ten static paths, /gallery, those two lists, two published
     // posts, two categories, two tags, one series and one old archive year — plus the /en copy of all but the two posts and
     // the old archive year (the English site has no post of 2025, so it has no page for that year).
-    expect(urls(entries)).toHaveLength(18 + CASE_STUDY_SLUGS.length)
-    expect(entries).toHaveLength(33 + CASE_STUDY_SLUGS.length * 2)
+    expect(urls(entries)).toHaveLength(19 + CASE_STUDY_SLUGS.length + SKILL_SLUGS.length)
+    expect(entries).toHaveLength(35 + (CASE_STUDY_SLUGS.length + SKILL_SLUGS.length) * 2)
     expect(urls(entries)).toContain(`${ORIGIN}/archive?year=2025`)
     for (const { url } of entries) {
       // `new URL(url)` with no base throws on a relative URL, which is the failure a
@@ -385,7 +414,7 @@ describe('when the API is unreachable — the build must not fail', () => {
     // The four new pages (/start-here, /series, /topics, /archive) are routes that always exist, like
     // /writing, so they are here. /gallery is not: it only enters the sitemap when photos are known to exist,
     // and with no readable stats it is not known.
-    expect(listed).toEqual([...STATIC_URLS, ...CASE_STUDY_URLS])
+    expect(listed).toEqual([...STATIC_URLS, ...CASE_STUDY_URLS, ...SKILL_URLS])
 
     // Once, not once per source and not once per page of a paged fetch.
     expect(warn).toHaveBeenCalledTimes(1)
@@ -798,7 +827,7 @@ describe('the real API client against a dead backend', () => {
     const realSitemap = (await import('./sitemap')).default
     const entries = await realSitemap()
 
-    expect(urls(entries)).toEqual([...STATIC_URLS, ...CASE_STUDY_URLS])
+    expect(urls(entries)).toEqual([...STATIC_URLS, ...CASE_STUDY_URLS, ...SKILL_URLS])
     expect(warn).toHaveBeenCalledTimes(1)
     const message = String(warn.mock.calls[0][0])
     expect(message).toContain('fetch failed')
@@ -842,6 +871,7 @@ describe('no listed URL can 404', () => {
       '/topics',
       '/archive',
       '/case-studies',
+      '/skills',
       '/about',
       '/search',
       '/gallery',
@@ -864,7 +894,14 @@ describe('no listed URL can 404', () => {
 
     // The dynamic segments the entries above are built from. A sitemap listing
     // /tags/<slug> with nothing serving /tags/[slug] is sixteen promised 404s.
-    for (const template of ['/posts/[slug]', '/case-studies/[slug]', '/categories/[slug]', '/tags/[slug]', '/series/[slug]']) {
+    for (const template of [
+      '/posts/[slug]',
+      '/case-studies/[slug]',
+      '/skills/[slug]',
+      '/categories/[slug]',
+      '/tags/[slug]',
+      '/series/[slug]',
+    ]) {
       expect(served.get(template), `nothing serves ${template}`).toBeDefined()
     }
 
@@ -1214,6 +1251,7 @@ describe('the English tree and hreflang alternates', () => {
     expect(english).toContain(`${ORIGIN}/en/categories/kien-truc`)
     expect(english).toContain(`${ORIGIN}/en/series/series-a`)
     for (const slug of CASE_STUDY_SLUGS) expect(english).toContain(`${ORIGIN}/en/case-studies/${slug}`)
+    for (const slug of SKILL_SLUGS) expect(english).toContain(`${ORIGIN}/en/skills/${slug}`)
   })
 
   it('both entries of a page list vi, en and x-default, and the English entry keeps the date', async () => {

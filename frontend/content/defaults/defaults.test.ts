@@ -23,7 +23,7 @@ function shape(value: unknown): unknown {
 }
 
 describe('packaged site content defaults', () => {
-  it.each(LOCALES)('%s has all nine keys', (locale) => {
+  it.each(LOCALES)('%s has all ten keys', (locale) => {
     expect(Object.keys(defaultPayloads(locale)).sort()).toEqual([...SITE_CONTENT_KEYS].sort())
   })
 
@@ -61,6 +61,12 @@ describe('packaged site content defaults', () => {
       expect(study.results.length).toBeGreaterThan(0)
       for (const r of study.results) expect(r.source.trim()).not.toBe('')
     }
+  })
+
+  // An invented skill here would be public on an existing site right after an upgrade, until the owner saves the section.
+  it.each(LOCALES)('%s ships no agent skill', (locale) => {
+    expect(defaultPayloads(locale).agent_skills).toEqual({ items: [] })
+    expect(defaultSiteContent(locale).agentSkills).toEqual([])
   })
 
   it.each(LOCALES)('%s loads through defaultSiteContent', (locale) => {

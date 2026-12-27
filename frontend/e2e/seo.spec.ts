@@ -90,6 +90,13 @@ const PAGES: PageCase[] = [
     canonical: '/about',
     types: ['ProfilePage'],
   },
+  {
+    path: '/skills',
+    title: `${msg('Site.agentSkills.title')} — ${SITE}`,
+    ogTitle: msg('Site.agentSkills.title'),
+    canonical: '/skills',
+    types: [],
+  },
   // The subscribe form is indexed; the two pages carrying a token are noindex (newsletter.spec.ts).
   {
     path: '/newsletter',

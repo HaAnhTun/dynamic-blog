@@ -9,7 +9,8 @@ import { ACCEPTED_UPLOAD_TYPES, UploadRejectedError, prepareUpload } from '@/lib
 import type { GalleryPhotoAdmin } from '@/lib/types'
 import { isRedirectError } from './PostEditor'
 import { ErrorAlert } from './primitives'
-import { CARD, CHECKBOX, H2, HINT, ICON_BUTTON, INPUT, LABEL, LIST, SECTION_DESC, STATUS_TEXT, WARN_TEXT, button } from './ui'
+import { CHECKBOX, H2, HINT, ICON_BUTTON, INPUT, LABEL, LIST, META, STATUS_TEXT, WARN_TEXT, button } from './ui'
+import { useKeepFocus } from './useKeepFocus'
 
 /**
  * The text part of a gallery image, exactly as the boxes show it: an empty string is an empty box. The action
@@ -35,31 +36,29 @@ export function isOutcomeError(value: unknown): value is { error: string } {
 
 /**
  * One image in a list (the queue here, the existing images in GalleryManager): full row width when the row is
- * narrow, an 11rem column beside the boxes when the row is wide enough. The switch point is a container query on the width of the
- * row itself (`@container` on the <li>, 36rem), not on the screen: the same row sits in the upload card
- * or directly on the page, beside a sidebar or not, and only its real width can say whether two columns
- * fit.
+ * narrow, a 10rem column beside the boxes when the row is wide enough. The switch point is a container query on the width of the
+ * row itself (`@container` on the <li>, 36rem), not on the screen: a row sits beside the menu or not, and only its real width
+ * can say whether two columns fit.
  */
-export const PHOTO_ROW_LAYOUT = 'flex flex-col gap-4 @xl:flex-row @xl:gap-6'
-export const PHOTO_ROW_ASIDE = 'flex shrink-0 flex-col gap-3 @xl:w-44'
-export const PHOTO_FRAME = 'relative block aspect-[4/3] w-full overflow-hidden rounded-md border border-slate-200 bg-slate-100'
+export const PHOTO_ROW_LAYOUT = 'flex flex-col gap-3 @xl:flex-row @xl:gap-5'
+export const PHOTO_ROW_ASIDE = 'shrink-0 @xl:w-40'
+export const PHOTO_FRAME =
+  'relative block aspect-[4/3] w-full max-w-60 overflow-hidden rounded-md border border-neutral-200 bg-neutral-100'
 
 /**
  * `sizes` of the image in PHOTO_FRAME. Because the layout switch is a container query, `sizes` (which only knows the
- * screen width) can only give an upper bound: the image is never wider than 36rem (only rows narrower than that
- * stack), and from 1280px the row is certainly wide enough for the image to sit beside the boxes, even next to a sidebar.
- * Declaring less than the real width gives a blurry image; declaring more only costs a few hundred KB on the admin screen.
+ * screen width) can only give an upper bound: the image is never wider than the 15rem of a stacked row, and from 1280px the row is
+ * certainly wide enough for the image to sit beside the boxes, even next to the menu.
  */
-export const PHOTO_FRAME_SIZES = '(min-width: 1280px) 11rem, (min-width: 640px) 36rem, 100vw'
+export const PHOTO_FRAME_SIZES = '(min-width: 1280px) 10rem, 15rem'
 
 /**
  * The boxes of one image, shared by the upload queue and the existing-images grid, so both places ask
  * exactly the same set of questions. The description (alt) is required: it is the accessible name of the image tile on /gallery,
  * and an unnamed image is left with just a numbered placeholder for screen-reader users.
  *
- * The description and caption span the full block (a sentence describing an image is longer than half a column); the capture date and the visibility
- * toggle split the width in two when the block is wide enough. Like the row that contains it, the block asks about its own width
- * (`@container`), because it sits beside the thumbnail rather than spanning the whole screen.
+ * Two columns when the block is wide enough: what the image shows and what is said about it, then the date and the visibility. Like the
+ * row that contains it, the block asks about its own width (`@container`), because it sits beside the thumbnail.
  */
 export function PhotoFieldInputs({
   idPrefix,
@@ -80,8 +79,8 @@ export function PhotoFieldInputs({
 
   return (
     <div className="@container">
-      <div className="grid gap-5 @md:grid-cols-2 @md:gap-x-4">
-        <div className="@md:col-span-2">
+      <div className="grid gap-x-4 gap-y-3 @md:grid-cols-2">
+        <div>
           <label htmlFor={id('alt')} className={LABEL}>
             {t('altLabel')}
           </label>
@@ -100,7 +99,7 @@ export function PhotoFieldInputs({
             {t('altHint')}
           </p>
         </div>
-        <div className="@md:col-span-2">
+        <div>
           <label htmlFor={id('caption')} className={LABEL}>
             {t('captionLabel')}
           </label>
@@ -133,8 +132,9 @@ export function PhotoFieldInputs({
             </p>
           )}
         </div>
-        <div>
-          <div className="flex items-center gap-2">
+        {/* From two columns the checkbox is level with the date box beside it, not with its label. */}
+        <div className="@md:pt-6">
+          <label className="flex min-h-7 w-fit items-center gap-2 text-sm font-medium text-neutral-900 @md:min-h-9 pointer-coarse:min-h-11">
             <input
               id={id('published')}
               type="checkbox"
@@ -144,14 +144,12 @@ export function PhotoFieldInputs({
               aria-describedby={id('published-hint')}
               className={CHECKBOX}
             />
-            <label htmlFor={id('published')} className="text-sm font-medium text-slate-800">
-              {t('publishedLabel')}
-            </label>
-          </div>
+            {t('publishedLabel')}
+          </label>
           {/* Images are served publicly by a hard-to-guess UUID: hidden means not listed,
               not private. Say so right next to the toggle, so nobody uploads something that must stay hidden.
               `pl-6` lines up with the label text, not with the checkbox. */}
-          <p id={id('published-hint')} className={`${HINT} pl-6`}>
+          <p id={id('published-hint')} className={`${META} pl-6`}>
             {t('publishedHint')}
           </p>
         </div>
@@ -212,6 +210,8 @@ export default function GalleryUploader({ onUpload, onUploaded, onBusyChange }: 
   // Number of dragenter events without a matching dragleave. The pointer going from text to a button inside the frame also fires
   // dragleave on the text (after dragenter on the button), so the frame only turns off when this reaches 0, without flicker.
   const dragDepth = useRef(0)
+  const fileInput = useRef<HTMLInputElement>(null)
+  const keepFocus = useKeepFocus(busy)
 
   useEffect(() => {
     const live = previews.current
@@ -297,6 +297,8 @@ export default function GalleryUploader({ onUpload, onUploaded, onBusyChange }: 
     // Snapshot taken at click time: every box is locked while uploading, so the content does not change midway.
     const batch = queue
     if (busy || batch.length === 0 || batch.some((item) => item.fields.altText.trim() === '')) return
+    // The button disables itself, and leaves with the last file: back to it, or to the file input for the next batch.
+    keepFocus(fileInput)
     setBusy(true)
     onBusyChange?.(true)
     let uploaded = 0
@@ -364,13 +366,11 @@ export default function GalleryUploader({ onUpload, onUploaded, onBusyChange }: 
   const missingAlt = queue.some((item) => item.fields.altText.trim() === '')
 
   return (
-    <section aria-labelledby={headingId} className={`${CARD} p-5 sm:p-6`}>
+    <section aria-labelledby={headingId}>
       <h2 id={headingId} className={H2}>
         {t('heading')}
       </h2>
-      <p className={SECTION_DESC}>{t('intro')}</p>
-
-      <div className="mt-5 space-y-5">
+      <div className="mt-2 space-y-4">
         {/* Drop frame: dashed border, thicker while files are dragged over it (`data-dragging`). Not a button:
             the real button is the file input, hidden from sight but still where Tab stops, with the choose-images label drawn like a
             secondary button. The drag-and-drop sentence is OUTSIDE the label, so the input's accessible name is exactly the choose-images label. */}
@@ -380,16 +380,15 @@ export default function GalleryUploader({ onUpload, onUploaded, onBusyChange }: 
           onDragOver={dragOver}
           onDragLeave={dragLeave}
           onDrop={dropFiles}
-          className="group relative flex flex-col items-center rounded-lg border-2 border-dashed border-slate-300 bg-white px-4 py-8 text-center transition-colors duration-150 motion-reduce:transition-none data-dragging:border-slate-500 data-dragging:bg-slate-50 sm:px-6 sm:py-10"
+          className="group relative flex min-h-24 flex-col items-center justify-center rounded-lg border-2 border-dashed border-neutral-300 bg-white px-4 py-3 text-center transition-colors duration-150 motion-reduce:transition-none data-dragging:border-neutral-500 data-dragging:bg-neutral-50"
         >
-          <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors duration-150 motion-reduce:transition-none group-data-dragging:bg-white group-data-dragging:text-slate-900">
-            <ImagePlusIcon size={20} />
-          </span>
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="text-sm text-slate-700">{t('dropPrompt')}</span>
+            <ImagePlusIcon size={20} className="text-neutral-600" />
+            <span className="text-sm text-neutral-700">{t('dropPrompt')}</span>
             {/* No `name`: see the component comment. `peer`: the label right after it carries the focus ring
                 and the locked look of the input, because nobody sees the input itself. */}
             <input
+              ref={fileInput}
               id={fileId}
               type="file"
               multiple
@@ -424,7 +423,7 @@ export default function GalleryUploader({ onUpload, onUploaded, onBusyChange }: 
         {queue.length > 0 && (
           <ul aria-label={t('queueLabel')} className={LIST}>
             {queue.map((item) => (
-              <li key={item.key} className="@container p-4 sm:p-5">
+              <li key={item.key} className="@container py-4">
                 <div className={PHOTO_ROW_LAYOUT}>
                   <div className={PHOTO_ROW_ASIDE}>
                     <span className={PHOTO_FRAME}>
@@ -438,9 +437,9 @@ export default function GalleryUploader({ onUpload, onUploaded, onBusyChange }: 
                       />
                     </span>
                   </div>
-                  <div className="min-w-0 flex-1 space-y-5">
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="min-w-0 pt-1.5 text-sm font-medium break-all text-slate-900">{item.file.name}</p>
+                  <div className="min-w-0 flex-1 space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="min-w-0 text-sm font-semibold break-all text-neutral-900">{item.file.name}</p>
                       <button
                         type="button"
                         disabled={busy}
@@ -470,15 +469,12 @@ export default function GalleryUploader({ onUpload, onUploaded, onBusyChange }: 
         )}
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <button
-            type="button"
-            disabled={busy || queue.length === 0 || missingAlt}
-            onClick={() => void uploadAll()}
-            className={button('primary')}
-          >
-            <UploadIcon />
-            {t('upload')}
-          </button>
+          {queue.length > 0 && (
+            <button type="button" disabled={busy || missingAlt} onClick={() => void uploadAll()} className={button('primary')}>
+              <UploadIcon />
+              {t('upload')}
+            </button>
+          )}
           {missingAlt && !busy && <span className={WARN_TEXT}>{t('altNeeded')}</span>}
           {/* Always present: a live region must exist before its content changes for the change to be announced. Placed
               after the button in the same row: text getting longer or shorter does not push the button elsewhere. */}

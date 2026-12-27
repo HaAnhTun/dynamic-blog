@@ -6,7 +6,9 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useId, useRef, useState } from 'react'
 import { ErrorAlert } from '@/components/admin/primitives'
+import { useKeepFocus } from '@/components/admin/useKeepFocus'
 import { button, INPUT, LABEL, WARN_TEXT } from '@/components/admin/ui'
+import { CODE_INPUT } from '@/components/admin/security/code-input'
 import { postMfa } from '@/lib/mfa-client'
 import { adminLoginPath } from '@/lib/return-to'
 
@@ -38,6 +40,7 @@ export default function MfaForm({ next }: { next: string }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+  const keepFocus = useKeepFocus(pending)
   const [recoveryLeft, setRecoveryLeft] = useState<number | null>(null)
 
   function switchMode() {
@@ -50,6 +53,7 @@ export default function MfaForm({ next }: { next: string }) {
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
+    keepFocus()
     setPending(true)
     const reply = await postMfa(MFA_ENDPOINT, { code })
     setPending(false)
@@ -68,15 +72,15 @@ export default function MfaForm({ next }: { next: string }) {
   if (recoveryLeft !== null) {
     return (
       <div className="space-y-4" role="status">
-        <p className="text-sm leading-6 text-slate-900">{t('mfa.recoveryUsed')}</p>
-        <p className="text-sm leading-6 text-slate-600">{t('mfa.recoveryLeft', { count: recoveryLeft })}</p>
+        <p className="text-sm font-medium text-neutral-900">{t('mfa.recoveryUsed')}</p>
+        <p className="text-sm text-neutral-600">{t('mfa.recoveryLeft', { count: recoveryLeft })}</p>
         {recoveryLeft <= LOW_RECOVERY_CODES && <p className={WARN_TEXT}>{t('mfa.recoveryLow')}</p>}
-        <p className="text-sm leading-6 text-slate-600">{t('mfa.replaceHint')}</p>
+        <p className="text-sm text-neutral-600">{t('mfa.replaceHint')}</p>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => router.replace(next)} className={button('primary', 'md', 'min-h-10')}>
+          <button type="button" onClick={() => router.replace(next)} className={button('primary')}>
             {t('mfa.continue')}
           </button>
-          <Link href="/admin/security" className={button('secondary', 'md', 'min-h-10')}>
+          <Link href="/admin/security" className={button('secondary')}>
             {t('mfa.openSecurity')}
           </Link>
         </div>
@@ -85,8 +89,8 @@ export default function MfaForm({ next }: { next: string }) {
   }
 
   return (
-    <form method="post" action={MFA_ENDPOINT} onSubmit={onSubmit} className="space-y-5">
-      <p className="text-sm leading-6 text-slate-600">{mode === 'app' ? t('mfa.lead') : t('mfa.leadRecovery')}</p>
+    <form method="post" action={MFA_ENDPOINT} onSubmit={onSubmit} className="space-y-4">
+      <p className="text-sm text-neutral-600">{mode === 'app' ? t('mfa.lead') : t('mfa.leadRecovery')}</p>
       <div>
         <label htmlFor={id} className={LABEL}>
           {mode === 'app' ? t('mfa.code') : t('mfa.recoveryLabel')}
@@ -105,19 +109,19 @@ export default function MfaForm({ next }: { next: string }) {
           autoComplete={mode === 'app' ? 'one-time-code' : 'off'}
           spellCheck={false}
           maxLength={mode === 'app' ? 7 : 40}
-          className={INPUT}
+          className={mode === 'app' ? CODE_INPUT : INPUT}
         />
       </div>
       {/* Right above the button: the next press goes past the previous error message. */}
       {error !== null && <ErrorAlert>{error}</ErrorAlert>}
-      <button type="submit" disabled={pending} className={button('primary', 'md', 'w-full min-h-10')}>
+      <button type="submit" disabled={pending} className={button('primary', 'md', 'w-full')}>
         {pending ? t('mfa.submitting') : t('mfa.submit')}
       </button>
       <p className="text-center text-sm">
         <button
           type="button"
           onClick={switchMode}
-          className="rounded-sm font-medium text-slate-900 underline decoration-slate-300 underline-offset-4 hover:decoration-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand"
+          className="rounded-sm font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 hover:decoration-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand"
         >
           {mode === 'app' ? t('mfa.useRecovery') : t('mfa.useApp')}
         </button>
@@ -125,7 +129,7 @@ export default function MfaForm({ next }: { next: string }) {
       <p className="text-center text-sm">
         <Link
           href={adminLoginPath(next)}
-          className="rounded-sm font-medium text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand"
+          className="rounded-sm font-medium text-neutral-600 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand"
         >
           {t('mfa.back')}
         </Link>

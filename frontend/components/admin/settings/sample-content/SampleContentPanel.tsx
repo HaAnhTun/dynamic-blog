@@ -7,6 +7,7 @@ import type { SampleContentResult } from '@/lib/admin-sample-content'
 import { ErrorAlert } from '../../primitives'
 import { isRedirectError } from '../../redirect-error'
 import { STATUS_TEXT, button } from '../../ui'
+import { useKeepFocus } from '../../useKeepFocus'
 
 /**
  * The "Load sample content" button and what the last call did. The backend is idempotent, so pressing it again is safe: the
@@ -15,11 +16,13 @@ import { STATUS_TEXT, button } from '../../ui'
 export default function SampleContentPanel({ onLoad }: { onLoad: () => Promise<SampleContentResult | SettingsError> }) {
   const t = useTranslations('Admin.settings.sampleContent')
   const [pending, setPending] = useState(false)
+  const keepFocus = useKeepFocus(pending)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<SampleContentResult | null>(null)
 
   async function load() {
     if (pending) return
+    keepFocus()
     setPending(true)
     setError(null)
     setResult(null)
@@ -53,7 +56,7 @@ export default function SampleContentPanel({ onLoad }: { onLoad: () => Promise<S
         </p>
       </div>
       {result !== null && (
-        <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-neutral-700">
           <li>{created === 0 ? t('nothingNew') : t('created', result)}</li>
           <li>{t('skipped', { skipped: result.skipped })}</li>
         </ul>

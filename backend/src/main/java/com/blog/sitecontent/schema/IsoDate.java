@@ -17,7 +17,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.regex.Pattern;
 
-/** A real calendar date written {@code YYYY-MM-DD}. Required. */
+/** A real calendar date written {@code YYYY-MM-DD}. A null value is rejected unless {@code nullable}. */
 @Documented
 @Constraint(validatedBy = IsoDate.Validator.class)
 @Target({FIELD, METHOD, PARAMETER, TYPE_USE})
@@ -30,14 +30,23 @@ public @interface IsoDate {
 
     Class<? extends Payload>[] payload() default {};
 
+    boolean nullable() default false;
+
     class Validator implements ConstraintValidator<IsoDate, String> {
 
         private static final Pattern SHAPE = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
 
+        private boolean nullable;
+
+        @Override
+        public void initialize(IsoDate annotation) {
+            this.nullable = annotation.nullable();
+        }
+
         @Override
         public boolean isValid(String value, ConstraintValidatorContext context) {
             if (value == null) {
-                return Violations.report(context, "is required");
+                return Violations.report(context, nullable ? null : "is required");
             }
             if (!SHAPE.matcher(value).matches()) {
                 return false;

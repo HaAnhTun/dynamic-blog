@@ -2,7 +2,7 @@ package com.blog.sitecontent.dto;
 
 import java.util.Map;
 
-/** The export and import file: one locale, any subset of the nine keys. */
+/** The export and import file: one locale, any subset of the keys. */
 public record SiteContentDocument(
         String format, Integer formatVersion, String locale, Map<String, SiteContentRequest> sections) {
 

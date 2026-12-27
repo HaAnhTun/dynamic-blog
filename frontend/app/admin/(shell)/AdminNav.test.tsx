@@ -32,7 +32,7 @@ beforeEach(() => {
 })
 
 describe('AdminNav', () => {
-  it('has exactly thirteen management items: the four base items, "Analytics" and "Topics" after "Posts", then "Comments", "Users", "Author applications", "Newsletter", "Contact", "Security" and "Settings"', () => {
+  it('has exactly thirteen management items, in three named groups: content, readers, site', () => {
     renderAt('/admin')
 
     const sections = screen.getByRole('list', { name: msg('Admin.shell.sectionsLabel') })
@@ -40,70 +40,82 @@ describe('AdminNav', () => {
 
     expect(links.map((a) => a.textContent)).toEqual([
       msg('Site.about.readNextLinks.writing'),
-      msg('Admin.shell.nav.analytics'),
       msg('Site.footer.links.topics'),
       'Series',
       msg('Site.footer.links.startHere'),
       msg('Site.footer.links.gallery'),
+      msg('Admin.shell.nav.analytics'),
       msg('Site.comments.heading'),
+      msg('Admin.shell.nav.contact'),
+      'Newsletter',
       msg('Admin.shell.nav.users'),
       msg('Admin.shell.nav.applications'),
-      'Newsletter',
-      msg('Admin.shell.nav.contact'),
-      msg('Admin.shell.nav.security'),
       msg('Admin.shell.nav.settings'),
+      msg('Admin.shell.nav.security'),
     ])
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
       '/admin',
-      '/admin/analytics',
       '/admin/topics',
       '/admin/series',
       '/admin/curated',
       '/admin/gallery',
+      '/admin/analytics',
       '/admin/comments',
+      '/admin/contact',
+      '/admin/newsletter',
       '/admin/users',
       '/admin/applications',
-      '/admin/newsletter',
-      '/admin/contact',
-      '/admin/security',
       '/admin/settings',
+      '/admin/security',
     ])
     expect(adminSections).toHaveLength(13)
+    for (const [group, count] of [
+      ['content', 5],
+      ['readers', 6],
+      ['site', 2],
+    ] as const) {
+      const list = within(sections).getByRole('list', { name: msg(`Admin.shell.groups.${group}`) })
+      expect(within(list).getAllByRole('link'), group).toHaveLength(count)
+    }
+    // The labels are not headings: they would come before the h1 of the page.
+    expect(screen.queryByRole('heading')).toBeNull()
   })
 
-  it('after the management items come "Write a post", "View blog", the role and "Sign out"', () => {
+  it('"Write a post" comes before the management items; the role and "Sign out" come last', () => {
     renderAt('/admin', 'ADMIN')
 
     const nav = screen.getByRole('navigation', { name: msg('Site.account.admin') })
     expect(within(nav).getByRole('link', { name: msg('Admin.shell.newPost') })).toHaveAttribute('href', '/admin/posts/new')
-    expect(within(nav).getByRole('link', { name: 'Xem blog' })).toHaveAttribute('href', '/')
     expect(within(nav).getByText('ADMIN')).toBeInTheDocument()
     expect(within(nav).getByRole('button', { name: msg('Site.account.signOut') })).toHaveAttribute('type', 'button')
 
-    // Reading order: items first, then actions. Read in document order.
+    // Reading order: the main job first, then the items. Read in document order.
     const names = within(nav)
       .getAllByRole('link')
       .map((a) => a.textContent)
     expect(names).toEqual([
+      msg('Admin.shell.newPost'),
       msg('Site.about.readNextLinks.writing'),
-      msg('Admin.shell.nav.analytics'),
       msg('Site.footer.links.topics'),
       'Series',
       msg('Site.footer.links.startHere'),
       msg('Site.footer.links.gallery'),
+      msg('Admin.shell.nav.analytics'),
       msg('Site.comments.heading'),
+      msg('Admin.shell.nav.contact'),
+      'Newsletter',
       msg('Admin.shell.nav.users'),
       msg('Admin.shell.nav.applications'),
-      'Newsletter',
-      msg('Admin.shell.nav.contact'),
-      msg('Admin.shell.nav.security'),
       msg('Admin.shell.nav.settings'),
-      msg('Admin.shell.newPost'),
-      'Xem blog',
+      msg('Admin.shell.nav.security'),
     ])
+    const signOut = within(nav).getByRole('button', { name: msg('Site.account.signOut') })
+    expect(
+      within(nav).getAllByRole('link').at(-1)!.compareDocumentPosition(signOut) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
   })
 
-  it('AUTHOR sees only their own posts, "Analytics" (their own posts), "Security" (their own sign-in), "Write a post" and "View blog"', () => {
+  it('AUTHOR sees only their own posts, "Analytics" (their own posts), "Security" (their own sign-in) and "Write a post", in one list without groups', () => {
     renderAt('/admin', 'AUTHOR')
 
     const nav = screen.getByRole('navigation', { name: msg('Site.account.admin') })
@@ -111,12 +123,13 @@ describe('AdminNav', () => {
       .getAllByRole('link')
       .map((a) => a.textContent)
     expect(names).toEqual([
+      msg('Admin.shell.newPost'),
       msg('Admin.shell.nav.myPosts'),
       msg('Admin.shell.nav.analytics'),
       msg('Admin.shell.nav.security'),
-      msg('Admin.shell.newPost'),
-      'Xem blog',
     ])
+    expect(within(nav).getAllByRole('list')).toHaveLength(1)
+    expect(within(nav).queryByText(msg('Admin.shell.groups.content'))).toBeNull()
     expect(within(nav).getByText('AUTHOR')).toBeInTheDocument()
   })
 
@@ -174,12 +187,13 @@ describe('AdminNav', () => {
     }
   })
 
-  it('the open item stands out by background and bold colour, the other items use slate-600 text (7:1 on slate-50)', () => {
+  it('the open item stands out by background, dark text and a blue icon; the other items use neutral-700 text', () => {
     renderAt('/admin/series')
 
-    expect(screen.getByRole('link', { name: 'Series' })).toHaveClass('bg-slate-200/70', 'text-slate-900')
-    expect(screen.getByRole('link', { name: msg('Site.footer.links.gallery') })).toHaveClass('text-slate-600')
-    expect(screen.getByRole('link', { name: msg('Site.footer.links.gallery') })).not.toHaveClass('bg-slate-200/70')
+    expect(screen.getByRole('link', { name: 'Series' })).toHaveClass('bg-neutral-200/70', 'text-neutral-900')
+    expect(screen.getByRole('link', { name: 'Series' }).querySelector('svg')).toHaveClass('text-brand')
+    expect(screen.getByRole('link', { name: msg('Site.footer.links.gallery') })).toHaveClass('text-neutral-700')
+    expect(screen.getByRole('link', { name: msg('Site.footer.links.gallery') })).not.toHaveClass('bg-neutral-200/70')
   })
 
   it('matches by path segment, not by string prefix', () => {

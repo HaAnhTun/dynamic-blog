@@ -399,6 +399,7 @@
         "random": "Read a random post",
         "about": "About",
         "caseStudies": "Case studies",
+        "skills": "Skills",
         "gallery": "Photos",
         "rss": "RSS",
         "newsletter": "Newsletter"
@@ -555,6 +556,48 @@
       "value": "Value",
       "source": "Source"
     },
+    "agentSkills": {
+      "title": "Skills for AI agents",
+      "howToTitle": "How to use a skill",
+      "steps": {
+        "copyTitle": "Copy the command",
+        "copyText": "Read the source before you install it.",
+        "runTitle": "Run it on your machine",
+        "runText": "It puts the skill in the folder your agent reads.",
+        "askTitle": "Give the agent the task",
+        "askText": "The agent opens the skill when the task matches."
+      },
+      "boardTitle": "Skills I share",
+      "seeAll": "{count, plural, =1 {See the skills page} other {See all # skills}}",
+      "boardLabel": "Choose a skill",
+      "howToUse": "How to use it",
+      "worksWith": "Works with {agents}",
+      "updated": "Updated {date}",
+      "copy": "Copy command",
+      "copyName": "Copy command to install {name} ({label})",
+      "copyInstall": "Copy install command",
+      "copyInstallName": "Copy install command of {name}",
+      "copied": "Copied",
+      "copiedStatus": "Install command copied.",
+      "copyFailed": "Could not copy it for you. The command is selected: copy it by hand.",
+      "commandLabel": "Command to install {name} ({label})",
+      "emptyHookTitle": "This hook is free",
+      "emptyHookText": "Is there something you explain to your agent every day? Tell me about it: it may become the next skill.",
+      "suggest": "Suggest a skill",
+      "none": "No skills have been shared yet.",
+      "readPosts": "Read the posts",
+      "allSkills": "All skills",
+      "installTitle": "Install",
+      "readFirst": "Your agent will follow what the skill says, so read it before you install it. This page only shows the command and runs nothing.",
+      "whenTitle": "When to use it",
+      "factsLabel": "About this skill",
+      "agentsLabel": "Works with",
+      "updatedLabel": "Updated",
+      "sourceLabel": "Source",
+      "relatedLabel": "Related post",
+      "othersTitle": "Other skills",
+      "notFoundTitle": "Skill not found"
+    },
     "userProfile": {
       "notFoundTitle": "User not found",
       "descriptionAuthor": "Profile of {name} and {count, plural, one {# published post} other {# published posts}}.",
@@ -614,6 +657,7 @@
       "writing": "Notes on programming, system architecture and how I work.",
       "startHere": "The posts to read first on {name}'s blog, in the order I suggest.",
       "caseStudies": "Case studies of personal projects: the problem, the constraints, the solution, the measured results, and what I would do differently.",
+      "skills": "A skill is a file of instructions that an AI agent reads when the right task comes up. I write them for my own work and share them here.",
       "about": "Who I am, what I work with, what I like to build, what I am learning and what I write about here.",
       "topics": "Every category and tag on the blog, with post counts.",
       "archive": "Every published post, by month, newest first.",
@@ -757,6 +801,7 @@
       "writing": "Writing",
       "startHere": "Best posts",
       "caseStudies": "Case studies",
+      "skills": "Skills",
       "about": "About"
     },
     "pagination": {
@@ -925,8 +970,9 @@
         },
         "page": {
           "title": "Import posts",
-          "description": "Upload Markdown files or ZIP packages (an article with its images, including a package downloaded from the post editor), review what would change, then confirm. Imported posts are always drafts, and nothing is written before you confirm.",
-          "back": "All posts"
+          "description": "Imported posts are always drafts, and nothing is written before you confirm.",
+          "back": "All posts",
+          "help": "Upload Markdown files or ZIP packages (an article with its images, including a package downloaded from the post editor), review what would change, then confirm."
         },
         "route": {
           "badLocale": "Unknown language.",
@@ -1188,7 +1234,8 @@
         "announceFeatured": "Added {title} to Best posts.",
         "announceUnfeatured": "Removed {title} from Best posts.",
         "announceDeleted": "Deleted the post {title}.",
-        "announceDeletedElsewhere": "The post {title} was deleted elsewhere."
+        "announceDeletedElsewhere": "The post {title} was deleted elsewhere.",
+        "viewOnBlog": "View on the blog"
       },
       "translations": {
         "heading": "Translations",
@@ -1382,7 +1429,13 @@
       "blockProblemsTitle": "Problems with blocks in this text",
       "blockProblemLine": "Line {line}: {message}",
       "languageLabel": "Language",
-      "languageHint": "The language this article is written in. Other languages are separate posts, linked under Translations."
+      "languageHint": "The language this article is written in. Other languages are separate posts, linked under Translations.",
+      "groupDetails": "Details",
+      "groupEmpty": "None yet",
+      "groupSet": "Added",
+      "groupImages": "{count, plural, one {# image} other {# images}}",
+      "groupVersions": "{count, plural, one {# version} other {# versions}}",
+      "jumpToSettings": "Go to the post settings"
     },
     "login": {
       "tooManyAttempts": "You tried to sign in too many times. Wait about {minutes, plural, one {# minute} other {# minutes}} and try again.",
@@ -1479,7 +1532,6 @@
       "role": "Role <strong>{role}</strong>",
       "logout": "Sign out",
       "logoutFailed": "The sign-out did not go through. You are still signed in. Try again.",
-      "subtitle": "Blog admin",
       "menu": "Menu",
       "postDeleted": "The post was deleted.",
       "loading": "Loading…",
@@ -1495,6 +1547,11 @@
         "title": "Page not found",
         "body": "This item no longer exists, or the link is wrong. It may have just been deleted.",
         "toPosts": "Back to Posts"
+      },
+      "groups": {
+        "content": "Content",
+        "readers": "Readers",
+        "site": "Site"
       }
     },
     "security": {
@@ -1602,7 +1659,16 @@
         "scope": "Covers cover images, gallery photos and images inside posts: one shared limit for every upload.",
         "danger": "Storage is almost full: once the limit is reached every image upload is refused. Delete images you no longer use.",
         "warn": "Getting full: delete images you no longer use before uploading more."
-      }
+      },
+      "moreActions": "More actions",
+      "moreActionsAria": "More actions: {title}",
+      "aboutPage": "About this page",
+      "unsaved": "Unsaved changes",
+      "leaveQuestion": "There are unsaved changes. If you leave now, you lose them.",
+      "saving": "Saving…",
+      "untitled": "No name yet",
+      "optional": "optional",
+      "itemProblem": "Needs a fix"
     },
     "statuses": {
       "post": {
@@ -1638,12 +1704,10 @@
       "copy": {
         "admin": {
           "title": "Posts",
-          "lead": "Every post on the blog, newest first. A draft only shows here until it is published.",
           "empty": "Every post on the blog lives here, including drafts nobody has seen."
         },
         "author": {
           "title": "My posts",
-          "lead": "The posts you wrote, newest first. A draft only shows here until it is published.",
           "empty": "The posts you write live here, including drafts not yet published."
         }
       },
@@ -1711,9 +1775,10 @@
       },
       "meta": {
         "edited": "edited <time>{date}</time>",
-        "seriesPart": "{title} · part {position}",
+        "seriesPart": "{title}, part {position}",
         "featured": "Best posts",
         "featuredRanked": "Best posts #{rank}",
+        "views": "{count, plural, one {# view} other {# views}}",
         "readingMinutes": "{minutes} min read",
         "view": "View",
         "viewSr": "“{title}” on the blog (new tab)"
@@ -1723,7 +1788,8 @@
         "status": "Status",
         "publishedOn": "Published",
         "views": "Views",
-        "caption": "Posts ({filter}{searched, select, yes {, search “{query}”} other {}}{sort, select, updated {, recently edited first} views {, most read first} other {}}), page {page}/{totalPages}"
+        "caption": "Posts ({filter}{searched, select, yes {, search “{query}”} other {}}{sort, select, updated {, recently edited first} views {, most read first} other {}}), page {page}/{totalPages}",
+        "actions": "Actions"
       },
       "noPosts": {
         "title": "No posts yet.",
@@ -1813,7 +1879,8 @@
     },
     "comments": {
       "title": "Comments",
-      "description": "Readers’ comments on every post, newest first. Hiding takes a comment off the post page but it can be shown again; deleting removes it for good. The text always stays here for reference.",
+      "description": "Readers’ comments on every post, newest first.",
+      "help": "Hiding takes a comment off the post page but it can be shown again; deleting removes it for good. The text always stays here for reference.",
       "statusNav": "Filter by status",
       "filters": {
         "all": "All",
@@ -1895,7 +1962,8 @@
     },
     "users": {
       "title": "Users",
-      "description": "Every account on the blog: readers who sign in with GitHub, authors and admins. Suspending a reader signs them out and blocks commenting and liking; unsuspending lets them sign in again. Changing a role means retyping that person’s GitHub login (or name) to confirm, and they will have to sign in again.",
+      "description": "Every account on the blog: readers, authors and admins.",
+      "help": "Suspending a reader signs them out and blocks commenting and liking; unsuspending lets them sign in again. Changing a role means retyping that person’s GitHub login (or name) to confirm, and they will have to sign in again.",
       "searchLabel": "Search by name or GitHub login",
       "searchPlaceholder": "Search by name or GitHub login…",
       "roleLabel": "Role",
@@ -1981,7 +2049,8 @@
     },
     "applications": {
       "title": "Author applications",
-      "description": "Readers asking for permission to write posts. Approving grants the Author role: retype that person’s GitHub login (or name) to confirm, and they must sign in again. If you reject, they can apply again after 30 days.",
+      "description": "Readers asking for permission to write posts.",
+      "help": "Approving grants the Author role: retype that person’s GitHub login (or name) to confirm, and they must sign in again. If you reject, they can apply again after 30 days.",
       "statusNav": "Filter by status",
       "count": "{count, plural, one {# application} other {# applications}}",
       "empty": {
@@ -2010,6 +2079,8 @@
         "rejectedOn": "Rejected <date></date>",
         "currentRole": "Is already {role, select, ADMIN {an admin} other {an author}}",
         "noReason": "No reason given.",
+        "expand": "Show full message",
+        "collapse": "Show less",
         "approve": "Approve",
         "reject": "Reject",
         "ofApplicant": "application of {handle}",
@@ -2031,11 +2102,13 @@
     },
     "newsletter": {
       "title": "Newsletter",
-      "description": "Readers subscribe at /newsletter and confirm by email; each post, when first published by an administrator (or released here after an author published it), is sent to the people who confirmed. This page only has counts, no addresses.",
+      "description": "Subscribers and what was sent to them, as counts: no address is shown.",
+      "help": "Readers subscribe at /newsletter and confirm by email; each post, when first published by an administrator (or released here after an author published it), is sent to the people who confirmed.",
       "transport": "Emails go through the configured transport (<code>NEWSLETTER_TRANSPORT</code>). By default it only writes to the log and sends no email.",
       "held": {
         "title": "Waiting for approval",
-        "description": "A post written by an author is not sent to subscribers until you release it. Release it to send the post to the confirmed subscribers of its language, or discard it: it is kept as a record and never sent. The post itself is not changed. What you see here is what subscribers would read. If the author changes the post after this page loaded, the release is refused and the new text is shown for you to read again. Once released, the title, excerpt and language are stored, so a later edit changes neither the email nor who gets it.",
+        "description": "A post written by an author is not sent to subscribers until you release it.",
+        "help": "Release it to send the post to the confirmed subscribers of its language, or discard it: it is kept as a record and never sent. The post itself is not changed. What you see here is what subscribers would read. If the author changes the post after this page loaded, the release is refused and the new text is shown for you to read again. Once released, the title, excerpt and language are stored, so a later edit changes neither the email nor who gets it.",
         "listLabel": "Newsletters waiting for approval",
         "more": "This list shows the oldest {count} newsletters. Release or discard some to see the others.",
         "by": "By {name}",
@@ -2120,7 +2193,8 @@
     },
     "contact": {
       "title": "Contact messages",
-      "description": "What visitors sent through the contact form, newest first. Every message is kept here. When <code>CONTACT_RECIPIENT</code> is set, it is also emailed to that address.",
+      "description": "What visitors sent through the contact form, newest first.",
+      "help": "Every message is kept here. When <code>CONTACT_RECIPIENT</code> is set, it is also emailed to that address.",
       "listLabel": "Messages",
       "count": "{count, plural, one {# message} other {# messages}}",
       "unreadCount": "{count, plural, =0 {none unread} other {# unread}}",
@@ -2150,7 +2224,7 @@
     },
     "topics": {
       "title": "Topics",
-      "description": "Categories and tags of the posts, exactly what readers see on the Topics page. Renaming does not change the public path.",
+      "description": "The categories and tags readers see on the Topics page.",
       "nameRequired": "Enter a name.",
       "pickOtherCategory": "Choose another category to move the posts to.",
       "pickOtherTag": "Choose another tag to merge into.",
@@ -2182,7 +2256,7 @@
           "title": "Categories",
           "description": "The main grouping of posts: each post has one category, and a post needs a category before it can be published. A category that still has posts cannot be deleted.",
           "empty": "No categories yet.",
-          "emptyHint": "Create the first category below, or right in the post editor when choosing a category.",
+          "emptyHint": "Create the first category above, or right in the post editor when choosing a category.",
           "listLabel": "Category list",
           "added": "Added category “{name}”.",
           "saved": "Saved category “{name}”.",
@@ -2203,7 +2277,7 @@
           "title": "Tags",
           "description": "Secondary labels; a post can carry many tags. Deleting a tag only removes it from the posts; the posts stay.",
           "empty": "No tags yet.",
-          "emptyHint": "Create a tag below, or right in the post editor.",
+          "emptyHint": "Create a tag above, or right in the post editor.",
           "listLabel": "Tag list",
           "added": "Added tag “{name}”.",
           "saved": "Saved tag “{name}”.",
@@ -2227,11 +2301,12 @@
         "translatedNameLabel": "Name in {language}",
         "translatedNamePlaceholder": "Name (empty: the base name is used)",
         "translatedDescriptionLabel": "Description in {language}"
-      }
+      },
+      "pathNote": "Renaming does not change the public path."
     },
     "series": {
       "title": "Series",
-      "description": "A series groups posts in reading order. The <link>Series</link> page only shows series with at least one published post, and only its published posts.",
+      "description": "A series groups posts in reading order.",
       "countNone": "No posts yet",
       "countAll": "{total, plural, one {# post} other {# posts}}",
       "countPartlyPublished": "{total, plural, one {# post} other {# posts}} · {published} published",
@@ -2239,7 +2314,7 @@
       "hiddenOnSite": "Not shown on the site yet",
       "create": "Create series",
       "emptyTitle": "No series yet.",
-      "emptyBody": "A series arranges related posts into an ordered reading path. Name it in the form below, then add posts on the next page.",
+      "emptyBody": "A series arranges related posts into an ordered reading path. Name it above, then add posts on the next page.",
       "listLabel": "Series list",
       "createHeading": "Create a new series",
       "createHint": "After creating, you go to the series edit page, where you add posts and set the order.",
@@ -2247,11 +2322,10 @@
       "edit": {
         "title": "Edit series",
         "allSeries": "All series",
-        "description": "Arrange the parts and edit the details of the series “{title}”.",
         "viewOnBlogTitle": "Open the series on the blog in a new tab",
         "viewOnBlog": "View on blog",
         "partsHeading": "Parts",
-        "partsHint": "The order here is the reading order. Adding, removing or moving only takes effect when you press “Save order”. The public page only shows published parts and renumbers them; a post that is in another series will be moved here.",
+        "partsHint": "The order here is the reading order. The public page only shows published parts and renumbers them; a post that is in another series will be moved here.",
         "infoHeading": "Details"
       },
       "delete": {
@@ -2285,7 +2359,7 @@
         "orderSaved": "Order saved.",
         "unreachable": "Could not reach the server, try again later.",
         "emptyTitle": "The series has no parts yet.",
-        "emptyBodyAdd": "Add posts from the box below, arrange them in reading order, then press “Save order”.",
+        "emptyBodyAdd": "Add posts from the box above, arrange them in reading order, then press “Save order”.",
         "emptyBodyWriteFirst": "There are no posts to add yet: write a post first, then come back here.",
         "orderLabel": "Order of the parts",
         "notShown": "{status} · not shown on the site yet",
@@ -2306,11 +2380,12 @@
         "save": "Save order",
         "unsaved": "Unsaved changes.",
         "saveReminder": "Adding, removing or moving only takes effect when you save."
-      }
+      },
+      "publicNote": "The <link>Series</link> page only shows series with at least one published post, and only its published posts."
     },
     "gallery": {
       "title": "Gallery",
-      "description": "The order here is the order on the <link>Photos</link> page, and the first few photos appear on the home page and the About page. Hidden photos are not listed anywhere on the site.",
+      "description": "In the order of the <link>Photos</link> page. The first few photos also appear on the home page and the About page.",
       "errors": {
         "altRequired": "Enter a description of the photo (alt text).",
         "badDate": "The date taken must be in the form year-month-day.",
@@ -2329,7 +2404,6 @@
         "tally": "{count, plural, one {# photo} other {# photos}}",
         "tallyWithHidden": "{count, plural, one {# photo} other {# photos}} · {hidden} hidden",
         "heading": "Existing photos",
-        "hint": "Newly uploaded photos go first. Edits and deletes take effect at once; an order changed with ↑ ↓ is only saved when you press <nowrap>“Save order”</nowrap>.",
         "saveOrder": "Save order",
         "unsaved": "Unsaved order.",
         "emptyTitle": "No photos yet.",
@@ -2345,7 +2419,8 @@
         "deleteQuestion": "Delete this photo? This cannot be undone.",
         "deleteConfirm": "Delete permanently",
         "cancel": "Cancel",
-        "delete": "Delete"
+        "delete": "Delete",
+        "orderHint": "Edits and deletes take effect at once; only moving needs saving."
       },
       "fields": {
         "altLabel": "Photo description (alt)",
@@ -2362,7 +2437,6 @@
         "done": "Uploaded {uploaded}/{total} photos.",
         "doneWithFailures": "Uploaded {uploaded}/{total} photos. {failed, plural, one {# photo} other {# photos}} failed, see the reason right under each one.",
         "heading": "Upload photos",
-        "intro": "Choose or drag and drop several photos at once, fill in a description for each, then upload them in one go.",
         "dropPrompt": "Drag and drop photos here, or",
         "choose": "Choose photos",
         "chooseHint": "JPEG, PNG or WebP, you can choose several. Large photos are downsized in the browser before sending.",
@@ -2373,11 +2447,12 @@
         "dateHint": "Leave empty to use the date recorded in the photo, if any.",
         "upload": "Upload",
         "altNeeded": "Each photo needs a description (alt) before uploading."
-      }
+      },
+      "help": "Newly uploaded photos go first. Hidden photos are not listed anywhere on the site."
     },
     "curated": {
       "title": "Best posts",
-      "description": "The order here is the order on the <link>Best posts</link> page; the first three published posts appear on the home page. Adding or removing a post takes effect at once, while changing the order needs “Save order”.",
+      "description": "In the order of the <link>Best posts</link> page. The first three published posts also appear on the home page.",
       "missingPost": "A post in the list no longer exists, reload the page.",
       "unreachable": "Could not reach the server, try again later.",
       "movedTo": "“{title}” is now at position {position}.",
@@ -2385,7 +2460,7 @@
       "added": "Added “{title}”.",
       "removed": "Removed “{title}” from Best posts.",
       "emptyTitle": "No posts picked yet.",
-      "emptyBodyAdd": "The /start-here page and the home page take their posts from this list. Add a published post from the box below.",
+      "emptyBodyAdd": "The /start-here page and the home page take their posts from this list. Add a published post from the box above.",
       "emptyBodyPublishFirst": "The /start-here page and the home page take their posts from this list. Publish a post first, then come back here to pick it.",
       "orderLabel": "Best posts order",
       "onHome": "Shown on the home page",
@@ -2415,6 +2490,9 @@
       "listLabel": "Content sections",
       "deployment": "Default language: {defaultLocale}. Enabled languages: {enabled}. These are deployment settings: they are changed in the server configuration, not here.",
       "editAria": "Edit {section} in {language}",
+      "edit": "Edit",
+      "tableSection": "Section",
+      "tools": "Tools",
       "allSettings": "Site content",
       "languageSwitch": "Language of the content",
       "notSaved": "Nothing is saved for this language yet. The form starts from the packaged defaults; saving creates the content.",
@@ -2431,7 +2509,7 @@
       },
       "status": {
         "saved": "Saved",
-        "missing": "Missing translation"
+        "missing": "Not saved yet"
       },
       "sections": {
         "site": {
@@ -2469,6 +2547,10 @@
         "case_studies": {
           "title": "Case studies",
           "description": "Write-ups with problem, solution and measured results."
+        },
+        "agent_skills": {
+          "title": "Skills for AI agents",
+          "description": "Skills you wrote for AI agents and share on the blog. Your professional skills are in Skills."
         }
       },
       "errors": {
@@ -2772,7 +2854,47 @@
         "nothingNew": "Nothing new was created: the sample content is already there.",
         "skipped": "Already there and left unchanged: {skipped, plural, one {# item} other {# items}}.",
         "unreachable": "Could not reach the server. Check your connection and try again."
-      }
+      },
+      "agentSkills": {
+        "skills": "AI agent skills",
+        "addSkill": "Add an AI agent skill",
+        "skillTitle": "AI agent skill {n}",
+        "untitled": "a skill without a name",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "moveUpAria": "Move {title} up",
+        "moveDownAria": "Move {title} down",
+        "name": "Name",
+        "slug": "Identifier",
+        "slugHint": "Lowercase letters, digits, hyphens; unique. Part of the page address.",
+        "summary": "Summary",
+        "summaryHint": "One or two sentences: what the skill does.",
+        "agents": "Works with",
+        "agentsHint": "One agent per line. Up to {max} lines of {length} characters.",
+        "useWhen": "When to use it",
+        "useWhenHint": "One case per line, at least one: the situation in which a reader would use it. Up to {max} lines of {length} characters.",
+        "tooMany": "Too many lines: at most {max}.",
+        "tooLong": "A line is longer than {length} characters.",
+        "install": "Install commands of skill {n}",
+        "addInstall": "Add an install command",
+        "installTitle": "Install command {n}",
+        "installLabel": "Label",
+        "installLabelHint": "For example the name of the agent.",
+        "command": "Command",
+        "commandHint": "Readers see it as text and copy it as it is. It may take several lines and is never run here.",
+        "commandHidden": "The command holds invisible or text-direction characters. Delete it and type it again.",
+        "body": "Description (Markdown)",
+        "bodyHint": "Takes the same Markdown and blocks as an article.",
+        "bodyPrompt": "Download the authoring prompt",
+        "bodyCount": "{count} / {max} characters",
+        "sourceUrl": "Source link",
+        "sourceUrlHint": "An https:// address.",
+        "postSlug": "Related article",
+        "postSlugHint": "The slug of an article of this blog.",
+        "updated": "Last updated"
+      },
+      "otherSections": "Other sections",
+      "listCount": "{count} of up to {max}"
     },
     "sessions": {
       "started": "Signed in {date}",

@@ -86,6 +86,13 @@ beforeEach(() => {
 })
 afterEach(() => vi.clearAllMocks())
 
+/** An action in the menu of a row, the menu opened when it is not yet. */
+function rowAction(name: string, handle: string): HTMLElement {
+  if (screen.queryByRole('button', { name }) === null)
+    fireEvent.click(screen.getByRole('button', { name: msg('Admin.common.moreActionsAria', { title: handle }) }))
+  return screen.getByRole('button', { name })
+}
+
 describe('Users page', () => {
   it('top of the page, the accounts table; no filtering by default', async () => {
     apiReturns([user()])
@@ -107,7 +114,7 @@ describe('Users page', () => {
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
       `${msg('Admin.users.all')} ${msg('Admin.users.count', { count: 1 })}`,
     )
-    expect(screen.getByRole('button', { name: `${msg('Admin.users.table.suspend')} @octocat` })).toBeInTheDocument()
+    expect(rowAction(`${msg('Admin.users.table.suspend')} @octocat`, '@octocat')).toBeInTheDocument()
   })
 
   it('reads search box, role, status and page from the URL; an unknown value is "any…"', async () => {
@@ -184,7 +191,7 @@ describe('Users page', () => {
     await renderPage()
 
     expect(screen.queryByText(msg('Admin.users.table.you'))).toBeNull()
-    expect(screen.getByRole('button', { name: `${msg('Admin.users.table.suspend')} @octocat` })).toBeInTheDocument()
+    expect(rowAction(`${msg('Admin.users.table.suspend')} @octocat`, '@octocat')).toBeInTheDocument()
   })
 
   it('filtering with no result: says why, with a way back to every account', async () => {
@@ -249,9 +256,13 @@ describe('Users page: row buttons call the exact Server Action', () => {
     vi.mocked(unsuspendUser).mockResolvedValue({ ...suspended, status: 'ACTIVE' })
     await renderPage()
 
-    await click(screen.getByRole('button', { name: `${msg('Admin.users.table.suspend')} @octocat` }))
-    await click(within(screen.getByRole('group')).getByRole('button', { name: msg('Admin.users.table.suspend') }))
-    await click(screen.getByRole('button', { name: `${msg('Admin.users.table.unsuspend')} @blocked-one` }))
+    await click(rowAction(`${msg('Admin.users.table.suspend')} @octocat`, '@octocat'))
+    await click(
+      within(within(screen.getByRole('table')).getByRole('group')).getByRole('button', {
+        name: msg('Admin.users.table.suspend'),
+      }),
+    )
+    await click(rowAction(`${msg('Admin.users.table.unsuspend')} @blocked-one`, '@blocked-one'))
 
     // Swapping the onSuspend/onUnsuspend props would make confirming "Suspend" call unsuspendUser.
     expect(suspendUser).toHaveBeenCalledExactlyOnceWith(active.id)
@@ -263,7 +274,7 @@ describe('Users page: row buttons call the exact Server Action', () => {
     apiReturns([user()])
     await renderPage({ role: 'user' })
 
-    await click(screen.getByRole('button', { name: `${msg('Admin.users.roleChange.change')} @octocat` }))
+    await click(rowAction(`${msg('Admin.users.roleChange.change')} @octocat`, '@octocat'))
     const panel = screen.getByRole('group', { name: plain(viCatalog.Admin.users.roleChange.title, '@octocat') })
     await click(within(panel).getByRole('radio', { name: msg('Site.authorBox.eyebrow') }))
     fireEvent.change(
@@ -293,8 +304,12 @@ describe('Users page: row buttons call the exact Server Action', () => {
     apiReturns([user()])
     await renderPage({ status: 'active' })
 
-    await click(screen.getByRole('button', { name: `${msg('Admin.users.table.suspend')} @octocat` }))
-    await click(within(screen.getByRole('group')).getByRole('button', { name: msg('Admin.users.table.suspend') }))
+    await click(rowAction(`${msg('Admin.users.table.suspend')} @octocat`, '@octocat'))
+    await click(
+      within(within(screen.getByRole('table')).getByRole('group')).getByRole('button', {
+        name: msg('Admin.users.table.suspend'),
+      }),
+    )
     await click(screen.getByRole('button', { name: msg('Admin.common.staleList.reload') }))
 
     expect(router.refresh).toHaveBeenCalledTimes(1)

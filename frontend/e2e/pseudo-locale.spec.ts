@@ -1,4 +1,4 @@
-import { POSTS, SERIES } from './fixtures/vi/dataset.mjs'
+import { POSTS, SERIES, SKILL } from './fixtures/vi/dataset.mjs'
 import { expect, test } from './support/fixtures'
 import { E2E_LOCALE } from './support/i18n'
 import { expectNoOverflowNow } from './support/page'
@@ -22,6 +22,8 @@ const ROUTES = [
   '/about',
   '/gallery',
   '/case-studies',
+  '/skills',
+  `/skills/${SKILL.slug}`,
   '/search',
   '/login',
   '/newsletter',

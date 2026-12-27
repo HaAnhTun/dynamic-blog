@@ -2,9 +2,9 @@
 
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
-import { type RefObject, useId, useRef, useState } from 'react'
+import { type RefObject, useEffect, useId, useRef, useState } from 'react'
 import { ErrorAlert, ToneBadge } from '@/components/admin/primitives'
-import { button, CARD, FOCUS_RING, META, STATUS_TEXT } from '@/components/admin/ui'
+import { button, CONFIRM_PANEL, FOCUS_RING, LIST, META, ROW_DANGER, STATUS_TEXT, WAITING } from '@/components/admin/ui'
 import { focusStayedIn, useRowAction } from '@/components/admin/useRowAction'
 import { LANGUAGE_NAMES } from '@/components/site/language-names'
 import { isLocale } from '@/i18n/config'
@@ -23,10 +23,8 @@ export type HeldNewsletterIssuesProps = {
 
 type Notice = { kind: 'released' | 'discarded'; title: string }
 
-const BUSY = 'aria-disabled:cursor-wait aria-disabled:opacity-60'
-
 /**
- * The newsletters that wait for an administrator: one card per post that an author published for the first time, with what
+ * The newsletters that wait for an administrator: one entry per post that an author published for the first time, with what
  * subscribers would read (title and excerpt as plain React text), who wrote it, and how many confirmed subscribers of its
  * language would get it. Release sends it, and only the text that is on the card (its version goes back with the click: a post that
  * changed since the page loaded is refused and the card then shows the new text); discard keeps a record and never sends it (asked twice, in place). The result of each
@@ -45,7 +43,7 @@ export default function HeldNewsletterIssues({ issues, onRelease, onDiscard }: H
 
   return (
     <>
-      <ul aria-label={t('listLabel')} className="mt-3 flex flex-col gap-3">
+      <ul aria-label={t('listLabel')} className={`mt-3 ${LIST}`}>
         {rows.map((row) => (
           <li key={row.postId}>
             <IssueCard
@@ -60,7 +58,7 @@ export default function HeldNewsletterIssues({ issues, onRelease, onDiscard }: H
         ))}
       </ul>
       {/* Always present: a live region must exist before its content changes for the change to be announced. */}
-      <p ref={status} role="status" tabIndex={-1} className={`mt-3 rounded-sm ${STATUS_TEXT} ${FOCUS_RING}`}>
+      <p ref={status} role="status" tabIndex={-1} className={`rounded-sm [&:not(:empty)]:mt-3 ${STATUS_TEXT} ${FOCUS_RING}`}>
         {notice !== null && t.rich(`notice.${notice.kind}`, { title: notice.title, bdi: (chunks) => <bdi>{chunks}</bdi> })}
       </p>
     </>
@@ -86,6 +84,15 @@ function IssueCard({
   const [confirming, setConfirming] = useState(false)
   const action = useRowAction('Held newsletter')
   const group = useRef<HTMLDivElement>(null)
+  const discardButton = useRef<HTMLButtonElement>(null)
+  const keepButton = useRef<HTMLButtonElement>(null)
+  // The question opens on the button that changes nothing, and gives the focus back to the button that asked; not on the first render.
+  const asked = useRef(false)
+  useEffect(() => {
+    if (confirming === asked.current) return
+    asked.current = confirming
+    ;(confirming ? keepButton : discardButton).current?.focus()
+  }, [confirming])
   const busy = action.pending || undefined
   const held = formatDate(issue.heldAt, 'medium', locale)
   const target = t('target', { title: issue.title })
@@ -102,35 +109,36 @@ function IssueCard({
   }
 
   return (
-    <article aria-labelledby={`${id}-title`} className={`${CARD} p-4 sm:p-5`}>
+    <article aria-labelledby={`${id}-title`} className="py-4">
       <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 id={`${id}-title`} className="min-w-0 text-sm font-semibold text-slate-900 [overflow-wrap:anywhere]">
+        <h3 id={`${id}-title`} className="min-w-0 text-sm font-semibold text-neutral-900 [overflow-wrap:anywhere]">
           <Link
             href={`/admin/posts/${encodeURIComponent(issue.postId)}/edit`}
-            className={`rounded-sm hover:underline hover:underline-offset-4 ${FOCUS_RING}`}
+            className={`rounded-sm hover:underline hover:underline-offset-4 pointer-coarse:-my-3 pointer-coarse:inline-block pointer-coarse:py-3 ${FOCUS_RING}`}
           >
             <bdi>{issue.title}</bdi>
           </Link>
         </h3>
-        <p className={`${META} flex flex-wrap items-center gap-x-3`}>
-          {!issue.published && <ToneBadge label={t('unpublished')} tone="text-amber-700" />}
+        <p className={`${META} flex flex-wrap items-center gap-x-3.5`}>
+          {!issue.published && <ToneBadge label={t('unpublished')} tone="text-amber-700" hollow />}
           {held !== null && <time dateTime={issue.heldAt}>{held}</time>}
         </p>
       </header>
 
-      <p className={`mt-1 ${META}`}>
-        {issue.authorName !== null ? t('by', { name: issue.authorName }) : t('noAuthor')} · {t('language', { language })} ·{' '}
-        {t('recipients', { count: issue.recipients })}
+      <p className={`mt-0.5 flex flex-wrap gap-x-3.5 ${META}`}>
+        <span>{issue.authorName !== null ? t('by', { name: issue.authorName }) : t('noAuthor')}</span>
+        <span>{t('language', { language })}</span>
+        <span>{t('recipients', { count: issue.recipients })}</span>
       </p>
       {!issue.published && <p className="mt-2 text-[13px] leading-5 text-amber-700">{t('notPublished')}</p>}
 
       {/* Plain React text: never HTML or Markdown. `pre-wrap` keeps the author's line breaks. */}
-      <p className="mt-3 text-sm leading-6 whitespace-pre-wrap text-slate-800 [overflow-wrap:anywhere]">
-        {issue.excerpt ?? <span className="text-slate-500">{t('noExcerpt')}</span>}
+      <p className="mt-2 max-w-3xl text-sm leading-5 whitespace-pre-wrap text-neutral-900 [overflow-wrap:anywhere]">
+        {issue.excerpt ?? <span className="text-neutral-600">{t('noExcerpt')}</span>}
       </p>
 
       {!confirming && (
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
             aria-disabled={busy}
@@ -138,11 +146,12 @@ function IssueCard({
               if (action.busy()) return
               decide(() => onRelease(issue.postId, issue.version), 'released')
             }}
-            className={button('primary', 'sm', BUSY)}
+            className={button('secondary', 'sm', WAITING)}
           >
             {action.pending ? t('releasing') : t('release')} <span className="sr-only">{target}</span>
           </button>
           <button
+            ref={discardButton}
             type="button"
             aria-disabled={busy}
             onClick={() => {
@@ -150,7 +159,7 @@ function IssueCard({
               action.setError(null)
               setConfirming(true)
             }}
-            className={button('danger', 'sm', BUSY)}
+            className={ROW_DANGER}
           >
             {t('discard')} <span className="sr-only">{target}</span>
           </button>
@@ -167,7 +176,7 @@ function IssueCard({
             event.preventDefault()
             setConfirming(false)
           }}
-          className="mt-4 rounded-lg border border-red-200 bg-red-50/60 p-4"
+          className={`mt-3 ${CONFIRM_PANEL}`}
         >
           <p id={`${id}-prompt`} className="text-[13px] leading-5 text-red-900">
             {t('confirmDiscard')}
@@ -180,12 +189,12 @@ function IssueCard({
                 if (action.busy()) return
                 decide(() => onDiscard(issue.postId), 'discarded')
               }}
-              className={button('dangerSolid', 'sm', BUSY)}
+              className={button('dangerSolid', 'sm', WAITING)}
             >
               {action.pending ? t('discarding') : t('discard')}
             </button>
-            {/* Autofocus-free on purpose: the keyboard user lands on Cancel through the order of the buttons. */}
             <button
+              ref={keepButton}
               type="button"
               aria-disabled={busy}
               onClick={() => {
@@ -193,7 +202,7 @@ function IssueCard({
                 action.setError(null)
                 setConfirming(false)
               }}
-              className={button('secondary', 'sm', BUSY)}
+              className={button('secondary', 'sm', WAITING)}
             >
               {t('keep')}
             </button>

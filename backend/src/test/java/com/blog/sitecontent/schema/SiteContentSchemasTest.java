@@ -584,4 +584,136 @@ class SiteContentSchemasTest {
 
         assertThat(problems(SiteContentKey.CASE_STUDIES, payload)).containsExactly("/: is too large");
     }
+
+    // --- Agent skills --------------------------------------------------------------------------------------
+
+    private static ObjectNode skill(ObjectNode payload) {
+        return (ObjectNode) payload.get("items").get(0);
+    }
+
+    private static ObjectNode install(ObjectNode payload) {
+        return (ObjectNode) skill(payload).get("install").get(0);
+    }
+
+    private static void strings(ObjectNode node, String field, int count, int length) {
+        ArrayNode array = node.putArray(field);
+        for (int i = 0; i < count; i++) {
+            array.add(repeat(length));
+        }
+    }
+
+    private void assertAccepted(SiteContentKey key, Consumer<ObjectNode> edit) {
+        assertThat(problems(key, edited(key, edit))).isEmpty();
+    }
+
+    @Test
+    void an_agent_skill_list_may_be_empty_and_optional_values_may_be_null_or_empty() {
+        assertAccepted(SiteContentKey.AGENT_SKILLS, p -> p.putArray("items"));
+        assertAccepted(SiteContentKey.AGENT_SKILLS, p -> {
+            skill(p).putArray("agents");
+            skill(p).putArray("install");
+            skill(p).put("body", "");
+            skill(p).putNull("sourceUrl");
+            skill(p).putNull("postSlug");
+            skill(p).putNull("updated");
+        });
+    }
+
+    @Test
+    void the_agent_skill_limits_are_exact() {
+        SiteContentKey key = SiteContentKey.AGENT_SKILLS;
+        assertAccepted(key, p -> {
+            skill(p).put("slug", repeat(80));
+            skill(p).put("name", repeat(120));
+            skill(p).put("summary", repeat(400));
+            strings(skill(p), "agents", 6, 40);
+            strings(skill(p), "useWhen", 8, 300);
+            install(p).put("label", repeat(60));
+            install(p).put("command", repeat(1000));
+            ArrayNode installs = (ArrayNode) skill(p).get("install");
+            while (installs.size() < 5) {
+                installs.add(install(p).deepCopy());
+            }
+            skill(p).put("body", repeat(20000));
+            skill(p).put("postSlug", repeat(255));
+            skill(p).put("sourceUrl", "https://example.com/" + repeat(280));
+        });
+        assertAccepted(key, p -> fill(p, "items", 30, "slug"));
+
+        assertProblem(key, p -> fill(p, "items", 31, "slug"), "/items");
+        assertProblem(key, p -> fill(p, "items", 2, null), "/items");
+        assertProblem(key, p -> skill(p).put("slug", repeat(81)), "/items/0/slug");
+        assertProblem(key, p -> skill(p).put("slug", "Has Space"), "/items/0/slug");
+        assertProblem(key, p -> skill(p).put("name", repeat(121)), "/items/0/name");
+        assertProblem(key, p -> skill(p).put("name", ""), "/items/0/name");
+        assertProblem(key, p -> skill(p).put("summary", repeat(401)), "/items/0/summary");
+        assertProblem(key, p -> strings(skill(p), "agents", 7, 1), "/items/0/agents");
+        assertProblem(key, p -> strings(skill(p), "agents", 1, 41), "/items/0/agents/0");
+        assertProblem(key, p -> skill(p).putArray("useWhen"), "/items/0/useWhen");
+        assertProblem(key, p -> strings(skill(p), "useWhen", 9, 1), "/items/0/useWhen");
+        assertProblem(key, p -> strings(skill(p), "useWhen", 1, 301), "/items/0/useWhen/0");
+        assertProblem(key, p -> fill(skill(p), "install", 6, null), "/items/0/install");
+        assertProblem(key, p -> install(p).put("label", repeat(61)), "/items/0/install/0/label");
+        assertProblem(key, p -> skill(p).put("body", repeat(20001)), "/items/0/body");
+        assertProblem(key, p -> skill(p).remove("body"), "/items/0/body");
+        assertProblem(key, p -> skill(p).put("sourceUrl", "http://example.com"), "/items/0/sourceUrl");
+        assertProblem(key, p -> skill(p).put("sourceUrl", "https://example.com/" + repeat(281)), "/items/0/sourceUrl");
+        assertProblem(key, p -> skill(p).put("postSlug", "Has Space"), "/items/0/postSlug");
+        assertProblem(key, p -> skill(p).put("postSlug", repeat(256)), "/items/0/postSlug");
+        assertProblem(key, p -> skill(p).put("updated", "2026-02-30"), "/items/0/updated");
+    }
+
+    @Test
+    void an_install_command_keeps_its_line_breaks_and_refuses_other_control_characters() {
+        String command = "  first \\\n    --second\n";
+        ObjectNode payload = edited(SiteContentKey.AGENT_SKILLS, p -> install(p).put("command", command));
+
+        assertThat(schemas.validate(SiteContentKey.AGENT_SKILLS, 1, payload)
+                        .path("items")
+                        .get(0)
+                        .path("install")
+                        .get(0)
+                        .path("command")
+                        .asString())
+                .isEqualTo(command);
+        for (String bad : List.of("a\r\nb", "a\tb", "a\u0000b", "a\u001bb", " \n ", "", repeat(1001))) {
+            assertProblem(
+                    SiteContentKey.AGENT_SKILLS, p -> install(p).put("command", bad), "/items/0/install/0/command");
+        }
+        assertProblem(SiteContentKey.AGENT_SKILLS, p -> install(p).remove("command"), "/items/0/install/0/command");
+    }
+
+    @Test
+    void an_install_command_refuses_invisible_and_text_direction_characters() {
+        List<Integer> hidden = List.of(
+                0x00AD, 0x061C, 0x200B, 0x200C, 0x200D, 0x200E, 0x200F, 0x2028, 0x2029, 0x202A, 0x202B, 0x202C, 0x202D,
+                0x202E, 0x2060, 0x2066, 0x2067, 0x2068, 0x2069, 0xFEFF);
+        for (int codePoint : hidden) {
+            String mark = Character.toString(codePoint);
+            for (String command : List.of("echo " + mark + "example", mark + "echo", "echo" + mark)) {
+                ObjectNode payload =
+                        edited(SiteContentKey.AGENT_SKILLS, p -> install(p).put("command", command));
+
+                assertThat(problems(SiteContentKey.AGENT_SKILLS, payload))
+                        .as("U+%04X", codePoint)
+                        .containsExactly(
+                                "/items/0/install/0/command: must not contain invisible or text-direction characters");
+            }
+        }
+        // The neighbours of those ranges are ordinary characters.
+        for (int codePoint : List.of(0x200A, 0x2010, 0x2027, 0x202F, 0x2061, 0x2065, 0x206A)) {
+            String command = "echo " + Character.toString(codePoint) + " example";
+            assertAccepted(SiteContentKey.AGENT_SKILLS, p -> install(p).put("command", command));
+        }
+    }
+
+    @Test
+    void thirty_long_skills_are_over_the_size_cap_of_a_section() {
+        ObjectNode payload = edited(SiteContentKey.AGENT_SKILLS, p -> {
+            skill(p).put("body", repeat(20000));
+            fill(p, "items", 30, "slug");
+        });
+
+        assertThat(problems(SiteContentKey.AGENT_SKILLS, payload)).containsExactly("/: is too large");
+    }
 }

@@ -195,7 +195,7 @@ Post authorization is `hasRole('ADMIN') or @postAccess.isOwner(#id)`. Change rol
 
 ## Site content and first-run setup
 
-Everything about one person (site name, tagline, profile, about, skills, now, timeline, contact, blogroll, case studies) is **site
+Everything about one person (site name, tagline, profile, about, skills, now, timeline, contact, blogroll, case studies, shared AI agent skills) is **site
 content in the database**, one row per key and language in `site_content`, edited in **Admin > Settings** with JSON import and
 export, a Markdown profile import ([site-profile-format.md](site-profile-format.md)) and the last ten versions of each section.
 Nothing about a person is in the code. A fresh install shows neutral placeholders from `frontend/content/defaults`.

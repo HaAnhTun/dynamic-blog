@@ -65,8 +65,8 @@ export default function InlineCreate({
   }
 
   return (
-    <div className="mt-3 rounded-md border border-slate-200 bg-white p-3">
-      <label htmlFor={inputId} className="mb-1.5 block text-[13px] font-medium text-slate-700">
+    <div className="mt-3 rounded-md border border-neutral-200 bg-white p-3">
+      <label htmlFor={inputId} className="mb-1.5 block text-[13px] font-medium text-neutral-700">
         {fieldLabel}
       </label>
       <input

@@ -144,6 +144,31 @@ export const SPLIT_ASIDE =
 /** SHOWCASE split in two equal columns. Top-aligned. One column below `lg`. */
 export const SPLIT_EVEN = 'grid items-start gap-y-10 lg:grid-cols-2 lg:gap-x-12 xl:gap-x-16'
 
+/**
+ * The home page hero: text left, the mural right. No gap and no gutter on the art side, so the mural touches the header line and
+ * the frame line. Text and art never share a cell: a long headline only makes the row taller. One column below `lg`.
+ */
+export const HOME_HERO = 'grid lg:min-h-[min(45vw,39.375rem)] lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)]'
+
+/** Home page: the posts in the wide cell, introduction and "now" beside them. The cells stretch: each fills its own spare height. */
+export const HOME_POSTS = 'grid gap-y-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-x-10'
+
+/** Home page: the journey wide, the photos beside it. */
+export const HOME_LIFE = 'grid gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-x-16'
+
+/** Home page: a heading block left and its content right, for a band with too little to fill a row (one series, one or two photos). */
+export const HOME_HEAD_SPLIT = 'grid items-start gap-y-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-16'
+
+/**
+ * Home page contact: heading and links, the form, the two notes. That is the DOM order and the phone order. From `md` the form is the
+ * second column over both rows, and the notes sit at the bottom of the first, so the two columns end level.
+ */
+export const CONTACT_GRID =
+  'grid gap-y-8 md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-16'
+export const CONTACT_LEAD = 'min-w-0 md:col-start-1 md:row-start-1'
+export const CONTACT_FORM = 'min-w-0 md:col-start-2 md:row-span-2 md:row-start-1'
+export const CONTACT_NOTES = 'min-w-0 md:col-start-1 md:row-start-2 md:self-end'
+
 /** Case-study detail: the article column plus a right rail from `rail:` (same tracks as the post article). */
 export const CASE_GRID =
   'grid min-w-0 grid-cols-1 rail:grid-cols-[minmax(0,1fr)_13rem] rail:gap-x-8 xl:grid-cols-[minmax(0,1fr)_14.375rem] print:block'
@@ -160,6 +185,33 @@ export const CASE_RAIL_STICKY = RAIL_STICKY
  * hairline of the next heading (a band was `py-10`, 80px, plus the heading's own padding), then `sm:py-14` as before.
  */
 export const BAND = 'py-8 sm:py-14'
+
+/** One band of the skills pages: 3rem above and below, 4.5rem from `md`. */
+export const SKILL_BAND = 'py-12 md:py-18'
+
+/** The board (left) and the desk (right) of a skill, flush with each other and with the frame. The desk is under the board below `lg`. */
+export const SKILL_SPLIT = 'grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]'
+
+/** All desks of the board share the one cell of their grid, so the tallest sets the height and a choice never moves the page. */
+export const SKILL_DESK_CELL = 'col-start-1 row-start-1 min-w-0'
+
+/** The top of a desk: the text with the lying tool at its end from `sm`; the tool comes first in the DOM and on a phone. */
+export const SKILL_DESK_TOP = 'grid gap-x-8 gap-y-4 sm:grid-cols-[minmax(0,1fr)_13rem]'
+export const SKILL_DESK_TOOL = 'max-w-52 sm:col-start-2 sm:row-start-1 sm:pt-1'
+export const SKILL_DESK_TEXT = 'min-w-0 sm:col-start-1 sm:row-start-1'
+
+/** The top of a skill page: the hanging tool in a fixed column, the title and the install commands beside it. */
+export const SKILL_HERO = 'grid grid-cols-1 lg:grid-cols-[22rem_minmax(0,1fr)]'
+
+/**
+ * The body band of a skill page. DOM and phone order: when to use it, the Markdown body, the facts. From `lg` the body is the first
+ * column over both rows and the other two share the second; the last row takes the spare height, so the facts stay under the card.
+ */
+export const SKILL_BODY =
+  'grid grid-cols-1 gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:grid-rows-[auto_1fr] lg:gap-x-18'
+export const SKILL_BODY_WHEN = 'min-w-0 lg:col-start-2 lg:row-start-1'
+export const SKILL_BODY_TEXT = 'min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1'
+export const SKILL_BODY_FACTS = 'min-w-0 lg:col-start-2 lg:row-start-2'
 
 /** CARD pages (spec 3.4): the Container className of a centred 768px card in the frame. */
 export const CARD_PAGE = 'py-8 sm:py-16'

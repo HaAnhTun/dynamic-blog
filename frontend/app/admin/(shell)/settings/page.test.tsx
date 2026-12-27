@@ -28,6 +28,7 @@ vi.mock('./actions', () => ({
 }))
 
 import { ApiError } from '@/lib/api'
+import { SITE_CONTENT_KEYS } from '@/lib/site-content-types'
 import { msg } from '@/test/render-intl'
 import SettingsSectionPage from './[key]/page'
 import SettingsPage from './page'
@@ -47,16 +48,22 @@ afterEach(() => {
 })
 
 describe('settings index', () => {
-  it('lists the nine sections with a saved or missing badge per language, links to the editor and the deployment line', async () => {
+  it('lists the ten sections with a saved or missing badge per language, links to the editor and the deployment line', async () => {
     getSiteContentOverview.mockImplementation(async (locale: string) =>
       overview(locale, locale === 'vi' ? { site: row, profile: row } : { site: row }),
     )
 
     render(await SettingsPage())
 
-    const list = screen.getByRole('list', { name: msg('Admin.settings.listLabel') })
-    expect(within(list).getAllByRole('link')).toHaveLength(18)
-    const profile = within(list).getByText(msg('Admin.settings.sections.profile.title')).closest('li') as HTMLElement
+    const table = screen.getByRole('table', { name: msg('Admin.settings.listLabel') })
+    expect(within(table).getAllByRole('link')).toHaveLength(20)
+    for (const link of within(table).getAllByRole('link')) expect(link).toHaveClass('pointer-coarse:min-w-11')
+    const profile = within(table).getByText(msg('Admin.settings.sections.profile.title')).closest('tr') as HTMLElement
+    // The state of a language is in the column of that language.
+    const column = within(table)
+      .getAllByRole('columnheader')
+      .findIndex((cell) => cell.textContent === msg('Admin.settings.locales.vi'))
+    expect(profile.children[column]).toHaveTextContent(msg('Admin.settings.status.saved'))
     expect(within(profile).getAllByText(msg('Admin.settings.status.saved'))).toHaveLength(1)
     expect(within(profile).getAllByText(msg('Admin.settings.status.missing'))).toHaveLength(1)
     expect(
@@ -128,12 +135,31 @@ describe('settings editor page', () => {
     expect(screen.getByText(msg('Admin.settings.notSaved'))).toBeInTheDocument()
     expect(screen.getByLabelText(msg('Admin.settings.site.name'))).toBeInTheDocument()
     expect(screen.getByText(/"Other name"/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: msg('Admin.settings.locales.vi') })).toHaveAttribute(
-      'href',
-      '/admin/settings/site?locale=vi',
-    )
-    expect(screen.getByText(msg('Admin.settings.locales.en'))).toHaveAttribute('aria-current', 'page')
+    // A tab per language with its state in the name.
+    const languages = within(screen.getByRole('navigation', { name: msg('Admin.settings.languageSwitch') }))
+    expect(
+      languages.getByRole('link', { name: `${msg('Admin.settings.locales.vi')} ${msg('Admin.settings.status.saved')}` }),
+    ).toHaveAttribute('href', '/admin/settings/site?locale=vi')
+    expect(
+      languages.getByRole('link', { name: `${msg('Admin.settings.locales.en')} ${msg('Admin.settings.status.missing')}` }),
+    ).toHaveAttribute('aria-current', 'page')
     expect(listRevisions).not.toHaveBeenCalled()
+  })
+
+  it('links to every other section in the same language, the open one marked', async () => {
+    getSectionRow.mockResolvedValue(null)
+    render(await page('site', 'en'))
+
+    const sections = within(screen.getByRole('navigation', { name: msg('Admin.settings.otherSections') }))
+    expect(sections.getAllByRole('link')).toHaveLength(SITE_CONTENT_KEYS.length)
+    expect(sections.getByRole('link', { name: msg('Admin.settings.sections.about.title') })).toHaveAttribute(
+      'href',
+      '/admin/settings/about?locale=en',
+    )
+    expect(sections.getByRole('link', { name: msg('Admin.settings.sections.site.title') })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
   })
 
   it('an unknown key is a 404 and a stranger language falls back to the default', async () => {
@@ -145,7 +171,7 @@ describe('settings editor page', () => {
   })
 
   it('a saved row loads its revisions', async () => {
-    getSectionRow.mockResolvedValue({ ...row, payload: { name: 'Saved' } })
+    getSectionRow.mockResolvedValue({ ...row, payload: { name: 'Saved', tagline: '', positioning: '' } })
     listRevisions.mockResolvedValue([{ id: 4, schemaVersion: 1, createdAt: '2026-10-10T08:30:00Z' }])
 
     render(await page('site', 'vi'))

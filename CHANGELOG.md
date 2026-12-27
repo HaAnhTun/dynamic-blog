@@ -9,6 +9,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Skills for AI agents.** A Skills page (`/skills`, a menu item, one page per skill) shares the skills the owner wrote for AI agents:
+  what each does, when to use it, and install commands to copy. They are site content (`agent_skills`), edited and exported per language in
+  `/admin/settings`; the list is empty until the owner adds one. The site search does not cover them yet. Migration `V53`. See
+  [docs/ADMIN-GUIDE.md](docs/ADMIN-GUIDE.md).
 - **Anonymise a reader account.** On request an administrator removes a reader's name, GitHub identity, picture, profile, sessions,
   likes, saved posts, notifications and the text of hidden or deleted comments from the Users page; visible comments stay with their
   text under a neutral name. Migration `V52`. See [docs/SECURITY.md](docs/SECURITY.md#erasing-a-reader-account).
@@ -294,6 +298,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **New design of the home page.** A large drawing beside the headline, posts as tiles next to the introduction and "now", series as
+  stacks and the journey with its photos; it adapts to how much content the site has.
+- **New design of the admin area.** The menu has three groups; lists have compact rows with one visible action and a menu for the others;
+  settings forms size their fields by content, collapse long items and keep Save in view. Settings forms and reordered lists now ask before
+  unsaved changes are dropped. Routes, permissions and stored data are unchanged.
 - **The E2E suite covers the public pages.** Article, search, navigation, SEO, golden URL, overflow, site frame, post layout,
   pseudo-locale, Meilisearch and admin series and cover specs run in this repository and in CI, on a small invented dataset
   (`frontend/e2e/fixtures/vi/`). The suite's administrator password is no longer the seeded one

@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState } from 'react'
 import { isRedirectError } from '@/components/admin/PostEditor'
 import { ErrorAlert } from '@/components/admin/primitives'
-import { H2, SECTION_DESC, button } from '@/components/admin/ui'
+import { H2, SECTION_DESC, button, CONFIRM_PANEL } from '@/components/admin/ui'
 import { Trash2Icon } from '@/components/icons'
 
 export type DeleteSeriesProps = {
@@ -45,6 +45,11 @@ export default function DeleteSeries({ title, postCount, onDelete }: DeleteSerie
     }
   }, [confirming])
 
+  // Delete failed: both buttons were disabled meanwhile, so the focus fell to <body>. Back to "Cancel", as in DeletePost.
+  useEffect(() => {
+    if (!pending && error !== null) cancel.current?.focus()
+  }, [pending, error])
+
   async function confirm() {
     setError(null)
     setPending(true)
@@ -61,6 +66,11 @@ export default function DeleteSeries({ title, postCount, onDelete }: DeleteSerie
     }
   }
 
+  function dismiss() {
+    setError(null)
+    setConfirming(false)
+  }
+
   const headingId = `${id}-heading`
   const promptId = `${id}-prompt`
 
@@ -70,29 +80,27 @@ export default function DeleteSeries({ title, postCount, onDelete }: DeleteSerie
         {t('heading')}
       </h2>
       {confirming ? (
-        <div role="group" aria-labelledby={promptId} className="mt-3 rounded-lg border border-red-200 bg-red-50/60 p-4">
+        <div
+          role="group"
+          aria-labelledby={promptId}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && !pending) dismiss()
+          }}
+          className={`mt-3 ${CONFIRM_PANEL}`}
+        >
           {/* The bold question sits in <strong> (inline), not in its own block: the group's name is this whole
                         paragraph, and it must begin exactly with "Delete series “…”?" (E2E matches the start of the string). */}
-          <p id={promptId} className="text-sm leading-6 text-red-900">
+          <p id={promptId} className="text-[13px] leading-5 text-red-900">
             <strong className="font-semibold">{t('confirmQuestion', { title })}</strong>{' '}
             {postCount > 0 && `${t('postsKept', { count: postCount })} `}
             {t('irreversible')}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button type="button" disabled={pending} onClick={() => void confirm()} className={button('dangerSolid')}>
+            <button type="button" disabled={pending} onClick={() => void confirm()} className={button('dangerSolid', 'sm')}>
               <Trash2Icon />
               {t('confirmButton')}
             </button>
-            <button
-              ref={cancel}
-              type="button"
-              disabled={pending}
-              onClick={() => {
-                setError(null)
-                setConfirming(false)
-              }}
-              className={button('secondary')}
-            >
+            <button ref={cancel} type="button" disabled={pending} onClick={dismiss} className={button('secondary', 'sm')}>
               {t('cancel')}
             </button>
           </div>
@@ -103,7 +111,7 @@ export default function DeleteSeries({ title, postCount, onDelete }: DeleteSerie
       ) : (
         <>
           <p className={SECTION_DESC}>{postCount > 0 ? t('restKept') : t('restEmpty')}</p>
-          <button ref={trigger} type="button" onClick={() => setConfirming(true)} className={button('danger', 'md', 'mt-4')}>
+          <button ref={trigger} type="button" onClick={() => setConfirming(true)} className={button('danger', 'md', 'mt-3')}>
             <Trash2Icon />
             {t('trigger')}
           </button>

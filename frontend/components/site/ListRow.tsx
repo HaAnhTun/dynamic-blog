@@ -99,7 +99,7 @@ const TITLE_COMPACT = 'break-words text-base font-medium'
  * from `position` (the stored position, which may have gaps). If one of the two is missing, or the two numbers do not
  * match, the part number is not written.
  */
-function partLabel(series: SeriesRef, t: Translator): string | null {
+export function partLabel(series: SeriesRef, t: Translator): string | null {
   const { partNumber: n, partCount: m } = series
   if (typeof n !== 'number' || typeof m !== 'number') return null
   if (!Number.isInteger(n) || !Number.isInteger(m) || n < 1 || m < n) return null

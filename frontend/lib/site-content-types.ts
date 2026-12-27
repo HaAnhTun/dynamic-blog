@@ -15,6 +15,7 @@ export const SITE_CONTENT_KEYS = [
   'contact',
   'blogroll',
   'case_studies',
+  'agent_skills',
 ] as const
 
 export type SiteContentKey = (typeof SITE_CONTENT_KEYS)[number]
@@ -196,6 +197,54 @@ export interface CaseStudy {
   lastVerified: string
 }
 
+/** The limits of the `agent_skills` payload; the backend refuses more (`com.blog.sitecontent.schema`). */
+export const AGENT_SKILL_LIMITS = {
+  items: 30,
+  slug: 80,
+  name: 120,
+  summary: 400,
+  agents: 6,
+  agent: 40,
+  useWhen: 8,
+  useWhenItem: 300,
+  install: 5,
+  installLabel: 60,
+  command: 1000,
+  body: 20000,
+  postSlug: 255,
+} as const
+
+export interface AgentSkillInstall {
+  label: string
+  /** One or more lines (LF). Shown as text and copied as it is, never run. */
+  command: string
+}
+
+/** A skill the owner wrote for AI agents and shares on the blog. Not a professional skill (`Skill`, the About page). */
+export interface AgentSkill {
+  /** Lowercase letters, digits and hyphens; unique in the list; the URL is `/skills/<slug>`. */
+  slug: string
+  name: string
+  summary: string
+  /** Which agents it works with. */
+  agents: string[]
+  /** When to reach for it. */
+  useWhen: string[]
+  install: AgentSkillInstall[]
+  /** Markdown rendered by `renderMarkdown` like the About body; may be empty. */
+  body: string
+  /** An `https://` URL or `null`. */
+  sourceUrl: string | null
+  /** The slug of a related article of this blog, or `null`. */
+  postSlug: string | null
+  /** YYYY-MM-DD or `null`. */
+  updated: string | null
+}
+
+export interface AgentSkills {
+  items: AgentSkill[]
+}
+
 /** What a page receives: every key resolved (database row, default-locale row or packaged default). */
 export interface SiteContent {
   site: SiteData
@@ -207,9 +256,10 @@ export interface SiteContent {
   contact: Contact
   blogroll: BlogrollEntry[]
   caseStudies: CaseStudy[]
+  agentSkills: AgentSkill[]
 }
 
-/** The stored (JSON) payload of each key. `skills`, `blogroll` and `case_studies` wrap their list in an object. */
+/** The stored (JSON) payload of each key. `skills`, `blogroll`, `case_studies` and `agent_skills` wrap their list in an object. */
 export interface SiteContentPayloads {
   site: SiteData
   profile: Profile
@@ -220,6 +270,7 @@ export interface SiteContentPayloads {
   contact: Contact
   blogroll: { entries: BlogrollEntry[] }
   case_studies: { items: CaseStudy[] }
+  agent_skills: AgentSkills
 }
 
 export function toSiteContent(payloads: SiteContentPayloads): SiteContent {
@@ -233,9 +284,14 @@ export function toSiteContent(payloads: SiteContentPayloads): SiteContent {
     contact: payloads.contact,
     blogroll: payloads.blogroll.entries,
     caseStudies: payloads.case_studies.items,
+    agentSkills: payloads.agent_skills.items,
   }
 }
 
 export function findCaseStudy(content: Pick<SiteContent, 'caseStudies'>, slug: string): CaseStudy | undefined {
   return content.caseStudies.find((study) => study.slug === slug)
+}
+
+export function findAgentSkill(content: Pick<SiteContent, 'agentSkills'>, slug: string): AgentSkill | undefined {
+  return content.agentSkills.find((skill) => skill.slug === slug)
 }
