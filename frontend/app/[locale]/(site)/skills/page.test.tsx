@@ -174,6 +174,12 @@ describe('/skills/[slug]', () => {
     expect(container.querySelector('[id="_skill"]')!.tagName).toBe('H1')
   })
 
+  it('every id of the page itself starts with "_", which no heading of the body can take', async () => {
+    const { container } = await showSkill([agentSkill('one', { body: '## Text' }), agentSkill('two')])
+    const own = [...container.querySelectorAll('[id]')].filter((el) => !el.closest('[data-post-body]')).map((el) => el.id)
+    expect(own).toEqual(['_skill', '_install', '_when', '_others'])
+  })
+
   it('no body: no empty text column', async () => {
     const { container } = await showSkill([agentSkill('one', { body: '  ' })])
     expect(container.querySelector('[data-post-body]')).toBeNull()
