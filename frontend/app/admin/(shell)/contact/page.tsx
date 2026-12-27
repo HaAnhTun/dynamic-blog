@@ -78,17 +78,18 @@ export default async function AdminContactPage({
     <div className={PAGE}>
       <PageHeader
         title={t('title')}
-        description={t.rich('description', { code: (chunks) => <code className="font-mono text-[13px]">{chunks}</code> })}
+        description={t('description')}
+        help={t.rich('help', { code: (chunks) => <code className="font-mono text-[13px]">{chunks}</code> })}
       />
 
       {result === null ? (
         <ErrorAlert>{loadError}</ErrorAlert>
       ) : (
         <>
-          <h2 className="mb-3 text-sm font-medium text-neutral-900">
+          <h2 className="mb-2 text-sm font-semibold text-neutral-900">
             {/* A space between the two parts: the accessible name concatenates the children text. */}
             {t('count', { count: result.meta.totalElements })}{' '}
-            <span className="ml-1 font-normal text-neutral-500">{t('unreadCount', { count: unread })}</span>
+            <span className="ml-1 font-normal text-neutral-600">{t('unreadCount', { count: unread })}</span>
           </h2>
           {result.items.length === 0 ? (
             <EmptyState title={t('empty.title')}>{t('empty.hint')}</EmptyState>
