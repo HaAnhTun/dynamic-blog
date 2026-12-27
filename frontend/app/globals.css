@@ -486,6 +486,14 @@ on page change) stop below the header, whether it is hidden or shown. Guarded by
   --site-header-visible-h: 0px;
 }
 
+/* The tool that lands on the desk when a skill is picked on the board (components/site/SkillDesk.tsx). */
+@keyframes skill-land {
+  from {
+    transform: translateY(-5rem) rotate(-14deg);
+    opacity: 0;
+  }
+}
+
 html {
   scroll-padding-top: var(--site-header-h);
   /* The scrollbar's lane is always reserved. Without it a page too short to scroll (an English /series, /topics or /archive with
