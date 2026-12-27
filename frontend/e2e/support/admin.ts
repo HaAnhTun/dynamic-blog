@@ -1,4 +1,4 @@
-import { expect, type Browser, type Page, type TestInfo } from '@playwright/test'
+import { expect, type Browser, type Locator, type Page, type TestInfo } from '@playwright/test'
 import type { Backend } from './backend'
 import { liveAdminPair, sessionCookies } from './admin-session'
 import { ADMIN_EMAIL, ADMIN_PASSWORD } from './env'
@@ -48,6 +48,14 @@ export async function loginAsAdmin(page: Page): Promise<void> {
   await page.goto('/admin')
   await expect(page).toHaveURL(/\/admin$/)
   await expect(page.getByRole('heading', { level: 1, name: msg('Site.about.readNextLinks.writing') })).toBeVisible()
+}
+
+/** Opens the menu of a row of an admin list (components/admin/RowMenu.tsx), named after the row, and returns the group of its items. */
+export async function openRowMenu(page: Page, title: string): Promise<Locator> {
+  await page.getByRole('button', { name: msg('Admin.common.moreActionsAria', { title }), exact: true }).click()
+  const menu = page.getByRole('group', { name: title, exact: true })
+  await expect(menu).toBeVisible()
+  return menu
 }
 
 export type SecondStepProof = 'totp' | 'recovery'

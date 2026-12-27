@@ -5,7 +5,7 @@ import { createContext, useContext, useEffect, useId, useRef, useState, type Rea
 import { Trash2Icon } from '@/components/icons'
 import type { Translator } from '@/i18n/translator'
 import { ErrorAlert } from './primitives'
-import { button, CHECKBOX, STATUS_TEXT } from './ui'
+import { button, CHECKBOX, CONFIRM_PANEL, STATUS_TEXT, WAITING } from './ui'
 import { focusStayedIn, useRowAction } from './useRowAction'
 
 /*
@@ -13,7 +13,7 @@ import { focusStayedIn, useRowAction } from './useRowAction'
  *
  * The table is still drawn on the server (thumbnails, SVG cover art, dates do not reach the browser as JS); only
  * the cells that need state are client islands: the checkbox of each row, the "select whole page" box at the table head, the
- * action bar and the buttons of each row (PostRowActions). They meet through the context of PostListActions,
+ * action bar and the buttons of each row (PostRow). They meet through the context of PostListActions,
  * the component wrapping the table.
  *
  * After each successful action, the action calls updateTag and Next redraws the page in the same response: the new list
@@ -183,7 +183,7 @@ export function SelectAllCheckbox() {
   }, [some, selectAllRef])
 
   return (
-    <label className="inline-flex h-8 w-8 cursor-pointer items-center justify-center">
+    <label className="-ml-1 inline-flex size-8 cursor-pointer items-center justify-center max-sm:-ml-3 max-sm:size-10">
       <input
         ref={selectAllRef}
         type="checkbox"
@@ -202,9 +202,11 @@ export function RowCheckbox({ id, title }: { id: string; title: string }) {
   const t = useTranslations('Admin.posts.list')
   const { selected, toggle } = usePostList()
   return (
-    <label className="inline-flex h-8 w-8 cursor-pointer items-center justify-center">
+    <label className="-ml-1 inline-flex size-8 cursor-pointer items-center justify-center max-sm:-ml-3 max-sm:size-10">
       <input
         type="checkbox"
+        // The table row takes the "selected" tint from it (TABLE_ROW).
+        data-row-select=""
         checked={selected.has(id)}
         onChange={(event) => toggle(id, event.target.checked)}
         aria-label={t('selectRowAria', { title })}
@@ -283,7 +285,6 @@ function BulkBar({ status }: { status: RefObject<HTMLParagraphElement | null> })
 
   const promptId = `${id}-prompt`
   const countId = `${id}-count`
-  const ROW_BUTTON = 'aria-disabled:cursor-wait aria-disabled:opacity-60'
   const busy = action.pending || undefined
 
   return (
@@ -292,9 +293,9 @@ function BulkBar({ status }: { status: RefObject<HTMLParagraphElement | null> })
         <div
           role="group"
           aria-labelledby={countId}
-          className="flex flex-wrap items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2"
+          className="flex flex-wrap items-center gap-2 rounded-md bg-brand/7 py-1.5 pr-2 pl-3"
         >
-          <p id={countId} className="mr-auto text-[13px] font-medium text-neutral-800">
+          <p id={countId} className="mr-auto text-[13px] font-medium text-neutral-900 max-sm:w-full">
             {t('selected', { count: chosen.length })}
           </p>
           {toPublish.length > 0 && (
@@ -307,7 +308,7 @@ function BulkBar({ status }: { status: RefObject<HTMLParagraphElement | null> })
                   toPublish.map((post) => post.id),
                 )
               }
-              className={button('secondary', 'sm', ROW_BUTTON)}
+              className={button('secondary', 'sm', WAITING)}
             >
               {t('publishN', { count: toPublish.length })}
             </button>
@@ -322,7 +323,7 @@ function BulkBar({ status }: { status: RefObject<HTMLParagraphElement | null> })
                   toUnpublish.map((post) => post.id),
                 )
               }
-              className={button('secondary', 'sm', ROW_BUTTON)}
+              className={button('secondary', 'sm', WAITING)}
             >
               {t('unpublishN', { count: toUnpublish.length })}
             </button>
@@ -337,7 +338,7 @@ function BulkBar({ status }: { status: RefObject<HTMLParagraphElement | null> })
               focusNext.current = 'cancel'
               setConfirming(true)
             }}
-            className={button('danger', 'sm', ROW_BUTTON)}
+            className={button('danger', 'sm', WAITING)}
           >
             <Trash2Icon />
             {t('deleteN', { count: chosen.length })}
@@ -352,7 +353,7 @@ function BulkBar({ status }: { status: RefObject<HTMLParagraphElement | null> })
               action.setError(null)
               focusNext.current = 'select-all'
             }}
-            className={button('ghost', 'sm', ROW_BUTTON)}
+            className={button('ghost', 'sm', WAITING)}
           >
             {t('clearSelection')}
           </button>
@@ -370,7 +371,7 @@ function BulkBar({ status }: { status: RefObject<HTMLParagraphElement | null> })
             focusNext.current = 'delete'
             setConfirming(false)
           }}
-          className="rounded-lg border border-red-200 bg-red-50/60 p-4"
+          className={CONFIRM_PANEL}
         >
           {/* The bold question in <strong> (inline): the group's name is the whole paragraph, starting with the question. */}
           <p id={promptId} className="text-[13px] leading-5 text-red-900">
@@ -395,7 +396,7 @@ function BulkBar({ status }: { status: RefObject<HTMLParagraphElement | null> })
                   chosen.map((post) => post.id),
                 )
               }
-              className={button('dangerSolid', 'sm', ROW_BUTTON)}
+              className={button('dangerSolid', 'sm', WAITING)}
             >
               <Trash2Icon />
               {action.pending ? t('deleting') : t(author ? 'author.confirmN' : 'deleteForeverN', { count: chosen.length })}
@@ -410,7 +411,7 @@ function BulkBar({ status }: { status: RefObject<HTMLParagraphElement | null> })
                 focusNext.current = 'delete'
                 setConfirming(false)
               }}
-              className={button('secondary', 'sm', ROW_BUTTON)}
+              className={button('secondary', 'sm', WAITING)}
             >
               {t('cancel')}
             </button>

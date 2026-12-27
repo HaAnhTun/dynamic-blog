@@ -1188,7 +1188,8 @@
         "announceFeatured": "Đã thêm {title} vào Bài viết hay.",
         "announceUnfeatured": "Đã bỏ {title} khỏi Bài viết hay.",
         "announceDeleted": "Đã xoá bài {title}.",
-        "announceDeletedElsewhere": "Bài {title} đã bị xoá ở nơi khác."
+        "announceDeletedElsewhere": "Bài {title} đã bị xoá ở nơi khác.",
+        "viewOnBlog": "Xem trên blog"
       },
       "translations": {
         "heading": "Bản dịch",
@@ -1649,12 +1650,10 @@
       "copy": {
         "admin": {
           "title": "Bài viết",
-          "lead": "Mọi bài của blog, mới tạo đứng trước. Bản nháp chỉ hiện ở đây cho tới khi được đăng.",
           "empty": "Mọi bài của blog nằm ở đây, kể cả bản nháp chưa ai thấy."
         },
         "author": {
           "title": "Bài viết của tôi",
-          "lead": "Bài bạn viết, mới tạo đứng trước. Bản nháp chỉ hiện ở đây cho tới khi được đăng.",
           "empty": "Bài bạn viết nằm ở đây, kể cả bản nháp chưa đăng."
         }
       },
@@ -1722,7 +1721,7 @@
       },
       "meta": {
         "edited": "sửa <time>{date}</time>",
-        "seriesPart": "{title} · phần {position}",
+        "seriesPart": "{title}, phần {position}",
         "featured": "Bài viết hay",
         "featuredRanked": "Bài viết hay #{rank}",
         "readingMinutes": "{minutes} phút đọc",
@@ -1734,7 +1733,8 @@
         "status": "Trạng thái",
         "publishedOn": "Ngày đăng",
         "views": "Lượt xem",
-        "caption": "Bài viết ({filter}{searched, select, yes {, tìm “{query}”} other {}}{sort, select, updated {, sửa gần đây trước} views {, đọc nhiều nhất trước} other {}}), trang {page}/{totalPages}"
+        "caption": "Bài viết ({filter}{searched, select, yes {, tìm “{query}”} other {}}{sort, select, updated {, sửa gần đây trước} views {, đọc nhiều nhất trước} other {}}), trang {page}/{totalPages}",
+        "actions": "Thao tác"
       },
       "noPosts": {
         "title": "Chưa có bài nào.",

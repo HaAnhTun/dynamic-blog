@@ -1188,7 +1188,8 @@
         "announceFeatured": "Added {title} to Best posts.",
         "announceUnfeatured": "Removed {title} from Best posts.",
         "announceDeleted": "Deleted the post {title}.",
-        "announceDeletedElsewhere": "The post {title} was deleted elsewhere."
+        "announceDeletedElsewhere": "The post {title} was deleted elsewhere.",
+        "viewOnBlog": "View on the blog"
       },
       "translations": {
         "heading": "Translations",
@@ -1649,12 +1650,10 @@
       "copy": {
         "admin": {
           "title": "Posts",
-          "lead": "Every post on the blog, newest first. A draft only shows here until it is published.",
           "empty": "Every post on the blog lives here, including drafts nobody has seen."
         },
         "author": {
           "title": "My posts",
-          "lead": "The posts you wrote, newest first. A draft only shows here until it is published.",
           "empty": "The posts you write live here, including drafts not yet published."
         }
       },
@@ -1722,7 +1721,7 @@
       },
       "meta": {
         "edited": "edited <time>{date}</time>",
-        "seriesPart": "{title} · part {position}",
+        "seriesPart": "{title}, part {position}",
         "featured": "Best posts",
         "featuredRanked": "Best posts #{rank}",
         "readingMinutes": "{minutes} min read",
@@ -1734,7 +1733,8 @@
         "status": "Status",
         "publishedOn": "Published",
         "views": "Views",
-        "caption": "Posts ({filter}{searched, select, yes {, search “{query}”} other {}}{sort, select, updated {, recently edited first} views {, most read first} other {}}), page {page}/{totalPages}"
+        "caption": "Posts ({filter}{searched, select, yes {, search “{query}”} other {}}{sort, select, updated {, recently edited first} views {, most read first} other {}}), page {page}/{totalPages}",
+        "actions": "Actions"
       },
       "noPosts": {
         "title": "No posts yet.",

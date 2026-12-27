@@ -201,7 +201,7 @@ describe('AdminPostsPage', () => {
     expect(screen.getByRole('cell', { name: 'SCHEDULED' })).toBeInTheDocument()
   })
 
-  it('overview: real numbers by status and views; the first three cells are filters', async () => {
+  it('overview: real numbers by status and views; the first three are tabs that filter', async () => {
     apiReturns([
       summary({ id: 'a', status: 'PUBLISHED', viewCount: 1200, publishedAt: '2026-10-01T00:00:00Z' }),
       summary({ id: 'b', status: 'PUBLISHED', viewCount: 34, publishedAt: '2026-10-01T00:00:00Z' }),
@@ -563,6 +563,12 @@ async function click(element: HTMLElement) {
   })
 }
 
+/** Opens the menu of a row; the actions of the row are only there. */
+async function openMenu(title: string) {
+  await click(screen.getByRole('button', { name: msg('Admin.common.moreActionsAria', { title }) }))
+  return screen.getByRole('group', { name: title })
+}
+
 describe('AdminPostsPage: no more "Archived"', () => {
   afterEach(() => vi.clearAllMocks())
 
@@ -649,7 +655,7 @@ describe('AdminPostsPage: per-row and bulk actions', () => {
 
   const ID = '11111111-1111-1111-1111-111111111111'
 
-  it('each row: a named select box, preview, ZIP download, publish/unpublish, "Best posts", delete; the table head has a select-the-whole-page box', async () => {
+  it('each row: a named select box, and in its menu preview, ZIP download, publish/unpublish, "Best posts", delete; the table head has a select-the-whole-page box', async () => {
     apiReturns([
       summary({ id: ID, title: msg('Admin.statuses.post.DRAFT') }),
       published({ id: 'b', title: msg('Admin.statuses.post.PUBLISHED'), featured: true }),
@@ -666,23 +672,24 @@ describe('AdminPostsPage: per-row and bulk actions', () => {
         name: msg('Admin.posts.list.selectRowAria', { title: msg('Admin.statuses.post.DRAFT') }),
       }),
     ).toBeInTheDocument()
+    const draft = within(await openMenu(msg('Admin.statuses.post.DRAFT')))
+    const live = within(await openMenu(msg('Admin.statuses.post.PUBLISHED')))
     expect(
-      within(table).getByRole('link', {
+      draft.getByRole('link', {
         name: msg('Admin.gallery.uploader.previewAlt', { name: `“${msg('Admin.statuses.post.DRAFT')}”` }),
       }),
     ).toHaveAttribute('href', `/admin/posts/${ID}/preview`)
-    expect(within(table).getByRole('link', { name: rowName('download', msg('Admin.statuses.post.DRAFT')) })).toHaveAttribute(
+    expect(draft.getByRole('link', { name: rowName('download', msg('Admin.statuses.post.DRAFT')) })).toHaveAttribute(
       'href',
       `/admin/posts/${ID}/export`,
     )
-    expect(within(table).getByRole('button', { name: rowName('publish', msg('Admin.statuses.post.DRAFT')) })).toBeInTheDocument()
-    expect(
-      within(table).getByRole('button', { name: rowName('unpublish', msg('Admin.statuses.post.PUBLISHED')) }),
-    ).toBeInTheDocument()
-    expect(
-      within(table).getByRole('button', { name: rowName('featured', msg('Admin.statuses.post.PUBLISHED')) }),
-    ).toHaveAttribute('aria-pressed', 'true')
-    expect(within(table).getByRole('button', { name: deleteName(msg('Admin.statuses.post.DRAFT')) })).toBeInTheDocument()
+    expect(draft.getByRole('button', { name: rowName('publish', msg('Admin.statuses.post.DRAFT')) })).toBeInTheDocument()
+    expect(live.getByRole('button', { name: rowName('unpublish', msg('Admin.statuses.post.PUBLISHED')) })).toBeInTheDocument()
+    expect(live.getByRole('button', { name: rowName('featured', msg('Admin.statuses.post.PUBLISHED')) })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(draft.getByRole('button', { name: deleteName(msg('Admin.statuses.post.DRAFT')) })).toBeInTheDocument()
   })
 
   it('the row buttons call the exact Server Action the page passes down, with the row id', async () => {
@@ -698,8 +705,10 @@ describe('AdminPostsPage: per-row and bulk actions', () => {
     apiReturns([summary({ id: ID, title: msg('Admin.statuses.post.DRAFT') })])
     await renderPage()
 
-    await click(screen.getByRole('button', { name: rowName('publish', msg('Admin.statuses.post.DRAFT')) }))
-    await click(screen.getByRole('button', { name: rowName('featured', msg('Admin.statuses.post.DRAFT')) }))
+    const publishMenu = within(await openMenu(msg('Admin.statuses.post.DRAFT')))
+    await click(publishMenu.getByRole('button', { name: rowName('publish', msg('Admin.statuses.post.DRAFT')) }))
+    const featuredMenu = within(await openMenu(msg('Admin.statuses.post.DRAFT')))
+    await click(featuredMenu.getByRole('button', { name: rowName('featured', msg('Admin.statuses.post.DRAFT')) }))
 
     expect(bulkSetPublished).toHaveBeenCalledExactlyOnceWith([ID], true)
     expect(feature).toHaveBeenCalledExactlyOnceWith(ID)
@@ -750,7 +759,7 @@ describe('AdminPostsPage: AUTHOR', () => {
     await renderPage({ health: 'featured-unpublished' })
 
     expect(screen.getByRole('heading', { level: 1, name: msg('Admin.shell.nav.myPosts') })).toBeInTheDocument()
-    const table = screen.getByRole('table')
+    const table = await openMenu('My draft')
     for (const name of [msg('Admin.gallery.uploader.previewAlt', { name: '“My draft”' }), rowName('download', 'My draft')]) {
       expect(within(table).getByRole('link', { name })).toBeInTheDocument()
     }
@@ -770,9 +779,10 @@ describe('AdminPostsPage: AUTHOR', () => {
     adminRole.mockResolvedValueOnce('AUTHOR')
     apiReturns([summary({ title: 'My draft' })])
     const author = await renderPage()
+    let menu = await openMenu('My draft')
 
     await act(async () => {
-      fireEvent.click(within(screen.getByRole('table')).getByRole('button', { name: deleteName('My draft') }))
+      fireEvent.click(within(menu).getByRole('button', { name: deleteName('My draft') }))
     })
     expect(screen.getByRole('group')).toHaveTextContent(msg('Admin.posts.row.author.consequences'))
     expect(screen.getByRole('group')).not.toHaveTextContent(msg('Admin.posts.row.consequences'))
@@ -780,8 +790,9 @@ describe('AdminPostsPage: AUTHOR', () => {
 
     apiReturns([summary({ title: 'My draft' })])
     await renderPage()
+    menu = await openMenu('My draft')
     await act(async () => {
-      fireEvent.click(within(screen.getByRole('table')).getByRole('button', { name: deleteName('My draft') }))
+      fireEvent.click(within(menu).getByRole('button', { name: deleteName('My draft') }))
     })
     expect(screen.getByRole('group')).toHaveTextContent(msg('Admin.posts.row.consequences'))
   })
