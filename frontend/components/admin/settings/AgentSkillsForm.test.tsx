@@ -85,13 +85,27 @@ describe('AgentSkillsForm', () => {
         summary: 'One line',
         agents: ['One', 'Two'],
         useWhen: ['First case', 'Second case'],
-        install: [{ label: 'Shell', command: 'echo one\necho two' }],
+        install: [{ label: 'Shell', command: '  echo one\necho two' }],
         body: 'New body',
         sourceUrl: null,
         postSlug: null,
         updated: null,
       },
     ])
+  })
+
+  it('keeps the indentation of an indented command and drops only the blank lines around it', async () => {
+    onSave.mockResolvedValue(SAVED)
+    const block = '  server:\n    command: example'
+    render(<AgentSkillsForm value={[{ ...FULL, install: [{ label: 'Config', command: block }] }]} onSave={onSave} />)
+
+    await save()
+    expect(sent().items[0]!.install[0]!.command).toBe(block)
+
+    onSave.mockClear()
+    type(m('command'), `\n  \n${block}\n\n`)
+    await save()
+    expect(sent().items[0]!.install[0]!.command).toBe(block)
   })
 
   it('adds a skill with an install command', async () => {

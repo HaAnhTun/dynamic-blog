@@ -147,7 +147,7 @@ section shows the other language's version as a reference.
 (one per line, up to 6), when to use it (one case per line, 1 to 8), up to 5 install commands (a label and a command, which may
 take several lines; it is shown as text and never run), an optional Markdown description with the same blocks as an article (up
 to 20000 characters), an optional `https://` source link, the slug of a related article and the date of the last update. Up to
-30 skills; **Add**, **Remove** and **Move up** / **Move down** change the list. An empty list is allowed.
+30 skills, less with long descriptions (a section holds at most 200,000 bytes); **Add**, **Remove** and **Move up** / **Move down** change the list. An empty list is allowed.
 
 **The timeline form.** The Timeline section is a form, not a JSON box. Each entry has a type (experience or education), the role or
 degree, the company or school, a link (`https://`) that the name links to, the period (free text such as `09/2023 - Present`), a
@@ -171,8 +171,8 @@ Good to know:
   the export (at most 512 KiB; the language is read from the file); every section is validated first and if anything is invalid
   nothing is imported.
 - **The server validates everything.** Text is plain text and is shown escaped, and a link field takes `https://` or `mailto:`; the
-  one exception is the About page's **Page body** ([below](#import-from-a-markdown-file)), which is Markdown like an article. No field
-  can carry a role or permission. Saves, restores and imports are rate limited (60 per 10 minutes per admin).
+  exceptions are the About page's **Page body** ([below](#import-from-a-markdown-file)) and the description of an AI agent skill,
+  which are Markdown like an article. No field can carry a role or permission. Saves, restores and imports are rate limited (60 per 10 minutes per admin).
 - **Saving shows at once** on the public pages. This assumes one backend and one Next process, which is what compose runs.
 - **Languages are shown read-only** at the top ("Default language ... Enabled languages ..."): they are deployment settings
   ([CONTENT-AND-I18N.md](CONTENT-AND-I18N.md)).

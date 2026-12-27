@@ -140,6 +140,14 @@ của ngôn ngữ kia để tham khảo.
 | Liên hệ | Email, liên kết GitHub, một ghi chú ngắn và các liên kết khác. |
 | Blog nên đọc | Những site đáng đọc. |
 | Case study | Bài viết có vấn đề, giải pháp và kết quả đo được (một số đo cần có nguồn). |
+| Skill cho AI agent | Các skill bạn viết cho AI agent và chia sẻ trên blog. Không phải kỹ năng nghề nghiệp ở mục Kỹ năng. |
+
+**Biểu mẫu skill cho AI agent.** Mỗi skill có tên, mã định danh (dùng trong địa chỉ trang của nó), tóm tắt, các agent dùng được
+(mỗi dòng một agent, tối đa 6), khi nào nên dùng (mỗi dòng một trường hợp, từ 1 đến 8), tối đa 5 lệnh cài đặt (một nhãn và một
+lệnh, lệnh có thể gồm nhiều dòng; nó được hiện dưới dạng văn bản và không bao giờ được chạy), phần mô tả Markdown tùy chọn với cùng
+các khối như bài viết (tối đa 20000 ký tự), liên kết mã nguồn `https://` tùy chọn, slug của một bài viết liên quan và ngày cập nhật
+lần cuối. Tối đa 30 skill, ít hơn nếu mô tả dài (một mục chứa tối đa 200.000 byte); **Thêm một skill cho AI agent**, **Xoá**,
+**Lên** và **Xuống** đổi danh sách. Danh sách trống vẫn hợp lệ.
 
 **Biểu mẫu dòng thời gian.** Mục Dòng thời gian là một biểu mẫu, không phải ô JSON. Mỗi mục có loại (kinh nghiệm hoặc học vấn), vị trí
 hoặc bằng cấp, công ty hoặc trường, một liên kết (`https://`) mà tên dẫn tới, thời gian (văn bản tự do như `09/2023 - Hiện tại`), địa
@@ -162,8 +170,8 @@ Cần biết:
 - **Xuất và nhập (JSON).** "Tải bản <ngôn ngữ> (JSON)" xuất các mục đã lưu của một ngôn ngữ. Nhập nhận một tệp do chức năng xuất
   tạo ra (tối đa 512 KiB; ngôn ngữ được đọc từ trong tệp); mọi mục được kiểm tra trước và nếu có chỗ nào sai thì không nhập gì cả.
 - **Máy chủ kiểm tra mọi thứ.** Văn bản là văn bản thuần và được hiển thị đã thoát ký tự, còn ô liên kết nhận `https://` hoặc
-  `mailto:`; ngoại lệ duy nhất là **Phần thân trang** của trang Giới thiệu ([bên dưới](#nhập-từ-tệp-markdown)), được viết bằng
-  Markdown như bài viết. Không trường nào mang được vai trò hay quyền. Lưu, khôi phục và nhập đều bị giới hạn tần suất (60 lần
+  `mailto:`; ngoại lệ là **Phần thân trang** của trang Giới thiệu ([bên dưới](#nhập-từ-tệp-markdown)) và phần mô tả của skill cho
+  AI agent, được viết bằng Markdown như bài viết. Không trường nào mang được vai trò hay quyền. Lưu, khôi phục và nhập đều bị giới hạn tần suất (60 lần
   mỗi 10 phút cho mỗi quản trị viên).
 - **Lưu xong hiện ngay** trên các trang công khai. Điều này giả định một backend và một tiến trình Next, đúng như compose chạy.
 - **Ngôn ngữ hiện ở chế độ chỉ đọc** ở đầu trang ("Ngôn ngữ mặc định ... Ngôn ngữ đang bật ..."): chúng là thiết lập triển khai

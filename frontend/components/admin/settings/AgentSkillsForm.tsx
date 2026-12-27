@@ -63,6 +63,16 @@ const emptyRow = (): SkillRow => ({
   updated: '',
 })
 
+/**
+ * A command as readers copy it: LF line breaks, no blank lines around it. The indentation stays, the first line's included: a
+ * block of YAML or Python loses its structure when only its first line moves.
+ */
+const commandText = (value: string): string =>
+  value
+    .replace(/\r\n?/g, '\n')
+    .replace(/^(?:[^\S\n]*\n)+/, '')
+    .trimEnd()
+
 /** The skill as the backend stores it: every field of the payload is there, an unset one as an empty list, `''` or `null`. */
 function toSkill(row: SkillRow): AgentSkill {
   return {
@@ -71,10 +81,10 @@ function toSkill(row: SkillRow): AgentSkill {
     summary: clean(row.summary),
     agents: lineList(row.agents),
     useWhen: lineList(row.useWhen),
-    // Not `clean()`: the line breaks of a command are part of it. Readers copy it as it is.
+    // Not `clean()`: the line breaks of a command are part of it.
     install: row.install.map(({ value }) => ({
       label: clean(value.label),
-      command: value.command.replace(/\r\n?/g, '\n').trim(),
+      command: commandText(value.command),
     })),
     // Markdown, kept as written like the About body.
     body: row.body.trim() === '' ? '' : row.body.replace(/\s+$/, '').normalize('NFC'),
