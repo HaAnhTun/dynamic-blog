@@ -43,6 +43,11 @@ describe('AdminSidebar', () => {
     expect(screen.getByRole('navigation', { name: msg('Site.account.admin') })).toBeInTheDocument()
   })
 
+  it('a site name too long for the narrow sidebar takes a second line instead of being cut', () => {
+    render(<AdminSidebar siteName="A name of more than fourteen letters" role="ADMIN" />)
+    expect(screen.getByText('A name of more than fourteen letters')).toHaveClass('max-lg:truncate', 'lg:line-clamp-2')
+  })
+
   it('"View blog" is beside the site name, at every width, and comes before the nav', () => {
     render(<AdminSidebar siteName="Site name" role="AUTHOR" />)
 

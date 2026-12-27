@@ -1726,6 +1726,7 @@
         "seriesPart": "{title}, phần {position}",
         "featured": "Bài viết hay",
         "featuredRanked": "Bài viết hay #{rank}",
+        "views": "{count, plural, other {# lượt xem}}",
         "readingMinutes": "{minutes} phút đọc",
         "view": "Xem",
         "viewSr": "“{title}” trên blog (tab mới)"
@@ -2801,7 +2802,7 @@
         "moveDownAria": "Chuyển {title} xuống",
         "name": "Tên",
         "slug": "Mã định danh",
-        "slugHint": "Chữ thường không dấu, số, gạch ngang; không trùng.",
+        "slugHint": "Chữ thường không dấu, số, gạch ngang; không trùng. Nằm trong địa chỉ trang.",
         "summary": "Tóm tắt",
         "summaryHint": "Một hoặc hai câu.",
         "agents": "Dùng được với",

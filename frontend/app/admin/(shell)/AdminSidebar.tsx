@@ -54,11 +54,14 @@ export default function AdminSidebar({ siteName, role }: { siteName: string; rol
       <div className="flex min-h-full flex-col px-4 lg:px-3">
         <div className="sticky top-0 z-10 flex min-h-13 items-center gap-3 bg-neutral-50 lg:static lg:min-h-0 lg:px-2 lg:pt-4">
           {/* Not a link: "Posts" in the nav already is the way back to the admin home. */}
-          <p className="min-w-0 truncate text-sm leading-5 font-semibold text-neutral-900">{siteName}</p>
+          {/* In the narrow sidebar the link beside it leaves about fourteen letters a line, so a longer name takes a second one. */}
+          <p className="min-w-0 text-sm leading-5 font-semibold text-neutral-900 max-lg:truncate lg:line-clamp-2 lg:[overflow-wrap:anywhere]">
+            {siteName}
+          </p>
           <Link
             href="/"
             onClick={() => setOpen(false)}
-            className="ml-auto inline-flex min-h-11 shrink-0 items-center gap-0.5 rounded-sm text-[13px] font-medium text-neutral-600 transition-colors duration-150 motion-reduce:transition-none hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand lg:min-h-0"
+            className="ml-auto inline-flex min-h-11 shrink-0 items-center gap-0.5 rounded-sm text-[13px] font-medium text-neutral-600 transition-colors duration-150 motion-reduce:transition-none hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand lg:min-h-0 pointer-coarse:min-h-11"
           >
             {t('viewBlog')}
             <ArrowUpRightIcon size={14} />

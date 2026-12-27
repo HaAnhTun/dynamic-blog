@@ -59,7 +59,9 @@ describe('Tabs', () => {
     const nav = screen.getByRole('navigation', { name: 'Status' })
     expect(within(nav).getByRole('link', { name: 'All 18' })).toHaveAttribute('aria-current', 'page')
     expect(within(nav).getByRole('link', { name: 'Vietnamese Saved' })).not.toHaveAttribute('aria-current')
-    expect(within(nav).getByText('Views 0')).toBeInTheDocument()
+    // Outside the part that scrolls sideways: a long number would be cut at the edge of a phone.
+    expect(within(nav).getByRole('link', { name: 'All 18' }).parentElement).toHaveClass('overflow-x-auto')
+    expect(within(nav).getByRole('link', { name: 'All 18' }).parentElement).not.toContainElement(within(nav).getByText('Views 0'))
   })
 })
 

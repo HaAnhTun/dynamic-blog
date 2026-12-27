@@ -223,6 +223,22 @@ describe('AdminPostsPage', () => {
     expect(screen.getByText('1.234')).toBeInTheDocument()
   })
 
+  it('the views of a published post are in its second line where the table has no column for them', async () => {
+    apiReturns([
+      summary({ id: 'a', status: 'PUBLISHED', viewCount: 34, publishedAt: '2026-10-01T00:00:00Z' }),
+      summary({ id: 'c', status: 'DRAFT', viewCount: 7 }),
+    ])
+
+    const { unmount } = await renderPage()
+    expect(screen.getByText(msg('Admin.dashboard.meta.views', { count: 34 }))).toHaveClass('hidden', 'lg:inline', 'xl:hidden')
+    expect(screen.queryByText(msg('Admin.dashboard.meta.views', { count: 7 }))).toBeNull()
+    unmount()
+
+    // Sorted by views, the number says why a post stands where it does, on a phone too.
+    await renderPage({ sort: 'views' })
+    expect(screen.getByText(msg('Admin.dashboard.meta.views', { count: 34 }))).not.toHaveClass('hidden')
+  })
+
   it('?status=draft lists only drafts, and the "Draft" cell is the selected one', async () => {
     apiReturns([
       summary({ id: 'a', title: 'Published one', status: 'PUBLISHED', publishedAt: '2026-10-01T00:00:00Z' }),

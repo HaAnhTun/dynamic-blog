@@ -382,8 +382,14 @@ function PostMeta({ post, sort }: { post: PostSummary; sort: SortOrder }) {
       )}
       {post.category !== null && <span>{post.category.name}</span>}
       {series !== null && <span>{t('seriesPart', { title: series.title, position: series.position })}</span>}
-      {/* The editor shows it too: on a phone it would only make a third line. */}
-      <span className="max-sm:hidden">{t('readingMinutes', { minutes: post.readingMinutes })}</span>
+      {/* The column exists from xl; at lg it would leave the titles too little room, and below that it matters when sorting by it. */}
+      {post.status === 'PUBLISHED' && (
+        <span className={sort === 'views' ? 'xl:hidden' : 'hidden lg:inline xl:hidden'}>
+          {t('views', { count: post.viewCount ?? 0 })}
+        </span>
+      )}
+      {/* The editor shows it too: on a phone, and where the views share the line, it would only make a third line. */}
+      <span className="max-sm:hidden lg:max-xl:hidden">{t('readingMinutes', { minutes: post.readingMinutes })}</span>
     </p>
   )
 }

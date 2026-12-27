@@ -1726,6 +1726,7 @@
         "seriesPart": "{title}, part {position}",
         "featured": "Best posts",
         "featuredRanked": "Best posts #{rank}",
+        "views": "{count, plural, one {# view} other {# views}}",
         "readingMinutes": "{minutes} min read",
         "view": "View",
         "viewSr": "“{title}” on the blog (new tab)"

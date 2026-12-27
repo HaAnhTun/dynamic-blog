@@ -45,9 +45,9 @@ function RangeForm({ from, to, error, custom }: { from: string; to: string; erro
   const t = useTranslations('Admin.analytics')
   const invalid = (field: 'from' | 'to') => (error?.fields.includes(field) ? true : undefined)
   const describedBy = error === null ? undefined : 'analytics-range-error'
-  // `basis-32`: below sm the two fields share one row (fits at 320px) and the button wraps to the next row; without it, `flex-1` shrinks the two fields
-  // to a few dozen px to make room for the button (measured on a 320px screenshot).
-  const field = 'min-w-0 flex-1 basis-32 sm:flex-none'
+  // `basis-36`: below sm the two fields share one row and the button wraps to the next one. With less room the calendar icon covers the year
+  // (the text is 16px on a phone); at 320px each field has its own row.
+  const field = 'min-w-0 flex-1 basis-36 sm:flex-none'
   return (
     <form
       key={`${from}|${to}`}
