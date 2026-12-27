@@ -19,7 +19,8 @@ import type { Translator } from '@/i18n/translator'
  *
  * A border goes around something that is opened, moved or filled in as a unit. A sentence with a button is a section, not a card.
  *
- * Heights: 44px on a phone, 36px (32px for a small control) from sm. They live in the classes below only: with two heights on one
+ * Heights: 44px on a phone, 36px (32px for a small control) from sm, and 44px again at any width under a finger (`pointer-coarse:`: a
+ * tablet has room for the desktop layout, not for its targets). They live in the classes below only: with two heights on one
  * element Tailwind's output order decides, not the order written, so a caller never adds another `h-*`.
  */
 
@@ -38,8 +39,8 @@ const BUTTON_BASE =
   'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors duration-150 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand'
 
 const BUTTON_SIZE = {
-  md: 'h-11 px-3.5 text-sm sm:h-9',
-  sm: 'h-10 px-3 text-[13px] sm:h-8',
+  md: 'h-11 px-3.5 text-sm sm:h-9 pointer-coarse:h-11',
+  sm: 'h-10 px-3 text-[13px] sm:h-8 pointer-coarse:h-11',
 } as const
 
 const BUTTON_VARIANT = {
@@ -90,15 +91,15 @@ export const HINT = 'mt-1.5 text-[13px] leading-[18px] text-neutral-600'
  *
  * `py-[7px]`: 7 + 20 (a text-sm line) + 7 + 2 border = 36px, exactly the height of a md button, so an input and a
  * button sharing a row (the add-post box plus its add button) line up at the edges. py-2 gives 38px, 2px off.
- * On a phone the text is 16px, or iOS zooms the page on focus, and the box is 44px high.
+ * On a phone and a tablet the text is 16px, or iOS zooms the page on focus, and the box is 44px high.
  */
 const FIELD =
-  'block w-full min-h-11 rounded-md border border-neutral-500 bg-white px-3 py-[7px] text-neutral-900 placeholder:text-neutral-500 transition-colors duration-150 motion-reduce:transition-none hover:border-neutral-700 focus-visible:border-neutral-700 focus-visible:outline-2 focus-visible:-outline-offset-1 outline-brand disabled:cursor-not-allowed disabled:border-neutral-300 disabled:bg-neutral-50 disabled:text-neutral-500 sm:min-h-9'
+  'block w-full min-h-11 rounded-md border border-neutral-500 bg-white px-3 py-[7px] text-neutral-900 placeholder:text-neutral-500 transition-colors duration-150 motion-reduce:transition-none hover:border-neutral-700 focus-visible:border-neutral-700 focus-visible:outline-2 focus-visible:-outline-offset-1 outline-brand disabled:cursor-not-allowed disabled:border-neutral-300 disabled:bg-neutral-50 disabled:text-neutral-500 sm:min-h-9 pointer-coarse:min-h-11'
 
-export const INPUT = `${FIELD} text-base sm:text-sm`
+export const INPUT = `${FIELD} text-base sm:text-sm pointer-coarse:text-base`
 
 /** Slug/path input: monospace text, because every character of a URL matters. */
-export const INPUT_MONO = `${FIELD} font-mono text-base sm:text-[13px]`
+export const INPUT_MONO = `${FIELD} font-mono text-base sm:text-[13px] pointer-coarse:text-base`
 
 /** A select with the site's own chevron; a long option is cut with an ellipsis instead of running under it. */
 export const SELECT = `${INPUT} cursor-pointer appearance-none truncate pr-8 bg-no-repeat bg-[position:right_0.5rem_center] bg-[url(data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2216%22%20height=%2216%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%23525252%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22m6%209%206%206%206-6%22/%3E%3C/svg%3E)]`
@@ -114,7 +115,8 @@ export const FILE_INPUT =
 
 /**
  * A GET form above a list: the search box, then the selects, then the submit button, in this DOM order.
- * From xl one line, the search box growing; from sm the search box has the first line; on a phone the button sits beside the search
+ * From xl one line, the search box growing; from sm the search box has the first line and the selects share the second with the button (it
+ * never ends up alone on a third); on a phone the button sits beside the search
  * box and the selects follow in two columns.
  */
 export const FILTER_BAR = 'flex flex-wrap items-start gap-2 xl:flex-nowrap'
@@ -122,7 +124,7 @@ export const FILTER_BAR = 'flex flex-wrap items-start gap-2 xl:flex-nowrap'
 export const FILTER_SEARCH = 'relative order-1 min-w-0 grow basis-[calc(100%-7rem)] sm:order-none sm:basis-full xl:basis-56'
 /** Around a select of the bar. */
 export const FILTER_SELECT =
-  'order-3 min-w-0 grow basis-[calc(50%-0.25rem)] sm:order-none sm:grow-0 sm:shrink sm:basis-[9.875rem]'
+  'order-3 min-w-0 grow basis-[calc(50%-0.25rem)] sm:order-none sm:basis-30 xl:grow-0 xl:basis-[9.875rem]'
 /** Appended to the submit button. */
 export const FILTER_SUBMIT = 'order-2 grow sm:order-none sm:grow-0'
 
@@ -194,7 +196,7 @@ export const TEXT_LINK =
 
 /** Back link (to the all-series list): small, faint, above the page title. */
 export const BACK_LINK =
-  'inline-flex items-center gap-1 rounded-sm text-[13px] font-medium text-neutral-600 transition-colors duration-150 motion-reduce:transition-none hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand'
+  'inline-flex items-center gap-1 rounded-sm text-[13px] font-medium text-neutral-600 transition-colors duration-150 motion-reduce:transition-none hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand pointer-coarse:-my-3 pointer-coarse:py-3'
 
 /* --- Feedback ------------------------------------------------------------------------------ */
 

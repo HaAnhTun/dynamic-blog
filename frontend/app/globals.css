@@ -638,6 +638,13 @@ html:has(dialog[open]:modal) {
   }
 }
 
+/* A finger needs the same height beside the button, on a tablet. */
+@media (pointer: coarse) {
+  .row-menu {
+    --row-menu-item: 2.75rem;
+  }
+}
+
 /* What takes the focus stops above the save bar. (Below the bar of the admin menu on a phone: a scroll margin in the admin layout; the
    scroll padding at the top belongs to the public header, see `--site-header-h`.) */
 :root:has([data-action-bar]) {

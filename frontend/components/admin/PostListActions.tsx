@@ -166,6 +166,10 @@ export default function PostListActions({
   )
 }
 
+/** The pressable frame of a checkbox. The negative margins keep the box itself in the same place whatever the size of the frame. */
+const CHECKBOX_TARGET =
+  '-ml-1 inline-flex size-8 cursor-pointer items-center justify-center max-sm:-ml-3 max-sm:size-10 pointer-coarse:-ml-2.5 pointer-coarse:size-11 max-sm:pointer-coarse:-ml-3.5'
+
 /**
  * The "select whole page" box at the head of the selection column: on selects every post of this page (at most 20, exactly the limit of
  * one action), off clears all. Indeterminate (`indeterminate`) when only part is selected.
@@ -183,7 +187,7 @@ export function SelectAllCheckbox() {
   }, [some, selectAllRef])
 
   return (
-    <label className="-ml-1 inline-flex size-8 cursor-pointer items-center justify-center max-sm:-ml-3 max-sm:size-10">
+    <label className={CHECKBOX_TARGET}>
       <input
         ref={selectAllRef}
         type="checkbox"
@@ -202,7 +206,7 @@ export function RowCheckbox({ id, title }: { id: string; title: string }) {
   const t = useTranslations('Admin.posts.list')
   const { selected, toggle } = usePostList()
   return (
-    <label className="-ml-1 inline-flex size-8 cursor-pointer items-center justify-center max-sm:-ml-3 max-sm:size-10">
+    <label className={CHECKBOX_TARGET}>
       <input
         type="checkbox"
         // The table row takes the "selected" tint from it (TABLE_ROW).

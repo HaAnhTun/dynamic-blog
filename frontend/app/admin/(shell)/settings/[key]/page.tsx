@@ -87,7 +87,7 @@ export default async function SettingsSectionPage({
         {row === null && <p className={STATUS_TEXT}>{t('notSaved')}</p>}
         <details className="text-[13px] leading-5">
           <summary
-            className={`w-fit cursor-pointer rounded-sm py-1 font-medium text-neutral-700 hover:text-neutral-900 ${FOCUS_RING}`}
+            className={`w-fit cursor-pointer rounded-sm py-1 font-medium text-neutral-700 hover:text-neutral-900 pointer-coarse:py-3 ${FOCUS_RING}`}
           >
             {t('otherLanguage', { language: t(`locales.${other}`) })}
           </summary>
@@ -118,7 +118,7 @@ function OtherSections({ current, locale }: { current: SiteContentKey; locale: s
             <Link
               href={`/admin/settings/${key}?locale=${locale}`}
               aria-current={key === current ? 'page' : undefined}
-              className={`-ml-0.5 flex min-h-10 items-center border-l-2 pl-3 text-[13px] leading-5 transition-colors duration-150 motion-reduce:transition-none sm:min-h-7 ${FOCUS_RING} ${
+              className={`-ml-0.5 flex min-h-10 items-center border-l-2 pl-3 text-[13px] leading-5 transition-colors duration-150 motion-reduce:transition-none sm:min-h-7 pointer-coarse:min-h-11 ${FOCUS_RING} ${
                 key === current
                   ? 'border-brand font-medium text-neutral-900'
                   : 'border-transparent text-neutral-600 hover:text-neutral-900'

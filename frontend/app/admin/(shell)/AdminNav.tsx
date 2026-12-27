@@ -91,9 +91,9 @@ export function isCurrentAdminSection(pathname: string, item: AdminSection): boo
   return pathname === prefix || pathname.startsWith(`${prefix}/`)
 }
 
-/** One sidebar item. 44px high on phones, where it is a touch target in the dropdown menu. */
+/** One sidebar item. 44px high in the phone menu and under a finger at any width. */
 const ITEM =
-  'flex min-h-11 items-center gap-2.5 rounded-md px-2 py-1 text-[15px] leading-5 font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 outline-brand lg:min-h-8 lg:text-sm'
+  'flex min-h-11 items-center gap-2.5 rounded-md px-2 py-1 text-[15px] leading-5 font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 outline-brand lg:min-h-8 lg:text-sm pointer-coarse:min-h-11'
 const ITEM_IDLE = 'text-neutral-700 hover:bg-neutral-200/60 hover:text-neutral-900'
 const ITEM_CURRENT = 'bg-neutral-200/70 text-neutral-900'
 /** Two columns in the phone menu, so that it fits on the screen. */
