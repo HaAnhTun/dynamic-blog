@@ -1,21 +1,3 @@
 {
-  "items": [
-    {
-      "slug": "example-skill",
-      "name": "Ví dụ skill",
-      "summary": "Một ví dụ về skill chia sẻ cho AI agent. Hãy thay bằng skill của bạn trong Quản trị > Cài đặt.",
-      "agents": ["Claude Code"],
-      "useWhen": ["Ví dụ: phiên nào bạn cũng phải dặn lại agent cùng một hướng dẫn."],
-      "install": [
-        {
-          "label": "Claude Code",
-          "command": "git clone https://example.com/example-skill.git ~/.claude/skills/example-skill"
-        }
-      ],
-      "body": "Ví dụ: mô tả skill làm gì và hoạt động ra sao.",
-      "sourceUrl": "https://example.com/example-skill",
-      "postSlug": null,
-      "updated": "2026-12-01"
-    }
-  ]
+  "items": []
 }

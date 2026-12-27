@@ -168,6 +168,9 @@ Javadoc rules.
   (section 7); the `body` of an agent skill is the same, and its install `command` keeps its line breaks (LF, `@CommandText`)
   and is only ever shown as text. A section is at most 200,000 bytes of JSON, so long bodies limit the number of skills
   below 30. No field can carry a role, permission or credential. Case-study measurements need a `source`.
+- **The packaged `agent_skills` is an empty list** (`content/defaults/defaults.test.ts`): an example there would be public on an
+  existing site right after an upgrade, until the owner saves the section. A test that needs a skill brings its own
+  (`frontend/test/agent-skills.ts`; `SKILL` of the E2E dataset).
 - **Agent skills on the public pages.** The band of the home page, `/skills` and `/skills/<slug>` draw a skill as a tool on a shadow
   board (`frontend/lib/tool-art.ts`, `ToolArt`). The tool comes from the slug and from its place in the list, so call `assignTools`
   with the full list everywhere. The colors `board`, `board-shadow`, `board-rail`, `metal*` and `link-ink` (`app/globals.css`) belong

@@ -16,6 +16,7 @@ import { HOME_LIFE, HOME_POSTS } from '@/components/site/reader/reader-layout'
 import Home, { generateMetadata, revalidate } from './page'
 import { pageProps } from '@/test/page-props'
 import { ALL_PROJECTS_LINK, FEATURED_PROJECTS_HEADING } from '@/test/fixtures/vi/removed-projects'
+import { agentSkill } from '@/test/agent-skills'
 import { msg } from '@/test/render-intl'
 
 const { site, about, profile, skills } = defaultSiteContent(TEST_LOCALE)
@@ -136,10 +137,13 @@ afterEach(() => {
   vi.mocked(getSeriesList).mockReset()
 })
 
+/** The packaged defaults share no skill: a test about the skill band brings its own. */
+const withSkill = (): SiteContent => ({ ...defaultSiteContent('vi'), agentSkills: [agentSkill('a-skill')] })
+
 describe('Home — the writing section', () => {
   it('shows the shared skills between the posts and the series, and no band without skills', async () => {
     mockApi({ featured: [post(1)], recent: [] })
-    const content = defaultSiteContent('vi')
+    const content = withSkill()
     siteContent.override = content
     const { container, unmount } = render(await Home(pageProps()))
     const skills = container.querySelector('#skill')
@@ -148,6 +152,12 @@ describe('Home — the writing section', () => {
     unmount()
 
     siteContent.override = { ...content, agentSkills: [] }
+    expect(render(await Home(pageProps())).container.querySelector('#skill')).toBeNull()
+  })
+
+  it('has no skill band with the packaged defaults, on a site where the owner never saved the section', async () => {
+    mockApi({ featured: [post(1)], recent: [] })
+
     expect(render(await Home(pageProps())).container.querySelector('#skill')).toBeNull()
   })
 
@@ -333,6 +343,7 @@ describe('Home — section "Series"', () => {
   })
 
   it('is a band of its own right after the shared skills, on the plain page: their desk is grey, two grey bands read as one', async () => {
+    siteContent.override = withSkill()
     mockApi({ featured: [post(1)], recent: [] })
     vi.mocked(getSeriesList).mockResolvedValue([seriesItem(1)])
 
@@ -460,6 +471,7 @@ describe('Home — structure', () => {
   })
 
   it('without photos and without series: seven sections in the defined order, and none for the professional skills of About', async () => {
+    siteContent.override = withSkill()
     mockApi({ featured: [post(1)], recent: [] })
 
     const { container } = render(await Home(pageProps()))
@@ -477,6 +489,7 @@ describe('Home — structure', () => {
   })
 
   it('with series: the "Series" section comes after the posts, the two blocks beside them and the shared skills', async () => {
+    siteContent.override = withSkill()
     mockApi({ featured: [post(1)], recent: [] })
     vi.mocked(getSeriesList).mockResolvedValue([seriesItem(1)])
 
@@ -496,6 +509,7 @@ describe('Home — structure', () => {
   })
 
   it('with photos: eight sections, "Photos" between "Journey" and "Contact"', async () => {
+    siteContent.override = withSkill()
     mockApi({ featured: [post(1)], recent: [] })
     stubGallery(SIX_PHOTOS)
 
@@ -515,6 +529,7 @@ describe('Home — structure', () => {
   })
 
   it('failing gallery: exactly seven sections again', async () => {
+    siteContent.override = withSkill()
     mockApi({ featured: [post(1)], recent: [] })
     vi.mocked(getGallery).mockRejectedValue(new Error('fetch failed'))
 
@@ -524,6 +539,7 @@ describe('Home — structure', () => {
   })
 
   it('gives every band the gutter of the header', async () => {
+    siteContent.override = withSkill()
     // The defect this catches has no type error: one band written with its own `px-6` puts two blocks of the page at two left
     // edges. Container owns the gutter; the hero, flush with the frame lines, repeats it on its text cell.
     mockApi({ featured: [post(1)], recent: [] })
@@ -627,6 +643,7 @@ describe('Home — structure', () => {
   })
 
   it('without photos: the journey alone in its band, and the other bands are there', async () => {
+    siteContent.override = withSkill()
     mockApi({ featured: [post(1)], recent: [] })
 
     const { container } = render(await Home(pageProps()))

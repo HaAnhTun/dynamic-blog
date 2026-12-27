@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test'
-import { CATEGORIES, POSTS, SERIES, TAGS, SEARCH_TERM } from '../fixtures/vi/dataset.mjs'
+import { CATEGORIES, POSTS, SERIES, SKILL, TAGS, SEARCH_TERM } from '../fixtures/vi/dataset.mjs'
 import { localePath, msg } from './i18n'
 import {
   centreOf,
@@ -53,7 +53,7 @@ export const SHOWCASE_PATHS = ['/', '/about']
  * The shared skills: bands like SHOWCASE, but a board or a panel is flush with the frame and pads its own text, so `bandEdges` does not
  * apply to them. The frame, the chrome and the overflow checks do.
  */
-export const SKILL_PATHS = ['/skills', '/skills/example-skill']
+export const SKILL_PATHS = ['/skills', `/skills/${SKILL.slug}`]
 
 export const CARD_PATHS = [
   '/login',

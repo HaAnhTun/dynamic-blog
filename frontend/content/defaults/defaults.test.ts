@@ -63,14 +63,10 @@ describe('packaged site content defaults', () => {
     }
   })
 
-  it.each(LOCALES)('%s ships one invented agent skill with example.com addresses only', (locale) => {
-    const { items } = defaultPayloads(locale).agent_skills
-    expect(items.map((item) => item.slug)).toEqual(['example-skill'])
-    const text = JSON.stringify(items)
-    const urls = text.match(/https?:\/\/[^"\s]+/g) ?? []
-    expect(urls.length).toBeGreaterThan(0)
-    for (const url of urls) expect(url).toMatch(/^https:\/\/example\.com\//)
-    expect(defaultSiteContent(locale).agentSkills).toEqual(items)
+  // An invented skill here would be public on an existing site right after an upgrade, until the owner saves the section.
+  it.each(LOCALES)('%s ships no agent skill', (locale) => {
+    expect(defaultPayloads(locale).agent_skills).toEqual({ items: [] })
+    expect(defaultSiteContent(locale).agentSkills).toEqual([])
   })
 
   it.each(LOCALES)('%s loads through defaultSiteContent', (locale) => {

@@ -1,21 +1,3 @@
 {
-  "items": [
-    {
-      "slug": "example-skill",
-      "name": "Example skill",
-      "summary": "An example of a skill shared for AI agents. Replace it with your own in Admin > Settings.",
-      "agents": ["Claude Code"],
-      "useWhen": ["Example: you repeat the same instructions to an agent in every session."],
-      "install": [
-        {
-          "label": "Claude Code",
-          "command": "git clone https://example.com/example-skill.git ~/.claude/skills/example-skill"
-        }
-      ],
-      "body": "Example: describe what the skill does and how it works.",
-      "sourceUrl": "https://example.com/example-skill",
-      "postSlug": null,
-      "updated": "2026-12-01"
-    }
-  ]
+  "items": []
 }

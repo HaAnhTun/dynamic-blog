@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defaultSiteContent } from '@/content/defaults'
 import type { Locale } from '@/i18n/config'
 import { routing } from '@/i18n/routing'
 import type { AgentSkill } from '@/lib/site-content-types'
@@ -257,6 +258,16 @@ describe('/skills/[slug]', () => {
         { locale, slug: 'skill-2' },
       ]),
     )
+  })
+})
+
+describe('the packaged default', () => {
+  it.each(routing.locales)('%s: says that nothing is shared yet, and no skill has a page', async (locale) => {
+    const packaged = defaultSiteContent(locale).agentSkills
+    await showList(packaged, locale)
+    expect(screen.getByText(msg(`${T}.none`, {}, locale))).toBeInTheDocument()
+    await expect(SkillPage(slugProps('example-skill', locale))).rejects.toThrow('NEXT_NOT_FOUND')
+    expect(await generateStaticParams()).toEqual([])
   })
 })
 

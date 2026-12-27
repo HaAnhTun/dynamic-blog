@@ -33,6 +33,19 @@ vi.mock('@/lib/taxonomy', () => ({ getCategories: vi.fn(), getTags: vi.fn() }))
 // of a freshly upgraded site, so the old tests see exactly the set of URLs they always saw.
 vi.mock('@/lib/series', () => ({ getSeriesList: vi.fn() }))
 vi.mock('@/lib/stats', () => ({ getStats: vi.fn() }))
+// The packaged defaults share no skill, so the list is this file's own; `packaged` serves the defaults as they are.
+const siteContent = vi.hoisted(() => ({ packaged: false }))
+vi.mock('@/lib/site-content', async () => {
+  const { defaultSiteContent } = await import('@/content/defaults')
+  const { agentSkills } = await import('@/test/agent-skills')
+  return {
+    SITE_CONTENT_TAG: 'site-content',
+    getSiteContent: async (locale: 'vi' | 'en') => ({
+      ...defaultSiteContent(locale),
+      ...(siteContent.packaged ? {} : { agentSkills: agentSkills(2) }),
+    }),
+  }
+})
 
 const ORIGIN = 'https://blog.example.com'
 
@@ -52,7 +65,7 @@ const STATIC_URLS = [
 
 const CASE_STUDY_SLUGS = defaultSiteContent(DEFAULT_LOCALE).caseStudies.map((study) => study.slug)
 const CASE_STUDY_URLS = CASE_STUDY_SLUGS.map((slug) => `${ORIGIN}/case-studies/${slug}`)
-const SKILL_SLUGS = defaultSiteContent(DEFAULT_LOCALE).agentSkills.map((skill) => skill.slug)
+const SKILL_SLUGS = ['skill-1', 'skill-2']
 const SKILL_URLS = SKILL_SLUGS.map((slug) => `${ORIGIN}/skills/${slug}`)
 
 function series(slug: string, latestPublishedAt: string): SeriesSummary {
@@ -154,6 +167,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  siteContent.packaged = false
   vi.unstubAllEnvs()
   vi.restoreAllMocks()
 })
@@ -188,6 +202,17 @@ describe('the URL set', () => {
         `${ORIGIN}/series/series-a`,
       ]),
     )
+  })
+
+  it('lists no skill with the packaged defaults: only the /skills page itself', async () => {
+    siteContent.packaged = true
+    stubPosts([[]])
+    stubTaxonomy()
+
+    const listed = urls(await sitemap())
+
+    expect(listed).toContain(`${ORIGIN}/skills`)
+    expect(listed.filter((url) => url.startsWith(`${ORIGIN}/skills/`))).toEqual([])
   })
 
   it('promises no /projects URL, because no route serves one any more', async () => {
@@ -236,7 +261,7 @@ describe('the URL set', () => {
     const entries = await sitemap()
 
     // Guards against a vacuous loop: the body below proves nothing over an empty list.
-    // Nineteen plus the case studies and skills of the packaged defaults with these stubs — ten static paths, /gallery, those two lists, two published
+    // Nineteen plus the case studies of the packaged defaults and the skills of this file with these stubs — ten static paths, /gallery, those two lists, two published
     // posts, two categories, two tags, one series and one old archive year — plus the /en copy of all but the two posts and
     // the old archive year (the English site has no post of 2025, so it has no page for that year).
     expect(urls(entries)).toHaveLength(19 + CASE_STUDY_SLUGS.length + SKILL_SLUGS.length)

@@ -1,6 +1,6 @@
 import type { APIRequestContext } from '@playwright/test'
 import { defaultSiteContent } from '../content/defaults'
-import { SERIES } from './fixtures/vi/dataset.mjs'
+import { SERIES, SKILL } from './fixtures/vi/dataset.mjs'
 import { createTemporaryPost, removeTemporaryPost } from './support/admin'
 import { API_URL } from './support/env'
 import { expect, test } from './support/fixtures'
@@ -145,7 +145,7 @@ test.describe('Golden URLs: derived from the stack', () => {
       paths.push(`/categories/${category.slug}`, `/categories/${category.slug}/feed.xml`)
     for (const item of series.slice(0, 2)) paths.push(`/series/${item.slug}`, `/series/${item.slug}/feed.xml`)
     for (const study of defaultSiteContent('vi').caseStudies.slice(0, 2)) paths.push(`/case-studies/${study.slug}`)
-    for (const skill of defaultSiteContent('vi').agentSkills.slice(0, 2)) paths.push(`/skills/${skill.slug}`)
+    paths.push(`/skills/${SKILL.slug}`)
     for (const photo of gallery.slice(0, 2)) paths.push(`/media/${photo.image.fileName}`)
     expect(paths.length).toBeGreaterThan(5)
     for (const path of paths) {
@@ -229,7 +229,7 @@ test.describe('Golden URLs: the other locale', () => {
       `/en/categories/${categories[0].slug}`,
       `/en/series/${SERIES.balcony.slug}`,
       `/en/case-studies/${defaultSiteContent('en').caseStudies[0].slug}`,
-      `/en/skills/${defaultSiteContent('en').agentSkills[0].slug}`,
+      `/en/skills/${SKILL.slug}`,
       '/en/feed.xml',
     ]
     for (const path of paths) {

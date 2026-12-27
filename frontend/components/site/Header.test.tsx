@@ -259,7 +259,7 @@ describe('Header navigation', () => {
     ['/start-here', msg('Site.footer.links.startHere')],
     ['/case-studies/blog-nay', 'Case study'],
     ['/skills', msg('Site.footer.links.skills')],
-    ['/skills/example-skill', msg('Site.footer.links.skills')],
+    ['/skills/a-skill', msg('Site.footer.links.skills')],
     ['/about', msg('Site.footer.links.about')],
     ['/gallery', msg('Site.footer.links.about')],
   ])('a reader at %s is in the %s section', (path, label) => {

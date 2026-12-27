@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defaultSiteContent } from '@/content/defaults'
 import { getSiteContent } from './site-content'
 
 const getJson = vi.hoisted(() => vi.fn())
@@ -23,7 +22,7 @@ describe('getSiteContent and agent_skills', () => {
     const content = await getSiteContent('en')
 
     expect(content.site).toEqual(site)
-    expect(content.agentSkills).toEqual(defaultSiteContent('en').agentSkills)
+    expect(content.agentSkills).toEqual([])
   })
 
   it('returns the stored list, an empty one included', async () => {

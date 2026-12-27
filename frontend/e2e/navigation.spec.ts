@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { CATEGORIES, POSTS, SEARCH_TERM, SERIES, TAGS } from './fixtures/vi/dataset.mjs'
+import { CATEGORIES, POSTS, SEARCH_TERM, SERIES, SKILL, TAGS } from './fixtures/vi/dataset.mjs'
 import { expect, test } from './support/fixtures'
 import { accountButton, headerLoginLink, loginWithGitHub, mockUser } from './support/github'
 import {
@@ -40,7 +40,7 @@ const CURRENT: [path: string, current: string | null][] = [
   ['/start-here', msg('Site.footer.links.startHere')],
   ['/case-studies', msg('Site.footer.links.caseStudies')],
   ['/skills', msg('Site.footer.links.skills')],
-  ['/skills/example-skill', msg('Site.footer.links.skills')],
+  [`/skills/${SKILL.slug}`, msg('Site.footer.links.skills')],
   ['/about', msg('Site.footer.links.about')],
   ['/gallery', msg('Site.footer.links.about')],
   ['/search', null],
