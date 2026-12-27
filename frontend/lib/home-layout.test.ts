@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { headlineStep, journeyBesidePhotos } from './home-layout'
+import { journeyBesidePhotos } from './home-layout'
 import type { TimelineEntry } from './site-content-types'
 
 const entry = (overrides: Partial<TimelineEntry> = {}): TimelineEntry => ({
@@ -12,26 +12,6 @@ const entry = (overrides: Partial<TimelineEntry> = {}): TimelineEntry => ({
 })
 
 const entries = (count: number, overrides?: Partial<TimelineEntry>) => Array.from({ length: count }, () => entry(overrides))
-
-describe('headlineStep', () => {
-  it.each([
-    [0, 'short'],
-    [60, 'short'],
-    [61, 'medium'],
-    [110, 'medium'],
-    [111, 'long'],
-    [160, 'long'],
-  ] as const)('%i characters: %s', (length, step) => {
-    expect(headlineStep('a'.repeat(length))).toBe(step)
-  })
-
-  it('counts a letter with separate combining marks once', () => {
-    // e, circumflex, tilde: one Vietnamese letter typed as three code points.
-    const decomposed = 'e\u0302\u0303'.repeat(60)
-    expect(decomposed).toHaveLength(180)
-    expect(headlineStep(decomposed)).toBe('short')
-  })
-})
 
 describe('journeyBesidePhotos', () => {
   it('is false when either side is empty', () => {

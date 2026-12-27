@@ -4,8 +4,9 @@
  */
 export type TitleStep = 'short' | 'medium' | 'long'
 
+/** NFC first: a letter typed with separate marks (a name pasted from macOS) counts once. */
 export function titleStep(title: string): TitleStep {
-  const length = [...title.trim()].length
+  const length = [...title.trim().normalize('NFC')].length
   if (length <= 60) return 'short'
   return length <= 110 ? 'medium' : 'long'
 }

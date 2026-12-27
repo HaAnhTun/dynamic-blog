@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { BrandIcon } from '@/components/BrandIcon'
-import { headlineStep, type HeadlineStep } from '@/lib/home-layout'
+import { titleStep, type TitleStep } from '@/lib/display-title'
 import type { Hero as HeroContent } from '@/lib/site-content-types'
 import { githubUrl } from './ContactSection'
 import { HOME_HERO } from './reader/reader-layout'
@@ -20,7 +20,7 @@ const CALLS_TO_ACTION = [
 ] as const
 
 /** The largest size of the headline by its length: a short one is the poster line, a long one still ends beside the mural. */
-const HEADLINE_SIZE: Record<HeadlineStep, string> = {
+const HEADLINE_SIZE: Record<TitleStep, string> = {
   short: 'text-[clamp(2.125rem,1.2rem+3.7vw,4.5rem)]',
   medium: 'text-[clamp(1.875rem,1.35rem+1.7vw,2.75rem)]',
   long: 'text-[clamp(1.5rem,1.2rem+1.1vw,2rem)]',
@@ -59,7 +59,7 @@ export function Hero({
       <div className="flex min-w-0 flex-col justify-center px-4 py-9 [overflow-wrap:anywhere] sm:px-6 sm:py-12 lg:pe-10">
         <p className="font-semibold">{hero.greeting}</p>
         <h1
-          className={`font-display mt-3 leading-[1.2] font-semibold tracking-[-0.02em] text-balance ${HEADLINE_SIZE[headlineStep(hero.headline)]}`}
+          className={`font-display mt-3 leading-[1.2] font-semibold tracking-[-0.02em] text-balance ${HEADLINE_SIZE[titleStep(hero.headline)]}`}
         >
           {hero.headline}
         </h1>

@@ -1,18 +1,9 @@
 import type { TimelineEntry } from './site-content-types'
 
 /**
- * Two layout choices of the home page that depend on how much the owner wrote. They are made on the server from the text itself, so
+ * A layout choice of the home page that depends on how much the owner wrote. It is made on the server from the text itself, so
  * the page arrives in its final shape: nothing is measured in the browser and nothing moves after the first paint.
  */
-
-export type HeadlineStep = 'short' | 'medium' | 'long'
-
-/** The size step of the headline by its number of characters. NFC first: a letter typed with separate marks counts once. */
-export function headlineStep(headline: string): HeadlineStep {
-  const length = [...headline.normalize('NFC')].length
-  if (length <= 60) return 'short'
-  return length <= 110 ? 'medium' : 'long'
-}
 
 const lines = (text: string | null | undefined, perLine: number) => Math.ceil((text?.trim().length ?? 0) / perLine)
 
