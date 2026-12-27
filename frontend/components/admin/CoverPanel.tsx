@@ -12,6 +12,7 @@ import { ACCEPTED_UPLOAD_TYPES, UploadRejectedError, prepareUpload, uploadReject
 import type { MediaRef, PostSummary } from '@/lib/types'
 import { ErrorAlert } from './primitives'
 import { isRedirectError } from './PostEditor'
+import SettingsGroup from './SettingsGroup'
 import { button, FILE_INPUT, HINT, INPUT, LABEL, STATUS_TEXT } from './ui'
 import { useKeepFocus } from './useKeepFocus'
 
@@ -53,6 +54,7 @@ export default function CoverPanel(props: CoverPanelProps) {
 
 function Panel({ post, onUpload, onSaveAlt, onRemove }: CoverPanelProps & { post: NonNullable<CoverPanelProps['post']> }) {
   const t = useTranslations('Admin.editor.cover')
+  const tEditor = useTranslations('Admin.editor')
   const tImages = useTranslations('Admin.postImages')
   const tErrors = useTranslations('Errors.admin')
   const id = useId()
@@ -127,16 +129,16 @@ function Panel({ post, onUpload, onSaveAlt, onRemove }: CoverPanelProps & { post
     )
   }
 
-  const headingId = `${id}-heading`
   const altId = `${id}-alt`
   const fileId = `${id}-file`
 
   return (
-    <section aria-labelledby={headingId}>
-      <h3 id={headingId} className={LABEL}>
-        {t('heading')}
-      </h3>
-
+    <SettingsGroup
+      heading={t('heading')}
+      fact={cover === null ? tEditor('groupEmpty') : tEditor('groupSet')}
+      // Its note about a cover that is too small must not wait behind a closed line.
+      defaultOpen={cover !== null && isLowResolutionCover(cover)}
+    >
       <div className="space-y-4">
         {cover !== null ? (
           <span className="relative block aspect-[1200/630] w-full overflow-hidden rounded-md border border-neutral-200 bg-neutral-100">
@@ -169,7 +171,7 @@ function Panel({ post, onUpload, onSaveAlt, onRemove }: CoverPanelProps & { post
         {post.status !== 'PUBLISHED' && (
           // Images are served publicly by a hard-to-guess UUID: a draft shows its image nowhere
           // on the site, but the image is not private. Say so, so nobody uploads something that must stay hidden.
-          <p className="text-[13px] leading-5 text-neutral-500">{t('draftNote')}</p>
+          <p className="text-[13px] leading-5 text-neutral-600">{t('draftNote')}</p>
         )}
 
         <div>
@@ -226,7 +228,7 @@ function Panel({ post, onUpload, onSaveAlt, onRemove }: CoverPanelProps & { post
 
         {error !== null && <ErrorAlert>{error}</ErrorAlert>}
         {/* Always present: a live region must exist before its content changes for the change to be announced. */}
-        <p role="status" className={STATUS_TEXT}>
+        <p role="status" className={`${STATUS_TEXT} empty:sr-only`}>
           {notice}
         </p>
 
@@ -235,7 +237,7 @@ function Panel({ post, onUpload, onSaveAlt, onRemove }: CoverPanelProps & { post
             type="button"
             disabled={pending || file === null}
             onClick={() => void upload()}
-            className={button('primary', 'sm')}
+            className={button('secondary', 'sm')}
           >
             <UploadIcon />
             {t('upload')}
@@ -263,6 +265,6 @@ function Panel({ post, onUpload, onSaveAlt, onRemove }: CoverPanelProps & { post
           )}
         </div>
       </div>
-    </section>
+    </SettingsGroup>
   )
 }

@@ -6,7 +6,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { ImagePlusIcon, Trash2Icon } from '@/components/icons'
 import { mediaPath } from '@/lib/media'
 import type { MediaRef } from '@/lib/types'
-import { button, FOCUS_RING, HINT, LABEL, META, CONFIRM_PANEL } from './ui'
+import SettingsGroup from './SettingsGroup'
+import { button, CONFIRM_PANEL, HINT, META } from './ui'
 
 export type PostImagesPanelProps = {
   /** Images uploaded for the post body, newest first; null when the list could not be loaded. */
@@ -40,8 +41,8 @@ function labelOf(image: MediaRef, noDescription: string): string {
  */
 export default function PostImagesPanel({ images, canUpload, hintId, busy, inUse, onInsert, onDelete }: PostImagesPanelProps) {
   const t = useTranslations('Admin.postImages')
+  const tEditor = useTranslations('Admin.editor')
   const id = useId()
-  const headingId = `${id}-heading`
   const heading = useRef<HTMLHeadingElement>(null)
   const list = useRef<HTMLUListElement>(null)
   const cancel = useRef<HTMLButtonElement>(null)
@@ -89,11 +90,21 @@ export default function PostImagesPanel({ images, canUpload, hintId, busy, inUse
   const locked = busy || deleting
 
   return (
-    <section aria-labelledby={headingId}>
-      <h3 id={headingId} ref={heading} tabIndex={-1} className={`${LABEL} rounded-sm ${FOCUS_RING}`}>
-        {t('heading')}
-      </h3>
-
+    <SettingsGroup
+      heading={t('heading')}
+      headingRef={heading}
+      fact={
+        images === null
+          ? canUpload
+            ? undefined
+            : tEditor('groupEmpty')
+          : images.length === 0
+            ? tEditor('groupEmpty')
+            : tEditor('groupImages', { count: images.length })
+      }
+      // A list that could not be loaded is said, not hidden.
+      defaultOpen={canUpload && images === null}
+    >
       {!canUpload ? (
         <p id={hintId} className="text-[13px] leading-5 text-neutral-600">
           {t('saveFirst')}
@@ -200,6 +211,6 @@ export default function PostImagesPanel({ images, canUpload, hintId, busy, inUse
         // Like the cover image (CoverPanel): the image is not private, say so to keep anyone from uploading something that must stay hidden.
         <p className={HINT}>{t('publicHint')}</p>
       )}
-    </section>
+    </SettingsGroup>
   )
 }

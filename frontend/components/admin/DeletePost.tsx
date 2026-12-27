@@ -5,7 +5,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Trash2Icon } from '@/components/icons'
 import { ErrorAlert } from './primitives'
 import { isRedirectError } from './PostEditor'
-import { button, LABEL, CONFIRM_PANEL } from './ui'
+import SettingsGroup from './SettingsGroup'
+import { button, CONFIRM_PANEL } from './ui'
 
 export type DeletePostProps = {
   title: string
@@ -75,14 +76,10 @@ export default function DeletePost({ title, published, author, onDelete }: Delet
     }
   }
 
-  const headingId = `${id}-heading`
   const promptId = `${id}-prompt`
 
   return (
-    <section aria-labelledby={headingId} className="border-t border-neutral-200 pt-6">
-      <h3 id={headingId} className={LABEL}>
-        {t('heading')}
-      </h3>
+    <SettingsGroup heading={t('heading')}>
       {confirming ? (
         <div role="group" aria-labelledby={promptId} className={CONFIRM_PANEL}>
           {/* The bold question sits in a <strong> (inline): the group's name is the whole paragraph, starting with the question. */}
@@ -121,6 +118,6 @@ export default function DeletePost({ title, published, author, onDelete }: Delet
           </button>
         </>
       )}
-    </section>
+    </SettingsGroup>
   )
 }

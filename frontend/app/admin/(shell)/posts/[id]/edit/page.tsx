@@ -6,8 +6,9 @@ import DeletePost from '@/components/admin/DeletePost'
 import MarkdownPreview from '@/components/admin/MarkdownPreview'
 import NoAccess from '@/components/admin/NoAccess'
 import PostEditor from '@/components/admin/PostEditor'
+import SettingsGroup from '@/components/admin/SettingsGroup'
 import TranslationsPanel from '@/components/admin/TranslationsPanel'
-import { FOCUS_RING, LABEL } from '@/components/admin/ui'
+import { FOCUS_RING } from '@/components/admin/ui'
 import { LayersIcon } from '@/components/icons'
 import {
   SessionExpiredError,
@@ -207,8 +208,7 @@ export default async function EditPostPage({
           {series !== null && (
             // Read-only: series membership is only written through the series screen (one endpoint replaces the whole
             // list), so here it is a path there, not an input field.
-            <section aria-label={tPosts('seriesLabel')}>
-              <h3 className={LABEL}>{tPosts('seriesLabel')}</h3>
+            <SettingsGroup heading={tPosts('seriesLabel')} fact={series.title}>
               <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] leading-5 text-neutral-600">
                 <LayersIcon size={14} className="text-neutral-500" />
                 {tPosts.rich('inSeries', {
@@ -224,7 +224,7 @@ export default async function EditPostPage({
                   {tPosts('manageSeries')}
                 </Link>
               </p>
-            </section>
+            </SettingsGroup>
           )}
           <TranslationsPanel
             language={post.language ?? DEFAULT_LOCALE}

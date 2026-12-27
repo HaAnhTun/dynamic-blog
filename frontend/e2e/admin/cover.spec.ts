@@ -1,5 +1,6 @@
 import sharp from 'sharp'
 import { POSTS } from '../fixtures/vi/dataset.mjs'
+import { openSettingsGroup } from '../support/admin'
 import { expect, test } from '../support/fixtures'
 import { naturalSize, readSeo } from '../support/page'
 import { markerAtTopLeft, phonePhoto, usesGeneratedPhoto } from '../support/photos'
@@ -27,6 +28,7 @@ test('portrait phone photo as cover: upright on the post page, is the og:image, 
 
   try {
     await page.goto(`/admin/posts/${before.id}/edit`)
+    await openSettingsGroup(page, msg('Admin.editor.cover.heading'))
     await expect(panel.getByText(msg('Admin.editor.cover.none'), { exact: false })).toBeVisible()
     await panel.getByLabel(msg('Admin.editor.cover.altLabel')).fill(altText)
     await panel.getByLabel(msg('Admin.editor.cover.chooseLabel')).setInputFiles(await phonePhoto())
@@ -70,6 +72,7 @@ test('portrait phone photo as cover: upright on the post page, is the og:image, 
 
     // Removal: the post goes back to its cover art, og:image returns to the post's share card, the image file is gone.
     await page.goto(`/admin/posts/${before.id}/edit`)
+    await openSettingsGroup(page, msg('Admin.editor.cover.heading'))
     await panel.getByRole('button', { name: msg('Admin.editor.cover.remove') }).click()
     await expect(panel.getByRole('status')).toHaveText(msg('Admin.editor.cover.removed'))
     await expect(panel.getByText(msg('Admin.editor.cover.none'), { exact: false })).toBeVisible()

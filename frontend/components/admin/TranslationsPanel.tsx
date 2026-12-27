@@ -8,7 +8,8 @@ import { LOCALES, isLocale } from '@/i18n/config'
 import type { AdminPostTranslation } from '@/lib/admin-api'
 import { ErrorAlert, StatusBadge } from './primitives'
 import { isRedirectError } from './redirect-error'
-import { FOCUS_RING, HINT, INPUT, LABEL, META, button } from './ui'
+import SettingsGroup from './SettingsGroup'
+import { FOCUS_RING, HINT, INPUT_MONO, LABEL, META, SELECT, button } from './ui'
 
 /** A saved post of the admin that is not in a translation group yet and can be linked to this one. */
 export type TranslationCandidate = { id: string; title: string; language: string }
@@ -47,6 +48,7 @@ export default function TranslationsPanel({
   onUnlink,
 }: TranslationsPanelProps) {
   const t = useTranslations('Admin.posts.translations')
+  const tEditor = useTranslations('Admin.editor')
   const tErrors = useTranslations('Errors.admin')
   const id = useId()
   const [pending, setPending] = useState(false)
@@ -79,11 +81,19 @@ export default function TranslationsPanel({
   }
 
   return (
-    <section aria-labelledby={`${id}-heading`}>
-      <h3 id={`${id}-heading`} className={LABEL}>
-        {t('heading')}
-      </h3>
-      <p className={HINT}>{t('hint', { language: languageName(language) })}</p>
+    <SettingsGroup
+      heading={t('heading')}
+      fact={
+        translations === null
+          ? undefined
+          : members.length === 0
+            ? tEditor('groupEmpty')
+            : members.map((member) => languageName(member.language)).join(', ')
+      }
+      // A list that could not be loaded is said, not hidden.
+      defaultOpen={translations === null}
+    >
+      <p className="text-[13px] leading-[18px] text-neutral-600">{t('hint', { language: languageName(language) })}</p>
 
       {translations === null ? (
         <p className={`${META} mt-2`}>{t('loadFailed')}</p>
@@ -109,7 +119,7 @@ export default function TranslationsPanel({
 
       {missing.length > 0 && (
         <form
-          className="mt-4 space-y-2"
+          className="mt-4"
           onSubmit={(event) => {
             event.preventDefault()
             if (chosenLanguage === undefined) return
@@ -124,7 +134,7 @@ export default function TranslationsPanel({
             value={chosenLanguage}
             disabled={pending}
             onChange={(event) => setCreateLanguage(event.target.value)}
-            className={INPUT}
+            className={SELECT}
           >
             {missing.map((locale) => (
               <option key={locale} value={locale} lang={locale}>
@@ -132,7 +142,7 @@ export default function TranslationsPanel({
               </option>
             ))}
           </select>
-          <label htmlFor={`${id}-create-slug`} className={LABEL}>
+          <label htmlFor={`${id}-create-slug`} className={`mt-3 ${LABEL}`}>
             {t('createSlug')} <span className="font-normal text-neutral-500">{t('optional')}</span>
           </label>
           <input
@@ -144,12 +154,12 @@ export default function TranslationsPanel({
             spellCheck={false}
             onChange={(event) => setSlug(event.target.value)}
             aria-describedby={`${id}-create-hint`}
-            className={INPUT}
+            className={INPUT_MONO}
           />
           <p id={`${id}-create-hint`} className={HINT}>
             {t('createHint')}
           </p>
-          <button type="submit" disabled={pending} className={button('secondary', 'sm')}>
+          <button type="submit" disabled={pending} className={button('secondary', 'sm', 'mt-3')}>
             {t('create')}
           </button>
         </form>
@@ -157,7 +167,7 @@ export default function TranslationsPanel({
 
       {missing.length > 0 && linkable.length > 0 && (
         <form
-          className="mt-4 space-y-2"
+          className="mt-4"
           onSubmit={(event) => {
             event.preventDefault()
             if (otherId === '') return
@@ -176,7 +186,7 @@ export default function TranslationsPanel({
             value={otherId}
             disabled={pending}
             onChange={(event) => setOtherId(event.target.value)}
-            className={INPUT}
+            className={SELECT}
           >
             <option value="">{t('linkPlaceholder')}</option>
             {linkable.map((candidate) => (
@@ -185,7 +195,7 @@ export default function TranslationsPanel({
               </option>
             ))}
           </select>
-          <button type="submit" disabled={pending || otherId === ''} className={button('secondary', 'sm')}>
+          <button type="submit" disabled={pending || otherId === ''} className={button('secondary', 'sm', 'mt-3')}>
             {t('link')}
           </button>
         </form>
@@ -201,6 +211,6 @@ export default function TranslationsPanel({
       )}
 
       {error !== null && <ErrorAlert className="mt-3">{error}</ErrorAlert>}
-    </section>
+    </SettingsGroup>
   )
 }

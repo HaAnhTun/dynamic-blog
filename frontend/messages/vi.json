@@ -1384,7 +1384,13 @@
       "blockProblemsTitle": "Vấn đề với các khối trong nội dung này",
       "blockProblemLine": "Dòng {line}: {message}",
       "languageLabel": "Ngôn ngữ",
-      "languageHint": "Ngôn ngữ của bài viết này. Các ngôn ngữ khác là những bài riêng, được liên kết ở mục Bản dịch."
+      "languageHint": "Ngôn ngữ của bài viết này. Các ngôn ngữ khác là những bài riêng, được liên kết ở mục Bản dịch.",
+      "groupDetails": "Thông tin",
+      "groupEmpty": "Chưa có",
+      "groupSet": "Đã có",
+      "groupImages": "{count, plural, other {# ảnh}}",
+      "groupVersions": "{count, plural, other {# phiên bản}}",
+      "jumpToSettings": "Tới phần cài đặt bài viết"
     },
     "login": {
       "tooManyAttempts": "Bạn thử đăng nhập quá nhiều lần. Đợi khoảng {minutes} phút rồi thử lại.",

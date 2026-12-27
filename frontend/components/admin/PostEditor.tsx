@@ -12,7 +12,9 @@ import PostImagesPanel from './PostImagesPanel'
 import { ErrorAlert, StatusBadge } from './primitives'
 import { isRedirectError } from './redirect-error'
 import RevisionsPanel from './RevisionsPanel'
-import { BACK_LINK, button, FOCUS_RING, HINT, INPUT, LABEL, META, WARN_TEXT } from './ui'
+import { openDetailsAround } from './open-details'
+import SettingsGroup from './SettingsGroup'
+import { BACK_LINK, button, FOCUS_RING, HINT, LABEL, META, SELECT, WARN_TEXT } from './ui'
 import { useBodyImages } from './useBodyImages'
 import { useDraftOwner } from './DraftOwner'
 import { type EditorSnapshot, sameSnapshot, useDraftAutosave } from './useDraftAutosave'
@@ -25,6 +27,7 @@ import {
   CopyIcon,
   EyeIcon,
   ImagePlusIcon,
+  SlidersIcon,
   StarIcon,
 } from '@/components/icons'
 import { LANGUAGE_NAMES } from '@/components/site/language-names'
@@ -262,6 +265,7 @@ export default function PostEditor({
   const contentRef = useRef<HTMLTextAreaElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const lintHeading = useRef<HTMLHeadingElement>(null)
+  const settingsHeading = useRef<HTMLHeadingElement>(null)
   // The text boxes are disabled in the server HTML. When React takes over a controlled box it writes the saved text again and
   // moves the caret to the start, so on a slow device text typed around that moment landed in front of the saved text, and Save
   // kept the mix. readOnly is not enough: a caret or a selection can still be placed, and it is reset all the same.
@@ -676,15 +680,28 @@ export default function PostEditor({
               // start: the Save and Publish buttons stay the only buttons carrying those names.
               <button
                 type="button"
-                onClick={() => lintHeading.current?.focus()}
+                onClick={() => {
+                  openDetailsAround(lintHeading.current)
+                  lintHeading.current?.focus()
+                }}
                 title={t('lintTitle')}
-                className={button('ghost', 'sm', 'px-2 text-amber-700 hover:bg-amber-50 hover:text-amber-800')}
+                className={button('ghost', 'sm', 'px-2 text-amber-700! hover:bg-amber-50 hover:text-amber-800!')}
               >
                 <CircleAlertIcon />
                 <span className="sr-only">{t('lintCountSr', { count: warnings.length })}</span>
                 <span aria-hidden="true">{warnings.length}</span>
               </button>
             )}
+            {/* Below lg the settings follow the whole text. A button, not a "#" link: a link asks about unsaved changes first. */}
+            <button
+              type="button"
+              onClick={() => settingsHeading.current?.focus()}
+              title={t('settingsHeading')}
+              className={button('ghost', 'sm', 'px-2 lg:hidden')}
+            >
+              <SlidersIcon />
+              <span className="sr-only">{t('jumpToSettings')}</span>
+            </button>
             <button
               type="submit"
               form={formId}
@@ -794,10 +811,10 @@ export default function PostEditor({
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 pb-2">
-              <label htmlFor={fieldId('content')} className="text-[13px] font-medium text-neutral-600">
-                {t('contentLabel')}
-              </label>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <div className="flex flex-wrap items-baseline gap-x-3.5">
+                <label htmlFor={fieldId('content')} className="text-[13px] font-medium text-neutral-900">
+                  {t('contentLabel')}
+                </label>
                 <span className={META}>
                   {words > 0
                     ? t('wordsWithMinutes', {
@@ -807,6 +824,8 @@ export default function PostEditor({
                       })
                     : t('words', { count: words, formatted: numberFormat(locale).format(words) })}
                 </span>
+              </div>
+              <div className="-mx-3 flex flex-wrap items-center">
                 {/* aria-disabled rather than disabled: the button keeps focus while uploading (focus falling to <body>
                     would lose the place), and for an unsaved post it can still be pressed to say why it cannot be used yet. */}
                 <button
@@ -896,7 +915,7 @@ export default function PostEditor({
                 event.preventDefault()
                 uploadImages(Array.from(event.dataTransfer.files ?? []))
               }}
-              className={`${CANVAS_FIELD} mt-5 min-h-[60vh] font-mono text-[15px] leading-7 text-neutral-800`}
+              className={`${CANVAS_FIELD} mt-5 min-h-[45vh] font-mono text-[15px] leading-7 text-neutral-800 sm:min-h-[60vh]`}
             />
 
             {previewing && canPreview && (
@@ -925,149 +944,158 @@ export default function PostEditor({
         {/* Settings column: secondary, so small text and a pale background; sticky from lg so it is always within reach. */}
         <aside
           aria-labelledby={fieldId('settings')}
-          className="border-t border-neutral-200 bg-neutral-50/60 px-4 py-8 sm:px-8 lg:sticky lg:top-14 lg:h-[calc(100dvh-3.5rem)] lg:overflow-y-auto lg:border-t-0 lg:border-l lg:px-6"
+          // A field that refuses the save may be in a closed group. Here and not on the form: the fields attach to it with `form=`.
+          onInvalidCapture={(event) => openDetailsAround(event.target)}
+          className="border-t border-neutral-200 bg-neutral-50 px-4 pt-6 pb-10 sm:px-8 lg:sticky lg:top-14 lg:h-[calc(100dvh-3.5rem)] lg:overflow-y-auto lg:border-t-0 lg:border-l lg:px-6"
         >
-          {/* The column heading is larger and has an underline: the section labels below (Publish, Path…) at the same
-              font size looked level with it (QA screenshot). */}
-          <h2 id={fieldId('settings')} className="border-b border-neutral-200 pb-3 text-base font-semibold text-neutral-900">
+          <h2
+            id={fieldId('settings')}
+            ref={settingsHeading}
+            tabIndex={-1}
+            className={`w-fit scroll-mt-28 rounded-sm text-base font-semibold text-neutral-900 ${FOCUS_RING}`}
+          >
             {t('settingsHeading')}
           </h2>
 
-          <div className="mt-6 space-y-7">
+          <div className="mt-2">
             {post !== null && <PublishingFacts post={post} adminTools={adminTools} />}
 
             <LintPanel warnings={warnings} headingRef={lintHeading} />
 
-            <div>
-              <label htmlFor={fieldId('language')} className={LABEL}>
-                {t('languageLabel')}
-              </label>
-              <select
-                id={fieldId('language')}
-                form={formId}
-                name="language"
-                value={language}
-                onChange={(event) => setLanguage(event.target.value)}
-                aria-describedby={fieldId('language-hint')}
-                className={INPUT}
-              >
-                {LOCALES.map((option) => (
-                  <option key={option} value={option} lang={option}>
-                    {LANGUAGE_NAMES[option]}
-                  </option>
-                ))}
-              </select>
-              <p id={fieldId('language-hint')} className={HINT}>
-                {t('languageHint')}
-              </p>
-            </div>
-
-            <div>
-              <label htmlFor={fieldId('slug')} className={LABEL}>
-                {t('slugLabel')}
-              </label>
-              <div className="flex overflow-hidden rounded-md border border-neutral-300 bg-white transition-colors duration-150 motion-reduce:transition-none hover:border-neutral-400 focus-within:outline-2 focus-within:-outline-offset-1 outline-brand">
-                <span
-                  aria-hidden="true"
-                  className="flex items-center border-r border-neutral-200 bg-neutral-50 px-2.5 font-mono text-[13px] text-neutral-500"
-                >
-                  /posts/
-                </span>
-                <input
-                  id={fieldId('slug')}
-                  form={formId}
-                  name="slug"
-                  value={slug}
-                  disabled={!hydrated}
-                  maxLength={255}
-                  onChange={(event) => {
-                    // One-way latch. Once the author touches this field, the title stops
-                    // overwriting it — otherwise the next keystroke in the title silently
-                    // discards a slug they chose deliberately.
-                    setSlugLocked(true)
-                    setSlug(event.target.value)
-                  }}
-                  aria-describedby={fieldId('slug-hint')}
-                  className="min-w-0 flex-1 bg-transparent px-2.5 py-2 font-mono text-[13px] text-neutral-900 focus:outline-none"
-                />
-              </div>
-              <p id={fieldId('slug-hint')} className={HINT}>
-                {isPublished
-                  ? // The backend remembers a published post's old slug, and the post page redirects with 308 to the new slug.
-                    t('slugHintPublished')
-                  : slugLocked
-                    ? t('slugHintLocked')
-                    : t('slugHintAuto')}
-              </p>
-            </div>
-
-            <div>
-              <label htmlFor={fieldId('category')} className={LABEL}>
-                {t('categoryLabel')}
-              </label>
-              <select
-                id={fieldId('category')}
-                form={formId}
-                name="categoryId"
-                value={categoryId}
-                onChange={(event) => setCategoryId(event.target.value)}
-                aria-describedby={fieldId('category-hint')}
-                className={INPUT}
-              >
-                <option value="">{t('categoryNone')}</option>
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </select>
-              <p id={fieldId('category-hint')} className={HINT}>
-                {t('categoryHint')}
-              </p>
-              {onCreateCategory !== undefined && (
-                <InlineCreate label={t('addCategory')} fieldLabel={t('categoryName')} onCreate={addCategory} />
-              )}
-            </div>
-
-            <fieldset>
-              <legend className={LABEL}>{t('tagsLegend')}</legend>
-              {tags.length === 0 ? (
-                <p className={META}>{t('noTags')}</p>
-              ) : (
-                <div className="flex flex-wrap gap-1.5">
-                  {tags.map((tag) => {
-                    // Matching by id, which only works because Task 1 made the API return
-                    // tag objects. With names only this would have been a guess.
-                    const checked = checkedTagIds.includes(tag.id)
-                    return (
-                      <label
-                        key={tag.id}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-neutral-300 bg-white px-2.5 py-1 text-[13px] text-neutral-700 transition-colors duration-150 select-none motion-reduce:transition-none hover:border-neutral-400 has-checked:border-neutral-900 has-checked:bg-neutral-900 has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 outline-brand"
-                      >
-                        {/* The real checkbox, visually hidden: the pill is the visible part, and focus shows on the pill. */}
-                        <input
-                          type="checkbox"
-                          form={formId}
-                          name="tagIds"
-                          value={tag.id}
-                          checked={checked}
-                          onChange={(event) =>
-                            setCheckedTagIds((existing) =>
-                              event.target.checked ? [...existing, tag.id] : existing.filter((id) => id !== tag.id),
-                            )
-                          }
-                          className="sr-only"
-                        />
-                        {/* The check mark so the selected state is not conveyed by color alone. */}
-                        {checked && <CheckIcon size={14} />}
-                        {tag.name}
-                      </label>
-                    )
-                  })}
+            <SettingsGroup heading={t('groupDetails')} defaultOpen>
+              <div className="space-y-5">
+                <div>
+                  <label htmlFor={fieldId('language')} className={LABEL}>
+                    {t('languageLabel')}
+                  </label>
+                  <select
+                    id={fieldId('language')}
+                    form={formId}
+                    name="language"
+                    value={language}
+                    onChange={(event) => setLanguage(event.target.value)}
+                    aria-describedby={fieldId('language-hint')}
+                    className={SELECT}
+                  >
+                    {LOCALES.map((option) => (
+                      <option key={option} value={option} lang={option}>
+                        {LANGUAGE_NAMES[option]}
+                      </option>
+                    ))}
+                  </select>
+                  <p id={fieldId('language-hint')} className={HINT}>
+                    {t('languageHint')}
+                  </p>
                 </div>
-              )}
-              {onCreateTag !== undefined && <InlineCreate label={t('addTag')} fieldLabel={t('tagName')} onCreate={addTag} />}
-            </fieldset>
+
+                <div>
+                  <label htmlFor={fieldId('slug')} className={LABEL}>
+                    {t('slugLabel')}
+                  </label>
+                  <div className="flex overflow-hidden rounded-md border border-neutral-500 bg-white transition-colors duration-150 motion-reduce:transition-none hover:border-neutral-700 focus-within:outline-2 focus-within:-outline-offset-1 outline-brand">
+                    <span
+                      aria-hidden="true"
+                      className="flex items-center border-r border-neutral-200 bg-neutral-50 px-2.5 font-mono text-[13px] text-neutral-600"
+                    >
+                      /posts/
+                    </span>
+                    <input
+                      id={fieldId('slug')}
+                      form={formId}
+                      name="slug"
+                      value={slug}
+                      disabled={!hydrated}
+                      maxLength={255}
+                      onChange={(event) => {
+                        // One-way latch. Once the author touches this field, the title stops
+                        // overwriting it — otherwise the next keystroke in the title silently
+                        // discards a slug they chose deliberately.
+                        setSlugLocked(true)
+                        setSlug(event.target.value)
+                      }}
+                      aria-describedby={fieldId('slug-hint')}
+                      className="min-h-10.5 min-w-0 flex-1 bg-transparent px-2.5 font-mono text-base text-neutral-900 focus:outline-none sm:min-h-8.5 sm:text-[13px] pointer-coarse:min-h-10.5 pointer-coarse:text-base"
+                    />
+                  </div>
+                  <p id={fieldId('slug-hint')} className={HINT}>
+                    {isPublished
+                      ? // The backend remembers a published post's old slug, and the post page redirects with 308 to the new slug.
+                        t('slugHintPublished')
+                      : slugLocked
+                        ? t('slugHintLocked')
+                        : t('slugHintAuto')}
+                  </p>
+                </div>
+
+                <div>
+                  <label htmlFor={fieldId('category')} className={LABEL}>
+                    {t('categoryLabel')}
+                  </label>
+                  <select
+                    id={fieldId('category')}
+                    form={formId}
+                    name="categoryId"
+                    value={categoryId}
+                    onChange={(event) => setCategoryId(event.target.value)}
+                    aria-describedby={fieldId('category-hint')}
+                    className={SELECT}
+                  >
+                    <option value="">{t('categoryNone')}</option>
+                    {categories.map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {category.name}
+                      </option>
+                    ))}
+                  </select>
+                  <p id={fieldId('category-hint')} className={HINT}>
+                    {t('categoryHint')}
+                  </p>
+                  {onCreateCategory !== undefined && (
+                    <InlineCreate label={t('addCategory')} fieldLabel={t('categoryName')} onCreate={addCategory} />
+                  )}
+                </div>
+
+                <fieldset>
+                  <legend className={LABEL}>{t('tagsLegend')}</legend>
+                  {tags.length === 0 ? (
+                    <p className={META}>{t('noTags')}</p>
+                  ) : (
+                    <div className="flex flex-wrap gap-1.5">
+                      {tags.map((tag) => {
+                        // Matching by id, which only works because Task 1 made the API return
+                        // tag objects. With names only this would have been a guess.
+                        const checked = checkedTagIds.includes(tag.id)
+                        return (
+                          <label
+                            key={tag.id}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-neutral-300 bg-white px-2.5 py-1 text-[13px] text-neutral-700 transition-colors duration-150 select-none motion-reduce:transition-none hover:border-neutral-400 has-checked:border-neutral-900 has-checked:bg-neutral-900 has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 outline-brand"
+                          >
+                            {/* The real checkbox, visually hidden: the pill is the visible part, and focus shows on the pill. */}
+                            <input
+                              type="checkbox"
+                              form={formId}
+                              name="tagIds"
+                              value={tag.id}
+                              checked={checked}
+                              onChange={(event) =>
+                                setCheckedTagIds((existing) =>
+                                  event.target.checked ? [...existing, tag.id] : existing.filter((id) => id !== tag.id),
+                                )
+                              }
+                              className="sr-only"
+                            />
+                            {/* The check mark so the selected state is not conveyed by color alone. */}
+                            {checked && <CheckIcon size={14} />}
+                            {tag.name}
+                          </label>
+                        )
+                      })}
+                    </div>
+                  )}
+                  {onCreateTag !== undefined && <InlineCreate label={t('addTag')} fieldLabel={t('tagName')} onCreate={addTag} />}
+                </fieldset>
+              </div>
+            </SettingsGroup>
 
             {aside}
 
@@ -1094,24 +1122,8 @@ export default function PostEditor({
               />
             )}
 
-            {post !== null && adminTools && (
-              <section aria-labelledby={fieldId('comments')}>
-                <h3 id={fieldId('comments')} className={LABEL}>
-                  {t('commentsHeading')}
-                </h3>
-                {/* The Moderation page pre-filtered by this post, every status. A same-origin link: with unsaved changes
-                    the leave-the-page blocker above asks first, like every other link in the editor. */}
-                <a href={`/admin/comments?post=${encodeURIComponent(post.id)}&status=all`} className={button('secondary', 'sm')}>
-                  {t('commentsLink')}
-                </a>
-              </section>
-            )}
-
             {post !== null && (
-              <section aria-labelledby={fieldId('tools')}>
-                <h3 id={fieldId('tools')} className={LABEL}>
-                  {t('toolsHeading')}
-                </h3>
+              <SettingsGroup heading={t('toolsHeading')}>
                 <div className="flex flex-wrap gap-2">
                   {/* `download`: the browser saves it as a file (the route returns Content-Disposition: attachment), and the
                       leave-the-page blocker above leaves this link alone — downloading a file does not leave the editor. */}
@@ -1141,7 +1153,7 @@ export default function PostEditor({
                   {t('toolsHint')}
                 </p>
                 {dirty && <p className={`${WARN_TEXT} mt-1.5`}>{t('toolsDirty')}</p>}
-              </section>
+              </SettingsGroup>
             )}
 
             {dangerZone}
@@ -1182,6 +1194,8 @@ function DraftRecoveryPrompt({ at, onRestore, onDiscard }: { at: string; onResto
   )
 }
 
+const FACT_LINK = `rounded-sm font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 hover:decoration-neutral-900 ${FOCUS_RING}`
+
 /**
  * The read-only facts about the publishing of an existing post: publish date, reading time, views, and whether it is in
  * the featured posts list (choosing and ordering happen on a separate page, so this is the way there).
@@ -1189,18 +1203,15 @@ function DraftRecoveryPrompt({ at, onRestore, onDiscard }: { at: string; onResto
  */
 function PublishingFacts({ post, adminTools }: { post: Post; adminTools: boolean }) {
   const t = useTranslations('Admin.editor.facts')
+  const tEditor = useTranslations('Admin.editor')
   const locale = asLocale(useLocale())
-  const headingId = useId()
   const row = 'flex items-baseline justify-between gap-3 py-1.5'
   const rank = typeof post.featuredRank === 'number' ? post.featuredRank : null
   return (
-    <section aria-labelledby={headingId}>
-      <h3 id={headingId} className={LABEL}>
-        {t('heading')}
-      </h3>
+    <SettingsGroup heading={t('heading')} defaultOpen>
       <dl className="divide-y divide-neutral-200/70 text-[13px]">
         <div className={row}>
-          <dt className="text-neutral-500">{t('publishedOn')}</dt>
+          <dt className="text-neutral-600">{t('publishedOn')}</dt>
           <dd className="text-right text-neutral-800">
             {post.publishedAt === null ? (
               t('notPublished')
@@ -1210,17 +1221,17 @@ function PublishingFacts({ post, adminTools }: { post: Post; adminTools: boolean
           </dd>
         </div>
         <div className={row}>
-          <dt className="text-neutral-500">{t('readingTime')}</dt>
+          <dt className="text-neutral-600">{t('readingTime')}</dt>
           <dd className="text-neutral-800">{t('minutes', { minutes: String(post.readingMinutes) })}</dd>
         </div>
         {post.status === 'PUBLISHED' && (
           <div className={row}>
-            <dt className="text-neutral-500">{t('views')}</dt>
+            <dt className="text-neutral-600">{t('views')}</dt>
             <dd className="tabular-nums text-neutral-800">{numberFormat(locale).format(post.viewCount ?? 0)}</dd>
           </div>
         )}
         <div className={row}>
-          <dt className="text-neutral-500">{t('featured')}</dt>
+          <dt className="text-neutral-600">{t('featured')}</dt>
           <dd className="text-right">
             {post.featured ? (
               <span className="inline-flex items-center gap-1 text-neutral-800">
@@ -1233,17 +1244,26 @@ function PublishingFacts({ post, adminTools }: { post: Post; adminTools: boolean
             {adminTools && (
               <>
                 {' · '}
-                <Link
-                  href="/admin/curated"
-                  className={`rounded-sm font-medium text-neutral-700 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-900 ${FOCUS_RING}`}
-                >
+                <Link href="/admin/curated" className={FACT_LINK}>
                   {t('manage')}
                 </Link>
               </>
             )}
           </dd>
         </div>
+        {adminTools && (
+          <div className={row}>
+            <dt className="text-neutral-600">{tEditor('commentsHeading')}</dt>
+            <dd className="text-right">
+              {/* The Moderation page pre-filtered by this post, every status. A same-origin link: with unsaved changes the
+                  leave-the-page blocker of the editor asks first, like every other link in it. */}
+              <a href={`/admin/comments?post=${encodeURIComponent(post.id)}&status=all`} className={FACT_LINK}>
+                {tEditor('commentsLink')}
+              </a>
+            </dd>
+          </div>
+        )}
       </dl>
-    </section>
+    </SettingsGroup>
   )
 }

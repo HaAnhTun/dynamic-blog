@@ -13,6 +13,9 @@ async function click(name: string) {
   })
 }
 
+/** The confirmation: named by its question. (The line it opens from is a native `<details>`, which is a group too.) */
+const CONFIRMATION = { name: new RegExp(`^${msg('Admin.posts.delete.question', { title: '@' }).split('@')[0]}`) }
+
 describe('DeletePost', () => {
   it('one in-place confirmation step: focus on "Cancel", the question names the post; cancelling returns focus to "Delete post"', async () => {
     render(<DeletePost title="Draft post" published={false} author={false} onDelete={onDelete} />)
@@ -25,7 +28,7 @@ describe('DeletePost', () => {
     expect(onDelete).not.toHaveBeenCalled()
 
     await click(msg('Site.comments.form.cancel'))
-    expect(screen.queryByRole('group')).toBeNull()
+    expect(screen.queryByRole('group', CONFIRMATION)).toBeNull()
     expect(screen.getByRole('button', { name: msg('Admin.posts.delete.heading') })).toHaveFocus()
   })
 
@@ -34,7 +37,7 @@ describe('DeletePost', () => {
 
     await click(msg('Admin.posts.delete.heading'))
 
-    expect(screen.getByRole('group')).toHaveTextContent(msg('Admin.posts.delete.publishedWarning'))
+    expect(screen.getByRole('group', CONFIRMATION)).toHaveTextContent(msg('Admin.posts.delete.publishedWarning'))
   })
 
   it('"Delete permanently" calls the action exactly once; an error shows inside the confirmation panel, focus returns to "Cancel"', async () => {
@@ -47,7 +50,9 @@ describe('DeletePost', () => {
     await click(msg('Admin.posts.delete.forever'))
 
     expect(onDelete).toHaveBeenCalledTimes(1)
-    expect(within(screen.getByRole('group')).getByRole('alert')).toHaveTextContent(msg('Site.article.notFoundTitle'))
+    expect(within(screen.getByRole('group', CONFIRMATION)).getByRole('alert')).toHaveTextContent(
+      msg('Site.article.notFoundTitle'),
+    )
     expect(screen.getByRole('button', { name: msg('Site.comments.form.cancel') })).toHaveFocus()
   })
 
@@ -79,7 +84,7 @@ describe('DeletePost', () => {
     expect(screen.getByText(msg('Admin.posts.delete.hintDraft'))).toBeInTheDocument()
     await click(msg('Admin.posts.delete.heading'))
 
-    expect(screen.getByRole('group')).toHaveTextContent(msg('Admin.posts.delete.consequences'))
+    expect(screen.getByRole('group', CONFIRMATION)).toHaveTextContent(msg('Admin.posts.delete.consequences'))
     expect(screen.getByRole('button', { name: msg('Admin.posts.delete.forever') })).toBeInTheDocument()
   })
 
@@ -90,7 +95,7 @@ describe('DeletePost', () => {
     expect(screen.queryByText(msg('Admin.posts.delete.hintDraft'))).toBeNull()
     await click(msg('Admin.posts.delete.heading'))
 
-    const group = screen.getByRole('group')
+    const group = screen.getByRole('group', CONFIRMATION)
     expect(group).toHaveTextContent(msg('Admin.posts.delete.author.consequences'))
     expect(group).not.toHaveTextContent(msg('Admin.posts.delete.consequences'))
     expect(screen.queryByRole('button', { name: msg('Admin.posts.delete.forever') })).toBeNull()
@@ -103,7 +108,7 @@ describe('DeletePost', () => {
 
     expect(screen.getByText(msg('Admin.posts.delete.author.hintPublished'))).toBeInTheDocument()
     await click(msg('Admin.posts.delete.heading'))
-    expect(screen.getByRole('group')).toHaveTextContent(msg('Admin.posts.delete.publishedWarning'))
+    expect(screen.getByRole('group', CONFIRMATION)).toHaveTextContent(msg('Admin.posts.delete.publishedWarning'))
     await click(msg('Admin.posts.delete.author.confirm'))
 
     expect(onDelete).toHaveBeenCalledTimes(1)

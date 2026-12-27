@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test'
 import type { Backend } from '../support/backend'
 import { expect, test } from '../support/fixtures'
 import { msg } from '../support/i18n'
-import { msgAtTime, msgStart } from '../support/admin'
+import { msgAtTime, msgStart, openSettingsGroup } from '../support/admin'
 import { waitForHydration } from '../support/page'
 import { readZipEntries } from '../support/zip'
 
@@ -70,7 +70,7 @@ test('"Insert image": uploads, inserts at the cursor, is served at /media, saved
     const media = await page.request.get(`/media/${fileName}`)
     expect(media.status()).toBe(200)
     expect(media.headers()['content-type']).toBe('image/png')
-    const panel = page.getByRole('region', { name: msg('Admin.postImages.heading') })
+    const panel = await openSettingsGroup(page, msg('Admin.postImages.heading'))
     await expect(panel.getByText('so do e2e', { exact: true })).toBeVisible()
 
     // Save: the saved version (read through the legacy Markdown export, `?format=md`) has the image.
@@ -159,6 +159,7 @@ test('"Download ZIP" downloads the saved version as a post package; "Duplicate" 
   try {
     await page.goto(`/admin/posts/${draft.id}/edit`)
 
+    await openSettingsGroup(page, msg('Admin.editor.toolsHeading'))
     const download = page.waitForEvent('download')
     await page.getByRole('link', { name: msg('Admin.editor.download') }).click()
     const file = await download
@@ -204,7 +205,7 @@ test('history: saving a change keeps the previous version; restoring it goes thr
     await expect(saveState(page)).toHaveText(msgStart('Admin.editor.state.savedAt'))
 
     // After saving the page is rebuilt (updateTag): the pre-save version is already in the history.
-    const history = page.getByRole('region', { name: msg('Admin.revisions.heading') })
+    const history = await openSettingsGroup(page, msg('Admin.revisions.heading'))
     const view = history.getByRole('button', { name: msgStart('Admin.revisions.viewAria') }).first()
     await expect(view).toBeVisible()
     await view.click()

@@ -1458,6 +1458,28 @@ describe('PostEditor — pre-publish check', () => {
     expect(within(panel).getByRole('heading', { name: msg('Admin.lint.heading') })).toHaveFocus()
   })
 
+  it('the warning count opens the group of the checks when it was closed: its content could not be read there', async () => {
+    render(<PostEditor {...baseProps} post={{ ...SAVED_POST, content: '# H1' }} />)
+    const group = screen.getByRole('region', { name: msg('Admin.lint.heading') }).querySelector('details')!
+    group.open = false
+
+    await userEvent.click(screen.getByRole('button', { name: LINT_COUNT }))
+
+    expect(group.open).toBe(true)
+  })
+
+  it('a button leads to the settings, also with unsaved changes: it is not a link, so nothing asks about leaving', async () => {
+    render(<PostEditor {...baseProps} post={SAVED_POST} />)
+    await act(async () => {
+      fireEvent.change(contentBox(), { target: { value: 'Changed' } })
+    })
+
+    await userEvent.click(screen.getByRole('button', { name: msg('Admin.editor.jumpToSettings') }))
+
+    expect(screen.getByRole('heading', { level: 2, name: msg('Admin.editor.settingsHeading') })).toHaveFocus()
+    expect(screen.queryByRole('group', { name: msg('Admin.editor.leaveQuestion') })).toBeNull()
+  })
+
   it('blocks nothing: with warnings left it can still publish', async () => {
     publish.mockResolvedValue({ id: 'p1', slug: 'ban-nhap' })
     render(<PostEditor {...baseProps} post={{ ...SAVED_POST, content: '# H1\n```\nx' }} />)

@@ -8,7 +8,8 @@ import { formatLocalDateTime } from '@/lib/local-time'
 import type { PostRevision, PostRevisionSummary } from '@/lib/types'
 import type { ActionError, RevisionOutcome } from './editor-types'
 import { isRedirectError } from './redirect-error'
-import { button, FOCUS_RING, HINT, LABEL, META } from './ui'
+import SettingsGroup from './SettingsGroup'
+import { button, FOCUS_RING, HINT, META } from './ui'
 
 export type RevisionsPanelProps = {
   /** Newest first, at most 20; null when the history could not be loaded. */
@@ -44,9 +45,9 @@ function subscribeNever(): () => void {
  */
 export default function RevisionsPanel({ revisions, dirty, busy, onLoad, onRestore, report, failed }: RevisionsPanelProps) {
   const t = useTranslations('Admin.revisions')
+  const tEditor = useTranslations('Admin.editor')
   const locale = asLocale(useLocale())
   const id = useId()
-  const headingId = `${id}-heading`
   const hydrated = useSyncExternalStore(
     subscribeNever,
     () => true,
@@ -117,11 +118,18 @@ export default function RevisionsPanel({ revisions, dirty, busy, onLoad, onResto
   }
 
   return (
-    <section aria-labelledby={headingId}>
-      <h3 id={headingId} className={LABEL}>
-        {t('heading')}
-      </h3>
-
+    <SettingsGroup
+      heading={t('heading')}
+      fact={
+        revisions === null
+          ? undefined
+          : revisions.length === 0
+            ? tEditor('groupEmpty')
+            : tEditor('groupVersions', { count: revisions.length })
+      }
+      // A list that could not be loaded is said, not hidden.
+      defaultOpen={revisions === null}
+    >
       {revisions === null ? (
         <p className="text-[13px] leading-5 text-neutral-600">{t('loadFailed')}</p>
       ) : revisions.length === 0 ? (
@@ -236,6 +244,6 @@ export default function RevisionsPanel({ revisions, dirty, busy, onLoad, onResto
           })}
         </ol>
       )}
-    </section>
+    </SettingsGroup>
   )
 }

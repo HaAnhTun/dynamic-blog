@@ -1384,7 +1384,13 @@
       "blockProblemsTitle": "Problems with blocks in this text",
       "blockProblemLine": "Line {line}: {message}",
       "languageLabel": "Language",
-      "languageHint": "The language this article is written in. Other languages are separate posts, linked under Translations."
+      "languageHint": "The language this article is written in. Other languages are separate posts, linked under Translations.",
+      "groupDetails": "Details",
+      "groupEmpty": "None yet",
+      "groupSet": "Added",
+      "groupImages": "{count, plural, one {# image} other {# images}}",
+      "groupVersions": "{count, plural, one {# version} other {# versions}}",
+      "jumpToSettings": "Go to the post settings"
     },
     "login": {
       "tooManyAttempts": "You tried to sign in too many times. Wait about {minutes, plural, one {# minute} other {# minutes}} and try again.",
