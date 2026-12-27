@@ -203,13 +203,15 @@ describe('contact form', () => {
 })
 
 describe('language switcher', () => {
-  it('is a 44px flag below sm (no arrow), the pill from sm, and its list opens from the right edge', () => {
+  it('is a 44px flag below sm (no arrow), the pill from sm (the flag alone again from md to lg, where the nav shares the row), and its list opens from the right edge', () => {
     renderWithIntl(<LanguageSwitcher />, { locale: 'en' })
 
     const nav = screen.getByRole('navigation', { name: msg('Language.navLabel', undefined, 'en') })
     const summary = nav.querySelector('summary')!
     expect(classesOf(summary)).toEqual(expect.arrayContaining(['h-11', 'w-11', 'sm:w-auto', 'md:h-9']))
-    expect(classesOf(summary.querySelector('svg:last-of-type'))).toEqual(expect.arrayContaining(['hidden', 'sm:block']))
+    expect(classesOf(summary.querySelector('svg:last-of-type'))).toEqual(
+      expect.arrayContaining(['hidden', 'sm:max-md:block', 'lg:block']),
+    )
     const list = nav.querySelector('ul')!
     expect(classesOf(list)).toEqual(expect.arrayContaining(['right-0']))
     expect(classesOf(list)).not.toContain('left-0')

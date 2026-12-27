@@ -291,3 +291,7 @@ export function toSiteContent(payloads: SiteContentPayloads): SiteContent {
 export function findCaseStudy(content: Pick<SiteContent, 'caseStudies'>, slug: string): CaseStudy | undefined {
   return content.caseStudies.find((study) => study.slug === slug)
 }
+
+export function findAgentSkill(content: Pick<SiteContent, 'agentSkills'>, slug: string): AgentSkill | undefined {
+  return content.agentSkills.find((skill) => skill.slug === slug)
+}

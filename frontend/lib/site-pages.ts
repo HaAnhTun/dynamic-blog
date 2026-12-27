@@ -10,6 +10,7 @@ export const SITE_PAGE_PATHS = [
   '/writing',
   '/start-here',
   '/case-studies',
+  '/skills',
   '/about',
   '/topics',
   '/archive',
@@ -25,6 +26,7 @@ const DESCRIPTION_KEYS = {
   '/writing': 'writing',
   '/start-here': 'startHere',
   '/case-studies': 'caseStudies',
+  '/skills': 'skills',
   '/about': 'about',
   '/topics': 'topics',
   '/archive': 'archive',
@@ -58,7 +60,7 @@ function isSitePagePath(href: string): href is SitePagePath {
 }
 
 /**
- * The four items of `navItems` (the single source, in that order), then the secondary pages.
+ * The items of `navItems` (the single source, in that order), then the secondary pages.
  * `tNav` is the translator of `Site.nav`, `tDesc` of `Site.pageDescriptions`.
  */
 export function sitePages(tNav: Translator, tDesc: Translator, ctx: SitePagesContext): readonly SitePage[] {

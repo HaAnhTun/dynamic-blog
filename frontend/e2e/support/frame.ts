@@ -24,8 +24,8 @@ import {
  * BROWSE page is `#page-content`, its grid is the `div` of `main` that has an `aside` child. Catalog text is read when a helper is called.
  */
 
-/** The page shapes of the spec: BROWSE (sidebar + column), SHOWCASE (home, about), CARD (a 768px card), the post, a 404. */
-export type Family = 'browse' | 'showcase' | 'card' | 'post' | 'notfound'
+/** The page shapes of the spec: BROWSE (sidebar + column), SHOWCASE (home, about), SKILLS (bands flush with the frame, no sidebar), CARD (a 768px card), the post, a 404. */
+export type Family = 'browse' | 'showcase' | 'skills' | 'card' | 'post' | 'notfound'
 
 export const BROWSE_PATHS = [
   '/writing',
@@ -49,6 +49,12 @@ export const BROWSE_PATHS = [
 
 export const SHOWCASE_PATHS = ['/', '/about']
 
+/**
+ * The shared skills: bands like SHOWCASE, but a board or a panel is flush with the frame and pads its own text, so `bandEdges` does not
+ * apply to them. The frame, the chrome and the overflow checks do.
+ */
+export const SKILL_PATHS = ['/skills', '/skills/example-skill']
+
 export const CARD_PATHS = [
   '/login',
   '/login?error=state',
@@ -71,6 +77,7 @@ export const PUBLIC_ROUTES = [
   '/',
   ...BROWSE_PATHS.filter((path) => path !== '/case-studies/example-case-study'),
   '/about',
+  ...SKILL_PATHS,
   ...CARD_PATHS,
   ...NOT_FOUND_PATHS.filter((path) => path !== '/khong-co-trang-nay'),
 ]
@@ -78,6 +85,7 @@ export const PUBLIC_ROUTES = [
 /** Every path of the frame spec: the routes above, the case-study page, a post of the dataset and the global 404. */
 export const FRAME_PATHS: { path: string; family: Family }[] = [
   ...SHOWCASE_PATHS.map((path) => ({ path, family: 'showcase' as const })),
+  ...SKILL_PATHS.map((path) => ({ path, family: 'skills' as const })),
   ...BROWSE_PATHS.map((path) => ({ path, family: 'browse' as const })),
   ...CARD_PATHS.map((path) => ({ path, family: 'card' as const })),
   ...NOT_FOUND_PATHS.map((path) => ({ path, family: 'notfound' as const })),

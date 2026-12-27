@@ -11,21 +11,16 @@ export type NavItem = {
 }
 
 /**
- * Four, which is the cap the brief sets — and the cap is the point: a fifth link is a
- * decision about information architecture, not a one-line addition.
+ * Five items. Four was the cap for a long time; the owner asked for the fifth, the AI agent skills shared on this site, as a tab of
+ * its own (2026-12-27). A sixth is again a decision about the whole menu, not a one-line addition: the row is full at 320px in both
+ * languages (the sizes of the tabs are in Header.tsx).
  *
- * The fourth slot was the projects item and was emptied together with the portfolio section it
- * pointed at (commit f26ef8f, a privacy decision about work that was not the author's
- * own). 'Case study' is not that section coming back: it points at /case-studies, which
- * carries only projects the author owns outright, and the old /projects path stays gone.
+ * 'Skills' are instructions for AI agents (`agent_skills` of the site content), not the professional skills of the About page.
  *
- * Nav rather than footer-only, because a portfolio whose single piece of project
- * evidence is reachable only from the page bottom is a portfolio that hid it.
+ * 'Case study' points at /case-studies, which carries only projects the author owns outright. It is not the old projects item coming
+ * back: that one was removed with the portfolio (commit f26ef8f, a privacy decision), and the old /projects path stays gone.
  *
- * The featured-posts item took the slot the home item held. It is the second item on
- * the reference site's menu, and adding it as a fifth would have broken both the cap and
- * the single row on a 320px phone. Home did not need the slot: the site name beside the
- * nav already links to '/', and it carries `aria-current` there instead.
+ * There is no home item: the site name beside the nav already links to '/', and it carries `aria-current` there.
  *
  * What each section owns is every route a reader reaches from inside it: the writing section is all
  * the ways of browsing the writing (one post, a series, the topic and archive indexes, a
@@ -40,5 +35,6 @@ export const navItems: readonly NavItem[] = [
   },
   { href: '/start-here', labelKey: 'startHere' },
   { href: '/case-studies', labelKey: 'caseStudies' },
+  { href: '/skills', labelKey: 'skills' },
   { href: '/about', labelKey: 'about', owns: ['/gallery'] },
 ]

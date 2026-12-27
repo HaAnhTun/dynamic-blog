@@ -186,6 +186,33 @@ export const CASE_RAIL_STICKY = RAIL_STICKY
  */
 export const BAND = 'py-8 sm:py-14'
 
+/** One band of the skills pages: 3rem above and below, 4.5rem from `md`. */
+export const SKILL_BAND = 'py-12 md:py-18'
+
+/** The board (left) and the desk (right) of a skill, flush with each other and with the frame. The desk is under the board below `lg`. */
+export const SKILL_SPLIT = 'grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]'
+
+/** All desks of the board share the one cell of their grid, so the tallest sets the height and a choice never moves the page. */
+export const SKILL_DESK_CELL = 'col-start-1 row-start-1 min-w-0'
+
+/** The top of a desk: the text with the lying tool at its end from `sm`; the tool comes first in the DOM and on a phone. */
+export const SKILL_DESK_TOP = 'grid gap-x-8 gap-y-4 sm:grid-cols-[minmax(0,1fr)_13rem]'
+export const SKILL_DESK_TOOL = 'max-w-52 sm:col-start-2 sm:row-start-1 sm:pt-1'
+export const SKILL_DESK_TEXT = 'min-w-0 sm:col-start-1 sm:row-start-1'
+
+/** The top of a skill page: the hanging tool in a fixed column, the title and the install commands beside it. */
+export const SKILL_HERO = 'grid grid-cols-1 lg:grid-cols-[22rem_minmax(0,1fr)]'
+
+/**
+ * The body band of a skill page. DOM and phone order: when to use it, the Markdown body, the facts. From `lg` the body is the first
+ * column over both rows and the other two share the second; the last row takes the spare height, so the facts stay under the card.
+ */
+export const SKILL_BODY =
+  'grid grid-cols-1 gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:grid-rows-[auto_1fr] lg:gap-x-18'
+export const SKILL_BODY_WHEN = 'min-w-0 lg:col-start-2 lg:row-start-1'
+export const SKILL_BODY_TEXT = 'min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1'
+export const SKILL_BODY_FACTS = 'min-w-0 lg:col-start-2 lg:row-start-2'
+
 /** CARD pages (spec 3.4): the Container className of a centred 768px card in the frame. */
 export const CARD_PAGE = 'py-8 sm:py-16'
 

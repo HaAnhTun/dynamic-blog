@@ -98,6 +98,7 @@ const STATIC_PATHS = [
   '/topics',
   '/archive',
   '/case-studies',
+  '/skills',
   '/about',
   '/search',
 ] as const
@@ -349,6 +350,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
    */
   for (const study of (await getSiteContent(DEFAULT_LOCALE)).caseStudies) {
     add(`/case-studies/${encodeURIComponent(study.slug)}`, undated)
+  }
+
+  /** The shared AI agent skills: the same rules as the case studies. `updated` is the date the skill changed, not its page. */
+  for (const skill of (await getSiteContent(DEFAULT_LOCALE)).agentSkills) {
+    add(`/skills/${encodeURIComponent(skill.slug)}`, undated)
   }
 
   /**

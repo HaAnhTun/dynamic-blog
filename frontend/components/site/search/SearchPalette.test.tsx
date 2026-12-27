@@ -114,6 +114,7 @@ describe('SearchPalette', () => {
       '/writing',
       '/start-here',
       '/case-studies',
+      '/skills',
       '/about',
       '/topics',
       '/archive',

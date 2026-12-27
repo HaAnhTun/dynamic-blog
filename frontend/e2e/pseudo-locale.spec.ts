@@ -22,6 +22,8 @@ const ROUTES = [
   '/about',
   '/gallery',
   '/case-studies',
+  '/skills',
+  '/skills/example-skill',
   '/search',
   '/login',
   '/newsletter',

@@ -65,6 +65,7 @@ type FooterLabel =
   | 'random'
   | 'about'
   | 'caseStudies'
+  | 'skills'
   | 'gallery'
   | 'rss'
   | 'newsletter'
@@ -94,6 +95,7 @@ const FOOTER_GROUPS: readonly FooterGroupSpec[] = [
     links: [
       { href: '/about', label: 'about' },
       { href: '/case-studies', label: 'caseStudies' },
+      { href: '/skills', label: 'skills' },
       { href: '/gallery', label: 'gallery' },
       { href: FEED_PATH, label: 'rss', icon: <RssIcon />, plain: true },
       // The second follow channel, so it sits next to RSS.

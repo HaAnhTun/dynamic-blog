@@ -29,7 +29,7 @@ import { edgesOf, frameGeometry, lineLengths, visibleHeaderHeight, widthOf } fro
 
 /**
  * The site-wide frame: header, `main` and footer are one bordered 1400px box on every public
- * page, BROWSE pages carry the shared sidebar, SHOWCASE pages line their bands up with the logo, CARD pages are a 768px card.
+ * page, BROWSE pages carry the shared sidebar, SHOWCASE pages line their bands up with the logo, SKILLS pages have flush bands, CARD pages are a 768px card.
  *
  * The path list is `FRAME_PATHS` (e2e/support/frame.ts): the routes of overflow.spec.ts, the case-study page, a post of the dataset
  * and the global 404. Every width is a function of `document.documentElement.clientWidth` (a classic scrollbar takes about 15px), never of a
@@ -44,6 +44,7 @@ import { edgesOf, frameGeometry, lineLengths, visibleHeaderHeight, widthOf } fro
 const FAMILY_NAME: Record<Family, string> = {
   browse: 'BROWSE',
   showcase: 'SHOWCASE',
+  skills: 'SKILLS',
   card: 'CARD',
   post: 'post',
   notfound: 'not found',
@@ -190,7 +191,7 @@ test.describe('Site frame: text measure', () => {
     }
   }
 
-  for (const { path } of ofFamily('browse', 'showcase', 'card', 'notfound')) {
+  for (const { path } of ofFamily('browse', 'showcase', 'skills', 'card', 'notfound')) {
     test(`${path}: no paragraph of more than 200 characters is wider than 46rem`, async ({ page, isMobile }) => {
       test.skip(isMobile, 'the cap is read at the desktop window')
       await openPage(page, path)
