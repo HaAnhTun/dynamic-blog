@@ -131,7 +131,9 @@ Mọi thứ "về một con người" là dữ liệu, không phải mã, và n�
 chỉ ADMIN). Phần mềm không có sẵn thông tin nào về chủ site; một bản cài mới hiện nội dung giữ chỗ trung tính.
 
 Trang liệt kê các mục. Mỗi mục được sửa **theo từng ngôn ngữ**: chọn "Ngôn ngữ của nội dung" ở đầu trang, và mỗi mục hiện thêm bản
-của ngôn ngữ kia để tham khảo.
+của ngôn ngữ kia để tham khảo. Thanh có nút **Lưu** luôn nằm ở cuối cửa sổ; form Skill cho AI agent còn báo ở đó khi có thay đổi chưa lưu,
+và bạn được hỏi lại trước khi một liên kết hay việc đóng tab làm mất chúng. Các mục khác và các phiên bản trước nằm bên cạnh form (dưới form trên
+điện thoại).
 
 | Mục | Chứa gì |
 |---|---|

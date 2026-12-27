@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { useEffect, type ReactNode } from 'react'
+import { useLeavePrompt } from './LeavePrompt'
 import { ToneBadge } from './primitives'
 import { STATUS_TEXT } from './ui'
 
@@ -11,6 +12,8 @@ import { STATUS_TEXT } from './ui'
  *
  * The "unsaved changes" text is outside the live region, or it would be announced on every keystroke. The live region is always there, so
  * that the result is announced.
+ *
+ * A link pressed meanwhile (the menu, a language tab, another section) asks in the bar first; closing the tab is `useUnsavedWarning`.
  *
  * `data-action-bar`: globals.css keeps the focused field above the bar.
  */
@@ -32,11 +35,13 @@ export function ActionBar({
   error?: ReactNode
 }) {
   const t = useTranslations('Admin.common')
+  const leavePrompt = useLeavePrompt(dirty)
   return (
     <div
       data-action-bar=""
       className="sticky bottom-0 z-10 -mx-4 border-t border-neutral-300 bg-white px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:-mx-0.5 sm:px-0.5 sm:py-3"
     >
+      {leavePrompt}
       {error !== undefined && error !== null && <div className="mb-3 max-h-[40dvh] overflow-y-auto">{error}</div>}
       <div className="flex flex-row-reverse items-center justify-between gap-x-4 sm:flex-row sm:justify-start">
         <div className="flex shrink-0 items-center gap-2">{children}</div>

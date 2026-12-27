@@ -1612,6 +1612,7 @@
       "moreActionsAria": "More actions: {title}",
       "aboutPage": "About this page",
       "unsaved": "Unsaved changes",
+      "leaveQuestion": "There are unsaved changes. If you leave now, you lose them.",
       "saving": "Saving…",
       "untitled": "No name yet",
       "optional": "optional",

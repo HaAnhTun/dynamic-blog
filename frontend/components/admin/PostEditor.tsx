@@ -6,6 +6,7 @@ import { type ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, use
 import { flushSync } from 'react-dom'
 import type { ActionError, ImageListOutcome, ImageUploadOutcome, RevisionOutcome } from './editor-types'
 import InlineCreate from './InlineCreate'
+import { LeavePrompt } from './LeavePrompt'
 import LintPanel from './LintPanel'
 import PostImagesPanel from './PostImagesPanel'
 import { ErrorAlert, StatusBadge } from './primitives'
@@ -705,7 +706,11 @@ export default function PostEditor({
         </div>
 
         {/* Saving (or typing again) while the prompt is open expires the prompt, and it disappears. */}
-        <div ref={promptBox}>{asking && <LeavePrompt href={leave.href} onStay={closeLeave} />}</div>
+        <div ref={promptBox}>
+          {asking && (
+            <LeavePrompt question={t('leaveQuestion')} href={leave.href} onStay={closeLeave} className="border-t px-4 sm:px-6" />
+          )}
+        </div>
 
         {/* The live region is present from the start: the offer only appears after the page has hydrated (reading
             localStorage), and must be announced when it appears. No focus goes there: the writer may already have
@@ -1240,42 +1245,5 @@ function PublishingFacts({ post, adminTools }: { post: Post; adminTools: boolean
         </div>
       </dl>
     </section>
-  )
-}
-
-/**
- * Asks again when leaving the editor through an in-app link while there are unsaved changes. In place, under
- * the top bar, no `window.confirm` (the browser box blocks the whole page and its text cannot be set). Focus goes to
- * stay when shown: another Enter on the same spot must be the safe action. Leave goes exactly where
- * the writer meant to go (`href`), and carries `data-leave-confirmed` so the link blocker lets it through.
- */
-function LeavePrompt({ href, onStay }: { href: string; onStay: () => void }) {
-  const t = useTranslations('Admin.editor')
-  const promptId = useId()
-  const stay = useRef<HTMLButtonElement>(null)
-  useEffect(() => {
-    stay.current?.focus()
-  }, [])
-  return (
-    <div
-      role="group"
-      aria-labelledby={promptId}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') onStay()
-      }}
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-amber-200 bg-amber-50 px-4 py-2.5 sm:px-6"
-    >
-      <p id={promptId} className="text-sm text-amber-900">
-        {t('leaveQuestion')}
-      </p>
-      <div className="flex gap-2">
-        <button ref={stay} type="button" onClick={onStay} className={button('secondary', 'sm')}>
-          {t('stay')}
-        </button>
-        <Link href={href} data-leave-confirmed="" className={button('danger', 'sm')}>
-          {t('leave')}
-        </Link>
-      </div>
-    </div>
   )
 }

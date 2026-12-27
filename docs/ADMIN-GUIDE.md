@@ -133,7 +133,7 @@ about an owner is built into the software; a fresh install shows neutral placeho
 
 The page lists the sections. Each one is edited **per language**: choose the language of the content at the top, and every
 section shows the other language's version as a reference. The bar with **Save** stays at the bottom of the window; the AI agent skills
-form also says there when something is not saved yet, and the browser asks before you close the tab. The other sections and the earlier versions of this one are beside the form (below it on a
+form also says there when something is not saved yet, and you are asked before a link or closing the tab drops it. The other sections and the earlier versions of this one are beside the form (below it on a
 phone).
 
 | Section | What it holds |

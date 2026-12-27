@@ -404,7 +404,7 @@ changed: every phone rule is an unprefixed utility that an `sm:` utility overrid
 - **State.** `ToneBadge`: a filled square when readers see it or it is saved, `hollow` when not, always with its word.
 - **Forms.** `FORM_GRID` with a `span` by content (`SPAN`). A long repeatable item is a `CollapsibleItem`; its form listens with
   `onInvalidCapture` and `openDetailsAround`, or a required field in a closed item stops the submit without a word. The button is in an
-  `ActionBar`; it is never disabled because nothing changed.
+  `ActionBar`; it is never disabled because nothing changed. With `dirty` it also asks before an in-app link drops what was typed.
 - **Tests** open a menu first; jsdom has no popover, so `vitest.setup.ts` installs the stand-in of `test/popover.ts` (E2E: `openRowMenu`).
 
 ## 9. CI supply chain (pins and scans)
