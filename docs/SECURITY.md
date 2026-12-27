@@ -288,8 +288,10 @@ report a vulnerability, read [the policy](../SECURITY.md) at the root of the rep
 - **Shared AI agent skills** (`agent_skills`, `/skills` and `/skills/<slug>`, written by an ADMIN) hold two more fields that are not
   one line of text. The `body` is Markdown with the same rules as the About body: `renderMarkdown`, the sanitizing schema, the parse and
   highlighting bounds. An install `command` is text and nothing else: React escapes it, it is never a link, never HTML and never
-  run, by the site or by the browser. The copy button copies the stored string, and the page of the skill shows that same string whole, so the
-  clipboard holds nothing a reader could not see there; when the clipboard is refused the text is selected instead. The page tells readers
+  run, by the site or by the browser. The copy button copies the stored string, and the page of the skill shows that same string whole, so no
+  part of the command is hidden from a reader; when the clipboard is refused the text is selected instead. One limit: control characters are
+  refused, but invisible and text-direction characters (U+202E and the like) are not, so an ADMIN could store a command that looks different
+  from what it is. The page tells readers
   to read a skill before they install it: an agent follows what the skill says. The source link must be `https://` and is sent
   without a referrer, and a related article shows only when it is in the public list of published posts, never as a draft's title or a dead link
   (`app/[locale]/(site)/skills/page.test.tsx`, `components/site/CommandBox.test.tsx`).
