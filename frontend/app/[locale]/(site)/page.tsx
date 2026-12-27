@@ -6,6 +6,7 @@ import { ContactSection } from '@/components/site/ContactSection'
 import { Container } from '@/components/site/Container'
 import { CoverArt } from '@/components/site/CoverArt'
 import { displayFont } from '@/components/site/display-font'
+import { SkillBand } from '@/components/site/SkillBand'
 import { GallerySection } from '@/components/site/GallerySection'
 import { Hero } from '@/components/site/Hero'
 import { WebSiteJsonLd } from '@/components/site/JsonLd'
@@ -233,7 +234,7 @@ function introParagraphs(about: About): readonly string[] {
 export default async function Home(props: PageProps<'/[locale]'>) {
   const locale = await setPageLocale(props.params)
   const t = await getTranslations({ locale, namespace: 'Site.home' })
-  const { site, profile, about, now, timeline, contact } = await getSiteContent(locale)
+  const { site, profile, about, now, timeline, contact, agentSkills } = await getSiteContent(locale)
   // In parallel: the two sources do not depend on each other, and each catches its own errors.
   const [{ kind, posts }, photos, series] = await Promise.all([postsForHome(locale), photosForHome(), seriesForHome(locale)])
   const curated = kind === 'featured'
@@ -325,7 +326,8 @@ export default async function Home(props: PageProps<'/[locale]'>) {
         </div>
       </Container>
 
-      {/* The skill band goes here: <SkillBand skills={agentSkills} locale={locale} />, a full-width band of its own. */}
+      {/* The full list, not a slice: which tool a skill is drawn as depends on it. Renders nothing without skills. */}
+      <SkillBand skills={agentSkills} locale={locale} />
 
       {series.length > 0 ? (
         <div className={PANEL}>

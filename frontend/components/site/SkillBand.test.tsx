@@ -12,7 +12,7 @@ const T = 'Site.agentSkills'
 
 async function show(skills: AgentSkill[], locale: Locale = 'vi') {
   setTestLocale(locale)
-  return renderWithIntl(<>{await SkillBand({ skills, locale })}</>, { locale })
+  return renderWithIntl(<SkillBand skills={skills} locale={locale} />, { locale })
 }
 
 const tabs = () => screen.getAllByRole('tab')
@@ -23,7 +23,7 @@ const shown = () =>
 
 describe('SkillBand', () => {
   it('renders nothing for an empty list', async () => {
-    expect(await SkillBand({ skills: [], locale: 'vi' })).toBeNull()
+    expect(renderWithIntl(<SkillBand skills={[]} locale="vi" />).container).toBeEmptyDOMElement()
   })
 
   it.each(['vi', 'en'] as const)('is a region named by the board heading, with the link to all skills (%s)', async (locale) => {
@@ -91,7 +91,11 @@ describe('SkillBand', () => {
   })
 
   it('without JavaScript the first skill is readable', async () => {
-    const html = renderToStaticMarkup(<IntlWrapper>{await SkillBand({ skills: agentSkills(3), locale: 'vi' })}</IntlWrapper>)
+    const html = renderToStaticMarkup(
+      <IntlWrapper>
+        <SkillBand skills={agentSkills(3)} locale="vi" />
+      </IntlWrapper>,
+    )
     const page = new DOMParser().parseFromString(html, 'text/html')
     const visible = [...page.querySelectorAll('[role="tabpanel"]')].filter((panel) => !panel.classList.contains('invisible'))
     expect(visible).toHaveLength(1)

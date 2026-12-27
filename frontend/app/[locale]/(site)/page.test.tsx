@@ -137,6 +137,20 @@ afterEach(() => {
 })
 
 describe('Home — the writing section', () => {
+  it('shows the shared skills between the posts and the series, and no band without skills', async () => {
+    mockApi({ featured: [post(1)], recent: [] })
+    const content = defaultSiteContent('vi')
+    siteContent.override = content
+    const { container, unmount } = render(await Home(pageProps()))
+    const skills = container.querySelector('#skill')
+    expect(skills).toHaveTextContent(msg('Site.agentSkills.boardTitle'))
+    expect(container.querySelector('#bai-viet')!.compareDocumentPosition(skills!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    unmount()
+
+    siteContent.override = { ...content, agentSkills: [] }
+    expect(render(await Home(pageProps())).container.querySelector('#skill')).toBeNull()
+  })
+
   it('asks for the featured posts and renders them without a second request', async () => {
     mockApi({ featured: [post(1), post(2), post(3)], recent: [post(9)] })
 
@@ -318,14 +332,14 @@ describe('Home — section "Series"', () => {
     expect(block.queryByRole('link', { name: 'Series 2 part 1' })).not.toBeInTheDocument()
   })
 
-  it('is a tinted band of its own right after the posts', async () => {
+  it('is a tinted band of its own right after the shared skills', async () => {
     mockApi({ featured: [post(1)], recent: [] })
     vi.mocked(getSeriesList).mockResolvedValue([seriesItem(1)])
 
     const { container } = render(await Home(pageProps()))
 
     const band = bandOf(container, 'series')
-    expect(bands(container).indexOf(band)).toBe(bands(container).indexOf(bandOf(container, 'bai-viet')) + 1)
+    expect(bands(container).indexOf(band)).toBe(bands(container).indexOf(bandOf(container, 'skill')) + 1)
     expect(band.className).toContain('bg-neutral-100')
     expect(band.className).toContain('dark:bg-neutral-900')
   })
@@ -445,7 +459,7 @@ describe('Home — structure', () => {
     }
   })
 
-  it('without photos and without series: six sections in the defined order, and no skills section', async () => {
+  it('without photos and without series: seven sections in the defined order, and none for the professional skills of About', async () => {
     mockApi({ featured: [post(1)], recent: [] })
 
     const { container } = render(await Home(pageProps()))
@@ -456,12 +470,13 @@ describe('Home — structure', () => {
       msg('Site.footer.links.startHere'),
       msg('Site.home.introTitle'),
       msg('Site.home.now.title'),
+      msg('Site.agentSkills.boardTitle'),
       msg('Site.home.timeline.title'),
       msg('Site.contact.title'),
     ])
   })
 
-  it('with series: the "Series" section comes after the posts and the two blocks beside them', async () => {
+  it('with series: the "Series" section comes after the posts, the two blocks beside them and the shared skills', async () => {
     mockApi({ featured: [post(1)], recent: [] })
     vi.mocked(getSeriesList).mockResolvedValue([seriesItem(1)])
 
@@ -473,13 +488,14 @@ describe('Home — structure', () => {
       msg('Site.footer.links.startHere'),
       msg('Site.home.introTitle'),
       msg('Site.home.now.title'),
+      msg('Site.agentSkills.boardTitle'),
       msg('Site.home.seriesTitle'),
       msg('Site.home.timeline.title'),
       msg('Site.contact.title'),
     ])
   })
 
-  it('with photos: seven sections, "Photos" between "Journey" and "Contact"', async () => {
+  it('with photos: eight sections, "Photos" between "Journey" and "Contact"', async () => {
     mockApi({ featured: [post(1)], recent: [] })
     stubGallery(SIX_PHOTOS)
 
@@ -491,19 +507,20 @@ describe('Home — structure', () => {
       msg('Site.footer.links.startHere'),
       msg('Site.home.introTitle'),
       msg('Site.home.now.title'),
+      msg('Site.agentSkills.boardTitle'),
       msg('Site.home.timeline.title'),
       msg('Site.footer.links.gallery'),
       msg('Site.contact.title'),
     ])
   })
 
-  it('failing gallery: exactly six sections again', async () => {
+  it('failing gallery: exactly seven sections again', async () => {
     mockApi({ featured: [post(1)], recent: [] })
     vi.mocked(getGallery).mockRejectedValue(new Error('fetch failed'))
 
     const { container } = render(await Home(pageProps()))
 
-    expect(Array.from(container.querySelectorAll('h1, h2')).map((h) => h.textContent)).toHaveLength(6)
+    expect(Array.from(container.querySelectorAll('h1, h2')).map((h) => h.textContent)).toHaveLength(7)
   })
 
   it('gives every band the gutter of the header', async () => {
@@ -516,11 +533,14 @@ describe('Home — structure', () => {
     const { container } = render(await Home(pageProps()))
 
     const [hero, ...rest] = bands(container)
-    // Posts with introduction and now, series, journey with photos, contact.
-    expect(rest).toHaveLength(4)
+    // Posts with introduction and now, skills, series, journey with photos, contact. The skill band is flush with the frame lines like
+    // the hero and brings its own gutter (SkillBand.test.tsx).
+    expect(rest).toHaveLength(5)
+    const skills = bandOf(container, 'skill')
+    expect(skills.classList).not.toContain('px-4')
     expect(hero!.tagName).toBe('HEADER')
     expect(hero!.firstElementChild!.className).toMatch(/(^| )px-4 .*sm:px-6/)
-    for (const band of rest) {
+    for (const band of rest.filter((band) => band !== skills)) {
       const frames = [band, ...band.querySelectorAll('*')].filter((el) => el.classList.contains('max-w-[87.5rem]'))
       expect(frames, band.className).toHaveLength(1)
       for (const cls of ['px-4', 'sm:px-6', 'mx-auto', 'py-12', 'md:py-18']) expect(frames[0]!.classList).toContain(cls)
@@ -612,7 +632,7 @@ describe('Home — structure', () => {
     const { container } = render(await Home(pageProps()))
 
     expect(Array.from(bandOf(container, 'chang-duong').querySelectorAll('h2')).map((h) => h.id)).toEqual(['chang-duong'])
-    expect(bands(container)).toHaveLength(4)
+    expect(bands(container)).toHaveLength(5)
   })
 
   it('keeps every section anchor', async () => {

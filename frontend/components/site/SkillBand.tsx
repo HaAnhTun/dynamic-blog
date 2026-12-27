@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server'
+import { useTranslations } from 'next-intl'
 import type { Locale } from '@/i18n/config'
 import { Link } from '@/i18n/navigation'
 import type { AgentSkill } from '@/lib/site-content-types'
@@ -20,10 +20,10 @@ const ON_BOARD = 5
  *
  * Pass the FULL list: the tool of a skill depends on it (lib/tool-art.ts), and /skills draws the same ones.
  */
-export async function SkillBand({ skills, locale }: { skills: readonly AgentSkill[]; locale: Locale }) {
+export function SkillBand({ skills, locale }: { skills: readonly AgentSkill[]; locale: Locale }) {
+  const t = useTranslations('Site.agentSkills')
   const [first] = skills
   if (!first) return null
-  const t = await getTranslations({ locale, namespace: 'Site.agentSkills' })
   const tools = assignTools(skills.map((skill) => skill.slug))
   const head = (
     <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 text-white sm:px-6">
