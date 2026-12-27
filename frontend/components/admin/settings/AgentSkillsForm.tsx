@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
+import { hasHiddenCharacters } from '@/lib/hidden-characters'
 import { AGENT_SKILL_LIMITS as LIMITS, type AgentSkill, type AgentSkills } from '@/lib/site-content-types'
 import {
   MoveButtons,
@@ -99,10 +100,13 @@ const skillProblems = (row: SkillRow) => ({
   useWhen: listProblem(row.useWhen, LIMITS.useWhen, LIMITS.useWhenItem),
 })
 
+/** Checked on what would be sent: `commandText` drops some of these characters from the ends. */
+const hidesText = (command: string): boolean => hasHiddenCharacters(commandText(command))
+
 /**
  * The skills for AI agents that the owner shares (not the professional skills of `SkillsForm`): a repeatable list that can be
- * added to, moved and removed from, each with its install commands and an optional Markdown description. A line list the backend
- * would refuse is named next to its box and blocks the save.
+ * added to, moved and removed from, each with its install commands and an optional Markdown description. A line list or a command
+ * the backend would refuse is named next to its box and blocks the save.
  */
 export default function AgentSkillsForm({ value, onSave }: { value: AgentSkill[]; onSave: SaveSection }) {
   const t = useTranslations('Admin.settings.agentSkills')
@@ -119,7 +123,11 @@ export default function AgentSkillsForm({ value, onSave }: { value: AgentSkill[]
       install.map((entry) => (entry.uid === installUid ? { ...entry, value: { ...entry.value, ...fields } } : entry)),
     )
 
-  const blocked = rows.some(({ value: row }) => Object.values(skillProblems(row)).some((problem) => problem !== null))
+  const blocked = rows.some(
+    ({ value: row }) =>
+      Object.values(skillProblems(row)).some((problem) => problem !== null) ||
+      row.install.some(({ value }) => hidesText(value.command)),
+  )
   const problemText = (problem: ListProblem, length: number, max: number): ReactNode =>
     problem === null ? null : (
       <span className="block font-medium text-red-700">
@@ -243,7 +251,14 @@ export default function AgentSkillsForm({ value, onSave }: { value: AgentSkill[]
                       mono
                       required
                       maxLength={LIMITS.command}
-                      hint={t('commandHint')}
+                      hint={
+                        <>
+                          {t('commandHint')}
+                          {hidesText(entry.value.command) && (
+                            <span className="block font-medium text-red-700">{t('commandHidden')}</span>
+                          )}
+                        </>
+                      }
                     />
                   </RowFrame>
                 ))}

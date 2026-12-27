@@ -15,8 +15,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * A command of one or more lines, shown as text and copied as it is, never run: LF is the only control character, it is not
- * blank and has at most {@code max} code points. Required.
+ * A command of one or more lines, shown as text and copied as it is, never run: LF is the only control character, it holds no
+ * invisible or text-direction character, it is not blank and has at most {@code max} code points. Required.
  */
 @Documented
 @Constraint(validatedBy = CommandText.Validator.class)

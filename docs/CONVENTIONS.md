@@ -165,8 +165,8 @@ Javadoc rules.
   `com.blog.sitecontent.schema`; unknown properties, control characters, over-long text and any URL that is not `https://` or
   `mailto:` are rejected. Text is plain text and rendered as escaped React text; nothing in this data is HTML. The one exception is
   `about.body`, the body of the About page: Markdown kept as written (`@MarkdownBody`) and rendered by `renderMarkdown` like a post
-  (section 7); the `body` of an agent skill is the same, and its install `command` keeps its line breaks (LF, `@CommandText`)
-  and is only ever shown as text. A section is at most 200,000 bytes of JSON, so long bodies limit the number of skills
+  (section 7); the `body` of an agent skill is the same, and its install `command` keeps its line breaks (LF, `@CommandText`,
+  which refuses other control characters and invisible or text-direction ones) and is only ever shown as text. A section is at most 200,000 bytes of JSON, so long bodies limit the number of skills
   below 30. No field can carry a role, permission or credential. Case-study measurements need a `source`.
 - **The packaged `agent_skills` is an empty list** (`content/defaults/defaults.test.ts`): an example there would be public on an
   existing site right after an upgrade, until the owner saves the section. A test that needs a skill brings its own

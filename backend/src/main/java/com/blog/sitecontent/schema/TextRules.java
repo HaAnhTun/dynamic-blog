@@ -30,14 +30,17 @@ final class TextRules {
     }
 
     /**
-     * The reason a command is not acceptable, or null: LF is the only control character allowed, the text is not blank and
-     * its outer whitespace is kept, because a reader copies it as it is.
+     * The reason a command is not acceptable, or null: LF is the only control character allowed, no invisible or
+     * text-direction character is, the text is not blank and its outer whitespace is kept, because a reader copies it as it is.
      */
     static String commandProblem(String value, int max) {
         for (int i = 0; i < value.length(); i++) {
             char c = value.charAt(i);
             if (Character.isISOControl(c) && c != '\n') {
                 return "must not contain control characters other than line breaks (LF)";
+            }
+            if (isHidden(c)) {
+                return "must not contain invisible or text-direction characters";
             }
         }
         if (value.isBlank()) {
@@ -47,6 +50,22 @@ final class TextRules {
             return "must be at most " + max + " characters long";
         }
         return null;
+    }
+
+    /**
+     * A character that a reader does not see, or that reorders what is around it, so that what is copied differs from what
+     * is shown: soft hyphen, Arabic letter mark, zero width characters and direction marks, line and paragraph separators,
+     * bidirectional embeddings, overrides and isolates, word joiner and byte order mark. The admin form has the same list
+     * ({@code frontend/lib/hidden-characters.ts}).
+     */
+    private static boolean isHidden(char c) {
+        return c == 0x00AD
+                || c == 0x061C
+                || (c >= 0x200B && c <= 0x200F)
+                || (c >= 0x2028 && c <= 0x202E)
+                || c == 0x2060
+                || (c >= 0x2066 && c <= 0x2069)
+                || c == 0xFEFF;
     }
 
     /** The reason a Markdown document is not acceptable, or null: only line breaks and tabs are allowed as control characters. */

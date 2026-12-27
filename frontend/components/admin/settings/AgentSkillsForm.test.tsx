@@ -168,6 +168,20 @@ describe('AgentSkillsForm', () => {
     expect(onSave).not.toHaveBeenCalled()
   })
 
+  it.each([0x00ad, 0x061c, 0x200b, 0x200f, 0x2028, 0x202e, 0x2060, 0x2069, 0xfeff])(
+    'names a command with the hidden character %i and does not send it',
+    async (codePoint) => {
+      render(<AgentSkillsForm value={[FULL]} onSave={onSave} />)
+
+      type(m('command'), `echo ${String.fromCodePoint(codePoint)}example`)
+
+      expect(screen.getByText(m('commandHidden'))).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: msg('Admin.settings.save') })).toBeDisabled()
+      await save()
+      expect(onSave).not.toHaveBeenCalled()
+    },
+  )
+
   it('stops adding at the limit of skills', () => {
     const many = Array.from({ length: AGENT_SKILL_LIMITS.items }, (_, i) => ({ ...BARE, slug: `skill-${i}` }))
     render(<AgentSkillsForm value={many} onSave={onSave} />)

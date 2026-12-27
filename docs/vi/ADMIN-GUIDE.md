@@ -144,7 +144,7 @@ của ngôn ngữ kia để tham khảo.
 
 **Biểu mẫu skill cho AI agent.** Mỗi skill có tên, mã định danh (dùng trong địa chỉ trang của nó), tóm tắt, các agent dùng được
 (mỗi dòng một agent, tối đa 6), khi nào nên dùng (mỗi dòng một trường hợp, từ 1 đến 8), tối đa 5 lệnh cài đặt (một nhãn và một
-lệnh, lệnh có thể gồm nhiều dòng; nó được hiện dưới dạng văn bản và không bao giờ được chạy), phần mô tả Markdown tùy chọn với cùng
+lệnh, lệnh có thể gồm nhiều dòng; nó được hiện dưới dạng văn bản, không bao giờ được chạy và không được chứa ký tự ẩn hay ký tự đổi hướng chữ), phần mô tả Markdown tùy chọn với cùng
 các khối như bài viết (tối đa 20000 ký tự), liên kết mã nguồn `https://` tùy chọn, slug của một bài viết liên quan và ngày cập nhật
 lần cuối. Tối đa 30 skill, ít hơn nếu mô tả dài (một mục chứa tối đa 200.000 byte); **Thêm một skill cho AI agent**, **Xoá**,
 **Lên** và **Xuống** đổi danh sách. Danh sách trống vẫn hợp lệ, và đó là trạng thái ban đầu của biểu mẫu: trang

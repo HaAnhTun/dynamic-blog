@@ -145,7 +145,7 @@ section shows the other language's version as a reference.
 
 **The AI agent skills form.** Each skill has a name, an identifier (used in its address), a summary, the agents it works with
 (one per line, up to 6), when to use it (one case per line, 1 to 8), up to 5 install commands (a label and a command, which may
-take several lines; it is shown as text and never run), an optional Markdown description with the same blocks as an article (up
+take several lines; it is shown as text and never run, and it may hold no invisible or text-direction character), an optional Markdown description with the same blocks as an article (up
 to 20000 characters), an optional `https://` source link, the slug of a related article and the date of the last update. Up to
 30 skills, less with long descriptions (a section holds at most 200,000 bytes); **Add**, **Remove** and **Move up** / **Move down** change the list. An empty list is allowed, and it is where the form starts: a new site, or one that was
 just upgraded, shares no skill until you add one and save.

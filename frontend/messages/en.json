@@ -2849,6 +2849,7 @@
         "installLabelHint": "For example the name of the agent.",
         "command": "Command",
         "commandHint": "Readers see it as text and copy it as it is. It may take several lines and is never run here.",
+        "commandHidden": "The command holds invisible or text-direction characters. Delete it and type it again.",
         "body": "Description (Markdown)",
         "bodyHint": "Optional. Takes the same Markdown and blocks as an article. Leave it empty for none.",
         "bodyPrompt": "Download the authoring prompt",

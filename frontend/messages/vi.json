@@ -2849,6 +2849,7 @@
         "installLabelHint": "Ví dụ tên của agent.",
         "command": "Lệnh",
         "commandHint": "Người đọc thấy lệnh ở dạng văn bản và sao chép nguyên văn. Có thể nhiều dòng và không bao giờ được chạy ở đây.",
+        "commandHidden": "Lệnh có ký tự ẩn hoặc ký tự đổi hướng chữ. Hãy xoá lệnh và gõ lại.",
         "body": "Mô tả chi tiết (Markdown)",
         "bodyHint": "Không bắt buộc. Dùng cùng Markdown và các khối như bài viết. Để trống nếu không cần.",
         "bodyPrompt": "Tải lời nhắc soạn bài",
