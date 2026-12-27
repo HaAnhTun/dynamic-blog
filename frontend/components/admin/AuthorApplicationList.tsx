@@ -258,7 +258,7 @@ function ApplicationRow({
                   aria-expanded={expanded}
                   aria-controls={`${id}-reason`}
                   onClick={() => setExpanded((open) => !open)}
-                  className={`mt-1 text-[13px] ${TEXT_LINK}`}
+                  className={`mt-1 text-[13px] pointer-coarse:py-3 ${TEXT_LINK}`}
                 >
                   {expanded ? t('collapse') : t('expand')} <span className="sr-only">{t('ofApplicant', { handle })}</span>
                 </button>

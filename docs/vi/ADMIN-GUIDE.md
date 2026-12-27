@@ -130,8 +130,8 @@ quản trị viên mất điện thoại cần người quản lý máy chủ ([
 Mọi thứ "về một con người" là dữ liệu, không phải mã, và nằm ở **Quản trị, Cài đặt** (`/admin/settings`, trang "Nội dung site",
 chỉ ADMIN). Phần mềm không có sẵn thông tin nào về chủ site; một bản cài mới hiện nội dung giữ chỗ trung tính.
 
-Trang liệt kê các mục. Mỗi mục được sửa **theo từng ngôn ngữ**: chọn "Ngôn ngữ của nội dung" ở đầu trang, và mỗi mục hiện thêm bản
-của ngôn ngữ kia để tham khảo. Thanh có nút **Lưu** luôn nằm ở cuối cửa sổ; form Skill cho AI agent còn báo ở đó khi có thay đổi chưa lưu,
+Trang liệt kê các mục và trạng thái của từng ngôn ngữ: đã lưu hay chưa lưu. Mỗi mục được sửa **theo từng ngôn ngữ**: chọn "Ngôn ngữ của nội dung" ở đầu trang, và mỗi mục hiện thêm bản
+của ngôn ngữ kia để tham khảo. Thanh có nút **Lưu** luôn nằm ở cuối cửa sổ; nó còn báo khi có thay đổi chưa lưu,
 và bạn được hỏi lại trước khi một liên kết hay việc đóng tab làm mất chúng. Các mục khác và các phiên bản trước nằm bên cạnh form (dưới form trên
 điện thoại).
 
@@ -283,7 +283,7 @@ gán logo cho một mục dòng thời gian bằng tệp viết tay, thêm dòng
 
 ## Nội dung mẫu
 
-Ở trang Cài đặt, khung **Nội dung mẫu** có nút **Nạp nội dung mẫu** (chỉ ADMIN). Nó thêm bốn bài viết đã đăng (một bài "chào mừng"
+Ở trang Cài đặt, trong phần **Công cụ**, **Nội dung mẫu** có nút **Nạp nội dung mẫu** (chỉ ADMIN). Nó thêm bốn bài viết đã đăng (một bài "chào mừng"
 và một bài "viết bằng Markdown", mỗi bài có bản tiếng Anh và tiếng Việt, liên kết làm bản dịch), series "Bắt đầu", chuyên mục
 "Hướng dẫn" và các thẻ "welcome" và "markdown". Nó báo đã tạo gì và giữ nguyên gì; bấm lần nữa không đổi gì. Các bài thuộc về
 bạn; sửa hoặc xoá lúc nào cũng được. Chúng cũng xếp một lượt gửi newsletter vào hàng đợi như mọi lần đăng lần đầu, nên hãy nạp
@@ -517,13 +517,13 @@ có một liên kết **Tải gói ZIP** trong nút **Thao tác khác**.
 - **Bình luận** (`/admin/comments`): mọi bình luận trên mọi bài, mới nhất trước, lọc được theo trạng thái và tìm được theo nội dung
   hoặc tác giả. Một bình luận bị ẩn có thể hiện lại; một bình luận đã xoá thì không (độc giả không còn thấy, quản trị viên vẫn
   thấy). Danh sách không bao giờ hiện email.
-- **Người dùng** (`/admin/users`): tạm khoá và mở khoá tài khoản độc giả, và đổi vai trò sau khi bạn nhập lại tên đăng nhập của
+- **Người dùng** (`/admin/users`): menu ở cuối mỗi dòng chứa mọi thao tác với tài khoản đó. Tạm khoá và mở khoá tài khoản độc giả, và đổi vai trò sau khi bạn nhập lại tên đăng nhập của
   người đó. Một người dùng bị tạm khoá không còn bình luận hay thích được và bị đăng xuất ở lần tải trang kế tiếp; không có gì bị
   xoá, và bài của một tác giả bị tạm khoá rời khỏi kết quả tìm kiếm. Với một tác giả mất cả thiết bị **lẫn** mã khôi phục, "Đặt lại xác minh hai
-  bước" trên dòng của họ (hỏi mã của chính bạn và cần một lần đăng nhập gần đây) xoá lần đăng ký của tác giả và đăng xuất họ; lần đăng
-  nhập kế tiếp có thể đăng ký lại. Nó không áp dụng cho quản trị viên khác: đó là việc của người quản lý máy chủ. **Phiên đăng nhập** trên
-  một dòng liệt kê những nơi tài khoản đó đang đăng nhập (lúc bắt đầu và lần dùng gần nhất, không có thiết bị hay địa chỉ) và kết thúc
-  được từng phiên: trình duyệt đó bị đăng xuất ngay và người đó đăng nhập lại. **Ẩn danh hoá** trên dòng của một độc giả dành cho người yêu cầu
+  bước" trong menu của họ (hỏi mã của chính bạn và cần một lần đăng nhập gần đây) xoá lần đăng ký của tác giả và đăng xuất họ; lần đăng
+  nhập kế tiếp có thể đăng ký lại. Nó không áp dụng cho quản trị viên khác: đó là việc của người quản lý máy chủ. **Phiên đăng nhập** trong
+  menu liệt kê những nơi tài khoản đó đang đăng nhập (lúc bắt đầu và lần dùng gần nhất, không có thiết bị hay địa chỉ) và kết thúc
+  được từng phiên: trình duyệt đó bị đăng xuất ngay và người đó đăng nhập lại. **Ẩn danh hoá** trong menu của một độc giả dành cho người yêu cầu
   xoá dữ liệu: sau khi bạn gõ lại tên đăng nhập, tên, tài khoản GitHub, ảnh, trang hồ sơ, các phiên, lượt thích, bài đã lưu, thông báo và
   nội dung các bình luận đang ẩn hoặc đã xoá của họ bị xoá vĩnh viễn ([Bảo mật](../SECURITY.md#erasing-a-reader-account), tiếng Anh).
   **Hãy tự kiểm tra phần còn lại:** bình luận đang hiển thị giữ nguyên nội dung, trong đó có thể nêu tên người đó; bài viết của một người
@@ -551,7 +551,7 @@ một AUTHOR đăng bài lần đầu, newsletter của bài được **giữ l�
 bài do tác giả viết) được xếp hàng ngay. Các newsletter đang giữ được liệt kê đầu trang `/admin/newsletter`, kèm tiêu đề và đoạn trích
 đúng như người đăng ký sẽ đọc (đoạn trích bị cắt ở 300 ký tự), tác giả, ngôn ngữ và số người đăng ký đã xác nhận cùng ngôn ngữ sẽ nhận
 được. **Duyệt gửi** xếp thư vào hàng đợi: tiêu đề, đoạn trích và ngôn ngữ bạn vừa thấy được lưu cùng với nó, nên sửa bài về sau không làm đổi
-thư hay người nhận. Nếu tác giả sửa bài sau khi bạn mở trang, lần duyệt gửi bị từ chối ("bài đã được sửa"), không có gì được gửi và thẻ hiện
+thư hay người nhận. Nếu tác giả sửa bài sau khi bạn mở trang, lần duyệt gửi bị từ chối ("bài đã được sửa"), không có gì được gửi và danh sách hiện
 nội dung mới: hãy đọc lại rồi duyệt gửi lần nữa. **Từ chối** giữ lại một bản ghi và không bao giờ gửi; bài viết không bị đụng tới. Newsletter đang giữ của một bài hiện không được
 đăng sẽ đợi cho tới khi bài được đăng lại. Không có hạn: newsletter đang giữ ở nguyên đó cho tới khi bạn quyết định. Việc duyệt hay từ
 chối được ghi log kèm id bài và id tài khoản của bạn (không có nội dung).
@@ -586,8 +586,8 @@ tin nhắn được **lưu trước**, nên không mất dù email tắt hay g�
 | Bạn thấy hoặc làm gì | Cách hoạt động |
 |---|---|
 | Một tin nhắn | Tên, email dạng liên kết mở chương trình thư của bạn, tiêu đề (hoặc "không có tiêu đề"), ngày giờ theo UTC, ngôn ngữ của trang đã gửi, và toàn bộ nội dung với các dòng xuống hàng của khách. Nội dung luôn hiện dưới dạng văn bản thuần, không bao giờ là HTML hay Markdown. |
-| Chưa đọc | Tin mới có nhãn "Chưa đọc" và một vạch bên trái. Đầu trang đếm số tin chưa đọc của cả hộp thư, không chỉ của trang bạn đang xem. |
-| Đánh dấu đã đọc | Nút trên tin chưa đọc. Nó chỉ đổi nhãn; không có gì được gửi tới khách. |
+| Chưa đọc | Tin mới đang mở và có dấu "Chưa đọc" màu xanh; tin đã đọc là một dòng (tên, tiêu đề, thời gian), bấm vào thì mở ra. Đầu trang đếm số tin chưa đọc của cả hộp thư, không chỉ của trang bạn đang xem. |
+| Đánh dấu đã đọc | Nút trên tin chưa đọc. Nó chỉ đổi dấu; không có gì được gửi tới khách. |
 | Xoá | Hỏi xác nhận, rồi xoá hẳn tin nhắn. Không khôi phục được. |
 
 **Bản sao qua email:** đặt `CONTACT_RECIPIENT` trong `.env` là một địa chỉ thì mỗi tin mới còn được gửi tới đó dạng văn bản thuần,

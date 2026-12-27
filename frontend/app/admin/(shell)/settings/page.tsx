@@ -60,7 +60,7 @@ export default async function SettingsPage() {
                 <span className={`block ${META}`}>{tSections(`${key}.description`)}</span>
               </th>
               {LOCALES.map((locale) => (
-                <td key={locale} className="py-2 align-top sm:align-middle">
+                <td key={locale} className="py-2 pr-2.5 align-top last:pr-0 sm:align-middle">
                   <span className="flex flex-col items-start sm:flex-row sm:items-center sm:gap-x-2">
                     <SectionStatus saved={saved.get(locale)?.[key] !== undefined} />
                     <Link
@@ -118,7 +118,7 @@ export default async function SettingsPage() {
 /** One thing that works on the whole site content: what it does on the left, its control on the right. */
 function Tool({ id, title, text, children }: { id: string; title: string; text: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="grid gap-x-14 gap-y-3 py-4 lg:grid-cols-[minmax(0,1fr)_26rem]">
+    <section aria-labelledby={id} className="grid gap-x-14 gap-y-3 py-4 lg:grid-cols-[minmax(0,1fr)_28rem]">
       <div>
         <h3 id={id} className="text-sm font-semibold text-neutral-900">
           {title}

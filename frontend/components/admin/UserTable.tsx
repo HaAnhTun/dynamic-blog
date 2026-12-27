@@ -130,7 +130,7 @@ export default function UserTable({
         <colgroup>
           <col />
           <col className="w-11 sm:w-29" />
-          <col className="w-0 sm:w-37" />
+          <col className="w-0 sm:w-43" />
           <col className="w-0 sm:w-11 md:w-31" />
           <col className="w-0 md:w-11 xl:w-58" />
           <col className="w-0 xl:w-11" />

@@ -310,7 +310,7 @@ function CommentRow({
               aria-expanded={expanded}
               aria-controls={contentId}
               onClick={() => setExpanded((open) => !open)}
-              className={`mt-1 rounded-sm text-[13px] font-medium text-neutral-600 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-900 hover:decoration-neutral-900 ${FOCUS_RING}`}
+              className={`mt-1 rounded-sm text-[13px] font-medium text-neutral-600 pointer-coarse:py-3 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-900 hover:decoration-neutral-900 ${FOCUS_RING}`}
             >
               {/* Name it like the row buttons: each long comment gets its own name, not ten buttons all named
                   like the show-full button. Whitespace OUTSIDE the sr-only span. */}
