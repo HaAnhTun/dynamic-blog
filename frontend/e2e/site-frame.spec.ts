@@ -146,21 +146,25 @@ test.describe('Site frame: text measure', () => {
     { path: `/series/${SERIES.balcony.slug}`, selector: '#page-content > header h1 + p', what: 'series description' },
     { path: '/case-studies/example-case-study', selector: '#page-content article section p', what: 'case-study paragraphs' },
     { path: '/about', selector: '#main-content h1 + p', what: 'intro' },
-    { path: '/', selector: '#main-content h1 + p', what: 'hero subline' },
   ]
-  /** Text inside a narrow card (home introduction, about cards, topics cards, case-study cards): 45 to 75 characters a line. */
+  /** Text inside a narrow card or cell (the home subline beside the mural, about cards, topics cards, case-study cards): 45 to 75 characters a line. */
   const CARD: { path: string; selector: string; what: string }[] = [
-    { path: '/', selector: '#main-content section[aria-labelledby="gioi-thieu"] p', what: 'introduction card' },
+    { path: '/', selector: '#main-content h1 + p', what: 'hero subline' },
     { path: '/about', selector: '#main-content section.rounded-card p', what: 'section cards' },
     // A topic card has a paragraph when the category has a description, as the dataset's two categories do.
     { path: '/topics', selector: '#page-content .rounded-card p', what: 'topic cards' },
     { path: '/case-studies', selector: '#page-content .rounded-card p', what: 'case-study cards' },
+  ]
+  /** The introduction of the home page: 18px text in the 4/12 column beside the posts, 337px wide at 1100 and 437px at 1440. */
+  const COLUMN: { path: string; selector: string; what: string }[] = [
+    { path: '/', selector: '#main-content section[aria-labelledby="gioi-thieu"] p', what: 'introduction column' },
   ]
   const WINDOWS = [1440, 1280, 1100]
 
   for (const [kind, targets, [low, high]] of [
     ['open text', OPEN, [60, 75]],
     ['card text', CARD, [45, 75]],
+    ['column text', COLUMN, [32, 75]],
   ] as const) {
     for (const target of targets) {
       const { path, selector, what } = target
@@ -335,9 +339,9 @@ test.describe('Site frame: the CARD pages', () => {
 
 test.describe('Site frame: the home page', () => {
   /** The ids of the section headings, in DOM order (`series` and `anh` are optional: a blog without published series or photos has no such block). */
-  const SECTION_IDS = ['gioi-thieu', 'bai-viet', 'chang-duong', 'hien-tai', 'lien-he']
+  const SECTION_IDS = ['bai-viet', 'gioi-thieu', 'hien-tai', 'chang-duong', 'lien-he']
 
-  test('the DOM order of the headings: hero, introduction, posts, series, journey, now, photos, contact (no skills section)', async ({
+  test('the DOM order of the headings: hero, posts, introduction, now, series, journey, photos, contact (no skills section)', async ({
     page,
   }) => {
     await openPage(page, '/')
@@ -354,33 +358,34 @@ test.describe('Site frame: the home page', () => {
     ).toEqual(SECTION_IDS)
     expect(ids, 'the home page carries no skills section').not.toContain('ky-nang')
     if (ids.includes('series')) {
-      expect(ids.indexOf('series'), 'the series sit right after the posts').toBe(ids.indexOf('bai-viet') + 1)
+      expect(ids.indexOf('series'), 'the series sit between the posts band and the journey').toBeGreaterThan(
+        ids.indexOf('hien-tai'),
+      )
+      expect(ids.indexOf('series')).toBeLessThan(ids.indexOf('chang-duong'))
     }
     if (ids.includes('anh')) {
-      expect(ids.indexOf('anh'), 'photos sit between the journey and the contact').toBeGreaterThan(ids.indexOf('hien-tai'))
+      expect(ids.indexOf('anh'), 'photos sit between the journey and the contact').toBeGreaterThan(ids.indexOf('chang-duong'))
       expect(ids.indexOf('anh')).toBeLessThan(ids.indexOf('lien-he'))
     }
   })
 
-  test('at 1440 the two cells of rows A and B are within 2.2 : 1 in height (row C is a wide journey beside a short card)', async ({
+  test('at 1024 and 1440 the hero touches the frame, and neither column of the posts band ends in a hole', async ({
     page,
     isMobile,
   }) => {
-    test.skip(isMobile, 'the pair rows exist from lg')
+    test.skip(isMobile, 'the bands are split from lg')
     await openPage(page, '/')
-    await setWidth(page, 1440)
-    const bands = page.locator('#main-content > div')
-    for (const [index, name] of [
-      [0, 'A hero + introduction'],
-      [1, 'B posts + series'],
-    ] as const) {
-      const cells = bands.nth(index).locator(':scope > div > *')
-      // Row B is a single cell (the posts at full width) when the blog has no published series yet.
-      if (index === 1 && (await cells.count()) === 1) continue
-      await expect(cells, `row ${name}: two cells`).toHaveCount(2)
-      const heights = [await edgesOf(cells.nth(0)), await edgesOf(cells.nth(1))].map((box) => box.bottom - box.top)
-      const ratio = Math.max(...heights) / Math.min(...heights)
-      expect(ratio, `row ${name}: cell heights ${heights.map(Math.round).join(' and ')}`).toBeLessThanOrEqual(2.2)
+    for (const width of [1024, 1440]) {
+      await setWidth(page, width)
+      const main = await edgesOf(page.locator('#main-content'))
+      const mural = await edgesOf(page.locator('#main-content h1').locator('xpath=ancestor::header').locator('svg').last())
+      // Within the hairline of the frame.
+      expectNear(mural.top, main.top, 1, `${width}px: the mural starts at the header line`)
+      expectNear(mural.right, main.right, 2, `${width}px: the mural ends at the frame line`)
+
+      const lastTile = await edgesOf(page.locator('section[aria-labelledby="bai-viet"] article').last())
+      const now = await edgesOf(page.locator('section[aria-labelledby="hien-tai"]'))
+      expectNear(now.bottom, lastTile.bottom, 2, `${width}px: the posts and "now" end level`)
     }
   })
 })

@@ -261,7 +261,9 @@ export async function bandEdges(page: Page): Promise<{ heading: string; left: nu
       return null
     }
     const edges: { heading: string; left: number }[] = []
-    for (const band of main.children) {
+    // The home page wraps its bands in one element that carries its display font.
+    const only = main.children.length === 1 ? main.children[0]! : main
+    for (const band of only.children) {
       if (band.tagName !== 'DIV') continue
       const heading = band.querySelector('h1, h2')
       if (!heading) continue
