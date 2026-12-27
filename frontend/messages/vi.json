@@ -2469,6 +2469,10 @@
         "case_studies": {
           "title": "Case study",
           "description": "Bài phân tích gồm vấn đề, giải pháp và kết quả đo được."
+        },
+        "agent_skills": {
+          "title": "Skill cho AI agent",
+          "description": "Skill bạn viết cho AI agent và chia sẻ trên blog. Kỹ năng nghề nghiệp nằm ở mục Kỹ năng."
         }
       },
       "errors": {
@@ -2772,6 +2776,43 @@
         "nothingNew": "Không tạo thêm gì: nội dung mẫu đã có sẵn.",
         "skipped": "Đã có sẵn, giữ nguyên: {skipped, plural, other {# mục}}.",
         "unreachable": "Không kết nối được máy chủ. Kiểm tra kết nối và thử lại."
+      },
+      "agentSkills": {
+        "skills": "Các skill cho AI agent",
+        "addSkill": "Thêm một skill cho AI agent",
+        "skillTitle": "Skill cho AI agent {n}",
+        "untitled": "một skill chưa có tên",
+        "moveUp": "Lên",
+        "moveDown": "Xuống",
+        "moveUpAria": "Chuyển {title} lên",
+        "moveDownAria": "Chuyển {title} xuống",
+        "name": "Tên",
+        "slug": "Mã định danh",
+        "slugHint": "Chữ thường không dấu, chữ số và dấu gạch ngang; không trùng. Dùng trong địa chỉ trang của skill.",
+        "summary": "Tóm tắt",
+        "summaryHint": "Một hoặc hai câu.",
+        "agents": "Dùng được với",
+        "agentsHint": "Mỗi dòng là một agent. Tối đa {max} dòng, mỗi dòng {length} ký tự.",
+        "useWhen": "Khi nào nên dùng",
+        "useWhenHint": "Mỗi dòng là một trường hợp, ít nhất một dòng. Tối đa {max} dòng, mỗi dòng {length} ký tự.",
+        "tooMany": "Quá nhiều dòng: tối đa {max}.",
+        "tooLong": "Có dòng dài hơn {length} ký tự.",
+        "install": "Lệnh cài đặt của skill {n}",
+        "addInstall": "Thêm một lệnh cài đặt",
+        "installTitle": "Lệnh cài đặt {n}",
+        "installLabel": "Nhãn",
+        "installLabelHint": "Ví dụ tên của agent.",
+        "command": "Lệnh",
+        "commandHint": "Người đọc thấy lệnh ở dạng văn bản và sao chép nguyên văn. Có thể nhiều dòng và không bao giờ được chạy ở đây.",
+        "body": "Mô tả chi tiết (Markdown)",
+        "bodyHint": "Không bắt buộc. Dùng cùng Markdown và các khối như bài viết. Để trống nếu không cần.",
+        "bodyPrompt": "Tải lời nhắc soạn bài",
+        "bodyCount": "{count} / {max} ký tự",
+        "sourceUrl": "Liên kết mã nguồn",
+        "sourceUrlHint": "Địa chỉ bắt đầu bằng https://. Để trống nếu không có.",
+        "postSlug": "Bài viết liên quan",
+        "postSlugHint": "Slug của một bài viết trên blog này. Để trống nếu không có.",
+        "updated": "Cập nhật lần cuối"
       }
     },
     "sessions": {

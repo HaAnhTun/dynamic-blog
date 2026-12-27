@@ -2469,6 +2469,10 @@
         "case_studies": {
           "title": "Case studies",
           "description": "Write-ups with problem, solution and measured results."
+        },
+        "agent_skills": {
+          "title": "Skills for AI agents",
+          "description": "Skills you wrote for AI agents and share on the blog. Your professional skills are in Skills."
         }
       },
       "errors": {
@@ -2772,6 +2776,43 @@
         "nothingNew": "Nothing new was created: the sample content is already there.",
         "skipped": "Already there and left unchanged: {skipped, plural, one {# item} other {# items}}.",
         "unreachable": "Could not reach the server. Check your connection and try again."
+      },
+      "agentSkills": {
+        "skills": "AI agent skills",
+        "addSkill": "Add an AI agent skill",
+        "skillTitle": "AI agent skill {n}",
+        "untitled": "a skill without a name",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "moveUpAria": "Move {title} up",
+        "moveDownAria": "Move {title} down",
+        "name": "Name",
+        "slug": "Identifier",
+        "slugHint": "Lowercase letters, digits and hyphens; unique. Used in the address of its page.",
+        "summary": "Summary",
+        "summaryHint": "One or two sentences.",
+        "agents": "Works with",
+        "agentsHint": "One agent per line. Up to {max} lines of {length} characters.",
+        "useWhen": "When to use it",
+        "useWhenHint": "One case per line, at least one. Up to {max} lines of {length} characters.",
+        "tooMany": "Too many lines: at most {max}.",
+        "tooLong": "A line is longer than {length} characters.",
+        "install": "Install commands of skill {n}",
+        "addInstall": "Add an install command",
+        "installTitle": "Install command {n}",
+        "installLabel": "Label",
+        "installLabelHint": "For example the name of the agent.",
+        "command": "Command",
+        "commandHint": "Readers see it as text and copy it as it is. It may take several lines and is never run here.",
+        "body": "Description (Markdown)",
+        "bodyHint": "Optional. Takes the same Markdown and blocks as an article. Leave it empty for none.",
+        "bodyPrompt": "Download the authoring prompt",
+        "bodyCount": "{count} / {max} characters",
+        "sourceUrl": "Source link",
+        "sourceUrlHint": "An https:// address. Leave it empty for none.",
+        "postSlug": "Related article",
+        "postSlugHint": "The slug of an article of this blog. Leave it empty for none.",
+        "updated": "Last updated"
       }
     },
     "sessions": {
