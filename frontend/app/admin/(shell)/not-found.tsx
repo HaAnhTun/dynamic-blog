@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
-import { button, H1, LEAD, PAGE } from '@/components/admin/ui'
+import { button, H1, LEAD, PAGE_NARROW } from '@/components/admin/ui'
 
 /**
  * `notFound()` from an admin page (a deleted or unknown post, series, topic): the message inside the admin frame, with a way back.
@@ -9,7 +9,7 @@ import { button, H1, LEAD, PAGE } from '@/components/admin/ui'
 export default function AdminNotFound() {
   const t = useTranslations('Admin.shell.notFound')
   return (
-    <div className={PAGE}>
+    <div className={PAGE_NARROW}>
       <div className="max-w-xl">
         <h1 className={H1}>{t('title')}</h1>
         <p className={LEAD}>{t('body')}</p>

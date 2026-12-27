@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import AdminOnly from '@/components/admin/AdminOnly'
 import { PageHeader } from '@/components/admin/primitives'
-import { PAGE, TEXT_LINK } from '@/components/admin/ui'
+import { PAGE_NARROW, TEXT_LINK } from '@/components/admin/ui'
 import { SessionExpiredError } from '@/lib/admin-api'
 import { adminRole } from '@/lib/admin-role'
 import { ApiError } from '@/lib/api'
@@ -43,8 +43,8 @@ export default async function CuratedPage() {
     .sort(newestFirst)
 
   return (
-    // The (shell) layout no longer sets width or margin for the page: each page wraps itself in PAGE.
-    <div className={PAGE}>
+    // The (shell) layout no longer sets width or margin for the page: each page wraps itself in PAGE_NARROW.
+    <div className={PAGE_NARROW}>
       {/* No button at the top of the page: the main job, "Save order", sits in the save bar right below the list,
                 next to the "Unsaved order." reminder it answers. */}
       <PageHeader

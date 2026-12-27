@@ -7,10 +7,12 @@ import {
   COMMENT_STATUS,
   USER_ROLE,
   USER_STATUS,
+  authorApplicationStatusLook,
   commentStatusLook,
   roleLabel,
   userStatusLook,
 } from './statuses'
+import { postStatusMark } from './ui'
 import { msg } from '@/test/render-intl'
 
 const t = translatorFor('vi', 'Admin.statuses')
@@ -57,6 +59,7 @@ describe('statuses', () => {
     expect(commentStatusLook('HIDDEN', t)).toEqual({
       label: msg('Admin.statuses.comment.HIDDEN'),
       tone: COMMENT_STATUS.HIDDEN.tone,
+      hollow: true,
     })
   })
 
@@ -69,6 +72,18 @@ describe('statuses', () => {
     expect(roleLabel('ADMIN', t)).toBe(msg('Site.account.admin'))
     expect(Object.keys(USER_STATUS)).toEqual(['ACTIVE', 'SUSPENDED'])
     expect(Object.keys(USER_ROLE)).toEqual(['USER', 'AUTHOR', 'ADMIN'])
+  })
+
+  it('the mark is filled for what readers see or what is in force, hollow for the rest', () => {
+    expect(['VISIBLE', 'HIDDEN', 'DELETED'].map((status) => commentStatusLook(status, t).hollow)).toEqual([false, true, true])
+    expect(['ACTIVE', 'SUSPENDED'].map((status) => userStatusLook(status, t).hollow)).toEqual([false, true])
+    expect(['PENDING', 'APPROVED', 'REJECTED'].map((s) => authorApplicationStatusLook(s, t).hollow)).toEqual([true, false, true])
+    expect(['PUBLISHED', 'DRAFT', 'ARCHIVED', 'SCHEDULED'].map((status) => postStatusMark(status).hollow)).toEqual([
+      false,
+      true,
+      true,
+      false,
+    ])
   })
 
   it('an unknown value (the backend adds one later) shows its name verbatim, never an empty cell', () => {

@@ -567,7 +567,6 @@ export default async function AdminPostsPage({
         {deleted && <DeletedNotice />}
         {/* Exactly one invitation to write on the screen: a button at the top of the page would be a second copy of the same job. */}
         <EmptyState
-          icon={<PenLineIcon size={20} />}
           title={t('noPosts.title')}
           action={
             <div className="flex flex-col items-center gap-3">
@@ -647,7 +646,6 @@ export default async function AdminPostsPage({
             // Two different situations, two different sentences: filtering by status only and getting empty means nothing
             // "does not match", that entry is just empty.
             <EmptyState
-              icon={<SearchIcon size={20} />}
               title={narrowed ? t('empty.noMatch') : t('empty.noneIn', { filter: filterLabel })}
               action={
                 <Link href="/admin" className={button('secondary')}>

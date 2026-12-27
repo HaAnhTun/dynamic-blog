@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Trash2Icon } from '@/components/icons'
 import { ErrorAlert } from './primitives'
 import { isRedirectError } from './PostEditor'
-import { button, LABEL } from './ui'
+import { button, LABEL, CONFIRM_PANEL } from './ui'
 
 export type DeletePostProps = {
   title: string
@@ -84,7 +84,7 @@ export default function DeletePost({ title, published, author, onDelete }: Delet
         {t('heading')}
       </h3>
       {confirming ? (
-        <div role="group" aria-labelledby={promptId} className="rounded-lg border border-red-200 bg-red-50/60 p-4">
+        <div role="group" aria-labelledby={promptId} className={CONFIRM_PANEL}>
           {/* The bold question sits in a <strong> (inline): the group's name is the whole paragraph, starting with the question. */}
           <p id={promptId} className="text-[13px] leading-5 text-red-900">
             <strong className="font-semibold">{t('question', { title })}</strong> {published && <>{t('publishedWarning')} </>}

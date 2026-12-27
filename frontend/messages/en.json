@@ -1479,7 +1479,6 @@
       "role": "Role <strong>{role}</strong>",
       "logout": "Sign out",
       "logoutFailed": "The sign-out did not go through. You are still signed in. Try again.",
-      "subtitle": "Blog admin",
       "menu": "Menu",
       "postDeleted": "The post was deleted.",
       "loading": "Loading…",
@@ -1495,6 +1494,11 @@
         "title": "Page not found",
         "body": "This item no longer exists, or the link is wrong. It may have just been deleted.",
         "toPosts": "Back to Posts"
+      },
+      "groups": {
+        "content": "Content",
+        "readers": "Readers",
+        "site": "Site"
       }
     },
     "security": {
@@ -1602,7 +1606,14 @@
         "scope": "Covers cover images, gallery photos and images inside posts: one shared limit for every upload.",
         "danger": "Storage is almost full: once the limit is reached every image upload is refused. Delete images you no longer use.",
         "warn": "Getting full: delete images you no longer use before uploading more."
-      }
+      },
+      "moreActions": "More actions",
+      "moreActionsAria": "More actions: {title}",
+      "aboutPage": "About this page",
+      "unsaved": "Unsaved changes",
+      "saving": "Saving…",
+      "untitled": "No name yet",
+      "itemProblem": "Needs a fix"
     },
     "statuses": {
       "post": {

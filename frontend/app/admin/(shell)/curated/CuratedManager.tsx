@@ -18,7 +18,7 @@ import {
 } from '@/components/admin/ui'
 import { useFocusAfterRemoval } from '@/components/admin/useFocusAfterRemoval'
 import { useKeepFocus } from '@/components/admin/useKeepFocus'
-import { ArrowDownIcon, ArrowUpIcon, PlusIcon, StarIcon, XIcon } from '@/components/icons'
+import { ArrowDownIcon, ArrowUpIcon, PlusIcon, XIcon } from '@/components/icons'
 import { type CuratedPost, newestFirst } from './curated'
 
 type Outcome<T> = T | { error: string }
@@ -183,7 +183,7 @@ export default function CuratedManager({
     <div ref={containerRef}>
       {items.length === 0 ? (
         // Focus target when the last row has just been removed (focusTarget: data-empty-list, tabIndex -1).
-        <EmptyState focusTarget icon={<StarIcon />} title={t('emptyTitle')}>
+        <EmptyState focusTarget title={t('emptyTitle')}>
           {/* No candidate means no published post exists: "add from the box below" while that box
                         only says "no posts left" is a dead end. */}
           {candidates.length > 0 ? t('emptyBodyAdd') : t('emptyBodyPublishFirst')}

@@ -5,7 +5,6 @@ import { getTranslations } from 'next-intl/server'
 import AdminOnly from '@/components/admin/AdminOnly'
 import { EmptyState, ErrorAlert, PageHeader } from '@/components/admin/primitives'
 import { button, META, PAGE } from '@/components/admin/ui'
-import { MailIcon } from '@/components/icons'
 import { adminErrorMessage } from '@/lib/admin-action'
 import { SessionExpiredError, getContactUnreadCount, listContactMessages } from '@/lib/admin-api'
 import { adminRole } from '@/lib/admin-role'
@@ -92,9 +91,7 @@ export default async function AdminContactPage({
             <span className="ml-1 font-normal text-neutral-500">{t('unreadCount', { count: unread })}</span>
           </h2>
           {result.items.length === 0 ? (
-            <EmptyState icon={<MailIcon size={20} />} title={t('empty.title')}>
-              {t('empty.hint')}
-            </EmptyState>
+            <EmptyState title={t('empty.title')}>{t('empty.hint')}</EmptyState>
           ) : (
             <ContactInbox
               // A different page is a different list: rebuild with the new data, instead of keeping the state of the old one.

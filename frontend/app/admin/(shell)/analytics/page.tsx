@@ -5,7 +5,6 @@ import { getTranslations } from 'next-intl/server'
 import NoAccess from '@/components/admin/NoAccess'
 import { EmptyState, ErrorAlert, PageHeader, StatusBadge } from '@/components/admin/primitives'
 import { button, FOCUS_RING, H2, INPUT, LABEL, META, PAGE, TEXT_LINK } from '@/components/admin/ui'
-import { TrendingUpIcon } from '@/components/icons'
 import { adminErrorMessage } from '@/lib/admin-action'
 import { SessionExpiredError, getAnalytics } from '@/lib/admin-api'
 import { adminRole } from '@/lib/admin-role'
@@ -283,7 +282,7 @@ function Report({ data }: { data: Analytics }) {
 
       {data.totals.views === 0 ? (
         <div className="mt-8">
-          <EmptyState icon={<TrendingUpIcon size={20} />} title={t('emptyTitle')}>
+          <EmptyState title={t('emptyTitle')}>
             {since === null ? t('emptyNoDaily') : t('emptySince', { date: dayText(since, locale) })}
           </EmptyState>
         </div>

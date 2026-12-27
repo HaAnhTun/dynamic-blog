@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { useEffect, useId, useRef, useState } from 'react'
-import { ArrowDownIcon, ArrowUpIcon, ImagesIcon, Trash2Icon } from '@/components/icons'
+import { ArrowDownIcon, ArrowUpIcon, Trash2Icon } from '@/components/icons'
 import type { Translator } from '@/i18n/translator'
 import { mediaPath } from '@/lib/media'
 import type { GalleryPhotoAdmin } from '@/lib/types'
@@ -19,7 +19,7 @@ import GalleryUploader, {
 } from './GalleryUploader'
 import { isRedirectError } from './PostEditor'
 import { EmptyState, ErrorAlert } from './primitives'
-import { FOCUS_RING, H2, ICON_BUTTON, LIST, META, SECTION_DESC, STATUS_TEXT, WARN_TEXT, button } from './ui'
+import { FOCUS_RING, H2, ICON_BUTTON, LIST, META, SECTION_DESC, STATUS_TEXT, WARN_TEXT, button, CONFIRM_PANEL } from './ui'
 
 /** Result of saving the order: every image in the order the backend stored, or an error to show in place. */
 export type OrderOutcome = GalleryPhotoAdmin[] | { error: string }
@@ -206,7 +206,7 @@ export default function GalleryManager({ photos, onUpload, onSave, onDelete, onR
 
         <div className="mt-3">
           {items.length === 0 ? (
-            <EmptyState icon={<ImagesIcon size={20} />} title={t('emptyTitle')}>
+            <EmptyState title={t('emptyTitle')}>
               {t.rich('emptyBody', { nowrap: (chunks) => <span className="whitespace-nowrap">{chunks}</span> })}
             </EmptyState>
           ) : (
@@ -371,7 +371,7 @@ function PhotoRow({
               {t('save')} <span className="sr-only">{t('photoSubject', { name })}</span>
             </button>
             {confirming ? (
-              <div role="group" aria-labelledby={promptId} className="w-full rounded-lg border border-red-200 bg-red-50/60 p-4">
+              <div role="group" aria-labelledby={promptId} className={`w-full ${CONFIRM_PANEL}`}>
                 <p id={promptId} className="text-sm font-medium text-red-900">
                   {t('deleteQuestion')}
                 </p>

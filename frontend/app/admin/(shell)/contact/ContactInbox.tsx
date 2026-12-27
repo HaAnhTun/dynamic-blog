@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { ErrorAlert, ToneBadge } from '@/components/admin/primitives'
-import { button, CARD, FOCUS_RING, META, STATUS_TEXT } from '@/components/admin/ui'
+import { button, CARD, FOCUS_RING, META, STATUS_TEXT, CONFIRM_PANEL } from '@/components/admin/ui'
 import { focusStayedIn, useRowAction } from '@/components/admin/useRowAction'
 import { Trash2Icon } from '@/components/icons'
 import type { Locale } from '@/i18n/config'
@@ -248,7 +248,7 @@ function MessageCard({
             event.preventDefault()
             cancel()
           }}
-          className="mt-4 rounded-lg border border-red-200 bg-red-50/60 p-4"
+          className={`mt-4 ${CONFIRM_PANEL}`}
         >
           <p id={promptId} className="text-[13px] leading-5 text-red-900">
             {t.rich('confirmDelete', { strong: (chunks) => <strong className="font-semibold">{chunks}</strong> })}

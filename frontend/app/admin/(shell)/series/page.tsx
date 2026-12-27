@@ -5,8 +5,8 @@ import { redirect } from 'next/navigation'
 import AdminOnly from '@/components/admin/AdminOnly'
 import SeriesForm from '@/components/admin/SeriesForm'
 import { EmptyState, PageHeader } from '@/components/admin/primitives'
-import { CARD, H2, LIST, META, PAGE, SECTION_DESC, TEXT_LINK, WARN_TEXT, button } from '@/components/admin/ui'
-import { ChevronRightIcon, LayersIcon, PlusIcon } from '@/components/icons'
+import { CARD, H2, LIST, META, PAGE_NARROW, SECTION_DESC, TEXT_LINK, WARN_TEXT, button } from '@/components/admin/ui'
+import { ChevronRightIcon, PlusIcon } from '@/components/icons'
 import { SessionExpiredError, listAdminSeries } from '@/lib/admin-api'
 import { adminRole } from '@/lib/admin-role'
 import { ApiError } from '@/lib/api'
@@ -80,7 +80,7 @@ export default async function SeriesListPage() {
   }
 
   return (
-    <div className={PAGE}>
+    <div className={PAGE_NARROW}>
       <PageHeader
         title={t('title')}
         description={t.rich('description', {
@@ -101,9 +101,7 @@ export default async function SeriesListPage() {
       />
 
       {all.length === 0 ? (
-        <EmptyState icon={<LayersIcon />} title={t('emptyTitle')}>
-          {t('emptyBody')}
-        </EmptyState>
+        <EmptyState title={t('emptyTitle')}>{t('emptyBody')}</EmptyState>
       ) : (
         <ul aria-label={t('listLabel')} className={LIST}>
           {all.map((series) => (

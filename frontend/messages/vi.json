@@ -1479,7 +1479,6 @@
       "role": "Vai trò <strong>{role}</strong>",
       "logout": "Đăng xuất",
       "logoutFailed": "Chưa đăng xuất được, bạn vẫn đang đăng nhập. Hãy thử lại.",
-      "subtitle": "Quản trị blog",
       "menu": "Menu",
       "postDeleted": "Đã xoá bài viết.",
       "loading": "Đang tải…",
@@ -1495,6 +1494,11 @@
         "title": "Không tìm thấy trang",
         "body": "Mục này không còn tồn tại, hoặc đường dẫn không đúng. Có thể nó vừa bị xoá.",
         "toPosts": "Về trang Bài viết"
+      },
+      "groups": {
+        "content": "Nội dung",
+        "readers": "Độc giả",
+        "site": "Site"
       }
     },
     "security": {
@@ -1602,7 +1606,14 @@
         "scope": "Gồm ảnh bìa, ảnh gallery và ảnh trong bài: một hạn mức chung cho mọi lần tải lên.",
         "danger": "Gần hết dung lượng: hết hạn mức thì mọi lần tải ảnh lên đều bị từ chối. Xoá bớt ảnh không còn dùng.",
         "warn": "Sắp đầy: nên xoá bớt ảnh không còn dùng trước khi tải thêm."
-      }
+      },
+      "moreActions": "Thao tác khác",
+      "moreActionsAria": "Thao tác khác: {title}",
+      "aboutPage": "Về trang này",
+      "unsaved": "Có thay đổi chưa lưu",
+      "saving": "Đang lưu…",
+      "untitled": "Chưa đặt tên",
+      "itemProblem": "Cần sửa"
     },
     "statuses": {
       "post": {

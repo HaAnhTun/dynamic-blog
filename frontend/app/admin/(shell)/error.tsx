@@ -4,8 +4,7 @@ import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
-import { button, H1, LEAD, META, PAGE } from '@/components/admin/ui'
-import { CircleAlertIcon } from '@/components/icons'
+import { button, H1, LEAD, META, PAGE_NARROW } from '@/components/admin/ui'
 
 /**
  * Error while building an admin page: the backend does not answer, or answers with an error that is
@@ -30,11 +29,8 @@ export default function AdminError({ error, retry }: { error: Error & { digest?:
   const onPostList = pathname === '/admin'
 
   return (
-    <div className={PAGE}>
+    <div className={PAGE_NARROW}>
       <div className="max-w-xl">
-        <span className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-red-50 text-red-600">
-          <CircleAlertIcon size={20} />
-        </span>
         <h1 className={H1}>{t('title')}</h1>
         <p className={LEAD}>{t('body')}</p>
         <div className="mt-6 flex flex-wrap items-center gap-2">

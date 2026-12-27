@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { ImagePlusIcon, Trash2Icon } from '@/components/icons'
 import { mediaPath } from '@/lib/media'
 import type { MediaRef } from '@/lib/types'
-import { button, FOCUS_RING, HINT, LABEL, META } from './ui'
+import { button, FOCUS_RING, HINT, LABEL, META, CONFIRM_PANEL } from './ui'
 
 export type PostImagesPanelProps = {
   /** Images uploaded for the post body, newest first; null when the list could not be loaded. */
@@ -131,7 +131,7 @@ export default function PostImagesPanel({ images, canUpload, hintId, busy, inUse
                       role="group"
                       aria-labelledby={questionId}
                       aria-describedby={detailsId}
-                      className="mt-2 rounded-md border border-red-200 bg-red-50/60 p-3"
+                      className={`mt-2 ${CONFIRM_PANEL}`}
                     >
                       <p className="text-[13px] leading-5 text-red-900">
                         <strong id={questionId} className="font-semibold">

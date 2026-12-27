@@ -11,7 +11,7 @@ import type { AdminComment, CommentStatus } from '@/lib/types'
 import { ErrorAlert, ToneBadge } from './primitives'
 import { StaleListNotice } from './StaleListNotice'
 import { commentStatusLook, USER_STATUS } from './statuses'
-import { button, FOCUS_RING, META, postStatusLabel, STATUS_TEXT } from './ui'
+import { button, FOCUS_RING, META, postStatusLabel, STATUS_TEXT, ROW_ACTION, ROW_DANGER, CONFIRM_PANEL } from './ui'
 import { focusStayedIn, useRowAction } from './useRowAction'
 
 type Outcome = AdminComment | { error: string }
@@ -50,14 +50,6 @@ const LONG_LINES = 3
 
 /** The beginning of the comment inside the button's accessible name: enough to tell apart two comments by the same author. */
 const EXCERPT = 40
-
-/** A row button: small, borderless like the Edit/Delete of the Topics page; faded with a wait cursor while pending. */
-const ROW_BUTTON = button('ghost', 'sm', 'aria-disabled:cursor-wait aria-disabled:opacity-60')
-const ROW_DANGER = button(
-  'ghost',
-  'sm',
-  'text-red-700 hover:bg-red-50 hover:text-red-800 aria-disabled:cursor-wait aria-disabled:opacity-60',
-)
 
 type Notice = { kind: 'hide' | 'restore' | 'delete'; name: string }
 
@@ -334,7 +326,7 @@ function CommentRow({
           <CommentDate iso={comment.createdAt} />
         </td>
         <td className="hidden py-4 pr-4 sm:table-cell">
-          <ToneBadge label={look.label} tone={look.tone} />
+          <ToneBadge label={look.label} tone={look.tone} hollow={look.hollow} />
         </td>
         <td className="py-3 text-right">
           {!confirming && comment.status !== 'DELETED' && (
@@ -345,7 +337,7 @@ function CommentRow({
                   type="button"
                   aria-disabled={busy}
                   onClick={(event) => moderate('hide', event.currentTarget)}
-                  className={ROW_BUTTON}
+                  className={ROW_ACTION}
                 >
                   {/* Whitespace OUTSIDE the span, and the rest of the name in ONE sr-only span: Chrome
                       inserts whitespace around each sr-only span, so splitting the name into several spans breaks the name. */}
@@ -358,7 +350,7 @@ function CommentRow({
                   type="button"
                   aria-disabled={busy}
                   onClick={(event) => moderate('restore', event.currentTarget)}
-                  className={ROW_BUTTON}
+                  className={ROW_ACTION}
                 >
                   {t('restore')} <span className="sr-only">{target}</span>
                 </button>
@@ -383,7 +375,7 @@ function CommentRow({
                 event.preventDefault()
                 cancel()
               }}
-              className="rounded-lg border border-red-200 bg-red-50/60 p-4"
+              className={CONFIRM_PANEL}
             >
               <p id={promptId} className="text-[13px] leading-5 text-red-900">
                 {t.rich('confirmDelete', { strong: (chunks) => <strong className="font-semibold">{chunks}</strong> })}
@@ -438,7 +430,7 @@ function RowMeta({ comment, postFilterHref }: { comment: AdminComment; postFilte
   const edited = comment.editedAt !== null
   return (
     <p className={`${META} mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 ${edited ? '' : 'xl:hidden'}`}>
-      <ToneBadge label={look.label} tone={look.tone} className="sm:hidden" />
+      <ToneBadge label={look.label} tone={look.tone} hollow={look.hollow} className="sm:hidden" />
       <span className="[overflow-wrap:anywhere] md:hidden">
         <AuthorName comment={comment} className="font-medium text-neutral-700" />
         {comment.authorGithubLogin !== null ? ` @${comment.authorGithubLogin}` : null}

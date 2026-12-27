@@ -66,6 +66,11 @@ const SPEC_GLYPHS = [
   'SlidersIcon',
   // One glyph: the Security item of the admin sidebar.
   'ShieldIcon',
+  // Four glyphs of the admin area: the row menu, a select, the Contact and Author applications items.
+  'EllipsisIcon',
+  'ChevronDownIcon',
+  'InboxIcon',
+  'UserPlusIcon',
 ] as const
 
 const SHAPES = 'path, circle, rect, line, polyline, polygon, ellipse'
@@ -83,7 +88,7 @@ function svgOf(container: HTMLElement): SVGSVGElement {
 }
 
 describe('components/icons', () => {
-  it('exports exactly the 45 glyphs of the specs, none missing, none extra', () => {
+  it('exports exactly the 49 glyphs of the specs, none missing, none extra', () => {
     const exported = Object.keys(icons)
       .filter((key) => key.endsWith('Icon'))
       .sort()

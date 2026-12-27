@@ -8,7 +8,7 @@ import { Pager } from '@/components/admin/Pager'
 import { EmptyState, ErrorAlert, PageHeader } from '@/components/admin/primitives'
 import { button, INPUT, PAGE } from '@/components/admin/ui'
 import UserTable from '@/components/admin/UserTable'
-import { SearchIcon, UsersIcon } from '@/components/icons'
+import { SearchIcon } from '@/components/icons'
 import { adminErrorMessage } from '@/lib/admin-action'
 import { SessionExpiredError, listAdminUsers } from '@/lib/admin-api'
 import { adminRole } from '@/lib/admin-role'
@@ -171,7 +171,6 @@ export default async function AdminUsersPage({
         ) : result.items.length === 0 ? (
           narrowed ? (
             <EmptyState
-              icon={<SearchIcon size={20} />}
               title={t('empty.noMatch')}
               action={
                 <Link href="/admin/users" className={button('secondary')}>
@@ -187,9 +186,7 @@ export default async function AdminUsersPage({
                 : t('empty.filtersHint')}
             </EmptyState>
           ) : (
-            <EmptyState icon={<UsersIcon size={20} />} title={t('empty.none')}>
-              {t('empty.noneHint')}
-            </EmptyState>
+            <EmptyState title={t('empty.none')}>{t('empty.noneHint')}</EmptyState>
           )
         ) : (
           <UserTable

@@ -11,7 +11,7 @@ import type { LocalizedText } from '@/lib/types'
 import { EmptyState, ErrorAlert } from './primitives'
 import { isRedirectError } from './PostEditor'
 import TranslationFields from './TranslationFields'
-import { button, H2, HINT, INPUT, LABEL, LIST, META, SECTION_DESC, STATUS_TEXT } from './ui'
+import { button, H2, HINT, INPUT, LABEL, LIST, META, SECTION_DESC, STATUS_TEXT, CONFIRM_PANEL } from './ui'
 
 /** One category or tag on screen, with the number of posts using it (counted on the page, over every post). */
 export type TopicItem = {
@@ -407,7 +407,7 @@ function TopicRow({
       {mode === 'merge' && (
         <form
           aria-labelledby={`${id}-merge-title`}
-          className="mt-3 space-y-3 rounded-lg border border-red-200 bg-red-50/60 p-3 sm:p-4"
+          className={`mt-3 space-y-3 ${CONFIRM_PANEL}`}
           onKeyDown={(event) => {
             if (event.key === 'Escape' && !pending) {
               event.preventDefault()
@@ -570,7 +570,7 @@ function TopicRow({
           onKeyDown={(event) => {
             if (event.key === 'Escape' && !pending) close('delete')
           }}
-          className="mt-3 rounded-lg border border-red-200 bg-red-50/60 p-4"
+          className={`mt-3 ${CONFIRM_PANEL}`}
         >
           <p id={promptId} className="text-[13px] leading-5 text-red-900">
             <strong className="font-semibold">{t(`${kind}.deleteQuestion`, { name: item.name })}</strong>{' '}

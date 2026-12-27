@@ -593,3 +593,53 @@ html:has(dialog[open]:modal) {
     display: none;
   }
 }
+
+/* The admin area: components/admin/RowMenu.tsx and ActionBar.tsx.
+
+   The row menu is a native popover. The plain rules draw it as a sheet at the bottom of the window with touch-sized items: on a phone, and
+   in a browser that cannot place it beside its button. From sm, where the browser can, it hangs under the button that opened it (the
+   implicit anchor of `popovertarget`), or above it when there is no room below. It is the only shadow of the admin, because it is the only
+   thing that lies above the page. No `display` here: it would beat the browser's `display: none` of a closed popover. */
+.row-menu {
+  --row-menu-item: 2.75rem;
+  inset: auto 8px 8px;
+  margin: 0;
+  width: auto;
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: 12px;
+  background-color: #fff;
+  color: var(--color-neutral-900);
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.12);
+}
+
+.row-menu::backdrop {
+  background-color: rgb(0 0 0 / 0.3);
+}
+
+@media (width >= 40rem) {
+  @supports (position-area: block-end) {
+    .row-menu {
+      --row-menu-item: 2rem;
+      position-area: block-end span-inline-start;
+      position-try-fallbacks: flip-block;
+      inset: auto;
+      margin: 4px 0;
+      width: 15rem;
+      border-radius: 8px;
+    }
+
+    .row-menu::backdrop {
+      background-color: transparent;
+    }
+  }
+}
+
+/* What takes the focus stops above the save bar. (Below the bar of the admin menu on a phone: a scroll margin in the admin layout; the
+   scroll padding at the top belongs to the public header, see `--site-header-h`.) */
+:root:has([data-action-bar]) {
+  scroll-padding-bottom: 6rem;
+}

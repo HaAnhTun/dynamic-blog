@@ -9,7 +9,6 @@ import { Pager } from '@/components/admin/Pager'
 import { EmptyState, ErrorAlert, PageHeader } from '@/components/admin/primitives'
 import { AUTHOR_APPLICATION_STATUS } from '@/components/admin/statuses'
 import { PAGE } from '@/components/admin/ui'
-import { PenLineIcon } from '@/components/icons'
 import { adminErrorMessage } from '@/lib/admin-action'
 import { SessionExpiredError, listAuthorApplications } from '@/lib/admin-api'
 import { adminRole } from '@/lib/admin-role'
@@ -139,9 +138,7 @@ export default async function AdminApplicationsPage({
         {result === null ? (
           <ErrorAlert>{loadError}</ErrorAlert>
         ) : result.items.length === 0 ? (
-          <EmptyState icon={<PenLineIcon size={20} />} title={t(`empty.${filter}.title`)}>
-            {t(`empty.${filter}.hint`)}
-          </EmptyState>
+          <EmptyState title={t(`empty.${filter}.title`)}>{t(`empty.${filter}.hint`)}</EmptyState>
         ) : (
           <AuthorApplicationList
             // Changing the entry or page is a different list: rebuild from scratch with the new data.

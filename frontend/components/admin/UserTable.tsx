@@ -14,7 +14,7 @@ import type { EndSessionOutcome } from './SessionList'
 import { SessionsPanel } from './SessionsPanel'
 import { StaleListNotice } from './StaleListNotice'
 import { roleLabel, userStatusLook } from './statuses'
-import { button, FOCUS_RING, META, STATUS_TEXT } from './ui'
+import { button, FOCUS_RING, META, STATUS_TEXT, ROW_ACTION, ROW_DANGER, CONFIRM_PANEL } from './ui'
 import { focusStayedIn, useRowAction } from './useRowAction'
 
 type Outcome = AdminUser | { error: string }
@@ -55,13 +55,6 @@ export type UserTableProps = {
 
 /** Column count: the confirmation row and the error row span the full table width. */
 const COLUMNS = 6
-
-const ROW_BUTTON = button('ghost', 'sm', 'aria-disabled:cursor-wait aria-disabled:opacity-60')
-const ROW_DANGER = button(
-  'ghost',
-  'sm',
-  'text-red-700 hover:bg-red-50 hover:text-red-800 aria-disabled:cursor-wait aria-disabled:opacity-60',
-)
 
 type Notice = { kind: 'suspended' | 'unsuspended' | 'roleChanged' | 'mfaReset' | 'anonymised'; handle: string; role?: string }
 
@@ -388,7 +381,7 @@ function UserRow({
         </td>
         <td className="hidden py-3.5 pr-4 text-neutral-700 sm:table-cell">{roleLabel(user.role, tStatuses)}</td>
         <td className="hidden py-3.5 pr-4 sm:table-cell">
-          <ToneBadge label={look.label} tone={look.tone} />
+          <ToneBadge label={look.label} tone={look.tone} hollow={look.hollow} />
         </td>
         <td className="hidden py-3.5 pr-4 text-neutral-600 md:table-cell">
           <UserDate iso={user.createdAt} />
@@ -419,12 +412,12 @@ function UserRow({
                   type="button"
                   aria-disabled={busy}
                   onClick={(event) => unsuspend(event.currentTarget)}
-                  className={ROW_BUTTON}
+                  className={ROW_ACTION}
                 >
                   {t('unsuspend')} <span className="sr-only">{handle}</span>
                 </button>
               )}
-              <button ref={roleButton} type="button" aria-disabled={busy} onClick={() => open('role')} className={ROW_BUTTON}>
+              <button ref={roleButton} type="button" aria-disabled={busy} onClick={() => open('role')} className={ROW_ACTION}>
                 {t('changeRole')} <span className="sr-only">{handle}</span>
               </button>
               <button
@@ -432,7 +425,7 @@ function UserRow({
                 type="button"
                 aria-disabled={busy}
                 onClick={() => open('sessions')}
-                className={ROW_BUTTON}
+                className={ROW_ACTION}
               >
                 {t('sessions')} <span className="sr-only">{handle}</span>
               </button>
@@ -449,7 +442,7 @@ function UserRow({
               )}
               {/* Only an author can have lost a device that an administrator may reset: an administrator's own is the server owner's. */}
               {user.role === 'AUTHOR' && (
-                <button ref={mfaButton} type="button" aria-disabled={busy} onClick={() => open('mfa')} className={ROW_BUTTON}>
+                <button ref={mfaButton} type="button" aria-disabled={busy} onClick={() => open('mfa')} className={ROW_ACTION}>
                   {t('resetMfa')} <span className="sr-only">{handle}</span>
                 </button>
               )}
@@ -530,7 +523,7 @@ function UserRow({
                 event.preventDefault()
                 close()
               }}
-              className="rounded-lg border border-red-200 bg-red-50/60 p-4"
+              className={CONFIRM_PANEL}
             >
               <p id={promptId} className="text-[13px] leading-5 text-red-900">
                 {t.rich('confirmSuspend', {
@@ -585,7 +578,7 @@ function RowMeta({ user }: { user: AdminUser }) {
   return (
     <p className={`${META} mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 xl:hidden`}>
       <span className="sm:hidden">{roleLabel(user.role, tStatuses)}</span>
-      <ToneBadge label={look.label} tone={look.tone} className="sm:hidden" />
+      <ToneBadge label={look.label} tone={look.tone} hollow={look.hollow} className="sm:hidden" />
       <span className="md:hidden">{t.rich('joinedOn', { date: () => <UserDate iso={user.createdAt} /> })}</span>
       <span>
         {user.lastLoginAt === null ? (

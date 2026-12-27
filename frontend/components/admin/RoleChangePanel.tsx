@@ -8,7 +8,7 @@ import { confirmsAccount } from './confirm-account'
 import { ErrorAlert } from './primitives'
 import { roleLabel, USER_ROLE } from './statuses'
 import { StepUpCodeField } from './StepUpCodeField'
-import { button, CHECKBOX, INPUT, LABEL } from './ui'
+import { button, CHECKBOX, INPUT, LABEL, CONFIRM_PANEL } from './ui'
 
 /** Order of the filter box: from fewest privileges to most. */
 const ROLES = Object.keys(USER_ROLE) as UserRole[]
@@ -102,7 +102,7 @@ export function RoleChangePanel({
         event.preventDefault()
         onCancel()
       }}
-      className="rounded-lg border border-red-200 bg-red-50/60 p-4"
+      className={CONFIRM_PANEL}
     >
       <p id={promptId} className="text-[13px] leading-5 text-red-900">
         {t.rich('title', { handle, strong: (chunks) => <strong className="font-semibold">{chunks}</strong>, bdi })}

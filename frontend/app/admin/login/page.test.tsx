@@ -67,7 +67,7 @@ describe('Admin login page', () => {
     await renderLogin()
 
     for (const input of [screen.getByLabelText(login('email')), screen.getByLabelText(login('password'))]) {
-      expect(input).toHaveClass('bg-white', 'border-neutral-300')
+      expect(input).toHaveClass('bg-white', 'border-neutral-500')
     }
   })
 

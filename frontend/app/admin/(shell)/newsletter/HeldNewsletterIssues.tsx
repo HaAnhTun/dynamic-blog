@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { type RefObject, useId, useRef, useState } from 'react'
 import { ErrorAlert, ToneBadge } from '@/components/admin/primitives'
-import { button, CARD, FOCUS_RING, META, STATUS_TEXT } from '@/components/admin/ui'
+import { button, CARD, FOCUS_RING, META, STATUS_TEXT, CONFIRM_PANEL } from '@/components/admin/ui'
 import { focusStayedIn, useRowAction } from '@/components/admin/useRowAction'
 import { LANGUAGE_NAMES } from '@/components/site/language-names'
 import { isLocale } from '@/i18n/config'
@@ -167,7 +167,7 @@ function IssueCard({
             event.preventDefault()
             setConfirming(false)
           }}
-          className="mt-4 rounded-lg border border-red-200 bg-red-50/60 p-4"
+          className={`mt-4 ${CONFIRM_PANEL}`}
         >
           <p id={`${id}-prompt`} className="text-[13px] leading-5 text-red-900">
             {t('confirmDiscard')}

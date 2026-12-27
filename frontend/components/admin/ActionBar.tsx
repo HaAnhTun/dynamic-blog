@@ -1,0 +1,62 @@
+'use client'
+
+import { useTranslations } from 'next-intl'
+import { useEffect, type ReactNode } from 'react'
+import { ToneBadge } from './primitives'
+import { STATUS_TEXT } from './ui'
+
+/**
+ * The bar with the main button of a form, or of a list whose order was changed: it stays at the bottom of the window while the form is
+ * longer than it, and says whether there is something to save. It knows nothing about what is saved.
+ *
+ * The "unsaved changes" text is outside the live region, or it would be announced on every keystroke. The live region is always there, so
+ * that the result is announced.
+ *
+ * `data-action-bar`: globals.css keeps the focused field above the bar.
+ */
+export function ActionBar({
+  children,
+  dirty = false,
+  pending = false,
+  notice = '',
+  error,
+}: {
+  /** The buttons. */
+  children: ReactNode
+  /** Something is not saved yet. */
+  dirty?: boolean
+  pending?: boolean
+  /** What the last save did. */
+  notice?: string
+  /** What went wrong, above the buttons so that it is seen where the button was pressed. */
+  error?: ReactNode
+}) {
+  const t = useTranslations('Admin.common')
+  return (
+    <div
+      data-action-bar=""
+      className="sticky bottom-0 z-10 -mx-4 border-t border-neutral-300 bg-white px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:-mx-0.5 sm:px-0.5 sm:py-3"
+    >
+      {error !== undefined && error !== null && <div className="mb-3 max-h-[40dvh] overflow-y-auto">{error}</div>}
+      <div className="flex flex-row-reverse items-center justify-between gap-x-4 sm:flex-row sm:justify-start">
+        <div className="flex shrink-0 items-center gap-2">{children}</div>
+        <div className="min-w-0">
+          {dirty && !pending && <ToneBadge label={t('unsaved')} tone="text-amber-700" hollow />}
+          <p role="status" className={STATUS_TEXT}>
+            {pending ? t('saving') : dirty ? '' : notice}
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** Asks before the tab is closed or reloaded with unsaved changes. */
+export function useUnsavedWarning(dirty: boolean): void {
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
+}

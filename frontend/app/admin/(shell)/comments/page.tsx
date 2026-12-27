@@ -7,7 +7,7 @@ import CommentModeration from '@/components/admin/CommentModeration'
 import { Pager } from '@/components/admin/Pager'
 import { EmptyState, ErrorAlert, PageHeader } from '@/components/admin/primitives'
 import { button, FOCUS_RING, INPUT, PAGE, WARN_TEXT } from '@/components/admin/ui'
-import { MessageSquareIcon, SearchIcon, XIcon } from '@/components/icons'
+import { SearchIcon, XIcon } from '@/components/icons'
 import { adminErrorMessage } from '@/lib/admin-action'
 import { SessionExpiredError, getAdminPost, listAdminComments } from '@/lib/admin-api'
 import { adminRole } from '@/lib/admin-role'
@@ -242,7 +242,6 @@ export default async function AdminCommentsPage({
         ) : result.items.length === 0 ? (
           narrowed ? (
             <EmptyState
-              icon={<SearchIcon size={20} />}
               title={t('empty.noMatch')}
               action={
                 <Link href={commentListHref({ status: 'all', query: '' })} className={button('secondary')}>
@@ -255,7 +254,6 @@ export default async function AdminCommentsPage({
           ) : post !== null ? (
             // Filtering by post yet empty: that post has nothing in this entry — not "no comments yet" for the whole site.
             <EmptyState
-              icon={<MessageSquareIcon size={20} />}
               title={t('empty.postNone', { filter: filterLabel })}
               action={
                 <Link href={commentListHref({ ...state, post: null, page: undefined })} className={button('secondary')}>
@@ -266,9 +264,7 @@ export default async function AdminCommentsPage({
               {t('empty.postHint')}
             </EmptyState>
           ) : (
-            <EmptyState icon={<MessageSquareIcon size={20} />} title={t(`empty.${state.status}.title`)}>
-              {t(`empty.${state.status}.hint`)}
-            </EmptyState>
+            <EmptyState title={t(`empty.${state.status}.title`)}>{t(`empty.${state.status}.hint`)}</EmptyState>
           )
         ) : (
           <CommentModeration

@@ -5,7 +5,6 @@ import { getTranslations } from 'next-intl/server'
 import AdminOnly from '@/components/admin/AdminOnly'
 import { EmptyState, ErrorAlert, PageHeader } from '@/components/admin/primitives'
 import { CARD, FOCUS_RING, H2, META, PAGE, SECTION_DESC, STATUS_TEXT } from '@/components/admin/ui'
-import { MailIcon } from '@/components/icons'
 import { adminErrorMessage } from '@/lib/admin-action'
 import { SessionExpiredError, getHeldNewsletterIssues, getNewsletterStats } from '@/lib/admin-api'
 import { adminRole } from '@/lib/admin-role'
@@ -214,9 +213,7 @@ export default async function AdminNewsletterPage() {
             <p className={SECTION_DESC}>{t('issues.description')}</p>
             {stats.issues.length === 0 ? (
               <div className="mt-3">
-                <EmptyState icon={<MailIcon size={20} />} title={t('issues.emptyTitle')}>
-                  {t('issues.emptyBody')}
-                </EmptyState>
+                <EmptyState title={t('issues.emptyTitle')}>{t('issues.emptyBody')}</EmptyState>
               </div>
             ) : (
               <Issues issues={stats.issues} />

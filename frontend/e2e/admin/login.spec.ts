@@ -60,19 +60,20 @@ test.describe('Admin sign-in', () => {
     if (isMobile) await page.getByRole('button', { name: 'Menu' }).click()
     const sections = page.getByRole('list', { name: msg('Admin.shell.sectionsLabel') }).getByRole('link')
     await expect(sections).toHaveText([
+      // Content, then readers, then the site.
       msg('Admin.posts.preview.back'),
-      msg('Admin.shell.nav.analytics'),
       msg('Admin.shell.nav.topics'),
       'Series',
       msg('Admin.posts.row.featured'),
       msg('Admin.postImages.altDefault'),
+      msg('Admin.shell.nav.analytics'),
       msg('Admin.editor.commentsHeading'),
+      msg('Admin.shell.nav.contact'),
+      'Newsletter',
       msg('Admin.shell.nav.users'),
       msg('Admin.shell.nav.applications'),
-      'Newsletter',
-      msg('Admin.shell.nav.contact'),
-      msg('Admin.shell.nav.security'),
       msg('Admin.shell.nav.settings'),
+      msg('Admin.shell.nav.security'),
     ])
     await expect(sections.first()).toHaveAttribute('aria-current', 'page')
     expect((await readSeo(page)).robots).toBe('noindex, nofollow')

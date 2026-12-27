@@ -57,12 +57,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     //
     // Ghost-style layout: from lg a left sidebar + content area; below lg the sidebar becomes a top bar.
     // Flex rather than a two-column grid: the editor and the preview have no sidebar (AdminSidebar returns
-    // null), and the content area then takes the full width instead of falling into the 15rem column.
+    // null), and the content area then takes the full width instead of falling into the sidebar's column.
     <DraftOwner owner={draftOwner}>
       <div data-admin className="min-h-dvh bg-white text-neutral-900 [color-scheme:light] lg:flex">
         {/*
           Skip link: the first focusable thing on every admin page, so keyboard and screen reader users do not have to go
-                  through the site name, the "Menu" button and the eight nav items on every page. The same classes
+                  through the site name, the "Menu" button and the nav items on every page. The same classes
                   as the site's skip link (components/site/Header.tsx) except the `dark:` variant: admin has a single light theme.
                   Hidden with sr-only, NOT with `hidden` — display:none leaves the Tab order. `focus:absolute`
                   puts it in the top left corner, above the sidebar's sticky bar (z-30).
@@ -82,8 +82,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
           Sets no width or padding: each page wraps its content in PAGE
                   (components/admin/ui.ts), and the editor needs the full width.
+
+          The scroll margin: what takes the focus stops below the sticky menu bar of a phone.
         */}
-        <main id="main-content" className="min-w-0 flex-1">
+        <main id="main-content" className="min-w-0 flex-1 max-lg:[&_:is(a,button,input,select,textarea,summary)]:scroll-mt-16">
           {children}
         </main>
       </div>

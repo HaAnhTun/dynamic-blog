@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { ChevronLeftIcon, CircleAlertIcon } from '@/components/icons'
-import { BACK_LINK, H1, LEAD, postStatusLabel, postStatusTone } from './ui'
+import { BACK_LINK, FOCUS_RING, H1, LEAD, postStatusLabel, postStatusMark } from './ui'
 
 /*
  * Prebuilt admin blocks, shared by every screen. No
@@ -11,72 +11,82 @@ import { BACK_LINK, H1, LEAD, postStatusLabel, postStatusTone } from './ui'
  */
 
 /**
- * Page header: back link (if any), h1 title, description sentence, and a place for the primary button on the right. On a
- * phone the button drops below the title. The DOM order is the reading order: back, title, description, action.
+ * Page header: back link (if any), h1 title, description sentence, and a place for the buttons on the right, level with the title. On a
+ * phone the buttons stay beside the title and wrap below it only when they do not fit. The DOM order is the reading order: back,
+ * title, description, action.
+ *
+ * `description` is one short sentence. What takes longer to explain goes into `help`, closed until asked for.
  */
 export function PageHeader({
   title,
   description,
+  help,
   actions,
   back,
 }: {
   title: ReactNode
   description?: ReactNode
+  help?: ReactNode
   actions?: ReactNode
   back?: { href: string; label: string }
 }) {
+  const t = useTranslations('Admin.common')
   return (
-    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="min-w-0">
-        {back !== undefined && (
-          <Link href={back.href} className={`${BACK_LINK} mb-3`}>
-            <ChevronLeftIcon />
-            {back.label}
-          </Link>
-        )}
-        <h1 className={H1}>{title}</h1>
-        {description !== undefined && <p className={LEAD}>{description}</p>}
+    <div className="mb-4 sm:mb-5">
+      {back !== undefined && (
+        <Link href={back.href} className={`${BACK_LINK} mb-1 -ml-0.5`}>
+          <ChevronLeftIcon />
+          {back.label}
+        </Link>
+      )}
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+        <div className="min-w-0 sm:flex-1">
+          <h1 className={H1}>{title}</h1>
+          {description !== undefined && <p className={LEAD}>{description}</p>}
+        </div>
+        {actions !== undefined && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
-      {actions !== undefined && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+      {help !== undefined && (
+        <details className="mt-1 max-w-2xl text-[13px] leading-5 text-neutral-600">
+          <summary className={`w-fit cursor-pointer rounded-sm py-1 font-medium hover:text-neutral-900 ${FOCUS_RING}`}>
+            {t('aboutPage')}
+          </summary>
+          <div className="space-y-2 pt-1">{help}</div>
+        </details>
+      )}
     </div>
   )
 }
 
 /**
  * Empty state: what is empty (the title), why that matters and what to do next (the
- * explanatory sentence), then the action if there is one.
+ * explanatory sentence), then the action if there is one. Text at the page's left edge, no box: a dashed line means "drop a file here"
+ * in the admin, nothing else.
  *
  * `focusTarget`: the title carries `data-empty-list` and `tabIndex={-1}`, the focus target of
  * useFocusAfterRemoval when the last row of the list was just removed.
  */
 export function EmptyState({
-  icon,
   title,
   children,
   action,
   focusTarget = false,
 }: {
-  icon?: ReactNode
   title: string
   children?: ReactNode
   action?: ReactNode
   focusTarget?: boolean
 }) {
   return (
-    <div className="flex flex-col items-center rounded-lg border border-dashed border-neutral-300 bg-white px-6 py-10 text-center">
-      {icon !== undefined && (
-        <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 text-neutral-500">
-          {icon}
-        </span>
-      )}
+    <div className="py-5">
       <p
-        className="rounded-sm text-sm font-semibold text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand"
+        className="w-fit rounded-sm text-sm font-semibold text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand"
         {...(focusTarget ? { 'data-empty-list': true, tabIndex: -1 } : {})}
       >
         {title}
       </p>
-      {children !== undefined && <p className="mt-1 max-w-md text-sm leading-6 text-neutral-600">{children}</p>}
-      {action !== undefined && <div className="mt-5">{action}</div>}
+      {children !== undefined && <p className="mt-0.5 max-w-lg text-sm leading-5 text-neutral-600">{children}</p>}
+      {action !== undefined && <div className="mt-4">{action}</div>}
     </div>
   )
 }
@@ -98,14 +108,27 @@ export function ErrorAlert({ children, className }: { children: ReactNode; class
 }
 
 /**
- * One status: a colored dot and text. Color is never the only information, the text is always there.
+ * One status: a small square and text, the mark of the public timeline. Filled: readers see it, or it is saved. `hollow`: they do not,
+ * or it is not. The square reads without color, and the text is always there.
  * No border, no background: a list of twenty posts with twenty colored pills is noise.
- * `tone` is a text color class (`text-…`), taken from ui.ts (posts) or statuses.ts (comments, accounts).
+ * `tone` is a text color class (`text-…`) for the square, taken from ui.ts (posts) or statuses.ts (comments, accounts).
  */
-export function ToneBadge({ label, tone, className }: { label: string; tone: string; className?: string }) {
+export function ToneBadge({
+  label,
+  tone,
+  hollow = false,
+  className,
+}: {
+  label: string
+  tone: string
+  hollow?: boolean
+  className?: string
+}) {
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium ${tone} ${className ?? ''}`}>
-      <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
+    <span
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-neutral-700 ${className ?? ''}`}
+    >
+      <span aria-hidden="true" className={`size-2 shrink-0 border-2 border-current ${hollow ? '' : 'bg-current'} ${tone}`} />
       {label}
     </span>
   )
@@ -114,5 +137,5 @@ export function ToneBadge({ label, tone, className }: { label: string; tone: str
 /** Post status. */
 export function StatusBadge({ status, className }: { status: string; className?: string }) {
   const t = useTranslations('Admin.statuses')
-  return <ToneBadge label={postStatusLabel(status, t)} tone={postStatusTone(status)} className={className} />
+  return <ToneBadge label={postStatusLabel(status, t)} {...postStatusMark(status)} className={className} />
 }

@@ -10,7 +10,7 @@ import { ErrorAlert, ToneBadge } from './primitives'
 import { StaleListNotice } from './StaleListNotice'
 import { authorApplicationStatusLook, USER_STATUS } from './statuses'
 import { StepUpCodeField } from './StepUpCodeField'
-import { button, INPUT, LABEL, LIST, META, STATUS_TEXT } from './ui'
+import { button, INPUT, LABEL, LIST, META, STATUS_TEXT, ROW_ACTION, ROW_DANGER, CONFIRM_PANEL } from './ui'
 import { focusStayedIn, useRowAction } from './useRowAction'
 
 type Outcome = AdminAuthorApplication | { error: string }
@@ -28,13 +28,6 @@ export type AuthorApplicationListProps = {
   onApprove: (id: string, code?: string) => Promise<Outcome>
   onReject: (id: string) => Promise<Outcome>
 }
-
-const ROW_BUTTON = button('ghost', 'sm', 'aria-disabled:cursor-wait aria-disabled:opacity-60')
-const ROW_DANGER = button(
-  'ghost',
-  'sm',
-  'text-red-700 hover:bg-red-50 hover:text-red-800 aria-disabled:cursor-wait aria-disabled:opacity-60',
-)
 
 type Notice = { kind: 'approved' | 'rejected'; handle: string }
 
@@ -256,7 +249,7 @@ function ApplicationRow({
         </div>
         {pending && !self && panel === null && (
           <div className="flex shrink-0 flex-col items-end gap-1">
-            <button ref={approveButton} type="button" aria-disabled={busy} onClick={() => open('approve')} className={ROW_BUTTON}>
+            <button ref={approveButton} type="button" aria-disabled={busy} onClick={() => open('approve')} className={ROW_ACTION}>
               {/* Whitespace OUTSIDE the span, the rest of the name in ONE sr-only span (see UserTable). */}
               {t('approve')} <span className="sr-only">{t('ofApplicant', { handle })}</span>
             </button>
@@ -265,7 +258,7 @@ function ApplicationRow({
             </button>
           </div>
         )}
-        {!pending && <ToneBadge label={look.label} tone={look.tone} className="shrink-0" />}
+        {!pending && <ToneBadge label={look.label} tone={look.tone} hollow={look.hollow} className="shrink-0" />}
       </div>
 
       {panel === 'approve' && (
@@ -290,7 +283,7 @@ function ApplicationRow({
             event.preventDefault()
             close()
           }}
-          className="mt-3 rounded-lg border border-red-200 bg-red-50/60 p-4"
+          className={`mt-3 ${CONFIRM_PANEL}`}
         >
           <p id={promptId} className="text-[13px] leading-5 text-red-900">
             {t.rich('confirmReject', {
@@ -390,7 +383,7 @@ function ApprovePanel({
         event.preventDefault()
         onCancel()
       }}
-      className="mt-3 rounded-lg border border-red-200 bg-red-50/60 p-4"
+      className={`mt-3 ${CONFIRM_PANEL}`}
     >
       <p id={promptId} className="text-[13px] leading-5 text-red-900">
         {t.rich('confirmApprove', { handle, strong: (chunks) => <strong className="font-semibold">{chunks}</strong>, bdi })}

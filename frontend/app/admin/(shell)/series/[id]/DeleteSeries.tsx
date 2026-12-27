@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState } from 'react'
 import { isRedirectError } from '@/components/admin/PostEditor'
 import { ErrorAlert } from '@/components/admin/primitives'
-import { H2, SECTION_DESC, button } from '@/components/admin/ui'
+import { H2, SECTION_DESC, button, CONFIRM_PANEL } from '@/components/admin/ui'
 import { Trash2Icon } from '@/components/icons'
 
 export type DeleteSeriesProps = {
@@ -70,7 +70,7 @@ export default function DeleteSeries({ title, postCount, onDelete }: DeleteSerie
         {t('heading')}
       </h2>
       {confirming ? (
-        <div role="group" aria-labelledby={promptId} className="mt-3 rounded-lg border border-red-200 bg-red-50/60 p-4">
+        <div role="group" aria-labelledby={promptId} className={`mt-3 ${CONFIRM_PANEL}`}>
           {/* The bold question sits in <strong> (inline), not in its own block: the group's name is this whole
                         paragraph, and it must begin exactly with "Delete series “…”?" (E2E matches the start of the string). */}
           <p id={promptId} className="text-sm leading-6 text-red-900">

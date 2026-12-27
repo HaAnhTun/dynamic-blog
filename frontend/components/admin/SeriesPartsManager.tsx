@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useId, useRef, useState } from 'react'
 import type { Translator } from '@/i18n/translator'
-import { ArrowDownIcon, ArrowUpIcon, LayersIcon, PlusIcon, XIcon } from '@/components/icons'
+import { ArrowDownIcon, ArrowUpIcon, PlusIcon, XIcon } from '@/components/icons'
 import { isRedirectError } from './PostEditor'
 import { EmptyState, ErrorAlert } from './primitives'
 import { HINT, ICON_BUTTON, INPUT, LABEL, LIST, META, STATUS_TEXT, WARN_TEXT, button, postStatusLabel } from './ui'
@@ -172,7 +172,7 @@ export default function SeriesPartsManager({ parts, candidates: initialCandidate
     <div ref={containerRef}>
       {items.length === 0 ? (
         // Focus target when the last part was just removed (focusTarget: data-empty-list, tabIndex -1).
-        <EmptyState focusTarget icon={<LayersIcon />} title={t('emptyTitle')}>
+        <EmptyState focusTarget title={t('emptyTitle')}>
           {/* No candidates means the blog has no posts at all: "add from the box below" when that box only says
               "no posts left" would be a dead end. */}
           {candidates.length > 0 ? t('emptyBodyAdd') : t('emptyBodyWriteFirst')}
