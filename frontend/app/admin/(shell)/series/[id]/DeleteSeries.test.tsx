@@ -86,6 +86,27 @@ describe('DeleteSeries', () => {
     expect(screen.getByRole('button', { name: msg('Site.comments.form.cancel') })).toBeEnabled()
   })
 
+  it('Escape cancels too, but not while the delete is running', async () => {
+    let finish!: (value: { error: string }) => void
+    onDelete.mockReturnValue(new Promise((resolve) => (finish = resolve)))
+    renderDelete()
+    const forever = () => screen.queryByRole('button', { name: msg('Admin.posts.delete.forever') })
+
+    await click(msg('Admin.series.delete.heading'))
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' })
+    expect(forever()).toBeNull()
+    expect(screen.getByRole('button', { name: msg('Admin.series.delete.heading') })).toHaveFocus()
+
+    await click(msg('Admin.series.delete.heading'))
+    await click(msg('Admin.posts.delete.forever'))
+    fireEvent.keyDown(screen.getByRole('group'), { key: 'Escape' })
+    expect(forever()).toBeInTheDocument()
+
+    await act(async () => finish({ error: msg('Errors.admin.codes.SERIES_NOT_FOUND') }))
+    // The buttons were disabled meanwhile: the focus must not stay on <body>.
+    expect(screen.getByRole('button', { name: msg('Site.comments.form.cancel') })).toHaveFocus()
+  })
+
   it('error → role="alert", stays on the confirmation step to retry or cancel', async () => {
     onDelete.mockResolvedValue({ error: msg('Errors.admin.codes.SERIES_NOT_FOUND') })
     renderDelete()

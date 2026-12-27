@@ -76,12 +76,24 @@ export default function DeletePost({ title, published, author, onDelete }: Delet
     }
   }
 
+  function dismiss() {
+    setError(null)
+    setConfirming(false)
+  }
+
   const promptId = `${id}-prompt`
 
   return (
     <SettingsGroup heading={t('heading')}>
       {confirming ? (
-        <div role="group" aria-labelledby={promptId} className={CONFIRM_PANEL}>
+        <div
+          role="group"
+          aria-labelledby={promptId}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && !pending) dismiss()
+          }}
+          className={CONFIRM_PANEL}
+        >
           {/* The bold question sits in a <strong> (inline): the group's name is the whole paragraph, starting with the question. */}
           <p id={promptId} className="text-[13px] leading-5 text-red-900">
             <strong className="font-semibold">{t('question', { title })}</strong> {published && <>{t('publishedWarning')} </>}
@@ -92,16 +104,7 @@ export default function DeletePost({ title, published, author, onDelete }: Delet
               <Trash2Icon />
               {author ? t('author.confirm') : t('forever')}
             </button>
-            <button
-              ref={cancel}
-              type="button"
-              disabled={pending}
-              onClick={() => {
-                setError(null)
-                setConfirming(false)
-              }}
-              className={button('secondary', 'sm')}
-            >
+            <button ref={cancel} type="button" disabled={pending} onClick={dismiss} className={button('secondary', 'sm')}>
               {t('cancel')}
             </button>
           </div>

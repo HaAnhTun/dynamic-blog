@@ -284,6 +284,11 @@ function PhotoRow({
     if (result !== undefined && result !== null) setError(result.error)
   }
 
+  function dismiss() {
+    setError(null)
+    setConfirming(false)
+  }
+
   const name = nameOf(photo, t)
   const promptId = `${id}-prompt`
 
@@ -346,7 +351,14 @@ function PhotoRow({
               }}
             />
             {confirming ? (
-              <div role="group" aria-labelledby={promptId} className={`w-full ${CONFIRM_PANEL}`}>
+              <div
+                role="group"
+                aria-labelledby={promptId}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape' && !busy) dismiss()
+                }}
+                className={`w-full ${CONFIRM_PANEL}`}
+              >
                 <p id={promptId} className="text-sm font-medium text-red-900">
                   {t('deleteQuestion')}
                 </p>
@@ -360,16 +372,7 @@ function PhotoRow({
                     <Trash2Icon />
                     {t('deleteConfirm')}
                   </button>
-                  <button
-                    ref={cancel}
-                    type="button"
-                    disabled={busy}
-                    onClick={() => {
-                      setError(null)
-                      setConfirming(false)
-                    }}
-                    className={button('secondary', 'sm')}
-                  >
+                  <button ref={cancel} type="button" disabled={busy} onClick={dismiss} className={button('secondary', 'sm')}>
                     {t('cancel')}
                   </button>
                 </div>

@@ -1411,6 +1411,19 @@ describe('PostEditor — images inside the post body', () => {
     expect(within(panel).getByRole('heading', { name: msg('Admin.postImages.heading') })).toHaveFocus()
   })
 
+  it('Escape cancels the delete too', async () => {
+    renderWithImages([IMAGE])
+    const panel = screen.getByRole('region', { name: msg('Admin.postImages.heading') })
+    const remover = () =>
+      within(panel).getByRole('button', { name: msg('Admin.postImages.deleteAria', { label: 'so do kien truc' }) })
+
+    await userEvent.click(remover())
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' })
+
+    expect(remover()).toHaveFocus()
+    expect(remove).not.toHaveBeenCalled()
+  })
+
   it('cancelling delete: focus returns to the "Delete" button of that image', async () => {
     renderWithImages([IMAGE])
     const panel = screen.getByRole('region', { name: msg('Admin.postImages.heading') })
@@ -1675,6 +1688,18 @@ describe('PostEditor — history', () => {
     expect(restore).toHaveBeenCalledWith('r1')
     expect(screen.queryByRole('alert')).toBeNull()
     expect(within(prompt).getByRole('button', { name: msg('Admin.revisions.restoring') })).toBeDisabled()
+  })
+
+  it('Escape cancels the restore and returns focus to its button', async () => {
+    load.mockResolvedValue({ revision: REVISION })
+    renderHistory()
+    await userEvent.click(screen.getByRole('button', { name: VIEW_REVISION }))
+    await userEvent.click(screen.getByRole('button', { name: msg('Admin.revisions.restoreThis') }))
+
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' })
+
+    expect(screen.getByRole('button', { name: msg('Admin.revisions.restoreThis') })).toHaveFocus()
+    expect(restore).not.toHaveBeenCalled()
   })
 
   it('a version that was cleaned up: in-place error', async () => {

@@ -32,6 +32,17 @@ describe('DeletePost', () => {
     expect(screen.getByRole('button', { name: msg('Admin.posts.delete.heading') })).toHaveFocus()
   })
 
+  it('Escape cancels the confirmation and returns focus to "Delete post"', async () => {
+    render(<DeletePost title="Draft post" published={false} author={false} onDelete={onDelete} />)
+
+    await click(msg('Admin.posts.delete.heading'))
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' })
+
+    expect(screen.queryByRole('group', CONFIRMATION)).toBeNull()
+    expect(screen.getByRole('button', { name: msg('Admin.posts.delete.heading') })).toHaveFocus()
+    expect(onDelete).not.toHaveBeenCalled()
+  })
+
   it('published post: the confirmation says the public path will become a 404', async () => {
     render(<DeletePost title="Published post" published author={false} onDelete={onDelete} />)
 

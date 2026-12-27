@@ -215,7 +215,13 @@ export default function UndoImport({
                 </button>
               </div>
               {confirming && (
-                <div id={`${id}-confirm`} className={`mt-3 max-w-3xl ${CONFIRM_PANEL}`}>
+                <div
+                  id={`${id}-confirm`}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape' && phase !== 'undoing') cancel()
+                  }}
+                  className={`mt-3 max-w-3xl ${CONFIRM_PANEL}`}
+                >
                   <p className="text-[13px] leading-5 font-semibold text-red-900">{t('confirmText')}</p>
                   <p className="mt-2 text-[13px] leading-5 text-red-900">{t('keptHeading')}</p>
                   <ul className="mt-0.5 list-disc space-y-0.5 pl-5 text-[13px] leading-5 text-red-900">

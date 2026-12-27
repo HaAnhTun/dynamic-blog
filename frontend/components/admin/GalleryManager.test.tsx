@@ -269,6 +269,18 @@ describe('GalleryManager', () => {
     expect(onDelete).not.toHaveBeenCalled()
   })
 
+  it('Escape cancels the delete step too', async () => {
+    renderManager()
+    const row = rowOf('Old quarter at night')
+
+    await click(within(row).getByRole('button', { name: literal(msg('Admin.gallery.manager.delete'), 'i', '^') }))
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' })
+
+    expect(within(row).queryByRole('button', { name: msg('Admin.posts.delete.forever') })).toBeNull()
+    expect(within(row).getByRole('button', { name: literal(msg('Admin.gallery.manager.delete'), 'i', '^') })).toHaveFocus()
+    expect(onDelete).not.toHaveBeenCalled()
+  })
+
   it('delete error → message in the row, the image is still there', async () => {
     onDelete.mockResolvedValue({ error: msg('Errors.admin.codes.GALLERY_PHOTO_NOT_FOUND') })
     renderManager()

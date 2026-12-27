@@ -96,6 +96,17 @@ describe('UndoImport confirmation', () => {
     expect(button('button')).toHaveFocus()
     expect(onUndo).not.toHaveBeenCalled()
   })
+
+  it('Escape cancels too', async () => {
+    const { onUndo } = setup()
+
+    await press('button')
+    fireEvent.keyDown(button('cancel'), { key: 'Escape' })
+
+    expect(screen.queryByText(p('confirmText'))).not.toBeInTheDocument()
+    expect(button('button')).toHaveFocus()
+    expect(onUndo).not.toHaveBeenCalled()
+  })
 })
 
 describe('UndoImport result', () => {

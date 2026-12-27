@@ -67,6 +67,11 @@ export default function PostImagesPanel({ images, canUpload, hintId, busy, inUse
     trigger?.focus()
   }, [confirming])
 
+  function dismiss(imageId: string) {
+    returnTo.current = imageId
+    setConfirming(null)
+  }
+
   useEffect(() => {
     if (deleting || !refocusCancel.current) return
     refocusCancel.current = false
@@ -142,6 +147,9 @@ export default function PostImagesPanel({ images, canUpload, hintId, busy, inUse
                       role="group"
                       aria-labelledby={questionId}
                       aria-describedby={detailsId}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Escape' && !locked) dismiss(image.id)
+                      }}
                       className={`mt-2 ${CONFIRM_PANEL}`}
                     >
                       <p className="text-[13px] leading-5 text-red-900">
@@ -164,10 +172,7 @@ export default function PostImagesPanel({ images, canUpload, hintId, busy, inUse
                           ref={cancel}
                           type="button"
                           disabled={locked}
-                          onClick={() => {
-                            returnTo.current = image.id
-                            setConfirming(null)
-                          }}
+                          onClick={() => dismiss(image.id)}
                           className={button('secondary', 'sm')}
                         >
                           {t('cancel')}
