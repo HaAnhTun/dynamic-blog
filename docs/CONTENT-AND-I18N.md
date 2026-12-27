@@ -121,7 +121,7 @@ With `DEFAULT_LOCALE=vi` the roles swap (`/writing` is Vietnamese, `/en/writing`
 - **Case studies and the owner's name** are the ones saved in `/admin/settings`, in the default language; a section that was never
   saved uses the packaged one of the same file. Neither they nor the static pages are per language. With Meilisearch, a removed
   case study disappears at once, and a new or renamed one is indexed by the next reconciliation (hourly) or an admin reindex.
-- **Agent skills** (`agent_skills`) are not searched yet.
+- **Agent skills** (`agent_skills`): the page `/skills` is found as a static page; the single skills are not searched yet.
 - The search query is never logged.
 
 ## Newsletter

@@ -149,6 +149,11 @@ các khối như bài viết (tối đa 20000 ký tự), liên kết mã nguồn
 lần cuối. Tối đa 30 skill, ít hơn nếu mô tả dài (một mục chứa tối đa 200.000 byte); **Thêm một skill cho AI agent**, **Xoá**,
 **Lên** và **Xuống** đổi danh sách. Danh sách trống vẫn hợp lệ.
 
+Các skill hiện ở `/skills` (mục **Skill** trên menu), mỗi skill có một trang riêng `/skills/<mã định danh>`. Skill đầu danh sách được
+hiện lớn nhất, nên hãy đặt skill bạn muốn giới thiệu lên đầu. Mỗi skill có một dụng cụ được vẽ theo mã định danh; thêm skill mới ở đầu danh
+sách thì các skill khác giữ nguyên dụng cụ của mình. Nút chép chép lệnh đúng như bạn đã nhập. Bài viết liên quan chỉ hiện khi nó đang được
+đăng. Khi danh sách trống, trang nói rằng chưa có skill nào được chia sẻ, và mục trên menu vẫn còn.
+
 **Biểu mẫu dòng thời gian.** Mục Dòng thời gian là một biểu mẫu, không phải ô JSON. Mỗi mục có loại (kinh nghiệm hoặc học vấn), vị trí
 hoặc bằng cấp, công ty hoặc trường, một liên kết (`https://`) mà tên dẫn tới, thời gian (văn bản tự do như `09/2023 - Hiện tại`), địa
 điểm, bộ phận, mô tả ngắn, các điểm nổi bật (mỗi dòng một gạch đầu dòng, tối đa 12) và công nghệ (mỗi dòng một công nghệ, hiển thị

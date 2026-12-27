@@ -149,6 +149,11 @@ take several lines; it is shown as text and never run), an optional Markdown des
 to 20000 characters), an optional `https://` source link, the slug of a related article and the date of the last update. Up to
 30 skills, less with long descriptions (a section holds at most 200,000 bytes); **Add**, **Remove** and **Move up** / **Move down** change the list. An empty list is allowed.
 
+The skills show on `/skills` (the menu item **Skills**), each on its own page `/skills/<identifier>`. The first skill of the list is
+the large one, so put the one you recommend first. Each skill gets a drawn tool from its identifier; add new skills at the top and the others keep
+theirs. The copy button copies the command exactly as you typed it. A related article shows only while it is published. With an
+empty list the page says that nothing is shared yet, and the menu item stays.
+
 **The timeline form.** The Timeline section is a form, not a JSON box. Each entry has a type (experience or education), the role or
 degree, the company or school, a link (`https://`) that the name links to, the period (free text such as `09/2023 - Present`), a
 location, a department, a short description, the highlights (one bullet point per line, up to 12) and the technologies (one per

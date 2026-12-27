@@ -45,8 +45,8 @@ Cài đặt quản trị (nội dung site theo từng ngôn ngữ), tiếng Anh.
 - **Các khối bài viết và soạn bài bằng AI.** Bài viết có thể dùng các khối có sẵn (hộp chú ý, hình có chú thích, bảng so sánh, sơ đồ Mermaid, các bước,
   thẻ mã nguồn, phần mở rộng, ...) và được nhập dưới dạng gói ZIP cùng ảnh của nó, do trợ lý AI viết theo lời nhắc soạn bài được tạo sẵn, rồi xem thử
   ngay trong trang bài viết thật ([docs/content-blocks.md](docs/content-blocks.md), [docs/ai-article-authoring.md](docs/ai-article-authoring.md), tiếng Anh).
-- **Nội dung của chủ site nằm trong cơ sở dữ liệu.** Tên site, hồ sơ, giới thiệu, kỹ năng, dòng thời gian, liên hệ, blog nên đọc
-  và case study được sửa ở `/admin/settings`, có lịch sử phiên bản, xuất và nhập JSON, và nhập hồ sơ từ tệp Markdown (tệp mẫu,
+- **Nội dung của chủ site nằm trong cơ sở dữ liệu.** Tên site, hồ sơ, giới thiệu, kỹ năng, dòng thời gian, liên hệ, blog nên đọc,
+  case study và các skill cho AI agent bạn chia sẻ được sửa ở `/admin/settings`, có lịch sử phiên bản, xuất và nhập JSON, và nhập hồ sơ từ tệp Markdown (tệp mẫu,
   xem thử, hoàn tác) mà bạn có thể điền tay hoặc nhờ trợ lý AI. Không có thông tin cá nhân nào nằm trong mã nguồn.
 - **Độc giả (không bắt buộc).** Đăng nhập bằng GitHub, bình luận có trả lời, thích, lưu bài và thông báo.
 - **Newsletter.** Xác nhận hai bước, mỗi bài đăng gửi một email, theo ngôn ngữ của người đăng ký. Gửi email thật cần một nhà cung

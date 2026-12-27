@@ -45,7 +45,7 @@ Admin settings (site content per language), English. Viewport and date: 1280 x 8
 - **Article blocks and AI authoring.** Posts can use native blocks (callouts, figures, comparisons, Mermaid diagrams, steps, code tabs, details and
   more) and be imported as a ZIP package with their images, written by an AI assistant from a generated authoring prompt and previewed in the real
   article page ([docs/content-blocks.md](docs/content-blocks.md), [docs/ai-article-authoring.md](docs/ai-article-authoring.md)).
-- **Owner content in the database.** Site name, profile, about, skills, timeline, contact, blogroll and case studies are edited in
+- **Owner content in the database.** Site name, profile, about, skills, timeline, contact, blogroll, case studies and the AI agent skills you share are edited in
   `/admin/settings`, with version history, JSON export and import, and a Markdown profile import (template, preview, undo) that
   can be filled by hand or with an AI assistant. Nothing about an owner is in the code.
 - **Readers (optional).** GitHub sign-in, comments with replies, likes, saved posts and notifications.

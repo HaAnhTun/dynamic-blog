@@ -285,6 +285,14 @@ report a vulnerability, read [the policy](../SECURITY.md) at the root of the rep
   blocks, rendered by `renderMarkdown` through the same sanitizing schema and the same parse and highlighting bounds as a post (see
   "Markdown in posts" above), so its links follow the rules of a post, not those of the URL fields. No field can carry a role or
   credential.
+- **Shared AI agent skills** (`agent_skills`, `/skills` and `/skills/<slug>`, written by an ADMIN) hold two more fields that are not
+  one line of text. The `body` is Markdown with the same rules as the About body: `renderMarkdown`, the sanitizing schema, the parse and
+  highlighting bounds. An install `command` is text and nothing else: React escapes it, it is never a link, never HTML and never
+  run, by the site or by the browser. The copy button copies the stored string, and the page of the skill shows that same string whole, so the
+  clipboard holds nothing a reader could not see there; when the clipboard is refused the text is selected instead. The page tells readers
+  to read a skill before they install it: an agent follows what the skill says. The source link must be `https://` and is sent
+  without a referrer, and a related article shows only when it is in the public list of published posts, never as a draft's title or a dead link
+  (`app/[locale]/(site)/skills/page.test.tsx`, `components/site/CommandBox.test.tsx`).
 
 ## Password policy
 
@@ -1023,7 +1031,7 @@ demand to `.next/server/route-cache` (about 250 KB a page: the HTML, the data an
 to `.next/cache/fetch-cache`. Two weaknesses came with that. Both are closed, and because the containers are read-only the way they are
 closed differs between the image and a plain `next start`:
 
-- *Anyone could fill the disk.* A 404 is a page too, and the address in `/posts/<slug>` and `/case-studies/<slug>` is the caller's:
+- *Anyone could fill the disk.* A 404 is a page too, and the address in `/posts/<slug>`, `/case-studies/<slug>` and `/skills/<slug>` is the caller's:
   24 requests for made-up addresses wrote 6.3 MB to disk, and nothing ever removed them. With `frontend/cache-handler.mjs` (configured in
   every build but `next dev`, so in the image and in `next start`) nothing of the kind is written: pages rendered on demand and the data
   cache live in the in-memory LRU of Next (`cacheMaxMemorySize`, 50 MB by default, least recently used first), and a flood of made-up

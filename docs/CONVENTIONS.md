@@ -168,6 +168,12 @@ Javadoc rules.
   (section 7); the `body` of an agent skill is the same, and its install `command` keeps its line breaks (LF, `@CommandText`)
   and is only ever shown as text. A section is at most 200,000 bytes of JSON, so long bodies limit the number of skills
   below 30. No field can carry a role, permission or credential. Case-study measurements need a `source`.
+- **Agent skills on the public pages.** The band of the home page, `/skills` and `/skills/<slug>` draw a skill as a tool on a shadow
+  board (`frontend/lib/tool-art.ts`, `ToolArt`). The tool comes from the slug and from its place in the list, so call `assignTools`
+  with the full list everywhere. The colors `board`, `board-shadow`, `board-rail`, `metal*` and `link-ink` (`app/globals.css`) belong
+  to these skills: the large blue always means "a skill hangs here". The display font (`components/site/display-font.ts`,
+  `font-display`) is imported by the pages that use it only, with its variable class on a wrapper in the page, never on `<html>`.
+  Fixed ids on `/skills/<slug>` start with `_`, which no heading of the Markdown body can take.
 - **Versions.** Every key has a schema version. Older versions are upgraded through `SiteContentUpgrades` on read, write and import;
   unknown versions are rejected. Changing a shape means: raise the current version, register the upgrader, update
   `lib/site-content-types.ts`, the defaults and the tests.
