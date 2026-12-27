@@ -62,48 +62,49 @@ export default function MfaSection({
   }
 
   return (
-    <section aria-labelledby="security-mfa" className={`${CARD} p-5 sm:p-6`}>
+    <section aria-labelledby="security-mfa">
       <h2 id="security-mfa" className={H2}>
         {t('mfaTitle')}
       </h2>
-      <p className="mt-3">
+      <p className="mt-2">
         <ToneBadge
           label={status.enrolled ? t('status.on') : t('status.off')}
           tone={status.enrolled ? 'text-emerald-700' : 'text-amber-700'}
+          hollow={!status.enrolled}
         />
       </p>
       {!status.enrolled && !isAdmin && <p className={SECTION_DESC}>{t('offHint')}</p>}
       {status.enrolled && (
-        <p className={`mt-2 ${low ? WARN_TEXT : STATUS_TEXT}`}>
+        <p className={`mt-1 ${low ? WARN_TEXT : STATUS_TEXT}`}>
           {t('recoveryLeft', { count: status.recoveryCodesRemaining })}
           {low && ` ${t('recoveryLowHint')}`}
         </p>
       )}
       {isAdmin && <p className={SECTION_DESC}>{t('adminRequired')}</p>}
       {/* Always present, so that the change is announced. */}
-      <p role="status" className={`mt-3 min-h-6 ${STATUS_TEXT}`}>
+      <p role="status" className={`[&:not(:empty)]:mt-3 ${STATUS_TEXT}`}>
         {notice !== null ? t(`notice.${notice}`) : ''}
       </p>
 
       {action === null && (
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           {status.enrolled ? (
             <>
-              <button type="button" onClick={() => open('regenerate')} className={button('secondary', 'md')}>
+              <button type="button" onClick={() => open('regenerate')} className={button('secondary')}>
                 {t('regenerate')}
               </button>
-              <button type="button" onClick={() => open('replace')} className={button('secondary', 'md')}>
+              <button type="button" onClick={() => open('replace')} className={button('secondary')}>
                 {t('replace')}
               </button>
               {!isAdmin && (
-                <button type="button" onClick={() => open('turnOff')} className={button('danger', 'md')}>
+                <button type="button" onClick={() => open('turnOff')} className={button('danger')}>
                   {t('turnOff')}
                 </button>
               )}
             </>
           ) : (
             !isAdmin && (
-              <button type="button" onClick={() => open('turnOn')} className={button('primary', 'md')}>
+              <button type="button" onClick={() => open('turnOn')} className={button('primary')}>
                 {t('turnOn')}
               </button>
             )
@@ -112,7 +113,7 @@ export default function MfaSection({
       )}
 
       {action !== null && (
-        <div className="mt-4 border-t border-neutral-200 pt-5">
+        <div className={`mt-4 max-w-md p-4 sm:p-5 ${CARD}`}>
           {action === 'turnOn' && (
             <EnrollFlow
               beginUrl={ENDPOINTS.enrollBegin}

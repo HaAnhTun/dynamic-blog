@@ -6,7 +6,7 @@ import { formatDateTime } from '@/lib/date'
 import { asLocale } from '@/lib/format'
 import type { Session } from '@/lib/types'
 import { ErrorAlert, ToneBadge } from './primitives'
-import { button, META, STATUS_TEXT } from './ui'
+import { LIST, META, ROW_DANGER, STATUS_TEXT } from './ui'
 import { useFocusAfterRemoval } from './useFocusAfterRemoval'
 import { useRowAction } from './useRowAction'
 
@@ -56,17 +56,17 @@ export function SessionList({
           {t('none')}
         </p>
       ) : (
-        <ul className="divide-y divide-neutral-100">
+        <ul className={LIST}>
           {rows.map((session) => (
-            <li key={session.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+            <li key={session.id} className="flex items-center justify-between gap-x-4 py-2.5">
               <div className="min-w-0">
-                <p className="flex flex-wrap items-center gap-2 text-sm text-neutral-900">
+                <p className="flex flex-wrap items-center gap-x-3.5 text-sm font-medium text-neutral-900">
                   <SessionTime message="started" iso={session.startedAt} />
                   {session.current && <ToneBadge label={t('current')} tone="text-emerald-700" />}
-                  {session.secondStepVerified && <ToneBadge label={t('secondStep')} tone="text-neutral-600" />}
                 </p>
-                <p className={META}>
+                <p className={`flex flex-wrap gap-x-3.5 ${META}`}>
                   <SessionTime message="lastUsed" iso={session.lastUsedAt} />
+                  {session.secondStepVerified && <span>{t('secondStep')}</span>}
                 </p>
               </div>
               {!session.current && (
@@ -75,11 +75,7 @@ export function SessionList({
                   data-remove-for={session.id}
                   aria-disabled={action.pending || undefined}
                   onClick={() => end(session.id)}
-                  className={button(
-                    'ghost',
-                    'sm',
-                    'text-red-700 hover:bg-red-50 hover:text-red-800 aria-disabled:cursor-wait aria-disabled:opacity-60',
-                  )}
+                  className={ROW_DANGER}
                 >
                   {t('end')}{' '}
                   <span className="sr-only">
@@ -92,7 +88,7 @@ export function SessionList({
         </ul>
       )}
       {/* Always present: a live region must exist before its content changes for the change to be announced. */}
-      <p role="status" className={STATUS_TEXT}>
+      <p role="status" className={`[&:not(:empty)]:mt-3 ${STATUS_TEXT}`}>
         {ended ? t('ended') : ''}
       </p>
       {action.error !== null && <ErrorAlert className="mt-3">{action.error}</ErrorAlert>}

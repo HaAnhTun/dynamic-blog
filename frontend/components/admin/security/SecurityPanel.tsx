@@ -44,28 +44,35 @@ export default function SecurityPanel({
   }
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div>
       {reauthenticate && (
         <div
           role="alert"
-          className="flex flex-col gap-3 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+          className="mb-8 flex flex-col gap-3 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
         >
-          <p className="text-sm leading-6 text-amber-900">{t('reauth')}</p>
+          <p className="text-sm text-amber-900">{t('reauth')}</p>
           {status.hasPassword ? (
-            <Link href={adminLoginPath(SECURITY_PATH)} className={button('primary', 'md', 'shrink-0')}>
+            <Link href={adminLoginPath(SECURITY_PATH)} className={button('primary')}>
               {t('reauthAction')}
             </Link>
           ) : (
-            <GitHubLoginLink returnTo={SECURITY_PATH} className={button('primary', 'md', 'shrink-0')}>
+            <GitHubLoginLink returnTo={SECURITY_PATH} className={button('primary')}>
               {t('reauthAction')}
             </GitHubLoginLink>
           )}
         </div>
       )}
-      <MfaSection status={status} role={role} onRefused={refused} />
-      <PasswordForm status={status} onRefused={refused} />
-      {children}
-      <SignOutEverywhere />
+      {/* What proves who you are on the left, where you are signed in on the right. */}
+      <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="min-w-0 space-y-10">
+          <MfaSection status={status} role={role} onRefused={refused} />
+          <PasswordForm status={status} onRefused={refused} />
+        </div>
+        <div className="min-w-0 space-y-10">
+          {children}
+          <SignOutEverywhere />
+        </div>
+      </div>
     </div>
   )
 }

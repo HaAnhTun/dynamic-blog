@@ -29,7 +29,7 @@ export default async function EnrollPage(props: PageProps<'/admin/login/enroll'>
   const { site } = await getDefaultSiteContent()
   return (
     <LoginFrame siteName={site.name} title={t('title')} lead={t('lead')}>
-      <div className={`${CARD} mt-8 p-6 sm:p-8`}>
+      <div className={`${CARD} mt-6 p-5 sm:p-6`}>
         <EnrollForm next={next} askEnrollmentCode={firstParam(code) === '1'} />
       </div>
     </LoginFrame>

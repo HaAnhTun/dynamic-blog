@@ -41,12 +41,16 @@ export default function SecretKey({ secret }: { secret: EnrollmentSecret }) {
 
   return (
     <div>
-      <p className="text-sm leading-6 text-neutral-600">{t('step2')}</p>
+      <p className="text-sm text-neutral-600">{t('step2')}</p>
       <div role="group" aria-labelledby={nameId} className="mt-3 rounded-md border border-neutral-200 bg-neutral-50 px-4 py-3">
         <p id={nameId} className={`${LABEL} !mb-1`}>
           {t('secret')}
         </p>
-        <code ref={key} translate="no" className="block font-mono text-base tracking-wider break-all text-neutral-900 select-all">
+        <code
+          ref={key}
+          translate="no"
+          className="block font-mono text-base tracking-wider [overflow-wrap:anywhere] text-neutral-900 select-all"
+        >
           {groupsOfFour(secret.secretBase32)}
         </code>
       </div>
@@ -60,7 +64,7 @@ export default function SecretKey({ secret }: { secret: EnrollmentSecret }) {
           </a>
         )}
       </div>
-      <p role="status" aria-live="polite" className={`mt-2 min-h-6 ${STATUS_TEXT}`}>
+      <p role="status" aria-live="polite" className={`[&:not(:empty)]:mt-2 ${STATUS_TEXT}`}>
         {status === 'copied' ? t('copied') : status === 'selected' ? t('copySelected') : ''}
       </p>
     </div>

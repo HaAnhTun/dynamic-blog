@@ -81,7 +81,7 @@ export default function LoginForm({ next = '/admin' }: { next?: string }) {
       method="post"
       action={LOGIN_ENDPOINT}
       onSubmit={onSubmit}
-      className="space-y-5"
+      className="space-y-4"
     >
       <div>
         <label htmlFor="email" className={LABEL}>
@@ -97,11 +97,7 @@ export default function LoginForm({ next = '/admin' }: { next?: string }) {
       </div>
       {/* Right above the button: the next press goes past the previous error message. */}
       {error !== null && <ErrorAlert>{error}</ErrorAlert>}
-      {/* min-h-10, not h-10: the md size of button() already carries h-9, and when two height
-          classes apply at once the winner is decided by the order Tailwind emits CSS, not the order
-          written. A larger min-height always beats height. The button is one step taller because it
-          is the only job on the whole page. */}
-      <button type="submit" disabled={pending} className={button('primary', 'md', 'w-full min-h-10')}>
+      <button type="submit" disabled={pending} className={button('primary', 'md', 'w-full')}>
         {pending ? t('submitting') : t('submit')}
       </button>
     </form>

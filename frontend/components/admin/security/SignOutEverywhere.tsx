@@ -2,17 +2,19 @@
 
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { clearClientSessionData } from '@/lib/client-session-data'
 import { postMfa } from '@/lib/mfa-client'
 import { ErrorAlert } from '../primitives'
-import { button, CARD, H2, SECTION_DESC } from '../ui'
+import { button, CONFIRM_PANEL, H2, SECTION_DESC } from '../ui'
 import { ENDPOINTS } from './endpoints'
 
 /**
  * "Sign out everywhere": ends every session of the account, this one included, through the existing `revoke-all` (lib/admin-security-bff.ts
  * clears the cookies). One meaning only: no "everywhere else" variant. It asks first, in place, because it ends the session that is
  * pressing the button; it needs no recent sign-in (ending sessions is never the dangerous direction).
+ *
+ * The question opens with the focus on Cancel; Cancel and Escape give it back to the button that asked.
  *
  * Like the Sign out button, it empties what the browser keeps for the writer (the editor's drafts, recent searches; they follow the
  * writer, not the machine) and goes to the sign-in.
@@ -23,6 +25,16 @@ export default function SignOutEverywhere() {
   const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const askButton = useRef<HTMLButtonElement>(null)
+  const cancelButton = useRef<HTMLButtonElement>(null)
+  // Whichever of the two appears takes the focus of the one that went away; not on the first render.
+  const wasAsking = useRef(false)
+  useEffect(() => {
+    if (asking === wasAsking.current) return
+    wasAsking.current = asking
+    ;(asking ? cancelButton : askButton).current?.focus()
+  }, [asking])
 
   async function confirm() {
     setError(null)
@@ -38,25 +50,40 @@ export default function SignOutEverywhere() {
   }
 
   return (
-    <section aria-labelledby="security-sign-out" className={`${CARD} p-5 sm:p-6`}>
+    <section aria-labelledby="security-sign-out">
       <h2 id="security-sign-out" className={H2}>
         {t('signOutEverywhere')}
       </h2>
       <p className={SECTION_DESC}>{t('signOutLead')}</p>
       {error !== null && <ErrorAlert className="mt-4">{error}</ErrorAlert>}
       {asking ? (
-        <div role="group" aria-label={t('signOutConfirm')} className="mt-4 flex flex-wrap items-center gap-2">
-          <p className="mr-2 text-sm font-medium text-neutral-900">{t('signOutConfirm')}</p>
-          <button type="button" disabled={busy} onClick={confirm} className={button('dangerSolid', 'md')}>
-            {busy ? t('working') : t('signOutEverywhere')}
-          </button>
-          <button type="button" disabled={busy} onClick={() => setAsking(false)} className={button('ghost', 'md')}>
-            {t('cancel')}
-          </button>
+        <div
+          role="group"
+          aria-label={t('signOutConfirm')}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && !busy) setAsking(false)
+          }}
+          className={`mt-4 ${CONFIRM_PANEL}`}
+        >
+          <p className="text-sm font-semibold text-red-900">{t('signOutConfirm')}</p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            <button type="button" disabled={busy} onClick={confirm} className={button('dangerSolid', 'sm')}>
+              {busy ? t('working') : t('signOutEverywhere')}
+            </button>
+            <button
+              ref={cancelButton}
+              type="button"
+              disabled={busy}
+              onClick={() => setAsking(false)}
+              className={button('secondary', 'sm')}
+            >
+              {t('cancel')}
+            </button>
+          </div>
         </div>
       ) : (
         <div className="mt-4">
-          <button type="button" onClick={() => setAsking(true)} className={button('danger', 'md')}>
+          <button ref={askButton} type="button" onClick={() => setAsking(true)} className={button('danger')}>
             {t('signOutEverywhere')}
           </button>
         </div>

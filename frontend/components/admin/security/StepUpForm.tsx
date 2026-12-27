@@ -65,7 +65,7 @@ export default function StepUpForm({
 
   return (
     <form method="post" action={url} onSubmit={submit} noValidate className="space-y-4">
-      {lead !== undefined && <p className="text-sm leading-6 text-neutral-600">{lead}</p>}
+      {lead !== undefined && <p className="text-sm text-neutral-600">{lead}</p>}
       <div>
         <label htmlFor={codeId} className={LABEL}>
           {t('currentCode')}
@@ -100,10 +100,10 @@ export default function StepUpForm({
       )}
       {error !== null && <ErrorAlert>{error}</ErrorAlert>}
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={busy} className={button(danger ? 'dangerSolid' : 'primary', 'md', 'min-h-10')}>
+        <button type="submit" disabled={busy} className={button(danger ? 'dangerSolid' : 'primary')}>
           {busy ? workingLabel : submitLabel}
         </button>
-        <button type="button" onClick={onCancel} className={button('ghost', 'md')}>
+        <button type="button" onClick={onCancel} className={button('ghost')}>
           {t('cancel')}
         </button>
       </div>

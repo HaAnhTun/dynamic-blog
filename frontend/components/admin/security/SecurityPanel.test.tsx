@@ -431,10 +431,16 @@ describe('SecurityPanel: sign out everywhere', () => {
     renderWithIntl(<SecurityPanel status={status()} role="ADMIN" />)
 
     press(t('signOutEverywhere'))
+    expect(screen.getByRole('button', { name: t('cancel') })).toHaveFocus()
     press(t('cancel'))
 
     expect(screen.queryByRole('group', { name: t('signOutConfirm') })).toBeNull()
-    expect(screen.getByRole('button', { name: t('signOutEverywhere') })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: t('signOutEverywhere') })).toHaveFocus()
+
+    press(t('signOutEverywhere'))
+    fireEvent.keyDown(screen.getByRole('button', { name: t('cancel') }), { key: 'Escape' })
+    expect(screen.queryByRole('group', { name: t('signOutConfirm') })).toBeNull()
+    expect(screen.getByRole('button', { name: t('signOutEverywhere') })).toHaveFocus()
   })
 
   it('a failure keeps the person on the page, signed in, with the sentence', async () => {
