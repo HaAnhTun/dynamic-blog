@@ -85,7 +85,7 @@ export default function ImportForm({ onImport }: { onImport: (form: FormData) =>
         </p>
       </div>
       {result !== null && (
-        <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-neutral-700">
           {result.sections.map((section) => (
             <li key={section.key}>{t('sectionResult', { name: tSections(`${section.key}.title`), status: section.status })}</li>
           ))}

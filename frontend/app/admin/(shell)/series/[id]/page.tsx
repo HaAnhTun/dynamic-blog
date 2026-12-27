@@ -5,7 +5,7 @@ import AdminOnly from '@/components/admin/AdminOnly'
 import SeriesForm from '@/components/admin/SeriesForm'
 import SeriesPartsManager from '@/components/admin/SeriesPartsManager'
 import { PageHeader } from '@/components/admin/primitives'
-import { CARD, H2, PAGE, SECTION_DESC, button } from '@/components/admin/ui'
+import { H2, PAGE, button } from '@/components/admin/ui'
 import { ArrowUpRightIcon } from '@/components/icons'
 import { SessionExpiredError, getAdminSeries } from '@/lib/admin-api'
 import { adminRole } from '@/lib/admin-role'
@@ -56,10 +56,9 @@ export default async function EditSeriesPage({ params }: { params: Promise<{ id:
     <div className={PAGE}>
       <PageHeader
         back={{ href: '/admin/series', label: t('allSeries') }}
-        title={t('title')}
-        // The h1 title is the same for every series; this sentence says which series is being edited. Saving a new name makes
-        // updateTag in the action re-render the page, so the sentence changes along.
-        description={t('description', { title: series.title })}
+        // Saving a new name makes updateTag in the action re-render the page, so the title changes along.
+        title={series.title}
+        help={<p>{t('partsHint')}</p>}
         actions={
           isPublic ? (
             // A new tab, like every "View on blog" of the admin: the order of the parts being arranged (unsaved) must not
@@ -79,25 +78,24 @@ export default async function EditSeriesPage({ params }: { params: Promise<{ id:
       />
 
       {/* Two columns from xl: the parts are the main job so wide; information and delete in the side column. Not from lg: at
-                1024px, minus the 15rem sidebar and the 20rem side column, the parts list is left with only ~344px (measured). Below xl
-                stacked in exactly DOM order: "Parts", "Info", "Delete". */}
-      <div className="flex flex-col gap-10 xl:flex-row xl:items-start">
-        <section aria-labelledby="cac-phan" className="min-w-0 xl:flex-1">
+          1024px, minus the menu and the 20rem side column, the parts list is left with only ~340px. Below xl
+          stacked in exactly DOM order: "Parts", "Info", "Delete". */}
+      <div className="grid grid-cols-1 items-start gap-y-10 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-x-14">
+        <section aria-labelledby="cac-phan" className="min-w-0">
           <h2 id="cac-phan" className={H2}>
             {t('partsHeading')}
           </h2>
-          <p className={SECTION_DESC}>{t('partsHint')}</p>
-          <div className="mt-5">
+          <div className="mt-3">
             <SeriesPartsManager parts={series.posts.map(toPart)} candidates={candidatesFor(series, posts)} onSave={onSaveParts} />
           </div>
         </section>
 
-        <div className="space-y-10 xl:w-80 xl:shrink-0">
-          <section aria-labelledby="thong-tin" className={`p-5 sm:p-6 ${CARD}`}>
+        <div className="space-y-10">
+          <section aria-labelledby="thong-tin">
             <h2 id="thong-tin" className={H2}>
               {t('infoHeading')}
             </h2>
-            <div className="mt-5">
+            <div className="mt-3 max-w-2xl">
               <SeriesForm
                 series={{
                   title: series.title,

@@ -8,7 +8,7 @@ import { confirmsAccount } from './confirm-account'
 import { ErrorAlert } from './primitives'
 import { roleLabel, USER_ROLE } from './statuses'
 import { StepUpCodeField } from './StepUpCodeField'
-import { button, CHECKBOX, INPUT, LABEL } from './ui'
+import { button, CHECKBOX, INPUT, LABEL, CONFIRM_PANEL } from './ui'
 
 /** Order of the filter box: from fewest privileges to most. */
 const ROLES = Object.keys(USER_ROLE) as UserRole[]
@@ -102,7 +102,7 @@ export function RoleChangePanel({
         event.preventDefault()
         onCancel()
       }}
-      className="rounded-lg border border-red-200 bg-red-50/60 p-4"
+      className={CONFIRM_PANEL}
     >
       <p id={promptId} className="text-[13px] leading-5 text-red-900">
         {t.rich('title', { handle, strong: (chunks) => <strong className="font-semibold">{chunks}</strong>, bdi })}
@@ -118,7 +118,7 @@ export function RoleChangePanel({
           <legend className={LABEL}>{t('newRole')}</legend>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             {ROLES.map((role) => (
-              <label key={role} className="inline-flex items-center gap-2 text-sm text-slate-800">
+              <label key={role} className="inline-flex items-center gap-2 text-sm text-neutral-800">
                 <input
                   ref={role === user.role ? currentRole : undefined}
                   type="radio"
@@ -135,7 +135,7 @@ export function RoleChangePanel({
                 {role === user.role && (
                   <>
                     {' '}
-                    <span className="text-slate-600">{t('current')}</span>
+                    <span className="text-neutral-600">{t('current')}</span>
                   </>
                 )}
               </label>

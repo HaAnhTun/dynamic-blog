@@ -6,22 +6,25 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import NoAccess from '@/components/admin/NoAccess'
 import { Pager } from '@/components/admin/Pager'
 import PostListActions, { RowCheckbox, SelectAllCheckbox, type ListPost } from '@/components/admin/PostListActions'
-import PostRowActions from '@/components/admin/PostRowActions'
+import PostRow from '@/components/admin/PostRow'
 import { PostThumb } from '@/components/admin/PostThumb'
 import { EmptyState, PageHeader, StatusBadge } from '@/components/admin/primitives'
-import { button, FOCUS_RING, INPUT, META, PAGE } from '@/components/admin/ui'
+import { Tabs } from '@/components/admin/Tabs'
 import {
-  ArrowUpRightIcon,
-  CircleAlertIcon,
-  ClockIcon,
-  FolderIcon,
-  LayersIcon,
-  PenLineIcon,
-  SearchIcon,
-  StarIcon,
-  UploadIcon,
-  XIcon,
-} from '@/components/icons'
+  button,
+  FILTER_BAR,
+  FILTER_SEARCH,
+  FILTER_SELECT,
+  FILTER_SUBMIT,
+  FOCUS_RING,
+  INPUT,
+  META,
+  PAGE,
+  SELECT,
+  TABLE_HEAD,
+  TABLE_HEAD_CELL,
+} from '@/components/admin/ui'
+import { CircleAlertIcon, PenLineIcon, SearchIcon, StarIcon, UploadIcon, XIcon } from '@/components/icons'
 import { LANGUAGE_NAMES } from '@/components/site/language-names'
 import { LOCALES, isLocale } from '@/i18n/config'
 import { SessionExpiredError } from '@/lib/admin-api'
@@ -65,7 +68,7 @@ import { bulkSetPublished, deletePosts } from './posts/actions'
 /*
  * The first page of the admin: the post list, doubling as the overview. The admin has no separate
  * Dashboard page and the /admin route stays "Posts". The overview consists of:
- * - four real numbers read from the post list itself; the first three are also status filters;
+ * - four real numbers read from the post list itself; the first three are the status tabs;
  * - a "Needs attention" line counting what a post should have but is missing, each item a filter.
  * No chart, no number without a source. Views per day, by source and the most-read posts are on the
  * Analytics page (/admin/analytics).
@@ -73,8 +76,8 @@ import { bulkSetPublished, deletePosts } from './posts/actions'
 
 /*
  * Text of the page lives in `Admin.dashboard`: `emptyHint.<filter>` is the sentence under the empty state of a filter (nothing
- * searched: why the entry is empty and what to do next); `filters.<filter>` is the label of each filter, used for the overview
- * cell, the table caption and the sentence "no posts in …" (there is no "archived" filter: the only way into that status is an
+ * searched: why the entry is empty and what to do next); `filters.<filter>` is the label of each filter, used for the
+ * tab, the table caption and the sentence "no posts in …" (there is no "archived" filter: the only way into that status is an
  * author deleting their own post, which hides it, and only an ADMIN's list shows it, under "All", see post-list.ts);
  * `copy.<role>` is the page text by role (an AUTHOR's list only has their own posts, and not the ones they deleted: the backend
  * filters).
@@ -86,7 +89,7 @@ type HealthCheck = (typeof HEALTH_CHECKS)[number]
 /** "Best posts" is ADMIN work: AUTHOR has no "Needs attention" item about it. */
 const AUTHOR_CHECKS: readonly HealthCheck[] = HEALTH_CHECKS.filter((check) => check.key !== 'featured-unpublished')
 
-/** The part of a row its actions need (PostListActions, PostRowActions): the whole summary is not sent. */
+/** The part of a row its actions need (PostListActions, PostRow): the whole summary is not sent. */
 function listPost(post: PostSummary): ListPost {
   return { id: post.id, title: post.title, status: post.status, featured: post.featured }
 }
@@ -97,7 +100,7 @@ const DELETED_FLAG = '1'
 function PublishedDate({ post }: { post: PostSummary }) {
   const locale = asLocale(useLocale())
   const t = useTranslations('Admin.dashboard')
-  if (post.publishedAt === null) return <span className="text-slate-500">{t('notPublished')}</span>
+  if (post.publishedAt === null) return <span className="text-neutral-600">{t('notPublished')}</span>
   // Explicit timeZone, the rule lib/date.ts states for every date on the site: without it
   // the rendered date depends on the server's zone, and the test that guards it cannot
   // fail on a UTC host.
@@ -105,15 +108,10 @@ function PublishedDate({ post }: { post: PostSummary }) {
 }
 
 /**
- * The four overview cells. The first three are filter links (aria-current on the chosen cell, a bold line at the bottom like a
- * tab); "Views" is a number, not clickable, so no hover. In the DOM the label comes before the number so the accessible
- * name reads "Draft 2"; on screen the big number sits on top thanks to flex-col-reverse.
- *
- * The dividers are the 1px gap of the grid over a slate-200 background (`gap-px`), so it is right both when the grid is 2×2 on
- * phones and 1×4 from sm, with no border to compute per cell.
+ * The overview line. The first three numbers are tabs that filter; "Views" filters nothing, so it is text at the right end.
  *
  * Changing status keeps every other filter (search box, category, tag, sort, "Needs attention"), back to the first page.
- * So the number in each cell counts over exactly those filters (passed in by the page): the number is the number of posts the link opens,
+ * So the number in each tab counts over exactly those filters (passed in by the page): the number is the number of posts the link opens,
  * not the total of the whole blog while the list is narrowed. With no filtering the two are the same.
  */
 function Overview({ counts, state }: { counts: PostCounts; state: ListState }) {
@@ -124,37 +122,23 @@ function Overview({ counts, state }: { counts: PostCounts; state: ListState }) {
     { key: 'published', value: counts.published },
     { key: 'draft', value: counts.draft },
   ]
-  const cell = 'relative flex flex-col-reverse gap-1 px-4 py-3.5 sm:px-5'
-  const number = 'text-2xl font-semibold tabular-nums tracking-tight text-slate-900'
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 sm:grid-cols-4">
-      {filters.map(({ key, value }) => {
-        const current = state.status === key
-        return (
-          <Link
-            key={key}
-            href={listHref({ ...state, status: key, page: undefined })}
-            aria-current={current ? 'page' : undefined}
-            className={`${cell} transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 outline-brand ${
-              current
-                ? 'bg-slate-50 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-slate-900'
-                : 'bg-white hover:bg-slate-50'
-            }`}
-          >
-            <span className={`text-[13px] ${current ? 'font-medium text-slate-900' : 'text-slate-600'}`}>
-              {t(`filters.${key}`)}
-            </span>
-            {/* A space between the two elements: the accessible name concatenates the children text without adding
-                            a space, so without it it is "Draft2". In flex it takes no room. */}{' '}
-            <span className={number}>{numberFormat(locale).format(value)}</span>
-          </Link>
-        )
-      })}
-      <p className={`${cell} bg-white`}>
-        <span className="text-[13px] text-slate-600">{t('views')}</span>{' '}
-        <span className={number}>{numberFormat(locale).format(counts.views)}</span>
-      </p>
-    </div>
+    <Tabs
+      label={t('table.status')}
+      tabs={filters.map(({ key, value }) => ({
+        key,
+        href: listHref({ ...state, status: key, page: undefined }),
+        label: t(`filters.${key}`),
+        count: numberFormat(locale).format(value),
+        current: state.status === key,
+      }))}
+      end={
+        <p>
+          {t('views')}{' '}
+          <span className="font-medium tabular-nums text-neutral-900">{numberFormat(locale).format(counts.views)}</span>
+        </p>
+      }
+    />
   )
 }
 
@@ -177,27 +161,26 @@ function Attention({
   const issues = checks.filter((check) => counts[check.key] > 0)
   if (issues.length === 0) return null
   return (
-    <section aria-labelledby="can-chu-y" className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1.5 text-[13px] leading-5">
+    <section aria-labelledby="can-chu-y" className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[13px] leading-5">
       <h2 id="can-chu-y" className="inline-flex items-center gap-1.5 font-medium text-amber-800">
         <CircleAlertIcon size={14} className="self-center" />
         {t('attention.title')}
       </h2>
-      <ul className="flex flex-wrap items-baseline gap-x-2 gap-y-1.5">
-        {issues.map((check, index) => {
+      <ul className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        {issues.map((check) => {
           const current = state.health === check.key
           return (
-            <li key={check.key} className="text-slate-600">
+            <li key={check.key} className="text-neutral-700">
               <Link
                 href={listHref({ ...state, status: 'all', health: current ? null : check.key, page: undefined })}
                 aria-current={current ? 'page' : undefined}
                 title={t(`health.${check.key}.hint`)}
-                className={`rounded-sm underline decoration-slate-300 underline-offset-4 transition-colors duration-150 motion-reduce:transition-none hover:text-slate-900 hover:decoration-slate-900 ${FOCUS_RING} ${
-                  current ? 'font-medium text-slate-900 decoration-slate-900' : ''
+                className={`rounded-sm underline decoration-neutral-300 underline-offset-4 transition-colors duration-150 motion-reduce:transition-none hover:text-neutral-900 hover:decoration-neutral-900 ${FOCUS_RING} ${
+                  current ? 'font-medium text-neutral-900 decoration-neutral-900' : ''
                 }`}
               >
                 {t(`health.${check.key}.item`, { count: counts[check.key] })}
               </Link>
-              {index < issues.length - 1 && <span aria-hidden="true"> ·</span>}
             </li>
           )
         })}
@@ -218,76 +201,80 @@ function Attention({
  */
 function Toolbar({ state, categories, tags }: { state: ListState; categories: Option[]; tags: Option[] }) {
   const t = useTranslations('Admin.dashboard.toolbar')
-  // `sm:w-auto`, not `w-auto`: INPUT carries `w-full`, and Tailwind 4 emits `.w-full` AFTER `.w-auto`, so
-  // `w-auto` never wins (measured: the three selects spread over the full width, stacked even at 1280px). The `sm:`
-  // variant comes after every base class. Below sm the select fills the row as before, fitting phones.
-  const select = `${INPUT} h-9 min-w-0 max-w-full py-0 pr-8 sm:w-auto`
   return (
     <form
       key={listHref({ ...state, page: undefined })}
       role="search"
       action="/admin"
       method="get"
-      className="flex flex-wrap items-center gap-2"
+      className={`mt-3.5 ${FILTER_BAR}`}
     >
       {state.status !== 'all' && <input type="hidden" name="status" value={state.status} />}
       {state.health !== null && <input type="hidden" name="health" value={state.health} />}
-      <div className="relative w-full sm:w-64">
+      <div className={FILTER_SEARCH}>
         <label htmlFor="admin-post-search" className="sr-only">
           {t('searchLabel')}
         </label>
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-500" />
+        <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-neutral-500" />
         <input
           id="admin-post-search"
           type="search"
           name="q"
           defaultValue={state.query}
           placeholder={t('searchPlaceholder')}
-          className={`${INPUT} h-9 pl-9`}
+          className={`${INPUT} pl-9`}
         />
       </div>
-      <label htmlFor="admin-post-category" className="sr-only">
-        {t('category')}
-      </label>
-      <select id="admin-post-category" name="cat" defaultValue={state.category} className={select}>
-        <option value="">{t('anyCategory')}</option>
-        {categories.map((option) => (
-          <option key={option.slug} value={option.slug}>
-            {option.name}
-          </option>
-        ))}
-      </select>
-      <label htmlFor="admin-post-tag" className="sr-only">
-        {t('tag')}
-      </label>
-      <select id="admin-post-tag" name="tag" defaultValue={state.tag} className={select}>
-        <option value="">{t('anyTag')}</option>
-        {tags.map((option) => (
-          <option key={option.slug} value={option.slug}>
-            {option.name}
-          </option>
-        ))}
-      </select>
-      <label htmlFor="admin-post-language" className="sr-only">
-        {t('language')}
-      </label>
-      <select id="admin-post-language" name="lang" defaultValue={state.language ?? ''} className={select}>
-        <option value="">{t('anyLanguage')}</option>
-        {LOCALES.map((locale) => (
-          <option key={locale} value={locale}>
-            {LANGUAGE_NAMES[locale]}
-          </option>
-        ))}
-      </select>
-      <label htmlFor="admin-post-sort" className="sr-only">
-        {t('sort')}
-      </label>
-      <select id="admin-post-sort" name="sort" defaultValue={state.sort} className={select}>
-        <option value="newest">{t('sortNewest')}</option>
-        <option value="updated">{t('sortUpdated')}</option>
-        <option value="views">{t('sortViews')}</option>
-      </select>
-      <button type="submit" className={button('secondary')}>
+      <div className={FILTER_SELECT}>
+        <label htmlFor="admin-post-category" className="sr-only">
+          {t('category')}
+        </label>
+        <select id="admin-post-category" name="cat" defaultValue={state.category} className={SELECT}>
+          <option value="">{t('anyCategory')}</option>
+          {categories.map((option) => (
+            <option key={option.slug} value={option.slug}>
+              {option.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className={FILTER_SELECT}>
+        <label htmlFor="admin-post-tag" className="sr-only">
+          {t('tag')}
+        </label>
+        <select id="admin-post-tag" name="tag" defaultValue={state.tag} className={SELECT}>
+          <option value="">{t('anyTag')}</option>
+          {tags.map((option) => (
+            <option key={option.slug} value={option.slug}>
+              {option.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className={FILTER_SELECT}>
+        <label htmlFor="admin-post-language" className="sr-only">
+          {t('language')}
+        </label>
+        <select id="admin-post-language" name="lang" defaultValue={state.language ?? ''} className={SELECT}>
+          <option value="">{t('anyLanguage')}</option>
+          {LOCALES.map((locale) => (
+            <option key={locale} value={locale}>
+              {LANGUAGE_NAMES[locale]}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className={FILTER_SELECT}>
+        <label htmlFor="admin-post-sort" className="sr-only">
+          {t('sort')}
+        </label>
+        <select id="admin-post-sort" name="sort" defaultValue={state.sort} className={SELECT}>
+          <option value="newest">{t('sortNewest')}</option>
+          <option value="updated">{t('sortUpdated')}</option>
+          <option value="views">{t('sortViews')}</option>
+        </select>
+      </div>
+      <button type="submit" className={button('secondary', 'md', FILTER_SUBMIT)}>
         {t('filter')}
       </button>
     </form>
@@ -326,23 +313,23 @@ function ActiveFilters({ state, categories, tags }: { state: ListState; categori
   }
   if (chips.length === 0) return null
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
-      <span className="text-slate-500">{t('label')}</span>
+    <div className="flex flex-wrap items-center gap-2 text-[13px]">
+      <span className="text-neutral-600">{t('label')}</span>
       {chips.map((chip) => (
         <Link
           key={chip.key}
           href={chip.href}
-          className={`inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white py-0.5 pr-1.5 pl-2.5 text-slate-700 transition-colors duration-150 motion-reduce:transition-none hover:border-slate-400 hover:bg-slate-50 ${FOCUS_RING}`}
+          className={`inline-flex items-center gap-1 rounded-full border border-neutral-300 bg-white py-0.5 pr-1.5 pl-2.5 text-neutral-700 transition-colors duration-150 motion-reduce:transition-none hover:border-neutral-400 hover:bg-neutral-50 ${FOCUS_RING}`}
         >
           {chip.label}
-          <XIcon size={14} className="text-slate-500" />
+          <XIcon size={14} className="text-neutral-500" />
           <span className="sr-only">{t('remove')}</span>
         </Link>
       ))}
       {chips.length > 1 && (
         <Link
           href={listHref({ status: state.status, query: '' })}
-          className={`rounded-sm text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-slate-900 ${FOCUS_RING}`}
+          className={`rounded-sm text-neutral-600 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-900 ${FOCUS_RING}`}
         >
           {t('clearAll')}
         </Link>
@@ -362,143 +349,134 @@ function ActiveFilters({ state, categories, tags }: { state: ListState; categori
 function PostMeta({ post, sort }: { post: PostSummary; sort: SortOrder }) {
   const locale = asLocale(useLocale())
   const t = useTranslations('Admin.dashboard.meta')
-  const item = 'inline-flex items-center gap-1.5'
   const series = post.series ?? null
   const edited = shownEditDate(post, sort, locale)
   return (
-    <p className={`${META} mt-1 flex flex-wrap items-center gap-x-3.5 gap-y-1`}>
-      {/* These two items have their own column from sm/md; below that they sit here so phones lose nothing. */}
+    <p className={`${META} flex flex-wrap gap-x-3.5`}>
+      {/* These two have their own column from sm/md; below that they sit here so phones lose nothing. */}
       <StatusBadge status={post.status} className="sm:hidden" />
-      <span className={`${item} md:hidden`}>
-        <PublishedDate post={post} />
-      </span>
-      {edited !== null && (
-        <span className={item}>
-          <PenLineIcon size={14} className="text-slate-400" />
-          {/* The word and <time> in one span: textContent reads "edited 2 Oct 2026" together. */}
-          <span>
-            {t.rich('edited', {
-              date: formatDate(edited, 'medium', locale) ?? '',
-              time: (chunks) => <time dateTime={edited}>{chunks}</time>,
-            })}
-          </span>
-        </span>
-      )}
-      {post.language !== undefined && (
-        <span className={item} lang={isLocale(post.language) ? post.language : undefined}>
-          {isLocale(post.language) ? LANGUAGE_NAMES[post.language] : post.language}
-        </span>
-      )}
-      {post.category !== null && (
-        <span className={item}>
-          <FolderIcon size={14} className="text-slate-400" />
-          {post.category.name}
-        </span>
-      )}
-      {series !== null && (
-        <span className={item}>
-          <LayersIcon size={14} className="text-slate-400" />
-          {t('seriesPart', { title: series.title, position: series.position })}
+      {post.publishedAt !== null && (
+        <span className="md:hidden">
+          <PublishedDate post={post} />
         </span>
       )}
       {post.featured && (
-        <span className={`${item} text-slate-700`}>
-          <StarIcon size={14} className="text-amber-600" />
+        <span className="inline-flex items-center gap-1 text-neutral-700">
+          <StarIcon size={14} className="fill-current text-amber-600" />
           {typeof post.featuredRank === 'number' ? t('featuredRanked', { rank: post.featuredRank }) : t('featured')}
         </span>
       )}
-      <span className={item}>
-        <ClockIcon size={14} className="text-slate-400" />
-        {t('readingMinutes', { minutes: post.readingMinutes })}
-      </span>
-      {post.status === 'PUBLISHED' && (
-        <a
-          href={`/posts/${encodeURIComponent(post.slug)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`${item} rounded-sm font-medium text-slate-600 underline-offset-4 hover:text-slate-900 hover:underline ${FOCUS_RING}`}
-        >
-          {/* A space OUTSIDE the span: the accessible name trims leading/trailing whitespace of each child element. */}
-          {t('view')} <span className="sr-only">{t('viewSr', { title: post.title })}</span>
-          <ArrowUpRightIcon size={14} />
-        </a>
+      {edited !== null && (
+        // The word and <time> in one span: textContent reads "edited 2 Oct 2026" together.
+        <span>
+          {t.rich('edited', {
+            date: formatDate(edited, 'medium', locale) ?? '',
+            time: (chunks) => <time dateTime={edited}>{chunks}</time>,
+          })}
+        </span>
       )}
+      {post.language !== undefined && (
+        <span lang={isLocale(post.language) ? post.language : undefined}>
+          {isLocale(post.language) ? LANGUAGE_NAMES[post.language] : post.language}
+        </span>
+      )}
+      {post.category !== null && <span>{post.category.name}</span>}
+      {series !== null && <span>{t('seriesPart', { title: series.title, position: series.position })}</span>}
+      {/* The column exists from xl; at lg it would leave the titles too little room, and below that it matters when sorting by it. */}
+      {post.status === 'PUBLISHED' && (
+        <span className={sort === 'views' ? 'xl:hidden' : 'hidden lg:inline xl:hidden'}>
+          {t('views', { count: post.viewCount ?? 0 })}
+        </span>
+      )}
+      {/* The editor shows it too: on a phone, and where the views share the line, it would only make a third line. */}
+      <span className="max-sm:hidden lg:max-xl:hidden">{t('readingMinutes', { minutes: post.readingMinutes })}</span>
     </p>
   )
 }
 
 /**
- * The table of the page being viewed, drawn on the server. The client island is only in the cells that need state: the select
- * at the start of each row and at the top of the table, the action buttons under each post's secondary line — they meet through
- * PostListActions wrapping the table.
+ * The table of the page being viewed, drawn on the server. The client island is only in the parts that need state: the select
+ * at the start of each row and at the top of the table, and the row itself with its action cell (PostRow, which gets the cells drawn
+ * here as children) — they meet through PostListActions wrapping the table.
+ *
+ * On a phone it stays a table with three columns, and the status and the date move into the second line of the post.
  */
 function PostsTable({ posts, caption, sort }: { posts: PostSummary[]; caption: string; sort: SortOrder }) {
   const locale = asLocale(useLocale())
   const t = useTranslations('Admin.dashboard.table')
-  const th = 'py-2.5 text-[13px] font-medium text-slate-500'
   return (
     <table className="w-full table-fixed border-collapse text-left text-sm">
       <caption className="sr-only">{caption}</caption>
-      <thead className="border-b border-slate-200">
+      {/*
+        The widths by place, not by cell: a narrow screen leaves cells out, so the third place is the status on a wide screen and the
+        actions on a phone. The row a confirmation opens spans all six, and a place without a width would then take space from the title.
+      */}
+      <colgroup>
+        <col className="w-9" />
+        <col />
+        <col className="w-11 sm:w-29" />
+        <col className="w-0 sm:w-19 md:w-31" />
+        <col className="w-0 md:w-19 xl:w-21" />
+        <col className="w-0 xl:w-19" />
+      </colgroup>
+      <thead className={TABLE_HEAD}>
         <tr>
           {/* Select column: the column head is the "select the whole page" box, so the name of the column is the name of that box. */}
-          <th scope="col" className={`${th} w-9`}>
+          <th scope="col" className={TABLE_HEAD_CELL}>
             <SelectAllCheckbox />
           </th>
-          <th scope="col" className={`${th} pr-4`}>
+          <th scope="col" className={`${TABLE_HEAD_CELL} pr-4`}>
             {t('post')}
           </th>
-          <th scope="col" className={`${th} hidden w-32 pr-4 sm:table-cell`}>
+          <th scope="col" className={`${TABLE_HEAD_CELL} hidden pr-4 sm:table-cell`}>
             {t('status')}
           </th>
-          <th scope="col" className={`${th} hidden w-36 pr-4 md:table-cell`}>
+          <th scope="col" className={`${TABLE_HEAD_CELL} hidden pr-4 md:table-cell`}>
             {t('publishedOn')}
           </th>
-          <th scope="col" className={`${th} hidden w-24 text-right lg:table-cell`}>
-            {t('views')}
+          <th scope="col" className={`${TABLE_HEAD_CELL} hidden pr-4 xl:table-cell`}>
+            <span className="block text-right">{t('views')}</span>
+          </th>
+          <th scope="col" className={TABLE_HEAD_CELL}>
+            <span className="sr-only">{t('actions')}</span>
           </th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-slate-100">
+      <tbody>
         {posts.map((post) => (
-          <tr
-            key={post.id}
-            className="align-top transition-colors duration-150 motion-reduce:transition-none hover:bg-slate-50/70"
-          >
-            {/* py-3 + a 32px cell: the centre of the select box lines up with the centre of the title's first line (py-4 + a 24px line). */}
-            <td className="py-3">
+          <PostRow key={post.id} post={listPost(post)} slug={post.slug}>
+            <td className="py-0.5 align-top sm:py-2 sm:align-middle">
               <RowCheckbox id={post.id} title={post.title} />
             </td>
-            <td className="py-4 pr-4">
-              <div className="flex items-start gap-4">
-                <PostThumb post={post} className="mt-0.5 hidden w-[4.5rem] shrink-0 sm:block" />
+            <td className="py-3 pr-2 sm:py-2 sm:pr-4">
+              <div className="flex items-center gap-3">
+                <PostThumb post={post} className="hidden w-13.5 shrink-0 sm:block" />
                 <div className="min-w-0">
                   {/* The title is the post edit link, like Ghost's post list: click the very thing you are looking for. */}
                   <Link
                     href={`/admin/posts/${post.id}/edit`}
-                    className={`rounded-sm text-[15px] font-semibold leading-6 text-slate-900 break-words hover:underline hover:underline-offset-4 ${FOCUS_RING}`}
+                    className={`rounded-sm text-[15px] leading-[21px] font-semibold text-neutral-900 [overflow-wrap:anywhere] hover:underline hover:underline-offset-4 sm:text-sm sm:leading-5 ${FOCUS_RING}`}
                   >
                     {post.title}
                   </Link>
                   <PostMeta post={post} sort={sort} />
-                  <PostRowActions post={listPost(post)} />
                 </div>
               </div>
             </td>
-            <td className="hidden py-4 pr-4 sm:table-cell">
+            <td className="hidden py-2 pr-4 sm:table-cell">
               <StatusBadge status={post.status} />
             </td>
-            <td className="hidden py-4 pr-4 text-slate-600 md:table-cell">
+            <td className="hidden py-2 pr-4 whitespace-nowrap text-neutral-700 md:table-cell">
               <PublishedDate post={post} />
             </td>
-            <td className="hidden py-4 text-right tabular-nums text-slate-600 lg:table-cell">
+            <td className="hidden py-2 pr-4 text-right tabular-nums text-neutral-700 xl:table-cell">
               {post.status === 'PUBLISHED' ? (
                 numberFormat(locale).format(post.viewCount ?? 0)
               ) : (
-                <span className="text-slate-500">—</span>
+                <span className="text-neutral-600">—</span>
               )}
             </td>
-          </tr>
+          </PostRow>
         ))}
       </tbody>
     </table>
@@ -517,7 +495,7 @@ export default async function AdminPostsPage({
   // Only chooses the UI: the backend filters the list and rejects every AUTHOR action on another person's post.
   const admin = (await adminRole()) === 'ADMIN'
   const role: Role = admin ? 'admin' : 'author'
-  const copy = { title: t(`copy.${role}.title`), lead: t(`copy.${role}.lead`), empty: t(`copy.${role}.empty`) }
+  const copy = { title: t(`copy.${role}.title`), empty: t(`copy.${role}.empty`) }
   const checks: readonly HealthCheck[] = admin ? HEALTH_CHECKS : AUTHOR_CHECKS
   const health = parseHealth(params.health)
   const state: ListState = {
@@ -567,10 +545,9 @@ export default async function AdminPostsPage({
         {deleted && <DeletedNotice />}
         {/* Exactly one invitation to write on the screen: a button at the top of the page would be a second copy of the same job. */}
         <EmptyState
-          icon={<PenLineIcon size={20} />}
           title={t('noPosts.title')}
           action={
-            <div className="flex flex-col items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               <Link href="/admin/posts/new" className={button('primary')}>
                 <PenLineIcon />
                 {t('noPosts.action')}
@@ -604,7 +581,6 @@ export default async function AdminPostsPage({
     <div className={PAGE}>
       <PageHeader
         title={copy.title}
-        description={copy.lead}
         actions={
           <>
             {importLink(tImport('entry.header'))}
@@ -617,17 +593,18 @@ export default async function AdminPostsPage({
       <Overview counts={counts} state={state} />
       <Attention counts={healthCount} state={state} checks={checks} />
 
-      <div className="mt-8 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <h2 className="shrink-0 text-sm font-medium text-slate-900">
+      <Toolbar state={state} categories={categories} tags={tags} />
+      <div className={narrowed ? 'mt-3 flex flex-wrap items-center gap-x-4 gap-y-2' : undefined}>
+        {/* While nothing is narrowed the current tab already says both, so the heading is for screen readers only. */}
+        <h2 className={narrowed ? 'text-sm font-semibold text-neutral-900' : 'sr-only'}>
           {/* A space between the two parts: the accessible name concatenates the children text, without it it is "Filter results12 posts". */}
           {narrowed ? t('results') : filterLabel}{' '}
-          <span className="ml-1 font-normal text-slate-500">{t('postCount', { count: filtered.length })}</span>
+          <span className="ml-1 font-normal text-neutral-600">{t('postCount', { count: filtered.length })}</span>
         </h2>
-        <Toolbar state={state} categories={categories} tags={tags} />
+        <ActiveFilters state={state} categories={categories} tags={tags} />
       </div>
-      <ActiveFilters state={state} categories={categories} tags={tags} />
 
-      <div className="mt-3">
+      <div className="mt-2">
         {/*
           Selection, bulk action bar and notice line of the list. Wraps the empty state too:
                     after deleting every post of the page the sentence "Deleted 3 posts." is still there. `key` is the requested URL (the page
@@ -647,7 +624,6 @@ export default async function AdminPostsPage({
             // Two different situations, two different sentences: filtering by status only and getting empty means nothing
             // "does not match", that entry is just empty.
             <EmptyState
-              icon={<SearchIcon size={20} />}
               title={narrowed ? t('empty.noMatch') : t('empty.noneIn', { filter: filterLabel })}
               action={
                 <Link href="/admin" className={button('secondary')}>

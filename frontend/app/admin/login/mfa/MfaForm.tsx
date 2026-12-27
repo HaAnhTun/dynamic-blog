@@ -68,10 +68,10 @@ export default function MfaForm({ next }: { next: string }) {
   if (recoveryLeft !== null) {
     return (
       <div className="space-y-4" role="status">
-        <p className="text-sm leading-6 text-slate-900">{t('mfa.recoveryUsed')}</p>
-        <p className="text-sm leading-6 text-slate-600">{t('mfa.recoveryLeft', { count: recoveryLeft })}</p>
+        <p className="text-sm leading-6 text-neutral-900">{t('mfa.recoveryUsed')}</p>
+        <p className="text-sm leading-6 text-neutral-600">{t('mfa.recoveryLeft', { count: recoveryLeft })}</p>
         {recoveryLeft <= LOW_RECOVERY_CODES && <p className={WARN_TEXT}>{t('mfa.recoveryLow')}</p>}
-        <p className="text-sm leading-6 text-slate-600">{t('mfa.replaceHint')}</p>
+        <p className="text-sm leading-6 text-neutral-600">{t('mfa.replaceHint')}</p>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => router.replace(next)} className={button('primary', 'md', 'min-h-10')}>
             {t('mfa.continue')}
@@ -86,7 +86,7 @@ export default function MfaForm({ next }: { next: string }) {
 
   return (
     <form method="post" action={MFA_ENDPOINT} onSubmit={onSubmit} className="space-y-5">
-      <p className="text-sm leading-6 text-slate-600">{mode === 'app' ? t('mfa.lead') : t('mfa.leadRecovery')}</p>
+      <p className="text-sm leading-6 text-neutral-600">{mode === 'app' ? t('mfa.lead') : t('mfa.leadRecovery')}</p>
       <div>
         <label htmlFor={id} className={LABEL}>
           {mode === 'app' ? t('mfa.code') : t('mfa.recoveryLabel')}
@@ -117,7 +117,7 @@ export default function MfaForm({ next }: { next: string }) {
         <button
           type="button"
           onClick={switchMode}
-          className="rounded-sm font-medium text-slate-900 underline decoration-slate-300 underline-offset-4 hover:decoration-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand"
+          className="rounded-sm font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 hover:decoration-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand"
         >
           {mode === 'app' ? t('mfa.useRecovery') : t('mfa.useApp')}
         </button>
@@ -125,7 +125,7 @@ export default function MfaForm({ next }: { next: string }) {
       <p className="text-center text-sm">
         <Link
           href={adminLoginPath(next)}
-          className="rounded-sm font-medium text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand"
+          className="rounded-sm font-medium text-neutral-600 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand"
         >
           {t('mfa.back')}
         </Link>

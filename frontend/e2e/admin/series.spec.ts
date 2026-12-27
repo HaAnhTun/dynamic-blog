@@ -22,13 +22,16 @@ test('create a series, add two posts, reorder, delete — the public pages follo
   try {
     await page.goto('/admin/series')
     const create = page.getByRole('region', { name: msg('Admin.series.createHeading') })
+    // Closed until wanted; opening it gives the focus to the name.
+    await create.getByText(msg('Admin.series.createHeading'), { exact: true }).click()
+    await expect(create.getByLabel(msg('Admin.series.form.titleLabel'))).toBeFocused()
     await create.getByLabel(msg('Admin.series.form.titleLabel')).fill(title)
     await create
       .getByLabel(msg('Admin.topics.manager.descriptionLabel'))
       .fill('Temporary series of the E2E suite; deleted right at the end of the test.')
     await create.getByRole('button', { name: msg('Admin.series.create') }).click()
     await expect(page).toHaveURL(/\/admin\/series\/[0-9a-f-]{36}$/)
-    await expect(page.getByRole('heading', { level: 1, name: msg('Admin.series.edit.title') })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
     await expect(page.getByLabel(msg('Admin.series.form.titleLabel'))).toHaveValue(title)
     const slug = await page.getByLabel(msg('Admin.editor.slugLabel'), { exact: true }).inputValue()
     expect(slug).toMatch(/^series-e2e-[a-z0-9-]+$/)

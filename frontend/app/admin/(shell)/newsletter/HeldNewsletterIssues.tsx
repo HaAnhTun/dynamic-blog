@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { type RefObject, useId, useRef, useState } from 'react'
 import { ErrorAlert, ToneBadge } from '@/components/admin/primitives'
-import { button, CARD, FOCUS_RING, META, STATUS_TEXT } from '@/components/admin/ui'
+import { button, CARD, FOCUS_RING, META, STATUS_TEXT, CONFIRM_PANEL } from '@/components/admin/ui'
 import { focusStayedIn, useRowAction } from '@/components/admin/useRowAction'
 import { LANGUAGE_NAMES } from '@/components/site/language-names'
 import { isLocale } from '@/i18n/config'
@@ -104,7 +104,7 @@ function IssueCard({
   return (
     <article aria-labelledby={`${id}-title`} className={`${CARD} p-4 sm:p-5`}>
       <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 id={`${id}-title`} className="min-w-0 text-sm font-semibold text-slate-900 [overflow-wrap:anywhere]">
+        <h3 id={`${id}-title`} className="min-w-0 text-sm font-semibold text-neutral-900 [overflow-wrap:anywhere]">
           <Link
             href={`/admin/posts/${encodeURIComponent(issue.postId)}/edit`}
             className={`rounded-sm hover:underline hover:underline-offset-4 ${FOCUS_RING}`}
@@ -125,8 +125,8 @@ function IssueCard({
       {!issue.published && <p className="mt-2 text-[13px] leading-5 text-amber-700">{t('notPublished')}</p>}
 
       {/* Plain React text: never HTML or Markdown. `pre-wrap` keeps the author's line breaks. */}
-      <p className="mt-3 text-sm leading-6 whitespace-pre-wrap text-slate-800 [overflow-wrap:anywhere]">
-        {issue.excerpt ?? <span className="text-slate-500">{t('noExcerpt')}</span>}
+      <p className="mt-3 text-sm leading-6 whitespace-pre-wrap text-neutral-800 [overflow-wrap:anywhere]">
+        {issue.excerpt ?? <span className="text-neutral-500">{t('noExcerpt')}</span>}
       </p>
 
       {!confirming && (
@@ -167,7 +167,7 @@ function IssueCard({
             event.preventDefault()
             setConfirming(false)
           }}
-          className="mt-4 rounded-lg border border-red-200 bg-red-50/60 p-4"
+          className={`mt-4 ${CONFIRM_PANEL}`}
         >
           <p id={`${id}-prompt`} className="text-[13px] leading-5 text-red-900">
             {t('confirmDiscard')}

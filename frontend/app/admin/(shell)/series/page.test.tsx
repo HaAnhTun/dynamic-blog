@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { SeriesAdmin, SeriesAdminPost } from '@/lib/types'
 
@@ -90,14 +90,20 @@ describe('/admin/series', () => {
     expect(within(link).getByText('A test series')).toHaveAttribute('aria-hidden', 'true')
   })
 
-  it('the top of the page has an anchor link "Create series" to the form; the only "Create series" button is the form submit button', async () => {
+  it('above the list a closed form for a new series; opening it gives the focus to the name; its button is the only "Create series"', async () => {
     listAdminSeries.mockResolvedValue([series('s1')])
 
     render(await SeriesListPage())
 
-    expect(screen.getByRole('link', { name: msg('Admin.series.create') })).toHaveAttribute('href', '#tao-series')
     const region = screen.getByRole('region', { name: msg('Admin.series.createHeading') })
-    expect(region.querySelector('#tao-series')).toHaveTextContent(msg('Admin.series.createHeading'))
+    const list = screen.getByRole('list', { name: msg('Admin.series.listLabel') })
+    expect(region.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const details = region.querySelector('details')!
+    expect(details.open).toBe(false)
+
+    fireEvent.click(details.querySelector('summary')!)
+    await waitFor(() => expect(within(region).getByLabelText(msg('Admin.series.form.titleLabel'))).toHaveFocus())
+    expect(details.open).toBe(true)
     // getAllByRole: exactly one button, and it sits in the create area.
     const buttons = screen.getAllByRole('button', { name: msg('Admin.series.create') })
     expect(buttons).toHaveLength(1)
@@ -119,14 +125,17 @@ describe('/admin/series', () => {
     expect(rowOf('Already there')).not.toHaveTextContent(msg('Admin.series.hiddenOnSite'))
   })
 
-  it('no series yet: says so plainly; the create form is still there', async () => {
+  it('no series yet: says so plainly; the create form is open, without taking the focus', async () => {
     listAdminSeries.mockResolvedValue([])
 
     render(await SeriesListPage())
 
     expect(screen.getByText(msg('Site.series.empty'))).toBeInTheDocument()
     expect(screen.queryByRole('list', { name: msg('Admin.series.listLabel') })).toBeNull()
-    expect(screen.getByRole('button', { name: msg('Admin.series.create') })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: msg('Admin.series.create') }).closest('details')!.open).toBe(true)
+    // The browser reports the open state of a page that just loaded, after the first paint.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+    expect(document.body).toHaveFocus()
   })
 
   it('the form for a new series: the name is required', async () => {
@@ -156,8 +165,8 @@ describe('/admin/series', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Series' })).toBeInTheDocument()
     expect(screen.getByText(msg('Admin.common.adminOnly.title'))).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: msg('Admin.series.create') })).toBeNull()
-    // The anchor link at the top of the page too: there is no form to anchor to.
-    expect(screen.queryByRole('link', { name: msg('Admin.series.create') })).toBeNull()
+    // The line that opens it too.
+    expect(screen.queryByRole('region', { name: msg('Admin.series.createHeading') })).toBeNull()
     expect(redirect).not.toHaveBeenCalled()
   })
 

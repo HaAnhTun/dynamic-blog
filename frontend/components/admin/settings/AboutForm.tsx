@@ -64,7 +64,7 @@ export default function AboutForm({ value, onSave }: { value: About; onSave: Sav
       <TextField label={t('intro')} value={intro} onChange={setIntro} rows={3} required maxLength={600} />
 
       <section aria-labelledby={`${photoId}-heading`} className="space-y-3">
-        <h3 id={`${photoId}-heading`} className="text-base font-semibold text-slate-900">
+        <h3 id={`${photoId}-heading`} className="text-base font-semibold text-neutral-900">
           {t('photoHeading')}
         </h3>
         {photo !== null ? (
@@ -75,7 +75,7 @@ export default function AboutForm({ value, onSave }: { value: About; onSave: Sav
               width={96}
               height={96}
               unoptimized
-              className="h-24 w-24 rounded-full border border-slate-200 object-cover"
+              className="h-24 w-24 rounded-full border border-neutral-200 object-cover"
             />
             <button type="button" onClick={() => setPhoto(null)} className={button('danger', 'sm')}>
               {t('photoRemove')}
@@ -84,7 +84,7 @@ export default function AboutForm({ value, onSave }: { value: About; onSave: Sav
         ) : (
           <p className={STATUS_TEXT}>{t('photoNone')}</p>
         )}
-        <p className="text-xs text-slate-500">{t('photoHint')}</p>
+        <p className="text-xs text-neutral-500">{t('photoHint')}</p>
       </section>
 
       <div>
@@ -97,7 +97,7 @@ export default function AboutForm({ value, onSave }: { value: About; onSave: Sav
           maxLength={ABOUT_BODY_MAX}
           hint={t('bodyHint')}
         />
-        <p className="mt-1 flex flex-wrap items-center justify-between gap-x-4 text-xs text-slate-500">
+        <p className="mt-1 flex flex-wrap items-center justify-between gap-x-4 text-xs text-neutral-500">
           <a href="/admin/posts/import/authoring-prompt" download className="underline">
             {t('bodyPrompt')}
           </a>

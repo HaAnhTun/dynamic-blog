@@ -68,6 +68,11 @@ const SPEC_GLYPHS = [
   'ShieldIcon',
   // One glyph: the Skills page in the quick search panel.
   'WrenchIcon',
+  // Four glyphs of the admin area: the row menu, a select, the Contact and Author applications items.
+  'EllipsisIcon',
+  'ChevronDownIcon',
+  'InboxIcon',
+  'UserPlusIcon',
 ] as const
 
 const SHAPES = 'path, circle, rect, line, polyline, polygon, ellipse'
@@ -85,7 +90,7 @@ function svgOf(container: HTMLElement): SVGSVGElement {
 }
 
 describe('components/icons', () => {
-  it('exports exactly the 46 glyphs of the specs, none missing, none extra', () => {
+  it('exports exactly the 50 glyphs of the specs, none missing, none extra', () => {
     const exported = Object.keys(icons)
       .filter((key) => key.endsWith('Icon'))
       .sort()

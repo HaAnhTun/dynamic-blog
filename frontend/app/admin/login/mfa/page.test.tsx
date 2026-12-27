@@ -62,7 +62,7 @@ describe('Admin sign-in code page', () => {
     const { container } = renderWithIntl(await MfaPage(props()))
 
     const wrapper = container.firstElementChild as HTMLElement
-    expect(wrapper).toHaveClass('min-h-screen', 'bg-slate-50', 'text-slate-900', '[color-scheme:light]')
+    expect(wrapper).toHaveClass('min-h-screen', 'bg-neutral-50', 'text-neutral-900', '[color-scheme:light]')
     expect(wrapper).toHaveAttribute('data-admin')
     const main = screen.getByRole('main')
     expect(within(main).getByText(defaultSiteContent(DEFAULT_LOCALE).site.name)).toBeInTheDocument()

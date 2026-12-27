@@ -5,7 +5,7 @@ import { type Ref, useEffect, useId, useRef, useState } from 'react'
 import type { AdminUser } from '@/lib/types'
 import { confirmsAccount } from './confirm-account'
 import { ErrorAlert } from './primitives'
-import { button, INPUT, LABEL } from './ui'
+import { button, INPUT, LABEL, CONFIRM_PANEL } from './ui'
 
 /**
  * The confirmation step under a UserTable row that removes the personal data of a reader account: it says what goes and what stays,
@@ -54,7 +54,7 @@ export function AnonymisePanel({
         event.preventDefault()
         onCancel()
       }}
-      className="rounded-lg border border-red-200 bg-red-50/60 p-4"
+      className={CONFIRM_PANEL}
     >
       <p id={promptId} className="text-[13px] leading-5 text-red-900">
         {t.rich('anonymiseConfirm', {

@@ -10,6 +10,7 @@ vi.mock('@/lib/prepare-upload', async (importOriginal) => ({
 
 import GalleryManager, { type DeleteOutcome, type OrderOutcome } from './GalleryManager'
 import type { PhotoFields, PhotoOutcome } from './GalleryUploader'
+import { dropFocus } from '@/test/drop-focus'
 import { msg } from '@/test/render-intl'
 
 /** A regex matching a catalog message literally (optionally anchored with a prefix such as '^'). */
@@ -268,6 +269,18 @@ describe('GalleryManager', () => {
     expect(onDelete).not.toHaveBeenCalled()
   })
 
+  it('Escape cancels the delete step too', async () => {
+    renderManager()
+    const row = rowOf('Old quarter at night')
+
+    await click(within(row).getByRole('button', { name: literal(msg('Admin.gallery.manager.delete'), 'i', '^') }))
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' })
+
+    expect(within(row).queryByRole('button', { name: msg('Admin.posts.delete.forever') })).toBeNull()
+    expect(within(row).getByRole('button', { name: literal(msg('Admin.gallery.manager.delete'), 'i', '^') })).toHaveFocus()
+    expect(onDelete).not.toHaveBeenCalled()
+  })
+
   it('delete error → message in the row, the image is still there', async () => {
     onDelete.mockResolvedValue({ error: msg('Errors.admin.codes.GALLERY_PHOTO_NOT_FOUND') })
     renderManager()
@@ -345,6 +358,25 @@ describe('GalleryManager', () => {
     await act(async () => finish(photo('n', msg('Site.gallery.photoName', { number: 'just uploaded' }))))
     expect(screen.getByRole('button', { name: msg('Admin.series.parts.save') })).toBeEnabled()
     expect(order()[0]).toBe(msg('Site.gallery.photoName', { number: 'just uploaded' }))
+  })
+
+  it('after "Save order", which disabled itself: the focus is back on it', async () => {
+    let finish!: (value: OrderOutcome) => void
+    onReorder.mockReturnValue(new Promise((resolve) => (finish = resolve)))
+    renderManager()
+    await click(
+      screen.getByRole('button', { name: msg('Admin.gallery.manager.moveDownLabel', { name: 'Wooden bridge in the mist' }) }),
+    )
+    expect(screen.getByText(msg('Admin.gallery.manager.unsaved'))).toBeInTheDocument()
+    const saveOrder = screen.getByRole('button', { name: msg('Admin.series.parts.save') })
+    saveOrder.focus()
+    await click(saveOrder)
+    dropFocus()
+
+    await act(async () => finish({ error: 'Stale' }))
+
+    expect(saveOrder).toHaveFocus()
+    expect(screen.getByRole('alert')).toHaveTextContent('Stale')
   })
 
   it('no images yet: says so plainly, no list and no save-order button', () => {

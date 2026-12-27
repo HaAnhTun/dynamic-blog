@@ -54,10 +54,10 @@ describe('Admin login page', () => {
     const { container } = await renderLogin()
 
     // Visual QA bug: only the shell was fixed for the dark theme; this page still followed the site's
-    // #0a0a0a background while using light-theme colour classes: the "Sign in" button bg-slate-900
+    // #0a0a0a background while using light-theme colour classes: the "Sign in" button bg-neutral-900
     // sank into the background (1.11:1).
     const wrapper = container.firstElementChild as HTMLElement
-    expect(wrapper).toHaveClass('min-h-screen', 'bg-slate-50', 'text-slate-900', '[color-scheme:light]')
+    expect(wrapper).toHaveClass('min-h-screen', 'bg-neutral-50', 'text-neutral-900', '[color-scheme:light]')
     expect(wrapper).toHaveAttribute('data-admin')
     expect(wrapper.className).not.toMatch(/\bdark:/)
     expect(wrapper).toContainElement(screen.getByRole('main'))
@@ -67,7 +67,7 @@ describe('Admin login page', () => {
     await renderLogin()
 
     for (const input of [screen.getByLabelText(login('email')), screen.getByLabelText(login('password'))]) {
-      expect(input).toHaveClass('bg-white', 'border-slate-300')
+      expect(input).toHaveClass('bg-white', 'border-neutral-500')
     }
   })
 

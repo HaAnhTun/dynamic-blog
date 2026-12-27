@@ -43,6 +43,30 @@ describe('AdminSidebar', () => {
     expect(screen.getByRole('navigation', { name: msg('Site.account.admin') })).toBeInTheDocument()
   })
 
+  it('a site name too long for the narrow sidebar takes a second line instead of being cut', () => {
+    render(<AdminSidebar siteName="A name of more than fourteen letters" role="ADMIN" />)
+    expect(screen.getByText('A name of more than fourteen letters')).toHaveClass('max-lg:truncate', 'lg:line-clamp-2')
+  })
+
+  it('"View blog" is beside the site name, at every width, and comes before the nav', () => {
+    render(<AdminSidebar siteName="Site name" role="AUTHOR" />)
+
+    const link = screen.getByRole('link', { name: msg('Admin.shell.viewBlog') })
+    expect(link).toHaveAttribute('href', '/')
+    const nav = screen.getByRole('navigation', { name: msg('Site.account.admin') })
+    expect(link.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('an open menu scrolls inside itself: the bar is sticky, its end would be out of reach', async () => {
+    render(<AdminSidebar siteName="Site name" role="ADMIN" />)
+    const header = screen.getByRole('banner')
+    expect(header).not.toHaveClass('max-lg:overflow-y-auto')
+
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Menu' })))
+
+    expect(header).toHaveClass('max-lg:max-h-dvh', 'max-lg:overflow-y-auto')
+  })
+
   it('the post editor has no sidebar: the writing area needs the full width', () => {
     pathname.value = '/admin/posts/new'
     const { container } = render(<AdminSidebar siteName="Site name" role="ADMIN" />)

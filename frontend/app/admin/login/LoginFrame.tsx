@@ -27,16 +27,16 @@ export default function LoginFrame({
   return (
     // Same wrapper as the shell (app/admin/(shell)/layout.tsx): admin has a single theme, light.
     // Without it, in the dark theme this page follows the site's #0a0a0a background while still using
-    // light-theme colour classes: the bg-slate-900 button sinks into the background (1.11:1) and the
+    // light-theme colour classes: the bg-neutral-900 button sinks into the background (1.11:1) and the
     // red-700 error text drops to 3.06:1 (visual QA).
-    <div data-admin className="min-h-screen bg-slate-50 text-slate-900 [color-scheme:light]">
+    <div data-admin className="min-h-screen bg-neutral-50 text-neutral-900 [color-scheme:light]">
       {/* A narrow centred column: site name, heading, then the card holding the form. py-12 keeps
           breathing room when the screen is shorter than the content (phone in landscape): the block
           grows longer instead of overflowing. */}
       <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-4 py-12">
         <div className="text-center">
           {/* The page sits outside the shell, so no sidebar says whose blog this is. */}
-          <p className="text-sm font-medium text-slate-600">{siteName}</p>
+          <p className="text-sm font-medium text-neutral-600">{siteName}</p>
           <h1 className={`${H1} mt-2`}>{title}</h1>
           {lead !== undefined && <p className={LEAD}>{lead}</p>}
         </div>

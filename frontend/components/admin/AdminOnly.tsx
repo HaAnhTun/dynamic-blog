@@ -1,8 +1,7 @@
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { EmptyState, PageHeader } from '@/components/admin/primitives'
-import { PAGE, TEXT_LINK } from '@/components/admin/ui'
-import { CircleAlertIcon } from '@/components/icons'
+import { PAGE_NARROW, TEXT_LINK } from '@/components/admin/ui'
 
 /**
  * "No access" state inside the admin shell: an AUTHOR opens an admin-only page by URL, or a token still
@@ -11,9 +10,9 @@ import { CircleAlertIcon } from '@/components/icons'
 export default function AdminOnly({ title }: { title: string }) {
   const t = useTranslations('Admin.common.adminOnly')
   return (
-    <div className={PAGE}>
+    <div className={PAGE_NARROW}>
       <PageHeader title={title} />
-      <EmptyState icon={<CircleAlertIcon />} title={t('title')}>
+      <EmptyState title={t('title')}>
         {t('body')}{' '}
         <Link href="/admin" className={TEXT_LINK}>
           {t('toMyPosts')}

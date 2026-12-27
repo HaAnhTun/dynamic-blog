@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import type { Backend } from '../support/backend'
 import { expect, test } from '../support/fixtures'
 import { msg, localePath } from '../support/i18n'
-import { msgAtTime, msgStart } from '../support/admin'
+import { msgAtTime, msgStart, openSettingsGroup } from '../support/admin'
 
 /**
  * Lifecycle of a post through the editor, checked in all three places: the admin UI, the backend, the public pages. The post
@@ -221,7 +221,7 @@ test('write a new post → save → edit (Ctrl/⌘+S) → publish → change the
 
     // Delete through the UI: confirm in place, back to the list with the sentence "The post was deleted", the backend no longer has the post.
     await page.goto(`/admin/posts/${id}/edit`)
-    const remove = page.getByRole('region', { name: msg('Admin.posts.delete.heading') })
+    const remove = await openSettingsGroup(page, msg('Admin.posts.delete.heading'))
     await remove.getByRole('button', { name: msg('Admin.posts.delete.heading') }).click()
     await expect(remove.getByRole('button', { name: msg('Admin.posts.delete.cancel') })).toBeFocused()
     await remove.getByRole('button', { name: msg('Admin.posts.delete.forever') }).click()

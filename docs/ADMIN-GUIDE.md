@@ -72,8 +72,8 @@ Rules worth knowing:
 ## The admin area
 
 Sign in at `/admin/login`: email and password (or GitHub), then the 6-digit code of your authenticator app. The very first time an
-admin signs in, the page enrols the app instead ([Security](#security-two-step-verification-and-your-password)). The left sidebar (a "Menu" button on a phone) shows, for an ADMIN: Posts, Analytics, Topics, Series, Best
-posts, Gallery, Comments, Users, Author applications, Newsletter, Contact, Security and Settings. An AUTHOR sees "My posts", Analytics and Security. A page that
+admin signs in, the page enrols the app instead ([Security](#security-two-step-verification-and-your-password)). The left sidebar (a "Menu" button on a phone) shows, for an ADMIN, three groups: Content (Posts,
+Topics, Series, Best posts, Gallery), Readers (Analytics, Comments, Contact, Newsletter, Users, Author applications) and Site (Settings, Security). An AUTHOR sees "My posts", Analytics and Security. A page that
 needs a different role shows "This page is for admins only". The admin has its own language switcher (a cookie), independent of
 the languages of the site.
 
@@ -81,6 +81,10 @@ The first page is the post list, with an overview, an accent-insensitive search 
 and bulk actions on the selected posts (publish, unpublish, delete; 1 to 20 at a time). A "Needs attention" block counts drafts
 without a category, Best posts that are not published, posts without a short description and posts without tags; each row is a
 filter, and none of it blocks publishing.
+
+A row shows the title (it opens the editor), one icon that opens the post on the blog, or its preview while it is a draft, and a **More
+actions** button: preview, view on the blog, download as ZIP, publish or unpublish, Best posts, delete. Throughout the admin a small filled square means that
+readers see something or that it is saved; a hollow one means that they do not or that it is not.
 
 ## Security: two-step verification and your password
 
@@ -128,7 +132,9 @@ Everything "about one person" is data, not code, and lives under **Admin, Settin
 about an owner is built into the software; a fresh install shows neutral placeholder text.
 
 The page lists the sections. Each one is edited **per language**: choose the language of the content at the top, and every
-section shows the other language's version as a reference.
+section shows the other language's version as a reference. The bar with **Save** stays at the bottom of the window; the AI agent skills
+form also says there when something is not saved yet, and you are asked before a link or closing the tab drops it. The other sections and the earlier versions of this one are beside the form (below it on a
+phone).
 
 | Section | What it holds |
 |---|---|
@@ -147,7 +153,7 @@ section shows the other language's version as a reference.
 (one per line, up to 6), when to use it (one case per line, 1 to 8), up to 5 install commands (a label and a command, which may
 take several lines; it is shown as text and never run, and it may hold no invisible or text-direction character), an optional Markdown description with the same blocks as an article (up
 to 20000 characters), an optional `https://` source link, the slug of a related article and the date of the last update. Up to
-30 skills, less with long descriptions (a section holds at most 200,000 bytes); **Add**, **Remove** and **Move up** / **Move down** change the list. An empty list is allowed, and it is where the form starts: a new site, or one that was
+30 skills, less with long descriptions (a section holds at most 200,000 bytes); **Add** and the icons on the line of a skill (move up, move down, remove) change the list. A skill is one line that opens to show its fields. An empty list is allowed, and it is where the form starts: a new site, or one that was
 just upgraded, shares no skill until you add one and save.
 
 The skills show on `/skills` (the menu item **Skills**), each on its own page `/skills/<identifier>`. The first skill of the list is
@@ -158,7 +164,7 @@ empty list the page says that nothing is shared yet, and the menu item stays.
 **The timeline form.** The Timeline section is a form, not a JSON box. Each entry has a type (experience or education), the role or
 degree, the company or school, a link (`https://`) that the name links to, the period (free text such as `09/2023 - Present`), a
 location, a department, a short description, the highlights (one bullet point per line, up to 12) and the technologies (one per
-line, shown as pills, up to 30). **Add an entry**, **Remove** and **Move up** / **Move down** change the list and the order the
+line, shown as pills, up to 30). **Add an entry** and the icons of an entry (move up, move down, remove) change the list and the order the
 public pages show. A logo comes only from importing a ZIP package ([below](#export-and-import-the-whole-profile-as-one-zip-package)):
 the form shows it, keeps it when you save and has **Remove logo**, and it cannot upload one. The form names a list that is too long
 before it lets you save. An older entry that has only a title, a company or school, a period and a description stays valid.
@@ -306,7 +312,8 @@ included, so readers see it the same way until you split it (a long code sample 
 Code is coloured within limits: a line of 300 characters or more, a code block of about 375 lines or more and the code beyond 120,000
 characters or 2,000 lines in one article are shown without colour (the text is all there). A post you unpublish or delete here disappears from
 the site at once; one changed outside the admin (a script, the API) can show for up to an hour, and a CDN in front keeps what it
-has until you purge it ([Install](INSTALL.md#a-cdn-in-front)). Deleting a post is at the bottom of the settings column. **An
+has until you purge it ([Install](INSTALL.md#a-cdn-in-front)). Deleting a post is at the bottom of the settings column.
+The sections of that column open when you press them; a closed one says what is inside, such as "2 images". **An
 administrator deletes for good**: the cover, body images, revisions, old slugs, the readers' comments, likes and saved copies and the
 newsletter record go with the post. **An author's delete only hides the post**: it leaves the site, the search and the author's list,
 and everything that belongs to other people is kept (comments, likes, saved posts, the newsletter record, the images). The address stays
@@ -481,7 +488,7 @@ oversized unpacking are refused, and a check of the article reports scripts, sty
 **Download ZIP** saves a post as a ZIP package in the same [format the import reads](post-file-format.md#zip-packages), so the
 conversion works both ways: a package you import becomes a post, and a post you download becomes a package that the import reads
 back as the same post. There is nothing new to learn. The button is under **Download and duplicate** in the post editor, and a
-**Download ZIP** link is in the actions of every row of the post list.
+**Download ZIP** link is in the **More actions** menu of every row of the post list.
 
 - **What is in the package.** `article.md` at the root: the front matter (`title`, `slug`, `language`, `excerpt`, `category`, `tags`,
   `featured`, `status`, `translation_of` when the post has a published translation, and `series`, `series_part` and
@@ -506,7 +513,7 @@ back as the same post. There is nothing new to learn. The button is under **Down
 
 - **Topics** (`/admin/topics`): add, rename and delete categories and tags, give each a translated name per language, and give
   categories a description, translated too (tags have none). Renaming never changes the slug, so old links keep working. A category that still has posts, drafts
-  included, cannot be deleted; instead of the delete button there is a link to exactly those posts, and you can move the posts to
+  included, cannot be deleted; instead of delete, its **More actions** menu has a link to exactly those posts, and you can move the posts to
   another category and then delete, or merge two topics. Deleting a tag removes it from every post. Public category and tag pages exist
   only while they have a published post.
 - **Series** (`/admin/series`): a series gathers posts in reading order ("Part n of m"). Create it, assign posts and order the parts.
@@ -514,7 +521,7 @@ back as the same post. There is nothing new to learn. The button is under **Down
   series. An import can also create a series and join its posts at their declared parts; saving the order here keeps the declared
   part of every post that stays in the series.
 - **Best posts** (`/admin/curated`): the ordered list behind `/start-here`; the first three published posts also appear on the home
-  page. Adding or removing takes effect at once; a new order needs "Save order".
+  page. Adding or removing takes effect at once; a new order needs "Save order", and leaving before that asks first.
 - **Gallery** (`/admin/gallery`): upload many photos, edit the caption, alt text and date taken (read from EXIF when you leave it
   empty), hide or show, reorder, delete. Hidden photos are listed nowhere.
 - **Images** are stored in the database and limited by `MEDIA_MAX_TOTAL_SIZE`; only JPEG, PNG and WebP are accepted; large ones are

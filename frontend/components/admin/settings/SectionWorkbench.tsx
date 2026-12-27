@@ -1,14 +1,14 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { SectionSaved, SettingsError } from '@/app/admin/(shell)/settings/actions'
 import { dateFormat, asLocale } from '@/lib/format'
 import type { RevisionSummary } from '@/lib/admin-site-content'
 import type { SiteContentKey, SiteContentPayloads } from '@/lib/site-content-types'
 import { isRedirectError } from '../redirect-error'
 import { ErrorAlert } from '../primitives'
-import { CARD, H2, LIST, META, SECTION_DESC, STATUS_TEXT, button } from '../ui'
+import { META, ROW_ACTION, STATUS_TEXT, WITH_RAIL } from '../ui'
 import AboutForm from './AboutForm'
 import AgentSkillsForm from './AgentSkillsForm'
 import ContactForm from './ContactForm'
@@ -27,6 +27,10 @@ export type SectionWorkbenchProps = {
   onSave: SaveSection
   onRestore: (id: number) => Promise<SectionSaved | SettingsError>
   onUploadAvatar: UploadAvatar
+  /** Above the editor, in its column. */
+  children?: ReactNode
+  /** On top of the side column, above the earlier versions. */
+  rail?: ReactNode
 }
 
 /** The dedicated form of a key, or the JSON editor for the keys that have none yet. */
@@ -58,7 +62,8 @@ function Editor({
 
 /**
  * The editor of one key plus its history. A restore replaces what the editor shows, so the editor is remounted (new `key`) with
- * the restored values; a save keeps the editor as it is.
+ * the restored values; a save keeps the editor as it is. The history and the way to the other sections are in the side column, which comes
+ * after the form in the document: on a phone the form is first.
  */
 export default function SectionWorkbench({
   sectionKey,
@@ -67,6 +72,8 @@ export default function SectionWorkbench({
   onSave,
   onRestore,
   onUploadAvatar,
+  children,
+  rail,
 }: SectionWorkbenchProps) {
   const t = useTranslations('Admin.settings.revisions')
   const locale = asLocale(useLocale())
@@ -99,45 +106,51 @@ export default function SectionWorkbench({
 
   const when = dateFormat(locale, { dateStyle: 'medium', timeStyle: 'short' })
   return (
-    <div className="space-y-10">
-      <Editor
-        key={current.version}
-        sectionKey={sectionKey}
-        payload={current.payload}
-        onSave={onSave}
-        onUploadAvatar={onUploadAvatar}
-      />
+    <div className={WITH_RAIL}>
+      <div className="min-w-0 space-y-5">
+        {children}
+        <Editor
+          key={current.version}
+          sectionKey={sectionKey}
+          payload={current.payload}
+          onSave={onSave}
+          onUploadAvatar={onUploadAvatar}
+        />
+      </div>
 
-      <section aria-labelledby="settings-revisions" className={`p-5 sm:p-6 ${CARD}`}>
-        <h2 id="settings-revisions" className={H2}>
-          {t('heading')}
-        </h2>
-        <p className={SECTION_DESC}>{t('hint')}</p>
-        {revisions.length === 0 ? (
-          <p className={`mt-4 ${STATUS_TEXT}`}>{t('empty')}</p>
-        ) : (
-          <ul className={`mt-4 ${LIST}`}>
-            {revisions.map((revision) => (
-              <li key={revision.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                <span className={META}>{when.format(new Date(revision.createdAt))}</span>
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => void restore(revision.id)}
-                  aria-label={t('restoreAria', { time: when.format(new Date(revision.createdAt)) })}
-                  className={button('secondary', 'sm')}
-                >
-                  {t('restore')}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        {error !== null && <ErrorAlert className="mt-4">{error}</ErrorAlert>}
-        <p role="status" className={`mt-3 ${STATUS_TEXT}`}>
-          {notice}
-        </p>
-      </section>
+      <aside className="space-y-7 lg:sticky lg:top-7">
+        {rail}
+        <section aria-labelledby="settings-revisions">
+          <h2 id="settings-revisions" className="text-[13px] leading-5 font-semibold text-neutral-900">
+            {t('heading')}
+          </h2>
+          {revisions.length === 0 ? (
+            <p className={`mt-1 ${META}`}>{t('empty')}</p>
+          ) : (
+            <ul className="mt-1">
+              {revisions.map((revision) => (
+                <li key={revision.id} className="flex items-center justify-between gap-3">
+                  <span className={META}>{when.format(new Date(revision.createdAt))}</span>
+                  <button
+                    type="button"
+                    aria-disabled={pending || undefined}
+                    onClick={() => void restore(revision.id)}
+                    aria-label={t('restoreAria', { time: when.format(new Date(revision.createdAt)) })}
+                    className={`${ROW_ACTION} -mr-2 px-2!`}
+                  >
+                    {t('restore')}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className={`mt-1.5 ${META}`}>{t('hint')}</p>
+          {error !== null && <ErrorAlert className="mt-3">{error}</ErrorAlert>}
+          <p role="status" className={`[&:not(:empty)]:mt-3 ${STATUS_TEXT}`}>
+            {notice}
+          </p>
+        </section>
+      </aside>
     </div>
   )
 }

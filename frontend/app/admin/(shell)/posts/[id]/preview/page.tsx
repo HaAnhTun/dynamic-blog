@@ -80,18 +80,18 @@ function PreviewBar({ post }: { post: Post }) {
   const t = useTranslations('Admin.posts.preview')
   const published = post.status === 'PUBLISHED'
   return (
-    <section aria-labelledby="ban-xem-truoc" className="border-b border-slate-200 bg-white">
+    <section aria-labelledby="ban-xem-truoc" className="border-b border-neutral-200 bg-white">
       <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:px-6">
         <Link href="/admin" className={BACK_LINK}>
           <ChevronLeftIcon />
           {t('back')}
         </Link>
-        <span aria-hidden="true" className="text-slate-400">
+        <span aria-hidden="true" className="text-neutral-400">
           /
         </span>
-        <p id="ban-xem-truoc" className="text-sm font-medium text-slate-900">
+        <p id="ban-xem-truoc" className="text-sm font-medium text-neutral-900">
           {/* A space OUTSIDE the span: the name of the region concatenates the children text, without it it is "Preview(saved…". */}
-          {t('heading')} <span className="font-normal text-slate-500">{t('savedVersion')}</span>
+          {t('heading')} <span className="font-normal text-neutral-500">{t('savedVersion')}</span>
         </p>
         <StatusBadge status={post.status} />
         <div className="ml-auto flex flex-wrap items-center gap-2">

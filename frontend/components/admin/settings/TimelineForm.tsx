@@ -159,17 +159,19 @@ export default function TimelineForm({ value, onSave }: { value: Timeline; onSav
               key={row.uid}
               title={t('entryTitle', { n: index + 1 })}
               onRemove={() => setRows((current) => current.filter((candidate) => candidate.uid !== row.uid))}
+              tools={
+                <MoveButtons
+                  uid={row.uid}
+                  index={index}
+                  count={rows.length}
+                  onMove={move}
+                  labels={{
+                    up: { text: t('moveUp'), aria: t('moveUpAria', { title: name }) },
+                    down: { text: t('moveDown'), aria: t('moveDownAria', { title: name }) },
+                  }}
+                />
+              }
             >
-              <MoveButtons
-                uid={row.uid}
-                index={index}
-                count={rows.length}
-                onMove={move}
-                labels={{
-                  up: { text: t('moveUp'), aria: t('moveUpAria', { title: name }) },
-                  down: { text: t('moveDown'), aria: t('moveDownAria', { title: name }) },
-                }}
-              />
               <SelectField
                 label={t('kind')}
                 value={entry.kind}
@@ -252,7 +254,7 @@ export default function TimelineForm({ value, onSave }: { value: Timeline; onSav
                       width={96}
                       height={96}
                       unoptimized
-                      className="h-16 w-16 rounded-md border border-slate-200 bg-white object-contain p-1"
+                      className="h-16 w-16 rounded-md border border-neutral-200 bg-white object-contain p-1"
                     />
                     <button type="button" onClick={() => patch(row.uid, { logo: null })} className={button('danger', 'sm')}>
                       {t('logoRemove')}
@@ -261,7 +263,7 @@ export default function TimelineForm({ value, onSave }: { value: Timeline; onSav
                 ) : (
                   <p className={STATUS_TEXT}>{t('logoNone')}</p>
                 )}
-                <p className="text-xs text-slate-500">{t('logoHint')}</p>
+                <p className="text-xs text-neutral-500">{t('logoHint')}</p>
               </section>
             </RowFrame>
           )

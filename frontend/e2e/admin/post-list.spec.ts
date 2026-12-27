@@ -4,7 +4,7 @@ import type { Backend } from '../support/backend'
 import { expect, test } from '../support/fixtures'
 import { readSeo } from '../support/page'
 import { msg, applyLocale } from '../support/i18n'
-import { escapeRegExp, msgStart } from '../support/admin'
+import { escapeRegExp, msgStart, openRowMenu } from '../support/admin'
 
 /** The title as the row actions quote it in accessible names and announcements. */
 const quoted = (title: string) => `“${title}”`
@@ -72,7 +72,8 @@ test('preview of a draft: as the reader would see it, only inside the admin; /po
   try {
     // From the post list: the "Preview" of exactly that row.
     await page.goto(`/admin?status=draft&q=${marker}`)
-    await page.getByRole('link', { name: rowAction('Admin.posts.row.preview', title) }).click()
+    const rowMenu = await openRowMenu(page, title)
+    await rowMenu.getByRole('link', { name: rowAction('Admin.posts.row.preview', title) }).click()
     await expect(page).toHaveURL(new RegExp(`/admin/posts/${draft.id}/preview$`))
 
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
@@ -144,30 +145,37 @@ test('row actions: "Recently edited" puts the just-edited post first; toggle fea
 
     await page.goto(`/admin?q=${marker}`)
     // Featured post: toggled on then off while the post is still a draft (a draft shows nowhere publicly).
+    // Pressing an item closes the menu, so each step opens it again.
+    const menuButton = page.getByRole('button', { name: msg('Admin.common.moreActionsAria', { title }), exact: true })
     const featured = page.getByRole('button', { name: rowAction('Admin.posts.row.featured', title) })
+    await openRowMenu(page, title)
     await expect(featured).toHaveAttribute('aria-pressed', 'false')
     await featured.click()
     await expect(listStatus(page, featuredNotice)).toHaveText(featuredNotice)
-    await expect(featured).toHaveAttribute('aria-pressed', 'true')
     await expect.poll(async () => (await stored())?.featured).toBe(true)
+    await openRowMenu(page, title)
+    await expect(featured).toHaveAttribute('aria-pressed', 'true')
     await featured.click()
-    await expect(featured).toHaveAttribute('aria-pressed', 'false')
     await expect.poll(async () => (await stored())?.featured).toBe(false)
+    await openRowMenu(page, title)
+    await expect(featured).toHaveAttribute('aria-pressed', 'false')
 
-    // Publish right on the row: the same button changes its text to "Unpublish", focus stays there; the public page sees it immediately.
+    // Publish right on the row: the same item changes its text to "Unpublish", focus is on the menu button; the public page sees it immediately.
     await page.getByRole('button', { name: rowAction('Admin.posts.row.publish', title) }).click()
     await expect(listStatus(page, publishedNotice)).toHaveText(publishedNotice)
     const unpublish = page.getByRole('button', { name: rowAction('Admin.posts.row.unpublish', title) })
-    await expect(unpublish).toBeFocused()
+    await expect(menuButton).toBeFocused()
     await expect.poll(async () => (await stored())?.status).toBe('PUBLISHED')
     expect((await page.request.get(`/posts/${draft.slug}`)).status()).toBe(200)
 
+    await openRowMenu(page, title)
     await unpublish.click()
     await expect(listStatus(page, unpublishedNotice)).toHaveText(unpublishedNotice)
     await expect.poll(async () => (await stored())?.status).toBe('DRAFT')
     expect((await page.request.get(`/posts/${draft.slug}`)).status()).toBe(404)
 
     // Delete: asks again in place, focus on "Cancel"; on confirming the row disappears, focus returns to the notice line.
+    await openRowMenu(page, title)
     await page
       .getByRole('button', {
         name: `${msg('Admin.posts.row.delete')} ${msg('Admin.posts.row.deleteSr', { title: quoted(title) })}`,

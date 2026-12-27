@@ -42,7 +42,7 @@ export default function RecoveryCodes({
       <ul
         aria-label={t('recoveryList')}
         translate="no"
-        className="mt-4 grid grid-cols-1 gap-x-6 gap-y-1.5 rounded-md border border-slate-200 bg-slate-50 px-4 py-3 font-mono text-[13px] text-slate-900 sm:grid-cols-2"
+        className="mt-4 grid grid-cols-1 gap-x-6 gap-y-1.5 rounded-md border border-neutral-200 bg-neutral-50 px-4 py-3 font-mono text-[13px] text-neutral-900 sm:grid-cols-2"
       >
         {codes.map((code) => (
           <li key={code}>
@@ -69,12 +69,12 @@ export default function RecoveryCodes({
       <p role="status" aria-live="polite" className={`mt-2 min-h-6 ${STATUS_TEXT}`}>
         {copied ? t('copied') : ''}
       </p>
-      <label className="mt-3 flex items-start gap-2 text-sm text-slate-800">
+      <label className="mt-3 flex items-start gap-2 text-sm text-neutral-800">
         <input
           type="checkbox"
           checked={saved}
           onChange={(event) => setSaved(event.target.checked)}
-          className="mt-0.5 h-4 w-4 shrink-0 rounded-sm border-slate-300 accent-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand"
+          className="mt-0.5 h-4 w-4 shrink-0 rounded-sm border-neutral-300 accent-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand"
         />
         <span>{t('saved')}</span>
       </label>

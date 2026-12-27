@@ -40,7 +40,7 @@ export default async function SetupPage(props: { searchParams: Promise<Record<st
   const messages = pickMessages(catalog, SETUP_CLIENT_NAMESPACES)
 
   return (
-    <div lang={locale} data-admin className="min-h-screen bg-slate-50 text-slate-900 [color-scheme:light]">
+    <div lang={locale} data-admin className="min-h-screen bg-neutral-50 text-neutral-900 [color-scheme:light]">
       <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-12">
         <div className="text-center">
           <h1 className={H1}>{t('title')}</h1>

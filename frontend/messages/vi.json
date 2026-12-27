@@ -970,8 +970,9 @@
         },
         "page": {
           "title": "Nhập bài viết",
-          "description": "Tải lên các tệp Markdown hoặc gói ZIP (một bài viết cùng ảnh của nó, gồm cả gói ZIP tải về từ trang sửa bài), xem trước những gì sẽ thay đổi rồi xác nhận. Bài nhập vào luôn là bản nháp và không có gì được ghi trước khi bạn xác nhận.",
-          "back": "Tất cả bài viết"
+          "description": "Bài nhập vào luôn là bản nháp và không có gì được ghi trước khi bạn xác nhận.",
+          "back": "Tất cả bài viết",
+          "help": "Tải lên các tệp Markdown hoặc gói ZIP (một bài viết cùng ảnh của nó, gồm cả gói ZIP tải về từ trang sửa bài), xem trước những gì sẽ thay đổi rồi xác nhận."
         },
         "route": {
           "badLocale": "Ngôn ngữ không xác định.",
@@ -1233,7 +1234,8 @@
         "announceFeatured": "Đã thêm {title} vào Bài viết hay.",
         "announceUnfeatured": "Đã bỏ {title} khỏi Bài viết hay.",
         "announceDeleted": "Đã xoá bài {title}.",
-        "announceDeletedElsewhere": "Bài {title} đã bị xoá ở nơi khác."
+        "announceDeletedElsewhere": "Bài {title} đã bị xoá ở nơi khác.",
+        "viewOnBlog": "Xem trên blog"
       },
       "translations": {
         "heading": "Bản dịch",
@@ -1427,7 +1429,13 @@
       "blockProblemsTitle": "Vấn đề với các khối trong nội dung này",
       "blockProblemLine": "Dòng {line}: {message}",
       "languageLabel": "Ngôn ngữ",
-      "languageHint": "Ngôn ngữ của bài viết này. Các ngôn ngữ khác là những bài riêng, được liên kết ở mục Bản dịch."
+      "languageHint": "Ngôn ngữ của bài viết này. Các ngôn ngữ khác là những bài riêng, được liên kết ở mục Bản dịch.",
+      "groupDetails": "Thông tin",
+      "groupEmpty": "Chưa có",
+      "groupSet": "Đã có",
+      "groupImages": "{count, plural, other {# ảnh}}",
+      "groupVersions": "{count, plural, other {# phiên bản}}",
+      "jumpToSettings": "Tới phần cài đặt bài viết"
     },
     "login": {
       "tooManyAttempts": "Bạn thử đăng nhập quá nhiều lần. Đợi khoảng {minutes} phút rồi thử lại.",
@@ -1524,7 +1532,6 @@
       "role": "Vai trò <strong>{role}</strong>",
       "logout": "Đăng xuất",
       "logoutFailed": "Chưa đăng xuất được, bạn vẫn đang đăng nhập. Hãy thử lại.",
-      "subtitle": "Quản trị blog",
       "menu": "Menu",
       "postDeleted": "Đã xoá bài viết.",
       "loading": "Đang tải…",
@@ -1540,6 +1547,11 @@
         "title": "Không tìm thấy trang",
         "body": "Mục này không còn tồn tại, hoặc đường dẫn không đúng. Có thể nó vừa bị xoá.",
         "toPosts": "Về trang Bài viết"
+      },
+      "groups": {
+        "content": "Nội dung",
+        "readers": "Độc giả",
+        "site": "Site"
       }
     },
     "security": {
@@ -1647,7 +1659,16 @@
         "scope": "Gồm ảnh bìa, ảnh gallery và ảnh trong bài: một hạn mức chung cho mọi lần tải lên.",
         "danger": "Gần hết dung lượng: hết hạn mức thì mọi lần tải ảnh lên đều bị từ chối. Xoá bớt ảnh không còn dùng.",
         "warn": "Sắp đầy: nên xoá bớt ảnh không còn dùng trước khi tải thêm."
-      }
+      },
+      "moreActions": "Thao tác khác",
+      "moreActionsAria": "Thao tác khác: {title}",
+      "aboutPage": "Về trang này",
+      "unsaved": "Có thay đổi chưa lưu",
+      "leaveQuestion": "Có thay đổi chưa lưu. Rời trang bây giờ thì mất các thay đổi đó.",
+      "saving": "Đang lưu…",
+      "untitled": "Chưa đặt tên",
+      "optional": "không bắt buộc",
+      "itemProblem": "Cần sửa"
     },
     "statuses": {
       "post": {
@@ -1683,12 +1704,10 @@
       "copy": {
         "admin": {
           "title": "Bài viết",
-          "lead": "Mọi bài của blog, mới tạo đứng trước. Bản nháp chỉ hiện ở đây cho tới khi được đăng.",
           "empty": "Mọi bài của blog nằm ở đây, kể cả bản nháp chưa ai thấy."
         },
         "author": {
           "title": "Bài viết của tôi",
-          "lead": "Bài bạn viết, mới tạo đứng trước. Bản nháp chỉ hiện ở đây cho tới khi được đăng.",
           "empty": "Bài bạn viết nằm ở đây, kể cả bản nháp chưa đăng."
         }
       },
@@ -1756,9 +1775,10 @@
       },
       "meta": {
         "edited": "sửa <time>{date}</time>",
-        "seriesPart": "{title} · phần {position}",
+        "seriesPart": "{title}, phần {position}",
         "featured": "Bài viết hay",
         "featuredRanked": "Bài viết hay #{rank}",
+        "views": "{count, plural, other {# lượt xem}}",
         "readingMinutes": "{minutes} phút đọc",
         "view": "Xem",
         "viewSr": "“{title}” trên blog (tab mới)"
@@ -1768,7 +1788,8 @@
         "status": "Trạng thái",
         "publishedOn": "Ngày đăng",
         "views": "Lượt xem",
-        "caption": "Bài viết ({filter}{searched, select, yes {, tìm “{query}”} other {}}{sort, select, updated {, sửa gần đây trước} views {, đọc nhiều nhất trước} other {}}), trang {page}/{totalPages}"
+        "caption": "Bài viết ({filter}{searched, select, yes {, tìm “{query}”} other {}}{sort, select, updated {, sửa gần đây trước} views {, đọc nhiều nhất trước} other {}}), trang {page}/{totalPages}",
+        "actions": "Thao tác"
       },
       "noPosts": {
         "title": "Chưa có bài nào.",
@@ -2195,7 +2216,7 @@
     },
     "topics": {
       "title": "Chủ đề",
-      "description": "Chuyên mục và thẻ của các bài — đúng những gì người đọc thấy ở trang Chủ đề. Đổi tên không đổi đường dẫn công khai.",
+      "description": "Chuyên mục và thẻ mà người đọc thấy ở trang Chủ đề.",
       "nameRequired": "Hãy nhập tên.",
       "pickOtherCategory": "Hãy chọn một chuyên mục khác để chuyển bài sang.",
       "pickOtherTag": "Hãy chọn một thẻ khác để gộp vào.",
@@ -2227,7 +2248,7 @@
           "title": "Chuyên mục",
           "description": "Nhóm chính của bài: mỗi bài một chuyên mục, và bài phải có chuyên mục mới đăng được. Chuyên mục còn bài thì chưa xoá được.",
           "empty": "Chưa có chuyên mục nào.",
-          "emptyHint": "Tạo chuyên mục đầu tiên ở ô bên dưới, hoặc ngay trong trình soạn bài lúc chọn chuyên mục.",
+          "emptyHint": "Tạo chuyên mục đầu tiên ở ô bên trên, hoặc ngay trong trình soạn bài lúc chọn chuyên mục.",
           "listLabel": "Danh sách chuyên mục",
           "added": "Đã thêm chuyên mục “{name}”.",
           "saved": "Đã lưu chuyên mục “{name}”.",
@@ -2248,7 +2269,7 @@
           "title": "Thẻ",
           "description": "Nhãn phụ, mỗi bài gắn được nhiều thẻ. Xoá một thẻ chỉ gỡ nó khỏi các bài; bài còn nguyên.",
           "empty": "Chưa có thẻ nào.",
-          "emptyHint": "Tạo thẻ ở ô bên dưới, hoặc ngay trong trình soạn bài.",
+          "emptyHint": "Tạo thẻ ở ô bên trên, hoặc ngay trong trình soạn bài.",
           "listLabel": "Danh sách thẻ",
           "added": "Đã thêm thẻ “{name}”.",
           "saved": "Đã lưu thẻ “{name}”.",
@@ -2272,11 +2293,12 @@
         "translatedNameLabel": "Tên bằng {language}",
         "translatedNamePlaceholder": "Tên (để trống: dùng tên gốc)",
         "translatedDescriptionLabel": "Mô tả bằng {language}"
-      }
+      },
+      "pathNote": "Đổi tên không đổi đường dẫn công khai."
     },
     "series": {
       "title": "Series",
-      "description": "Series gom các bài theo thứ tự đọc. Trang <link>Series</link> chỉ hiện series có ít nhất một bài đã đăng, và chỉ các bài đã đăng của nó.",
+      "description": "Series gom các bài theo thứ tự đọc.",
       "countNone": "Chưa có bài",
       "countAll": "{total} bài",
       "countPartlyPublished": "{total} bài · {published} đã đăng",
@@ -2284,7 +2306,7 @@
       "hiddenOnSite": "Chưa hiện trên trang",
       "create": "Tạo series",
       "emptyTitle": "Chưa có series nào.",
-      "emptyBody": "Một series xếp các bài liên quan thành một mạch đọc có thứ tự. Đặt tên ở form bên dưới, rồi thêm bài ở trang tiếp theo.",
+      "emptyBody": "Một series xếp các bài liên quan thành một mạch đọc có thứ tự. Đặt tên ở trên, rồi thêm bài ở trang tiếp theo.",
       "listLabel": "Danh sách series",
       "createHeading": "Tạo series mới",
       "createHint": "Tạo xong sẽ tới trang sửa của series, nơi thêm bài và xếp thứ tự.",
@@ -2292,11 +2314,10 @@
       "edit": {
         "title": "Sửa series",
         "allSeries": "Tất cả series",
-        "description": "Xếp các phần và sửa thông tin của series “{title}”.",
         "viewOnBlogTitle": "Mở series trên blog ở tab mới",
         "viewOnBlog": "Xem trên blog",
         "partsHeading": "Các phần",
-        "partsHint": "Thứ tự ở đây là thứ tự đọc. Thêm, bỏ hay đổi chỗ đều chỉ có hiệu lực khi bấm “Lưu thứ tự”. Trang công khai chỉ hiện các phần đã đăng và tự đánh số lại; một bài đang ở series khác sẽ được chuyển sang đây.",
+        "partsHint": "Thứ tự ở đây là thứ tự đọc. Trang công khai chỉ hiện các phần đã đăng và tự đánh số lại; một bài đang ở series khác sẽ được chuyển sang đây.",
         "infoHeading": "Thông tin"
       },
       "delete": {
@@ -2330,7 +2351,7 @@
         "orderSaved": "Đã lưu thứ tự.",
         "unreachable": "Không kết nối được máy chủ, thử lại sau.",
         "emptyTitle": "Series chưa có phần nào.",
-        "emptyBodyAdd": "Thêm bài từ ô bên dưới, xếp theo thứ tự đọc, rồi bấm “Lưu thứ tự”.",
+        "emptyBodyAdd": "Thêm bài từ ô bên trên, xếp theo thứ tự đọc, rồi bấm “Lưu thứ tự”.",
         "emptyBodyWriteFirst": "Chưa có bài nào để thêm: viết một bài trước, rồi quay lại đây.",
         "orderLabel": "Thứ tự các phần",
         "notShown": "{status} · chưa hiện trên trang",
@@ -2351,11 +2372,12 @@
         "save": "Lưu thứ tự",
         "unsaved": "Thay đổi chưa lưu.",
         "saveReminder": "Thêm, bỏ hay đổi chỗ đều chỉ có hiệu lực khi lưu."
-      }
+      },
+      "publicNote": "Trang <link>Series</link> chỉ hiện series có ít nhất một bài đã đăng, và chỉ các bài đã đăng của nó."
     },
     "gallery": {
       "title": "Ảnh",
-      "description": "Thứ tự ở đây là thứ tự trên trang <link>Ảnh</link>, và vài ảnh đầu hiện ở trang chủ và trang Giới thiệu. Ảnh đang ẩn không được liệt kê ở đâu trên trang.",
+      "description": "Theo đúng thứ tự trên trang <link>Ảnh</link>. Vài ảnh đầu cũng hiện trên trang chủ và trang Giới thiệu.",
       "errors": {
         "altRequired": "Hãy nhập mô tả ảnh (alt).",
         "badDate": "Ngày chụp phải có dạng năm-tháng-ngày.",
@@ -2374,7 +2396,6 @@
         "tally": "{count} ảnh",
         "tallyWithHidden": "{count} ảnh · {hidden} đang ẩn",
         "heading": "Ảnh hiện có",
-        "hint": "Ảnh mới tải lên đứng đầu. Sửa và xoá có hiệu lực ngay; thứ tự đổi bằng ↑ ↓ chỉ được lưu khi bấm <nowrap>“Lưu thứ tự”</nowrap>.",
         "saveOrder": "Lưu thứ tự",
         "unsaved": "Thứ tự chưa lưu.",
         "emptyTitle": "Chưa có ảnh nào.",
@@ -2390,7 +2411,8 @@
         "deleteQuestion": "Xoá ảnh này? Không hoàn tác được.",
         "deleteConfirm": "Xoá vĩnh viễn",
         "cancel": "Huỷ",
-        "delete": "Xoá"
+        "delete": "Xoá",
+        "orderHint": "Sửa và xoá có hiệu lực ngay; chỉ đổi chỗ mới cần lưu."
       },
       "fields": {
         "altLabel": "Mô tả ảnh (alt)",
@@ -2407,7 +2429,6 @@
         "done": "Đã tải {uploaded}/{total} ảnh.",
         "doneWithFailures": "Đã tải {uploaded}/{total} ảnh. {failed} ảnh lỗi, xem lý do ngay dưới ảnh đó.",
         "heading": "Tải ảnh lên",
-        "intro": "Chọn hoặc kéo thả nhiều ảnh một lúc, điền mô tả cho từng ảnh, rồi tải lên một lượt.",
         "dropPrompt": "Kéo thả ảnh vào đây, hoặc",
         "choose": "Chọn ảnh",
         "chooseHint": "JPEG, PNG hoặc WebP, chọn được nhiều ảnh. Ảnh lớn được thu nhỏ trong trình duyệt trước khi gửi.",
@@ -2418,11 +2439,12 @@
         "dateHint": "Bỏ trống thì lấy ngày chụp ghi trong ảnh, nếu có.",
         "upload": "Tải lên",
         "altNeeded": "Mỗi ảnh cần mô tả (alt) trước khi tải lên."
-      }
+      },
+      "help": "Ảnh mới tải lên đứng đầu. Ảnh đang ẩn không được liệt kê ở đâu trên trang."
     },
     "curated": {
       "title": "Bài viết hay",
-      "description": "Thứ tự ở đây là thứ tự trên trang <link>Bài viết hay</link>; ba bài đã đăng đầu tiên hiện trên trang chủ. Thêm hay bỏ một bài có hiệu lực ngay, còn đổi thứ tự cần bấm “Lưu thứ tự”.",
+      "description": "Theo đúng thứ tự trên trang <link>Bài viết hay</link>. Ba bài đã đăng đầu tiên cũng hiện trên trang chủ.",
       "missingPost": "Một bài trong danh sách không còn tồn tại, hãy tải lại trang.",
       "unreachable": "Không kết nối được máy chủ, thử lại sau.",
       "movedTo": "“{title}” giờ ở vị trí {position}.",
@@ -2430,7 +2452,7 @@
       "added": "Đã thêm “{title}”.",
       "removed": "Đã bỏ “{title}” khỏi Bài viết hay.",
       "emptyTitle": "Chưa có bài nào được chọn.",
-      "emptyBodyAdd": "Trang /start-here và trang chủ lấy bài từ danh sách này. Thêm một bài đã đăng từ ô bên dưới.",
+      "emptyBodyAdd": "Trang /start-here và trang chủ lấy bài từ danh sách này. Thêm một bài đã đăng từ ô bên trên.",
       "emptyBodyPublishFirst": "Trang /start-here và trang chủ lấy bài từ danh sách này. Đăng một bài trước, rồi quay lại đây để chọn nó.",
       "orderLabel": "Thứ tự Bài viết hay",
       "onHome": "Hiện trên trang chủ",
@@ -2476,7 +2498,7 @@
       },
       "status": {
         "saved": "Đã lưu",
-        "missing": "Thiếu bản dịch"
+        "missing": "Chưa lưu"
       },
       "sections": {
         "site": {
@@ -2833,13 +2855,13 @@
         "moveDownAria": "Chuyển {title} xuống",
         "name": "Tên",
         "slug": "Mã định danh",
-        "slugHint": "Chữ thường không dấu, chữ số và dấu gạch ngang; không trùng. Dùng trong địa chỉ trang của skill.",
+        "slugHint": "Chữ thường không dấu, số, gạch ngang; không trùng. Nằm trong địa chỉ trang.",
         "summary": "Tóm tắt",
         "summaryHint": "Một hoặc hai câu: skill làm được gì.",
         "agents": "Dùng được với",
-        "agentsHint": "Mỗi dòng là một agent. Tối đa {max} dòng, mỗi dòng {length} ký tự.",
+        "agentsHint": "Mỗi dòng một agent. Tối đa {max} dòng, {length} ký tự/dòng.",
         "useWhen": "Khi nào nên dùng",
-        "useWhenHint": "Mỗi dòng là một trường hợp, ít nhất một dòng: tình huống mà người đọc sẽ dùng đến skill. Tối đa {max} dòng, mỗi dòng {length} ký tự.",
+        "useWhenHint": "Mỗi dòng một trường hợp, ít nhất một. Tối đa {max} dòng, {length} ký tự/dòng.",
         "tooMany": "Quá nhiều dòng: tối đa {max}.",
         "tooLong": "Có dòng dài hơn {length} ký tự.",
         "install": "Lệnh cài đặt của skill {n}",
@@ -2851,15 +2873,17 @@
         "commandHint": "Người đọc thấy lệnh ở dạng văn bản và sao chép nguyên văn. Có thể nhiều dòng và không bao giờ được chạy ở đây.",
         "commandHidden": "Lệnh có ký tự ẩn hoặc ký tự đổi hướng chữ. Hãy xoá lệnh và gõ lại.",
         "body": "Mô tả chi tiết (Markdown)",
-        "bodyHint": "Không bắt buộc. Dùng cùng Markdown và các khối như bài viết. Để trống nếu không cần.",
+        "bodyHint": "Dùng cùng Markdown và các khối như bài viết.",
         "bodyPrompt": "Tải lời nhắc soạn bài",
         "bodyCount": "{count} / {max} ký tự",
         "sourceUrl": "Liên kết mã nguồn",
-        "sourceUrlHint": "Địa chỉ bắt đầu bằng https://. Để trống nếu không có.",
+        "sourceUrlHint": "Địa chỉ bắt đầu bằng https://.",
         "postSlug": "Bài viết liên quan",
-        "postSlugHint": "Slug của một bài viết trên blog này. Để trống nếu không có.",
+        "postSlugHint": "Slug của một bài viết trên blog này.",
         "updated": "Cập nhật lần cuối"
-      }
+      },
+      "otherSections": "Mục khác",
+      "listCount": "{count} trong tối đa {max}"
     },
     "sessions": {
       "started": "Đăng nhập lúc {date}",

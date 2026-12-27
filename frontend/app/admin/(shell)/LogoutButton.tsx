@@ -62,13 +62,13 @@ export default function LogoutButton() {
             setPending(false)
           }
         }}
-        className={button('ghost', 'sm', '-mr-1 px-2')}
+        className={button('ghost', 'sm', 'px-2!')}
       >
         <LogOutIcon />
         {t('logout')}
       </button>
       {failed ? (
-        <span role="alert" className="ml-2 text-xs text-red-700 dark:text-red-400">
+        <span role="alert" className="ml-2 text-xs text-red-700">
           {t('logoutFailed')}
         </span>
       ) : null}

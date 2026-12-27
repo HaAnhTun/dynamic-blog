@@ -130,8 +130,11 @@ describe('TimelineForm', () => {
     const entries = ['One', 'Two', 'Three'].map((title) => ({ ...OLD, title }))
     render(<TimelineForm value={value(...entries)} onSave={onSave} />)
 
-    expect(screen.getByRole('button', { name: m('moveUpAria', { title: 'One' }) })).toBeDisabled()
-    expect(screen.getByRole('button', { name: m('moveDownAria', { title: 'Three' }) })).toBeDisabled()
+    expect(screen.getByRole('button', { name: m('moveUpAria', { title: 'One' }) })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('button', { name: m('moveDownAria', { title: 'Three' }) })).toHaveAttribute('aria-disabled', 'true')
+    // Not `disabled`, which would drop the focus of whoever moved the row there; pressing them changes nothing.
+    await press(m('moveUpAria', { title: 'One' }))
+    await press(m('moveDownAria', { title: 'Three' }))
 
     await press(m('moveDownAria', { title: 'One' }))
     await press(m('moveUpAria', { title: 'Three' }))

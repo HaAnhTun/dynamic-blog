@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
@@ -6,7 +7,8 @@ import SectionStatus from '@/components/admin/settings/SectionStatus'
 import SectionWorkbench from '@/components/admin/settings/SectionWorkbench'
 import { PageHeader } from '@/components/admin/primitives'
 import { defaultPayload } from '@/content/defaults'
-import { CARD, META, PAGE, STATUS_TEXT, TEXT_LINK } from '@/components/admin/ui'
+import { Tabs } from '@/components/admin/Tabs'
+import { FOCUS_RING, META, PAGE, STATUS_TEXT } from '@/components/admin/ui'
 import { DEFAULT_LOCALE, LOCALES, isLocale } from '@/i18n/config'
 import { SessionExpiredError } from '@/lib/admin-api'
 import { adminRole } from '@/lib/admin-role'
@@ -60,37 +62,17 @@ export default async function SettingsSectionPage({
         description={tSections(`${key}.description`)}
       />
 
-      <nav aria-label={t('languageSwitch')} className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2">
-        {LOCALES.map((candidate) => (
-          <span key={candidate} className="flex items-center gap-2">
-            {candidate === locale ? (
-              <span aria-current="page" className="text-sm font-semibold text-slate-900">
-                {t(`locales.${candidate}`)}
-              </span>
-            ) : (
-              <Link href={`/admin/settings/${key}?locale=${candidate}`} className={TEXT_LINK}>
-                {t(`locales.${candidate}`)}
-              </Link>
-            )}
-            <SectionStatus saved={candidate === locale ? row !== null : otherRow !== null} />
-          </span>
-        ))}
-      </nav>
-
-      {row === null && <p className={`mb-4 ${STATUS_TEXT}`}>{t('notSaved')}</p>}
-
-      <details className={`mb-8 p-4 ${CARD}`}>
-        <summary className="cursor-pointer text-sm font-medium text-slate-800">
-          {t('otherLanguage', { language: t(`locales.${other}`) })}
-        </summary>
-        {otherRow === null ? (
-          <p className={`mt-3 ${META}`}>{t('otherMissing')}</p>
-        ) : (
-          <pre className="mt-3 max-h-96 overflow-auto rounded-md bg-slate-50 p-3 font-mono text-xs leading-5 whitespace-pre-wrap text-slate-800">
-            {JSON.stringify(otherRow.payload, null, 2)}
-          </pre>
-        )}
-      </details>
+      <Tabs
+        label={t('languageSwitch')}
+        className="mb-5"
+        tabs={LOCALES.map((candidate) => ({
+          key: candidate,
+          href: `/admin/settings/${key}?locale=${candidate}`,
+          label: t(`locales.${candidate}`),
+          state: <SectionStatus saved={candidate === locale ? row !== null : otherRow !== null} />,
+          current: candidate === locale,
+        }))}
+      />
 
       <SectionWorkbench
         key={`${key}-${locale}`}
@@ -100,7 +82,53 @@ export default async function SettingsSectionPage({
         onSave={onSave}
         onRestore={onRestore}
         onUploadAvatar={uploadAvatar}
-      />
+        rail={<OtherSections current={key} locale={locale} />}
+      >
+        {row === null && <p className={STATUS_TEXT}>{t('notSaved')}</p>}
+        <details className="text-[13px] leading-5">
+          <summary
+            className={`w-fit cursor-pointer rounded-sm py-1 font-medium text-neutral-700 hover:text-neutral-900 pointer-coarse:py-3 ${FOCUS_RING}`}
+          >
+            {t('otherLanguage', { language: t(`locales.${other}`) })}
+          </summary>
+          {otherRow === null ? (
+            <p className={`mt-2 ${META}`}>{t('otherMissing')}</p>
+          ) : (
+            <pre className="mt-2 max-h-96 overflow-auto rounded-md bg-neutral-50 p-3 font-mono text-xs leading-5 whitespace-pre-wrap text-neutral-800">
+              {JSON.stringify(otherRow.payload, null, 2)}
+            </pre>
+          )}
+        </details>
+      </SectionWorkbench>
     </div>
+  )
+}
+
+/** The other sections of the site content, in the same language: from one form to the next without the list in between. */
+function OtherSections({ current, locale }: { current: SiteContentKey; locale: string }) {
+  const t = useTranslations('Admin.settings')
+  return (
+    <nav aria-labelledby="settings-sections">
+      <h2 id="settings-sections" className="text-[13px] leading-5 font-semibold text-neutral-900">
+        {t('otherSections')}
+      </h2>
+      <ul className="mt-1.5 border-l-2 border-neutral-200">
+        {SITE_CONTENT_KEYS.map((key) => (
+          <li key={key}>
+            <Link
+              href={`/admin/settings/${key}?locale=${locale}`}
+              aria-current={key === current ? 'page' : undefined}
+              className={`-ml-0.5 flex min-h-10 items-center border-l-2 pl-3 text-[13px] leading-5 transition-colors duration-150 motion-reduce:transition-none sm:min-h-7 pointer-coarse:min-h-11 ${FOCUS_RING} ${
+                key === current
+                  ? 'border-brand font-medium text-neutral-900'
+                  : 'border-transparent text-neutral-600 hover:text-neutral-900'
+              }`}
+            >
+              {t(`sections.${key}.title`)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   )
 }

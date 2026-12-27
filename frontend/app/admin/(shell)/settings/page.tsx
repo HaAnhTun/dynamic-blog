@@ -47,7 +47,7 @@ export default async function SettingsPage() {
         {SITE_CONTENT_KEYS.map((key) => (
           <li key={key} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div className="min-w-0">
-              <p className="text-[15px] font-medium text-slate-900">{tSections(`${key}.title`)}</p>
+              <p className="text-[15px] font-medium text-neutral-900">{tSections(`${key}.title`)}</p>
               <p className={`mt-0.5 ${META}`}>{tSections(`${key}.description`)}</p>
             </div>
             <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">

@@ -50,7 +50,7 @@ describe('Admin shell layout', () => {
     // near-white text sat on a near-white background. The shell must set its own text colour, and a light
     // color-scheme so inputs, checkboxes and scrollbars are drawn for a light background.
     const shell = container.firstElementChild as HTMLElement
-    expect(shell).toHaveClass('bg-white', 'text-slate-900', '[color-scheme:light]')
+    expect(shell).toHaveClass('bg-white', 'text-neutral-900', '[color-scheme:light]')
     // No `dark:` class in the shell: admin deliberately has a single theme.
     expect(shell.className).not.toMatch(/\bdark:/)
     // The marker for globals.css to exclude the shell from dark-theme-only rules (figure, figcaption, .shiki

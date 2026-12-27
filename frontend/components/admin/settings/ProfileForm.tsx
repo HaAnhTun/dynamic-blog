@@ -97,7 +97,7 @@ export default function ProfileForm({
       }}
     >
       <fieldset className="space-y-5">
-        <legend className="mb-3 text-base font-semibold text-slate-900">{t('personHeading')}</legend>
+        <legend className="mb-3 text-base font-semibold text-neutral-900">{t('personHeading')}</legend>
         <TextField label={t('name')} value={name} onChange={setName} required maxLength={80} />
         <TextField label={t('role')} value={role} onChange={setRole} maxLength={120} />
         <TextField label={t('location')} value={location} onChange={setLocation} maxLength={80} />
@@ -113,14 +113,14 @@ export default function ProfileForm({
       </fieldset>
 
       <fieldset className="space-y-5">
-        <legend className="mb-3 text-base font-semibold text-slate-900">{t('heroHeading')}</legend>
+        <legend className="mb-3 text-base font-semibold text-neutral-900">{t('heroHeading')}</legend>
         <TextField label={t('greeting')} value={greeting} onChange={setGreeting} required maxLength={120} />
         <TextField label={t('headline')} value={headline} onChange={setHeadline} required maxLength={200} />
         <TextField label={t('subline')} value={subline} onChange={setSubline} rows={2} maxLength={300} />
       </fieldset>
 
       <section aria-labelledby={`${fileId}-heading`} className="space-y-3">
-        <h3 id={`${fileId}-heading`} className="text-base font-semibold text-slate-900">
+        <h3 id={`${fileId}-heading`} className="text-base font-semibold text-neutral-900">
           {t('avatarHeading')}
         </h3>
         {avatar !== null ? (
@@ -131,7 +131,7 @@ export default function ProfileForm({
               width={96}
               height={96}
               unoptimized
-              className="h-24 w-24 rounded-full border border-slate-200 object-cover"
+              className="h-24 w-24 rounded-full border border-neutral-200 object-cover"
             />
             <button type="button" onClick={() => setAvatar(null)} className={button('danger', 'sm')}>
               {t('avatarRemove')}

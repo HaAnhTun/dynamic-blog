@@ -1,7 +1,6 @@
 import { useTranslations } from 'next-intl'
-import { CircleAlertIcon } from '@/components/icons'
 import { EmptyState, PageHeader } from './primitives'
-import { PAGE } from './ui'
+import { PAGE_NARROW } from './ui'
 
 type Reason = 'post' | 'account'
 
@@ -21,11 +20,9 @@ export default function NoAccess({
 }) {
   const t = useTranslations('Admin.common.noAccess')
   return (
-    <div className={PAGE}>
+    <div className={PAGE_NARROW}>
       <PageHeader title={title} back={back ? { href: '/admin', label: t('back') } : undefined} />
-      <EmptyState icon={<CircleAlertIcon />} title={t(`${reason}.title`)}>
-        {t(`${reason}.body`)}
-      </EmptyState>
+      <EmptyState title={t(`${reason}.title`)}>{t(`${reason}.body`)}</EmptyState>
     </div>
   )
 }

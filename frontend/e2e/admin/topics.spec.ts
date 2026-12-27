@@ -5,6 +5,7 @@ import { adminAccessToken } from '../support/admin-session'
 import { API_URL } from '../support/env'
 import { expect, test } from '../support/fixtures'
 import { msg } from '../support/i18n'
+import { openRowMenu } from '../support/admin'
 
 /**
  * The Topics page: create, rename, delete a temporary category and a tag through the UI, checked again
@@ -55,15 +56,17 @@ test('create, rename, delete a category and a tag; a category in use cannot be d
     const usedId = (await backend.adminPosts()).find((post) => post.category !== null)!.category!.id
     const used = (await backend.adminCategories()).find((category) => category.id === usedId)!
     const [viewStart, viewEnd] = msg('Admin.topics.manager.viewPosts', { count: NAME_MARK }).split(NAME_MARK)
-    const usedRow = categories.getByRole('listitem').filter({ hasText: `/categories/${used.slug}` })
-    await expect(usedRow.getByRole('button', { name: titled(msg('Admin.topics.manager.delete')) })).toHaveCount(0)
+    await expect(categories.getByRole('listitem').filter({ hasText: `/categories/${used.slug}` })).toHaveCount(1)
+    const usedMenu = await openRowMenu(page, used.name)
+    await expect(usedMenu.getByRole('button', { name: titled(msg('Admin.topics.manager.delete')) })).toHaveCount(0)
     await expect(
-      usedRow.getByRole('link', {
+      usedMenu.getByRole('link', {
         name: new RegExp(
           `^${escapeRegExp(viewStart)}\\d+${escapeRegExp(viewEnd)} ${escapeRegExp(msg('Admin.topics.manager.viewPostsSr', { name: used.name }))}`,
         ),
       }),
     ).toHaveAttribute('href', `/admin?cat=${used.slug}`)
+    await page.keyboard.press('Escape')
 
     // Create a category, rename it (the slug stays), delete it.
     await categories.getByLabel(msg('Admin.topics.manager.category.newNameLabel')).fill(categoryName)
@@ -84,6 +87,7 @@ test('create, rename, delete a category and a tag; a category in use cannot be d
     expect(renamed.name).toBe(categoryRenamed)
     expect(renamed.slug).toBe(created.slug)
 
+    await openRowMenu(page, categoryRenamed)
     await categories
       .getByRole('button', {
         name: `${msg('Admin.topics.manager.delete')} ${msg('Admin.topics.manager.category.subject', { name: categoryRenamed })}`,
@@ -107,6 +111,7 @@ test('create, rename, delete a category and a tag; a category in use cannot be d
     await tags.getByLabel(msg('Admin.editor.tagName'), { exact: true }).fill(tagRenamed)
     await tags.getByRole('button', { name: msg('Admin.editor.save'), exact: true }).click()
     await expect(tags.getByRole('status')).toHaveText(msg('Admin.topics.manager.renamed', { name: tagRenamed }))
+    await openRowMenu(page, tagRenamed)
     await tags
       .getByRole('button', {
         name: `${msg('Admin.topics.manager.delete')} ${msg('Admin.topics.manager.tag.subject', { name: tagRenamed })}`,
@@ -167,6 +172,7 @@ test('merge tags: every post of the source tag carries the target tag, the sourc
 
     await page.goto('/admin/topics')
     const tags = page.getByRole('region', { name: titled(msg('Admin.topics.manager.tag.title')) })
+    await openRowMenu(page, sourceName)
     await tags
       .getByRole('button', {
         name: `${msg('Admin.topics.manager.merge')} ${msg('Admin.topics.manager.tag.mergeSr', { name: sourceName })}`,

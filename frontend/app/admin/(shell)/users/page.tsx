@@ -8,7 +8,7 @@ import { Pager } from '@/components/admin/Pager'
 import { EmptyState, ErrorAlert, PageHeader } from '@/components/admin/primitives'
 import { button, INPUT, PAGE } from '@/components/admin/ui'
 import UserTable from '@/components/admin/UserTable'
-import { SearchIcon, UsersIcon } from '@/components/icons'
+import { SearchIcon } from '@/components/icons'
 import { adminErrorMessage } from '@/lib/admin-action'
 import { SessionExpiredError, listAdminUsers } from '@/lib/admin-api'
 import { adminRole } from '@/lib/admin-role'
@@ -62,7 +62,7 @@ function Toolbar({ state }: { state: UserListState }) {
         <label htmlFor="admin-user-search" className="sr-only">
           {t('searchLabel')}
         </label>
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-500" />
+        <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-neutral-500" />
         <input
           id="admin-user-search"
           type="search"
@@ -155,11 +155,11 @@ export default async function AdminUsersPage({
       <PageHeader title={t('title')} description={t('description')} />
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <h2 className="shrink-0 text-sm font-medium text-slate-900">
+        <h2 className="shrink-0 text-sm font-medium text-neutral-900">
           {/* A space between the two parts: the accessible name concatenates the children text. */}
           {narrowed ? t('results') : t('all')}{' '}
           {result !== null && (
-            <span className="ml-1 font-normal text-slate-500">{t('count', { count: result.meta.totalElements })}</span>
+            <span className="ml-1 font-normal text-neutral-500">{t('count', { count: result.meta.totalElements })}</span>
           )}
         </h2>
         <Toolbar state={state} />
@@ -171,7 +171,6 @@ export default async function AdminUsersPage({
         ) : result.items.length === 0 ? (
           narrowed ? (
             <EmptyState
-              icon={<SearchIcon size={20} />}
               title={t('empty.noMatch')}
               action={
                 <Link href="/admin/users" className={button('secondary')}>
@@ -187,9 +186,7 @@ export default async function AdminUsersPage({
                 : t('empty.filtersHint')}
             </EmptyState>
           ) : (
-            <EmptyState icon={<UsersIcon size={20} />} title={t('empty.none')}>
-              {t('empty.noneHint')}
-            </EmptyState>
+            <EmptyState title={t('empty.none')}>{t('empty.noneHint')}</EmptyState>
           )
         ) : (
           <UserTable

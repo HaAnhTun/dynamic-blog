@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import type { Backend } from '../support/backend'
-import { escapeRegExp } from '../support/admin'
+import { escapeRegExp, openSettingsGroup } from '../support/admin'
 import { expect, test } from '../support/fixtures'
 import { E2E_LOCALE, msg } from '../support/i18n'
 import { readZipEntries } from '../support/zip'
@@ -126,6 +126,7 @@ test('upload a post file with a new category and tag, preview, confirm, open the
 
     // Download its package: the editor's "Download ZIP" is named after the slug, and its article.md carries the keys the import reads,
     // so the package can be imported again.
+    await openSettingsGroup(page, msg('Admin.editor.toolsHeading'))
     const downloading = page.waitForEvent('download')
     await page.getByRole('link', { name: msg('Admin.editor.download'), exact: true }).click()
     const download = await downloading

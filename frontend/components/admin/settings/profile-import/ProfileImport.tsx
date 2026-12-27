@@ -330,7 +330,7 @@ export default function ProfileImport({
           <h2 id={`${id}-c`} ref={previewHeading} tabIndex={-1} className={`${H2} outline-none`}>
             {t('preview.heading')}
           </h2>
-          <p className="mt-1 break-words text-sm font-medium text-slate-800">
+          <p className="mt-1 break-words text-sm font-medium text-neutral-800">
             {preview.willWriteTo === null
               ? t('preview.noLanguage')
               : t('preview.willWriteTo', { language: languageName(preview.willWriteTo) })}
@@ -338,7 +338,7 @@ export default function ProfileImport({
           <p className={`mt-1 ${META}`}>{t('preview.nothingWritten')}</p>
           {file !== null && isPackageName(file.name) && <p className={`mt-1 ${META}`}>{t('preview.packageNote')}</p>}
           {preview.pack != null && (
-            <div className="mt-2 space-y-1 text-sm text-slate-700">
+            <div className="mt-2 space-y-1 text-sm text-neutral-700">
               <p>
                 {tPreview('package.facts', {
                   assets: preview.pack.assets,
@@ -353,7 +353,7 @@ export default function ProfileImport({
             </div>
           )}
           {(preview.notes ?? []).length > 0 && (
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-neutral-700">
               {(preview.notes ?? []).map((note, index) => (
                 <li key={index} className="break-words">
                   {note.code === 'asset_unused' && note.key !== null
@@ -391,11 +391,11 @@ export default function ProfileImport({
 
           {preview.ignoredTotal > 0 && (
             <div className="mt-4">
-              <h3 className="text-sm font-semibold text-slate-900">
+              <h3 className="text-sm font-semibold text-neutral-900">
                 {t('preview.ignoredHeading', { count: preview.ignoredTotal })}
               </h3>
               <p className={META}>{t('preview.ignoredHint')}</p>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-neutral-700">
                 {ignored.map((item, index) => (
                   <li key={index} className="break-words">
                     {t('preview.ignoredItem', { kind: item.kind, name: item.name, line: item.line ?? 0 })}
@@ -422,10 +422,10 @@ export default function ProfileImport({
                     disabled={busy}
                     aria-describedby={`${id}-mode-${value}-hint`}
                     onChange={() => setMode(value)}
-                    className="mt-1 h-4 w-4 shrink-0 accent-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand"
+                    className="mt-1 h-4 w-4 shrink-0 accent-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand"
                   />
                   <div className="min-w-0">
-                    <label htmlFor={`${id}-mode-${value}`} className="text-sm font-medium text-slate-800">
+                    <label htmlFor={`${id}-mode-${value}`} className="text-sm font-medium text-neutral-800">
                       {t(`mode.${value}.label`)}
                     </label>
                     <p id={`${id}-mode-${value}-hint`} className={META}>
@@ -457,7 +457,7 @@ export default function ProfileImport({
           <h2 id={`${id}-d`} ref={resultHeading} tabIndex={-1} className={`${H2} outline-none`}>
             {t('result.heading')}
           </h2>
-          <p className="mt-1 text-sm text-slate-800">
+          <p className="mt-1 text-sm text-neutral-800">
             {t('result.summary', {
               created: count('created'),
               updated: count('updated'),
@@ -465,7 +465,7 @@ export default function ProfileImport({
               skipped: count('skipped'),
             })}
           </p>
-          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-700">
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-neutral-700">
             {applied.sections.map((section) => (
               <li key={section.id} className="break-words">
                 {t('result.section', { name: headingOf(section.id) ?? section.id, status: section.status })}
@@ -489,7 +489,7 @@ export default function ProfileImport({
             {t('undo.heading')}
           </h2>
           {undone !== null ? (
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-neutral-700">
               {undone.sections.map((section) => (
                 <li key={section.key}>{t('undo.section', { key: section.key, status: section.status })}</li>
               ))}
@@ -523,8 +523,8 @@ export default function ProfileImport({
               )}
               <div id={`${id}-confirm`} className="mt-3">
                 {(undoPhase === 'confirm' || undoPhase === 'undoing') && (
-                  <div className="space-y-3 rounded-md border border-slate-200 bg-slate-50 p-3">
-                    <p className="text-sm text-slate-800">{t('undo.confirmText')}</p>
+                  <div className="space-y-3 rounded-md border border-neutral-200 bg-neutral-50 p-3">
+                    <p className="text-sm text-neutral-800">{t('undo.confirmText')}</p>
                     <div className="flex flex-wrap gap-2">
                       <button
                         type="button"

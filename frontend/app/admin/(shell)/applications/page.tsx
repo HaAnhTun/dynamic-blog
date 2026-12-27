@@ -9,7 +9,6 @@ import { Pager } from '@/components/admin/Pager'
 import { EmptyState, ErrorAlert, PageHeader } from '@/components/admin/primitives'
 import { AUTHOR_APPLICATION_STATUS } from '@/components/admin/statuses'
 import { PAGE } from '@/components/admin/ui'
-import { PenLineIcon } from '@/components/icons'
 import { adminErrorMessage } from '@/lib/admin-action'
 import { SessionExpiredError, listAuthorApplications } from '@/lib/admin-api'
 import { adminRole } from '@/lib/admin-role'
@@ -60,7 +59,7 @@ function StatusTabs({ current }: { current: Filter }) {
   const t = useTranslations('Admin.applications')
   const tStatuses = useTranslations('Admin.statuses')
   return (
-    <nav aria-label={t('statusNav')} className="border-b border-slate-200">
+    <nav aria-label={t('statusNav')} className="border-b border-neutral-200">
       <ul className="-mb-px flex flex-wrap gap-x-1">
         {FILTERS.map(({ key, status }) => (
           <li key={key}>
@@ -69,8 +68,8 @@ function StatusTabs({ current }: { current: Filter }) {
               aria-current={current === key ? 'page' : undefined}
               className={`inline-flex h-10 items-center border-b-2 px-2.5 text-sm font-medium whitespace-nowrap transition-colors sm:px-3 duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 outline-brand ${
                 current === key
-                  ? 'border-slate-900 text-slate-900'
-                  : 'border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                  ? 'border-neutral-900 text-neutral-900'
+                  : 'border-transparent text-neutral-600 hover:border-neutral-300 hover:text-neutral-900'
               }`}
             >
               {tStatuses(AUTHOR_APPLICATION_STATUS[status].labelKey)}
@@ -127,11 +126,11 @@ export default async function AdminApplicationsPage({
 
       <StatusTabs current={filter} />
 
-      <h2 className="mt-6 text-sm font-medium text-slate-900">
+      <h2 className="mt-6 text-sm font-medium text-neutral-900">
         {/* A space between the two parts: the accessible name concatenates the children text. */}
         {label}{' '}
         {result !== null && (
-          <span className="ml-1 font-normal text-slate-500">{t('count', { count: result.meta.totalElements })}</span>
+          <span className="ml-1 font-normal text-neutral-500">{t('count', { count: result.meta.totalElements })}</span>
         )}
       </h2>
 
@@ -139,9 +138,7 @@ export default async function AdminApplicationsPage({
         {result === null ? (
           <ErrorAlert>{loadError}</ErrorAlert>
         ) : result.items.length === 0 ? (
-          <EmptyState icon={<PenLineIcon size={20} />} title={t(`empty.${filter}.title`)}>
-            {t(`empty.${filter}.hint`)}
-          </EmptyState>
+          <EmptyState title={t(`empty.${filter}.title`)}>{t(`empty.${filter}.hint`)}</EmptyState>
         ) : (
           <AuthorApplicationList
             // Changing the entry or page is a different list: rebuild from scratch with the new data.

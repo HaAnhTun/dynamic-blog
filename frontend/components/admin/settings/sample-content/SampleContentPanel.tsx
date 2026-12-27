@@ -53,7 +53,7 @@ export default function SampleContentPanel({ onLoad }: { onLoad: () => Promise<S
         </p>
       </div>
       {result !== null && (
-        <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-neutral-700">
           <li>{created === 0 ? t('nothingNew') : t('created', result)}</li>
           <li>{t('skipped', { skipped: result.skipped })}</li>
         </ul>

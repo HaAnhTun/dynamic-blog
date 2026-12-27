@@ -82,17 +82,19 @@ export default function FileDrop({
             take(event.dataTransfer.files)
           }}
           className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-4 py-8 text-center transition-colors duration-150 motion-reduce:transition-none peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 outline-brand ${
-            dragging ? 'border-slate-500 bg-slate-100' : 'border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50'
+            dragging
+              ? 'border-neutral-500 bg-neutral-100'
+              : 'border-neutral-300 bg-white hover:border-neutral-400 hover:bg-neutral-50'
           } ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}
         >
-          <span className="text-sm font-medium text-slate-900">{t('dropTitle')}</span>
-          <span className="mt-1 text-[13px] text-slate-500">{t('dropHint')}</span>
+          <span className="text-sm font-medium text-neutral-900">{t('dropTitle')}</span>
+          <span className="mt-1 text-[13px] text-neutral-500">{t('dropHint')}</span>
         </label>
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3">
-          <p className="min-w-0 break-words text-sm text-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white px-4 py-3">
+          <p className="min-w-0 break-words text-sm text-neutral-900">
             <span className="font-medium break-all">{file.name}</span>{' '}
-            <span className="text-slate-500">
+            <span className="text-neutral-500">
               {t('size', { kib: format.number(file.size / 1024, { maximumFractionDigits: 1 }) })}
             </span>
           </p>

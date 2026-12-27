@@ -5,7 +5,6 @@ import { getTranslations } from 'next-intl/server'
 import AdminOnly from '@/components/admin/AdminOnly'
 import { EmptyState, ErrorAlert, PageHeader } from '@/components/admin/primitives'
 import { button, META, PAGE } from '@/components/admin/ui'
-import { MailIcon } from '@/components/icons'
 import { adminErrorMessage } from '@/lib/admin-action'
 import { SessionExpiredError, getContactUnreadCount, listContactMessages } from '@/lib/admin-api'
 import { adminRole } from '@/lib/admin-role'
@@ -86,15 +85,13 @@ export default async function AdminContactPage({
         <ErrorAlert>{loadError}</ErrorAlert>
       ) : (
         <>
-          <h2 className="mb-3 text-sm font-medium text-slate-900">
+          <h2 className="mb-3 text-sm font-medium text-neutral-900">
             {/* A space between the two parts: the accessible name concatenates the children text. */}
             {t('count', { count: result.meta.totalElements })}{' '}
-            <span className="ml-1 font-normal text-slate-500">{t('unreadCount', { count: unread })}</span>
+            <span className="ml-1 font-normal text-neutral-500">{t('unreadCount', { count: unread })}</span>
           </h2>
           {result.items.length === 0 ? (
-            <EmptyState icon={<MailIcon size={20} />} title={t('empty.title')}>
-              {t('empty.hint')}
-            </EmptyState>
+            <EmptyState title={t('empty.title')}>{t('empty.hint')}</EmptyState>
           ) : (
             <ContactInbox
               // A different page is a different list: rebuild with the new data, instead of keeping the state of the old one.

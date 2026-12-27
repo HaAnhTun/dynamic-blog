@@ -72,8 +72,8 @@ Những quy tắc đáng biết:
 ## Khu vực quản trị
 
 Đăng nhập ở `/admin/login`: email và mật khẩu (hoặc GitHub), rồi mã 6 chữ số của ứng dụng xác thực. Lần đầu một quản trị viên đăng nhập,
-trang sẽ đăng ký ứng dụng đó ([Bảo mật](#bảo-mật-xác-minh-hai-bước-và-mật-khẩu)). Thanh bên trái (nút "Menu" trên điện thoại) hiện, với một ADMIN: Bài viết, Thống kê, Chủ đề, Series,
-Bài viết hay, Ảnh, Bình luận, Người dùng, Đơn tác giả, Newsletter, Liên hệ, Bảo mật và Cài đặt. Một AUTHOR thấy "Bài viết của tôi", Thống kê và Bảo mật. Một
+trang sẽ đăng ký ứng dụng đó ([Bảo mật](#bảo-mật-xác-minh-hai-bước-và-mật-khẩu)). Thanh bên trái (nút "Menu" trên điện thoại) hiện, với một ADMIN, ba nhóm: Nội dung (Bài viết, Chủ đề, Series,
+Bài viết hay, Ảnh), Độc giả (Thống kê, Bình luận, Liên hệ, Newsletter, Người dùng, Đơn tác giả) và Site (Cài đặt, Bảo mật). Một AUTHOR thấy "Bài viết của tôi", Thống kê và Bảo mật. Một
 trang cần vai trò khác sẽ hiện "Trang này chỉ dành cho quản trị viên". Trang quản trị có bộ chuyển ngôn ngữ riêng (lưu bằng
 cookie), độc lập với các ngôn ngữ của site.
 
@@ -81,6 +81,10 @@ Trang đầu tiên là danh sách bài viết, có phần tổng quan, ô tìm k
 ngôn ngữ, và thao tác hàng loạt trên các bài đã chọn (đăng, gỡ, xoá; từ 1 tới 20 bài mỗi lần). Khối "Cần chú ý" đếm các bản nháp
 chưa có chuyên mục, các Bài viết hay chưa được đăng, các bài chưa có mô tả ngắn và các bài chưa có thẻ; mỗi dòng là một bộ lọc, và
 không dòng nào chặn việc đăng.
+
+Mỗi dòng có tiêu đề (mở trình soạn bài), một biểu tượng mở bài trên blog, hoặc bản xem trước khi bài còn là bản nháp, và nút **Thao tác
+khác**: xem trước, xem trên blog, tải gói ZIP, đăng hoặc gỡ, Bài viết hay, xoá. Trong cả trang quản trị, ô vuông nhỏ tô đặc nghĩa là độc giả
+thấy được hoặc đã lưu; ô rỗng nghĩa là chưa.
 
 ## Bảo mật: xác minh hai bước và mật khẩu
 
@@ -127,7 +131,9 @@ Mọi thứ "về một con người" là dữ liệu, không phải mã, và n�
 chỉ ADMIN). Phần mềm không có sẵn thông tin nào về chủ site; một bản cài mới hiện nội dung giữ chỗ trung tính.
 
 Trang liệt kê các mục. Mỗi mục được sửa **theo từng ngôn ngữ**: chọn "Ngôn ngữ của nội dung" ở đầu trang, và mỗi mục hiện thêm bản
-của ngôn ngữ kia để tham khảo.
+của ngôn ngữ kia để tham khảo. Thanh có nút **Lưu** luôn nằm ở cuối cửa sổ; form Skill cho AI agent còn báo ở đó khi có thay đổi chưa lưu,
+và bạn được hỏi lại trước khi một liên kết hay việc đóng tab làm mất chúng. Các mục khác và các phiên bản trước nằm bên cạnh form (dưới form trên
+điện thoại).
 
 | Mục | Chứa gì |
 |---|---|
@@ -146,8 +152,8 @@ của ngôn ngữ kia để tham khảo.
 (mỗi dòng một agent, tối đa 6), khi nào nên dùng (mỗi dòng một trường hợp, từ 1 đến 8), tối đa 5 lệnh cài đặt (một nhãn và một
 lệnh, lệnh có thể gồm nhiều dòng; nó được hiện dưới dạng văn bản, không bao giờ được chạy và không được chứa ký tự ẩn hay ký tự đổi hướng chữ), phần mô tả Markdown tùy chọn với cùng
 các khối như bài viết (tối đa 20000 ký tự), liên kết mã nguồn `https://` tùy chọn, slug của một bài viết liên quan và ngày cập nhật
-lần cuối. Tối đa 30 skill, ít hơn nếu mô tả dài (một mục chứa tối đa 200.000 byte); **Thêm một skill cho AI agent**, **Xoá**,
-**Lên** và **Xuống** đổi danh sách. Danh sách trống vẫn hợp lệ, và đó là trạng thái ban đầu của biểu mẫu: trang
+lần cuối. Tối đa 30 skill, ít hơn nếu mô tả dài (một mục chứa tối đa 200.000 byte); **Thêm một skill cho AI agent** và
+các biểu tượng trên dòng của skill (chuyển lên, chuyển xuống, xoá) đổi danh sách. Mỗi skill là một dòng, mở ra để thấy các ô. Danh sách trống vẫn hợp lệ, và đó là trạng thái ban đầu của biểu mẫu: trang
 mới hoặc trang vừa nâng cấp không chia sẻ skill nào cho đến khi bạn thêm và lưu.
 
 Các skill hiện ở `/skills` (mục **Skill** trên menu), mỗi skill có một trang riêng `/skills/<mã định danh>`. Skill đầu danh sách được
@@ -158,7 +164,7 @@ sách thì các skill khác giữ nguyên dụng cụ của mình. Nút chép ch
 **Biểu mẫu dòng thời gian.** Mục Dòng thời gian là một biểu mẫu, không phải ô JSON. Mỗi mục có loại (kinh nghiệm hoặc học vấn), vị trí
 hoặc bằng cấp, công ty hoặc trường, một liên kết (`https://`) mà tên dẫn tới, thời gian (văn bản tự do như `09/2023 - Hiện tại`), địa
 điểm, bộ phận, mô tả ngắn, các điểm nổi bật (mỗi dòng một gạch đầu dòng, tối đa 12) và công nghệ (mỗi dòng một công nghệ, hiển thị
-dạng nhãn, tối đa 30). **Thêm một mục**, **Xoá**, **Lên** và **Xuống** đổi danh sách và thứ tự các trang công khai hiển thị. Logo chỉ
+dạng nhãn, tối đa 30). **Thêm một mục** và các biểu tượng của mục (chuyển lên, chuyển xuống, xoá) đổi danh sách và thứ tự các trang công khai hiển thị. Logo chỉ
 đến từ việc nhập gói ZIP ([bên dưới](#xuất-và-nhập-cả-hồ-sơ-bằng-một-gói-zip)): biểu mẫu hiện logo, giữ nguyên khi bạn lưu và có
 **Gỡ logo**, nhưng không tải logo lên được. Biểu mẫu báo danh sách quá dài trước khi cho lưu. Một mục cũ chỉ có tiêu đề, công ty hoặc
 trường, thời gian và mô tả vẫn hợp lệ.
@@ -303,7 +309,8 @@ cho đến khi bạn tách bài (đoạn mã dài thì tách thành nhiều kh�
 Việc tô màu mã có giới hạn: dòng từ 300 ký tự trở lên, khối mã từ khoảng 375 dòng trở lên và phần mã vượt quá 120.000 ký tự hoặc 2.000 dòng
 trong một bài được hiện không tô màu (nội dung vẫn đầy đủ). Bài bạn gỡ xuất bản hoặc xoá ở đây biến mất khỏi site ngay; bài bị đổi ngoài trang
 quản trị (một script, API) có thể còn hiện tối đa một giờ, và CDN đặt phía trước giữ nguyên cho đến khi bạn purge
-([Cài đặt](INSTALL.md#cdn-đặt-phía-trước)). Xoá bài nằm ở cuối cột cài đặt. **Quản trị viên xoá hẳn**: ảnh bìa, ảnh trong
+([Cài đặt](INSTALL.md#cdn-đặt-phía-trước)). Xoá bài nằm ở cuối cột cài đặt.
+Các mục của cột này mở ra khi bấm vào; mục đang đóng cho biết bên trong có gì, chẳng hạn “2 ảnh”. **Quản trị viên xoá hẳn**: ảnh bìa, ảnh trong
 bài, các phiên bản cũ, slug cũ, bình luận, lượt thích và bài đã lưu của độc giả cùng bản ghi newsletter đi theo bài. **Tác giả xoá thì
 bài chỉ bị ẩn**: bài rời khỏi site, tìm kiếm và danh sách của tác giả, còn mọi thứ thuộc về người khác được giữ nguyên (bình luận,
 lượt thích, bài đã lưu, bản ghi newsletter, ảnh). Địa chỉ của bài vẫn bị giữ chỗ, và bài rời khỏi nhóm bản dịch, nên bản dịch còn lại có thể được liên kết với bài khác. Quản trị viên thấy bài bị ẩn trong danh sách với nhãn
@@ -474,7 +481,7 @@ Gói được kiểm tra về an toàn trước hết: mục nén có đường 
 **Tải gói ZIP** lưu một bài viết thành gói ZIP theo đúng [định dạng mà phần nhập bài viết đọc](../post-file-format.md#zip-packages), nên
 chuyển đổi được hai chiều: gói bạn nhập sẽ thành bài viết, và bài viết bạn tải về là một gói mà phần nhập đọc lại thành đúng bài
 viết đó. Không có gì mới phải học. Nút nằm ở mục **Tải về và nhân bản** trong trình soạn bài, và mỗi dòng của danh sách bài viết
-có một liên kết **Tải gói ZIP**.
+có một liên kết **Tải gói ZIP** trong nút **Thao tác khác**.
 
 - **Trong gói có gì.** `article.md` ở gốc: phần đầu tệp (`title`, `slug`, `language`, `excerpt`, `category`, `tags`, `featured`,
   `status`, `translation_of` khi bài có bản dịch đã đăng, và `series`, `series_part`, `series_description` khi bài thuộc một series
@@ -499,14 +506,14 @@ có một liên kết **Tải gói ZIP**.
 
 - **Chủ đề** (`/admin/topics`): thêm, đổi tên và xoá chuyên mục và thẻ, đặt cho mỗi mục một tên đã dịch theo từng ngôn ngữ, và viết
   mô tả (cũng dịch được) cho chuyên mục (thẻ không có mô tả). Đổi tên không bao giờ đổi slug, nên liên kết cũ vẫn dùng được. Một chuyên mục còn bài viết, kể cả bản nháp, thì
-  không xoá được; thay cho nút xoá có một liên kết tới đúng những bài đó, và bạn có thể chuyển các bài sang chuyên mục khác rồi
+  không xoá được; thay cho nút xoá, menu **Thao tác khác** có một liên kết tới đúng những bài đó, và bạn có thể chuyển các bài sang chuyên mục khác rồi
   xoá, hoặc gộp hai chủ đề. Xoá một thẻ gỡ nó khỏi mọi bài. Các trang chuyên mục và thẻ công khai chỉ tồn tại khi còn một bài đã
   đăng.
 - **Series** (`/admin/series`): một series gom các bài theo thứ tự đọc ("Phần n trên m"). Tạo nó, gán bài và sắp thứ tự các phần.
   Tên và mô tả có thể dịch, ngay trên trang của series sau khi tạo. Bài của mọi ngôn ngữ có thể nằm trong một series. Một lần nhập
   cũng có thể tạo series và đưa bài vào đúng phần nó khai; khi bạn lưu thứ tự ở đây, mọi bài còn lại trong series vẫn giữ phần đã khai.
 - **Bài viết hay** (`/admin/curated`): danh sách có thứ tự đứng sau `/start-here`; ba bài đã đăng đầu tiên cũng hiện ở trang chủ.
-  Thêm hoặc bỏ có hiệu lực ngay; thứ tự mới cần "Lưu thứ tự".
+  Thêm hoặc bỏ có hiệu lực ngay; thứ tự mới cần "Lưu thứ tự", và rời trang trước đó thì được hỏi lại.
 - **Ảnh** (`/admin/gallery`): tải lên nhiều ảnh, sửa chú thích, văn bản thay thế và ngày chụp (đọc từ EXIF khi bạn để trống), ẩn
   hoặc hiện, sắp xếp lại, xoá. Ảnh bị ẩn không được liệt kê ở đâu cả.
 - **Hình ảnh** được lưu trong cơ sở dữ liệu và bị giới hạn bởi `MEDIA_MAX_TOTAL_SIZE`; chỉ nhận JPEG, PNG và WebP; ảnh lớn được
