@@ -4,7 +4,20 @@ import { useLocale, useTranslations } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import NoAccess from '@/components/admin/NoAccess'
 import { EmptyState, ErrorAlert, PageHeader, StatusBadge } from '@/components/admin/primitives'
-import { button, FOCUS_RING, H2, INPUT, LABEL, META, PAGE, TEXT_LINK } from '@/components/admin/ui'
+import { StatList } from '@/components/admin/StatList'
+import {
+  button,
+  FOCUS_RING,
+  H2,
+  INPUT,
+  LABEL,
+  META,
+  PAGE,
+  TABLE_HEAD,
+  TABLE_HEAD_CELL,
+  TABLE_ROW,
+  TEXT_LINK,
+} from '@/components/admin/ui'
 import { adminErrorMessage } from '@/lib/admin-action'
 import { SessionExpiredError, getAnalytics } from '@/lib/admin-api'
 import { adminRole } from '@/lib/admin-role'
@@ -26,7 +39,8 @@ import { type DateRange, MAX_RANGE_DAYS, parseDateRange } from './range'
 /** The six fixed source groups, in display order (labels: `Admin.analytics.sources.<group>`). An unknown group (added by the backend later) shows verbatim, last. */
 const SOURCE_ORDER = ['direct', 'search', 'social', 'github', 'internal', 'other']
 
-const TH = 'py-2.5 text-[13px] font-medium text-neutral-500'
+/** A zero steps back, so that the days and sources with views stand out. */
+const number = (value: number) => (value === 0 ? 'text-neutral-500' : 'text-neutral-900')
 
 function dayText(day: string, locale: Locale): string {
   return formatDate(day, 'medium', locale) ?? day
@@ -41,7 +55,20 @@ function Day({ day }: { day: string }) {
  * A GET form like the other admin filters: the result is a pasteable URL. `key` is the range being viewed: Next keeps the React tree when
  * only searchParams change (the "Last 30 days" link), and an already drawn `defaultValue` field keeps its old value.
  */
-function RangeForm({ from, to, error, custom }: { from: string; to: string; error: DateRange['error']; custom: boolean }) {
+function RangeForm({
+  from,
+  to,
+  error,
+  custom,
+  data,
+}: {
+  from: string
+  to: string
+  error: DateRange['error']
+  custom: boolean
+  /** The report on screen, or null: its range is said beside the fields. */
+  data: Analytics | null
+}) {
   const t = useTranslations('Admin.analytics')
   const invalid = (field: 'from' | 'to') => (error?.fields.includes(field) ? true : undefined)
   const describedBy = error === null ? undefined : 'analytics-range-error'
@@ -54,7 +81,7 @@ function RangeForm({ from, to, error, custom }: { from: string; to: string; erro
       action="/admin/analytics"
       method="get"
       aria-label={t('range.label')}
-      className="flex flex-wrap items-end gap-3"
+      className="flex flex-wrap items-end gap-x-2 gap-y-3"
     >
       <div className={field}>
         <label htmlFor="analytics-from" className={LABEL}>
@@ -94,6 +121,17 @@ function RangeForm({ from, to, error, custom }: { from: string; to: string; erro
           </Link>
         )}
       </div>
+      {data !== null && (
+        <p className={`${META} sm:ml-2 sm:flex sm:min-h-9 sm:items-center pointer-coarse:min-h-11`}>
+          <span>
+            {t.rich('report.range', {
+              from: () => <Day day={data.from} />,
+              to: () => <Day day={data.to} />,
+              timeZone: data.timeZone,
+            })}
+          </span>
+        </p>
+      )}
       {error !== null && (
         <div id="analytics-range-error" className="w-full">
           <ErrorAlert>{t(error.message, { days: MAX_RANGE_DAYS })}</ErrorAlert>
@@ -103,37 +141,18 @@ function RangeForm({ from, to, error, custom }: { from: string; to: string; erro
   )
 }
 
-/** Two total cells. The label comes before the number in the DOM (reads "All time 1.234"); the big number sits on top thanks to flex-col-reverse. */
-function Totals({ totals }: { totals: Analytics['totals'] }) {
-  const locale = asLocale(useLocale())
-  const t = useTranslations('Admin.analytics.totals')
-  const cell = 'flex flex-col-reverse justify-end gap-1 bg-white px-4 py-3.5 sm:px-5'
-  const value = 'text-2xl font-semibold tracking-tight text-neutral-900'
-  return (
-    <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-neutral-200 bg-neutral-200">
-      <div className={cell}>
-        <dt className="text-[13px] text-neutral-600">{t('inRange')}</dt>
-        <dd className={value}>{numberFormat(locale).format(totals.views)}</dd>
-      </div>
-      <div className={cell}>
-        <dt className="text-[13px] text-neutral-600">{t('allTime')}</dt>
-        <dd className={value}>{numberFormat(locale).format(totals.allTimeViews)}</dd>
-      </div>
-    </dl>
-  )
-}
-
 /** Every day of the range (up to 366 rows), so it scrolls in its own frame; the frame takes focus to scroll by keyboard. */
 function DailyTable({ data }: { data: Analytics }) {
   const locale = asLocale(useLocale())
   const t = useTranslations('Admin.analytics.daily')
-  const head = `${TH} sticky top-0 bg-neutral-50 px-4`
+  // The line under a sticky cell is a shadow: a border of a collapsed table scrolls away with the rows.
+  const head = `${TABLE_HEAD_CELL} sticky top-0 bg-white px-3 shadow-[inset_0_-1px_0_var(--color-neutral-300)]`
   return (
     <div
       role="region"
       aria-label={t('tableLabel')}
       tabIndex={0}
-      className={`mt-4 max-h-80 overflow-auto rounded-lg border border-neutral-200 ${FOCUS_RING}`}
+      className={`max-h-72 overflow-auto rounded-lg border border-neutral-200 ${FOCUS_RING}`}
     >
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">{t('caption', { from: dayText(data.from, locale), to: dayText(data.to, locale) })}</caption>
@@ -147,13 +166,13 @@ function DailyTable({ data }: { data: Analytics }) {
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-neutral-100">
+        <tbody className="divide-y divide-neutral-200">
           {data.daily.map((row) => (
             <tr key={row.day}>
-              <th scope="row" className="px-4 py-2 font-normal text-neutral-700">
+              <th scope="row" className="px-3 py-1.5 font-normal text-neutral-700">
                 <Day day={row.day} />
               </th>
-              <td className="px-4 py-2 text-right tabular-nums text-neutral-900">
+              <td className={`px-3 py-1.5 text-right tabular-nums ${number(row.views)}`}>
                 {/* Before `since` the backend returns 0, but that day was not measured yet: do not print a made-up 0. */}
                 {data.since !== null && row.day < data.since ? (
                   <>
@@ -180,38 +199,38 @@ function TopPosts({ posts }: { posts: AnalyticsTopPost[] }) {
     <div className="mt-3 overflow-x-auto">
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">{t('caption')}</caption>
-        <thead className="border-b border-neutral-200">
+        <thead className={TABLE_HEAD}>
           <tr>
-            <th scope="col" className={`${TH} pr-4`}>
+            <th scope="col" className={`${TABLE_HEAD_CELL} pr-4`}>
               {t('post')}
             </th>
-            <th scope="col" className={`${TH} hidden w-28 pr-4 sm:table-cell`}>
+            <th scope="col" className={`${TABLE_HEAD_CELL} hidden w-28 pr-4 sm:table-cell`}>
               {t('status')}
             </th>
-            <th scope="col" className={`${TH} w-20 text-right`}>
+            <th scope="col" className={`${TABLE_HEAD_CELL} w-20 text-right`}>
               {t('views')}
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-neutral-100">
+        <tbody>
           {posts.map((post) => (
-            <tr key={post.id} className="align-top">
-              <td className="py-3 pr-4">
+            <tr key={post.id} className={TABLE_ROW}>
+              <td className="py-2 pr-4">
                 <Link
                   href={`/admin/posts/${encodeURIComponent(post.id)}/edit`}
-                  className={`rounded-sm font-medium text-neutral-900 [overflow-wrap:anywhere] hover:underline hover:underline-offset-4 ${FOCUS_RING}`}
+                  className={`rounded-sm font-semibold text-neutral-900 [overflow-wrap:anywhere] hover:underline hover:underline-offset-4 ${FOCUS_RING}`}
                 >
                   {post.title}
                 </Link>
                 {/* The status column exists from sm; below that the status sits under the title. */}
-                <div className="mt-1 sm:hidden">
+                <div className="sm:hidden">
                   <StatusBadge status={post.status} />
                 </div>
               </td>
-              <td className="hidden py-3 pr-4 sm:table-cell">
+              <td className="hidden py-2 pr-4 sm:table-cell">
                 <StatusBadge status={post.status} />
               </td>
-              <td className="py-3 text-right tabular-nums text-neutral-900">{numberFormat(locale).format(post.views)}</td>
+              <td className="py-2 text-right tabular-nums text-neutral-900">{numberFormat(locale).format(post.views)}</td>
             </tr>
           ))}
         </tbody>
@@ -233,27 +252,29 @@ function Sources({ sources }: { sources: AnalyticsSource[] }) {
     <div className="mt-3 overflow-x-auto">
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">{t('caption')}</caption>
-        <thead className="border-b border-neutral-200">
+        <thead className={TABLE_HEAD}>
           <tr>
-            <th scope="col" className={`${TH} pr-4`}>
+            <th scope="col" className={`${TABLE_HEAD_CELL} pr-4`}>
               {t('source')}
             </th>
-            <th scope="col" className={`${TH} pr-4 text-right`}>
+            <th scope="col" className={`${TABLE_HEAD_CELL} pr-4 text-right`}>
               {t('views')}
             </th>
-            <th scope="col" className={`${TH} text-right`}>
+            <th scope="col" className={`${TABLE_HEAD_CELL} text-right`}>
               {t('share')}
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-neutral-100">
+        <tbody>
           {rows.map((row) => (
-            <tr key={row.source}>
-              <th scope="row" className="py-2.5 pr-4 font-normal text-neutral-700">
+            <tr key={row.source} className={TABLE_ROW}>
+              <th scope="row" className="py-2 pr-4 font-normal text-neutral-700">
                 {SOURCE_ORDER.includes(row.source) ? t(`group.${row.source}`) : row.source}
               </th>
-              <td className="py-2.5 pr-4 text-right tabular-nums text-neutral-900">{numberFormat(locale).format(row.views)}</td>
-              <td className="py-2.5 text-right tabular-nums text-neutral-600">
+              <td className={`py-2 pr-4 text-right tabular-nums ${number(row.views)}`}>
+                {numberFormat(locale).format(row.views)}
+              </td>
+              <td className={`py-2 text-right tabular-nums ${row.views === 0 ? 'text-neutral-500' : 'text-neutral-600'}`}>
                 {total === 0
                   ? '—'
                   : numberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(row.views / total)}
@@ -266,22 +287,33 @@ function Sources({ sources }: { sources: AnalyticsSource[] }) {
   )
 }
 
+/** How the views are counted, for "About this page". */
+function Note({ since }: { since: string | null }) {
+  const t = useTranslations('Admin.analytics.report')
+  return (
+    <p>
+      {t('note')} {since === null ? t('noDaily') : t.rich('dailySince', { day: () => <Day day={since} /> })}
+    </p>
+  )
+}
+
 function Report({ data }: { data: Analytics }) {
   const locale = asLocale(useLocale())
   const t = useTranslations('Admin.analytics.report')
+  const tTotals = useTranslations('Admin.analytics.totals')
   const since = data.since
   return (
     <>
-      <p className={`mt-6 ${META}`}>
-        {t.rich('range', { from: () => <Day day={data.from} />, to: () => <Day day={data.to} />, timeZone: data.timeZone })}
-      </p>
-      <Totals totals={data.totals} />
-      <p className={`mt-3 max-w-2xl ${META}`}>
-        {t('note')} {since === null ? t('noDaily') : t.rich('dailySince', { day: () => <Day day={since} /> })}
-      </p>
+      <StatList
+        className="mt-6"
+        stats={[
+          { label: tTotals('inRange'), value: numberFormat(locale).format(data.totals.views) },
+          { label: tTotals('allTime'), value: numberFormat(locale).format(data.totals.allTimeViews) },
+        ]}
+      />
 
       {data.totals.views === 0 ? (
-        <div className="mt-8">
+        <div className="mt-4">
           <EmptyState title={t('emptyTitle')}>
             {since === null ? t('emptyNoDaily') : t('emptySince', { date: dayText(since, locale) })}
           </EmptyState>
@@ -292,10 +324,13 @@ function Report({ data }: { data: Analytics }) {
             <h2 id="analytics-daily" className={H2}>
               {t('byDay')}
             </h2>
-            <DailyChart days={data.daily} since={data.since} />
-            <DailyTable data={data} />
+            {/* Side by side from lg: in the full width a day and its number are too far apart to read as one row. */}
+            <div className="mt-3 grid grid-cols-1 gap-x-14 gap-y-4 lg:grid-cols-[minmax(0,1fr)_16rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
+              <DailyChart days={data.daily} since={data.since} />
+              <DailyTable data={data} />
+            </div>
           </section>
-          <div className="mt-10 grid gap-10 lg:grid-cols-5">
+          <div className="mt-10 grid grid-cols-1 gap-x-14 gap-y-10 lg:grid-cols-5">
             <section aria-labelledby="analytics-top" className="min-w-0 lg:col-span-3">
               <h2 id="analytics-top" className={H2}>
                 {t('topPosts')}
@@ -345,12 +380,13 @@ export default async function AdminAnalyticsPage({
 
   return (
     <div className={PAGE}>
-      <PageHeader title={copy.title} description={copy.lead} />
+      <PageHeader title={copy.title} description={copy.lead} help={data === null ? undefined : <Note since={data.since} />} />
       <RangeForm
         from={data?.from ?? range.from}
         to={data?.to ?? range.to}
         error={range.error}
         custom={range.from !== '' || range.to !== ''}
+        data={data}
       />
       {loadError !== null && <ErrorAlert className="mt-6">{loadError}</ErrorAlert>}
       {data !== null && <Report data={data} />}

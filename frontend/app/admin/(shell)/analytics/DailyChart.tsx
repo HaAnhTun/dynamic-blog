@@ -49,8 +49,8 @@ export function DailyChart({ days, since }: { days: AnalyticsDay[]; since: strin
   })
 
   return (
-    <div className="mt-4">
-      <p aria-hidden="true" className="text-[11px] leading-4 tabular-nums text-neutral-500">
+    <div>
+      <p aria-hidden="true" className="text-xs leading-4 tabular-nums text-neutral-500">
         {numberFormat(locale).format(top)}
       </p>
       {/* Bar colour and hover colour are set once on the <svg>: SVG fill is inherited, so 366 bars carry no class. A
@@ -60,7 +60,7 @@ export function DailyChart({ days, since }: { days: AnalyticsDay[]; since: strin
         aria-label={label}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         preserveAspectRatio="none"
-        className="mt-1 block h-32 w-full overflow-visible fill-neutral-600 [&>g:hover]:fill-neutral-900"
+        className="mt-1 block h-32 w-full lg:h-60 overflow-visible fill-neutral-600 [&>g:hover]:fill-neutral-900"
       >
         <line x1={0} y1={0} x2={WIDTH} y2={0} vectorEffect="non-scaling-stroke" className="stroke-neutral-200" />
         {days.map((day, index) => {
@@ -82,7 +82,7 @@ export function DailyChart({ days, since }: { days: AnalyticsDay[]; since: strin
         })}
         <line x1={0} y1={HEIGHT} x2={WIDTH} y2={HEIGHT} vectorEffect="non-scaling-stroke" className="stroke-neutral-300" />
       </svg>
-      <div aria-hidden="true" className="mt-1.5 flex justify-between gap-4 text-[11px] leading-4 text-neutral-500">
+      <div aria-hidden="true" className="mt-1.5 flex justify-between gap-4 text-xs leading-4 text-neutral-500">
         <span>{dayLabel(first, locale)}</span>
         {days.length > 1 && <span>{dayLabel(last, locale)}</span>}
       </div>
