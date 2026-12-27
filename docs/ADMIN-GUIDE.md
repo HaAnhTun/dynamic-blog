@@ -131,9 +131,9 @@ the server ([Troubleshooting](TROUBLESHOOTING.md#two-step-codes-are-rejected)); 
 Everything "about one person" is data, not code, and lives under **Admin, Settings** (`/admin/settings`, ADMIN only). Nothing
 about an owner is built into the software; a fresh install shows neutral placeholder text.
 
-The page lists the sections. Each one is edited **per language**: choose the language of the content at the top, and every
-section shows the other language's version as a reference. The bar with **Save** stays at the bottom of the window; the AI agent skills
-form also says there when something is not saved yet, and you are asked before a link or closing the tab drops it. The other sections and the earlier versions of this one are beside the form (below it on a
+The page lists the sections with their state in each language: saved, or not saved yet. Each one is edited **per language**: choose the language of the content at the top, and every
+section shows the other language's version as a reference. The bar with **Save** stays at the bottom of the window; it
+also says when something is not saved yet, and you are asked before a link or closing the tab drops it. The other sections and the earlier versions of this one are beside the form (below it on a
 phone).
 
 | Section | What it holds |
@@ -292,7 +292,7 @@ the timeline form to drop it.
 
 ## Sample content
 
-On the Settings page, the **Sample content** panel has a **Load sample content** button (ADMIN only). It adds four published
+On the Settings page, under **Tools**, **Sample content** has a **Load sample content** button (ADMIN only). It adds four published
 posts (a "welcome" article and a "writing in Markdown" article, each in English and Vietnamese, linked as translations), the series
 "Getting started", the category "Guides" and the tags "welcome" and "markdown". It reports what it created and what it left
 alone; pressing it again changes nothing. The posts belong to you; edit or delete them whenever you like. They also queue a
@@ -532,13 +532,14 @@ back as the same post. There is nothing new to learn. The button is under **Down
 - **Comments** (`/admin/comments`): every comment on every post, newest first, filterable by status and searchable by content or
   author. A hidden comment can be shown again; a deleted one cannot (readers no longer see it, the admin still does). The list
   never shows an email.
-- **Users** (`/admin/users`): suspend and unsuspend reader accounts, and change roles after you retype that person's login. A
+- **Users** (`/admin/users`): the menu at the end of a row holds everything you can do to that account. Suspend and unsuspend reader
+  accounts, and change roles after you retype that person's login. A
   suspended user can no longer comment or like and is signed out on the next page load; nothing is deleted, and a suspended
   author's posts leave the search results. For an author who lost the device **and** the recovery codes, "Reset two-step
-  verification" on the row (it asks for your own code and a recent sign-in) removes the author's enrollment and signs the author out;
-  the next sign-in can enrol again. It does not work on another admin: that is the server owner's job. **Sessions** on a row lists
+  verification" in the menu (it asks for your own code and a recent sign-in) removes the author's enrollment and signs the author out;
+  the next sign-in can enrol again. It does not work on another admin: that is the server owner's job. **Sessions** in the menu lists
   where that account is signed in (start and last use, no device or address) and ends any one of them: that browser is signed out at
-  once and the person signs in again. **Anonymise** on a reader's row is for somebody who asks to have their data removed: after
+  once and the person signs in again. **Anonymise** in the menu of a reader is for somebody who asks to have their data removed: after
   you retype the login, the name, GitHub account, picture, profile, sessions, likes, saved posts, notifications and the text of
   their hidden or deleted comments are removed for good ([Security](SECURITY.md#erasing-a-reader-account)). **Check by hand what
   stays:** visible comments keep their text, which may name the person; the posts of a former author stay, with drafts, earlier
@@ -567,7 +568,7 @@ you publish yourself (also one an author wrote) is queued at once. Held newslett
 title and the excerpt exactly as subscribers would read them (the excerpt is cut at 300 characters), the author, the language and how
 many confirmed subscribers of that language would get it. **Release** queues it: the title, the excerpt and the language you saw are stored
 with it, so an edit made afterwards does not change the mail or who gets it. If the author changed the post after you opened the page,
-the release is refused ("the post was changed"), nothing is sent, and the card shows the new text: read it, then release again. **Discard** keeps a record and never sends it; the post itself is not
+the release is refused ("the post was changed"), nothing is sent, and the list shows the new text: read it, then release again. **Discard** keeps a record and never sends it; the post itself is not
 touched. A held newsletter of a post that is not published at the moment waits for the post to be published again. Nothing expires:
 a held newsletter stays until you decide. Releasing or discarding is logged with the post and your account id (no text).
 
@@ -601,8 +602,8 @@ the "admins only" page), newest first, 20 per page.
 | What you see or do | How it works |
 |---|---|
 | A message | Name, the email as a link that opens your mail program, the subject (or "no subject"), the date and time in UTC, the language of the page it was sent from, and the full text with the visitor's line breaks. The text is always shown as plain text, never as HTML or Markdown. |
-| Unread | A new message has an "Unread" badge and a bar on its left. The header of the page counts the unread messages of the whole inbox, not only the page you are on. |
-| Mark as read | The button on an unread message. It only changes the badge; nothing is sent to the visitor. |
+| Unread | A new message is open and has a blue "Unread" mark; a message you have read is one line (name, subject, time) that opens when you press it. The header of the page counts the unread messages of the whole inbox, not only the page you are on. |
+| Mark as read | The button on an unread message. It only changes the mark; nothing is sent to the visitor. |
 | Delete | Asks for confirmation, then removes the message for good. It cannot be restored. |
 
 **Email copy:** set `CONTACT_RECIPIENT` in `.env` to one address and each new message is also mailed there as plain text, with the

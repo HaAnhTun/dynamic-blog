@@ -121,6 +121,14 @@ describe('CommentModeration: rendering', () => {
     expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 
+  it('the short words of the row actions are as wide as a finger needs', () => {
+    renderTable([comment()])
+
+    for (const key of ['hide', 'delete']) {
+      expect(screen.getByRole('button', { name: action(key) })).toHaveClass('pointer-coarse:min-w-11', 'pointer-coarse:h-11')
+    }
+  })
+
   it('content is plain text and keeps line breaks: HTML tags in a comment never become elements', () => {
     const payload = '<img src=x onerror=alert(1)>\n  indented line'
     const { container } = renderTable([comment({ content: payload })])

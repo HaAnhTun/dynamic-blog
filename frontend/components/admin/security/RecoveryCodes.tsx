@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState } from 'react'
 import { copyToClipboard, downloadTextFile, recoveryCodesFile, RECOVERY_CODES_FILE } from '@/lib/mfa-client'
-import { button, FOCUS_RING, H2, SECTION_DESC, STATUS_TEXT } from '../ui'
+import { button, CHECKBOX, FOCUS_RING, H2, SECTION_DESC, STATUS_TEXT } from '../ui'
 
 /**
  * The ten recovery codes of an enrollment, a replacement or a regeneration: shown ONCE (the backend answers them only in that
@@ -35,14 +35,14 @@ export default function RecoveryCodes({
 
   return (
     <section aria-labelledby={headingId}>
-      <h2 id={headingId} ref={heading} tabIndex={-1} className={`${H2} rounded-sm ${FOCUS_RING}`}>
+      <h2 id={headingId} ref={heading} tabIndex={-1} className={`${H2} w-fit rounded-sm ${FOCUS_RING}`}>
         {t('recoveryTitle')}
       </h2>
       <p className={SECTION_DESC}>{t('recoveryLead')}</p>
       <ul
         aria-label={t('recoveryList')}
         translate="no"
-        className="mt-4 grid grid-cols-1 gap-x-6 gap-y-1.5 rounded-md border border-neutral-200 bg-neutral-50 px-4 py-3 font-mono text-[13px] text-neutral-900 sm:grid-cols-2"
+        className="mt-4 space-y-1.5 rounded-md border border-neutral-200 bg-neutral-50 px-4 py-3 font-mono text-[13px] text-neutral-900"
       >
         {codes.map((code) => (
           <li key={code}>
@@ -66,7 +66,7 @@ export default function RecoveryCodes({
           {t('copyCodes')}
         </button>
       </div>
-      <p role="status" aria-live="polite" className={`mt-2 min-h-6 ${STATUS_TEXT}`}>
+      <p role="status" aria-live="polite" className={`[&:not(:empty)]:mt-2 ${STATUS_TEXT}`}>
         {copied ? t('copied') : ''}
       </p>
       <label className="mt-3 flex items-start gap-2 text-sm text-neutral-800">
@@ -74,11 +74,11 @@ export default function RecoveryCodes({
           type="checkbox"
           checked={saved}
           onChange={(event) => setSaved(event.target.checked)}
-          className="mt-0.5 h-4 w-4 shrink-0 rounded-sm border-neutral-300 accent-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand"
+          className={`${CHECKBOX} mt-0.5`}
         />
         <span>{t('saved')}</span>
       </label>
-      <button type="button" disabled={!saved} onClick={onDone} className={button('primary', 'md', 'mt-4 w-full min-h-10')}>
+      <button type="button" disabled={!saved} onClick={onDone} className={button('primary', 'md', 'mt-4 w-full')}>
         {doneLabel}
       </button>
     </section>

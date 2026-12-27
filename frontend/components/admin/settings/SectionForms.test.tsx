@@ -111,6 +111,21 @@ describe('ProfileForm', () => {
     expect(sent()).toMatchObject({ avatar: url })
   })
 
+  it('gives the focus to the file box when the upload or the removal takes its button away', async () => {
+    const onUploadAvatar = vi.fn(async () => ({ url: '/media/11111111-2222-4333-8444-555555555555.png' }))
+    render(<ProfileForm value={value} onSave={onSave} onUploadAvatar={onUploadAvatar} />)
+    const box = screen.getByLabelText(msg('Admin.settings.profile.avatarFile'))
+
+    screen.getByRole('button', { name: msg('Admin.settings.profile.avatarRemove') }).focus()
+    await press(msg('Admin.settings.profile.avatarRemove'))
+    expect(box).toHaveFocus()
+
+    fireEvent.change(box, { target: { files: [new File(['x'], 'me.png', { type: 'image/png' })] } })
+    screen.getByRole('button', { name: msg('Admin.settings.profile.avatarUpload') }).focus()
+    await press(msg('Admin.settings.profile.avatarUpload'))
+    expect(box).toHaveFocus()
+  })
+
   it('an upload error is shown in an alert and the avatar does not change', async () => {
     const onUploadAvatar = vi.fn(async () => ({ error: 'refused' }))
     render(<ProfileForm value={{ ...value, avatar: null }} onSave={onSave} onUploadAvatar={onUploadAvatar} />)
@@ -195,6 +210,7 @@ describe('AboutForm', () => {
     )
 
     await press(msg('Admin.settings.about.photoRemove'))
+    expect(screen.getByRole('region', { name: msg('Admin.settings.about.photoHeading') })).toHaveFocus()
 
     expect(container.querySelector('img')).toBeNull()
     expect(screen.getByText(msg('Admin.settings.about.photoNone'))).toBeInTheDocument()
@@ -275,5 +291,62 @@ describe('SkillsForm', () => {
         },
       ],
     })
+  })
+})
+
+describe('collapsed items and unsaved changes', () => {
+  const group = (id: string) => ({ id, title: `Group ${id}`, defaultLevel: 'learning' as const, items: [{ name: 'Java' }] })
+  const detailsOf = (label: string) => screen.getAllByLabelText(label).map((field) => field.closest('details')!)
+
+  it('a skill group with an empty required field opens, and so does one the backend refused', async () => {
+    onSave.mockResolvedValue({ error: 'refused', problems: [{ pointer: '/groups/1/items/0/name', reason: 'too long' }] })
+    render(<SkillsForm value={[group('a'), group('b')]} onSave={onSave} />)
+    const [first, second] = detailsOf(msg('Admin.settings.skills.groupHeading'))
+    expect([first!.open, second!.open]).toEqual([false, false])
+
+    fireEvent.invalid(screen.getAllByLabelText(msg('Admin.settings.skills.itemName'))[0]!)
+    expect([first!.open, second!.open]).toEqual([true, false])
+
+    await press(msg('Admin.settings.save'))
+    expect(second!.open).toBe(true)
+  })
+
+  it('a section of the about page with an empty required field opens, and so does one the backend refused', async () => {
+    onSave.mockResolvedValue({ error: 'refused', problems: [{ pointer: '/sections/1/id', reason: 'taken' }] })
+    const section = (id: string) => ({ id, title: id, body: ['p'] })
+    render(<AboutForm value={{ intro: 'Intro', sections: [section('a'), section('b')] }} onSave={onSave} />)
+    const [first, second] = detailsOf(msg('Admin.settings.about.sectionId'))
+    expect([first!.open, second!.open]).toEqual([false, false])
+
+    fireEvent.invalid(screen.getAllByLabelText(msg('Admin.settings.about.sectionId'))[0]!)
+    expect([first!.open, second!.open]).toEqual([true, false])
+
+    await press(msg('Admin.settings.save'))
+    expect(second!.open).toBe(true)
+  })
+
+  it.each([
+    ['site', msg('Admin.settings.site.tagline'), () => <SiteForm value={defaultPayload('en', 'site')} onSave={onSave} />],
+    [
+      'profile',
+      msg('Admin.settings.profile.role'),
+      () => <ProfileForm value={defaultPayload('en', 'profile')} onSave={onSave} onUploadAvatar={vi.fn()} />,
+    ],
+    [
+      'contact',
+      msg('Admin.settings.contact.blurb'),
+      () => <ContactForm value={defaultPayload('en', 'contact')} onSave={onSave} />,
+    ],
+    ['about', msg('Admin.settings.about.intro'), () => <AboutForm value={defaultPayload('en', 'about')} onSave={onSave} />],
+  ])('the %s form says that something is unsaved, until it is saved', async (_key, label, form) => {
+    onSave.mockResolvedValue(SAVED)
+    render(form())
+    expect(screen.queryByText(msg('Admin.common.unsaved'))).toBeNull()
+
+    type(label, 'Something else')
+    expect(screen.getByText(msg('Admin.common.unsaved'))).toBeInTheDocument()
+
+    await press(msg('Admin.settings.save'))
+    expect(screen.queryByText(msg('Admin.common.unsaved'))).toBeNull()
   })
 })

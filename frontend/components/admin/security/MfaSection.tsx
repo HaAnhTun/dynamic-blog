@@ -2,12 +2,12 @@
 
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { AdminRole } from '@/lib/admin-role'
 import { recoveryCodesOf } from '@/lib/mfa-client'
 import type { MfaStatus } from '@/lib/types'
 import { ToneBadge } from '../primitives'
-import { button, CARD, H2, SECTION_DESC, STATUS_TEXT, WARN_TEXT } from '../ui'
+import { button, CARD, FOCUS_RING, H2, SECTION_DESC, STATUS_TEXT, WARN_TEXT } from '../ui'
 import { ENDPOINTS } from './endpoints'
 import EnrollFlow, { type EnrollField, type FailedReply } from './EnrollFlow'
 import RecoveryCodes from './RecoveryCodes'
@@ -45,11 +45,32 @@ export default function MfaSection({
   const [codes, setCodes] = useState<readonly string[] | null>(null)
   const [notice, setNotice] = useState<Notice | null>(null)
 
+  // The panel takes the buttons away and goes away itself: closing it gives the focus back to the button that opened it, a finished
+  // change to the sentence that says so.
+  const section = useRef<HTMLElement>(null)
+  const noticeText = useRef<HTMLParagraphElement>(null)
+  const focusNext = useRef<Action | 'notice' | null>(null)
+  useEffect(() => {
+    const target = focusNext.current
+    if (action !== null || target === null) return
+    focusNext.current = null
+    ;(target === 'notice'
+      ? noticeText.current
+      : section.current?.querySelector<HTMLButtonElement>(`[data-opens="${target}"]`)
+    )?.focus()
+  }, [action])
+
   const isAdmin = role === 'ADMIN'
   const low = status.enrolled && status.recoveryCodesRemaining <= LOW_RECOVERY_CODES
   const stepUpFields: EnrollField[] = status.hasPassword ? ['code', 'currentPassword'] : ['code']
 
+  function close() {
+    focusNext.current = action
+    setAction(null)
+  }
+
   function finish(done: Notice) {
+    focusNext.current = 'notice'
     setAction(null)
     setCodes(null)
     setNotice(done)
@@ -62,48 +83,54 @@ export default function MfaSection({
   }
 
   return (
-    <section aria-labelledby="security-mfa" className={`${CARD} p-5 sm:p-6`}>
+    <section ref={section} aria-labelledby="security-mfa">
       <h2 id="security-mfa" className={H2}>
         {t('mfaTitle')}
       </h2>
-      <p className="mt-3">
+      <p className="mt-2">
         <ToneBadge
           label={status.enrolled ? t('status.on') : t('status.off')}
           tone={status.enrolled ? 'text-emerald-700' : 'text-amber-700'}
+          hollow={!status.enrolled}
         />
       </p>
       {!status.enrolled && !isAdmin && <p className={SECTION_DESC}>{t('offHint')}</p>}
       {status.enrolled && (
-        <p className={`mt-2 ${low ? WARN_TEXT : STATUS_TEXT}`}>
+        <p className={`mt-1 ${low ? WARN_TEXT : STATUS_TEXT}`}>
           {t('recoveryLeft', { count: status.recoveryCodesRemaining })}
           {low && ` ${t('recoveryLowHint')}`}
         </p>
       )}
       {isAdmin && <p className={SECTION_DESC}>{t('adminRequired')}</p>}
       {/* Always present, so that the change is announced. */}
-      <p role="status" className={`mt-3 min-h-6 ${STATUS_TEXT}`}>
+      <p
+        ref={noticeText}
+        role="status"
+        tabIndex={-1}
+        className={`w-fit rounded-sm [&:not(:empty)]:mt-3 ${STATUS_TEXT} ${FOCUS_RING}`}
+      >
         {notice !== null ? t(`notice.${notice}`) : ''}
       </p>
 
       {action === null && (
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           {status.enrolled ? (
             <>
-              <button type="button" onClick={() => open('regenerate')} className={button('secondary', 'md')}>
+              <button data-opens="regenerate" type="button" onClick={() => open('regenerate')} className={button('secondary')}>
                 {t('regenerate')}
               </button>
-              <button type="button" onClick={() => open('replace')} className={button('secondary', 'md')}>
+              <button data-opens="replace" type="button" onClick={() => open('replace')} className={button('secondary')}>
                 {t('replace')}
               </button>
               {!isAdmin && (
-                <button type="button" onClick={() => open('turnOff')} className={button('danger', 'md')}>
+                <button data-opens="turnOff" type="button" onClick={() => open('turnOff')} className={button('danger')}>
                   {t('turnOff')}
                 </button>
               )}
             </>
           ) : (
             !isAdmin && (
-              <button type="button" onClick={() => open('turnOn')} className={button('primary', 'md')}>
+              <button data-opens="turnOn" type="button" onClick={() => open('turnOn')} className={button('primary')}>
                 {t('turnOn')}
               </button>
             )
@@ -112,7 +139,7 @@ export default function MfaSection({
       )}
 
       {action !== null && (
-        <div className="mt-4 border-t border-neutral-200 pt-5">
+        <div className={`mt-4 max-w-md p-4 sm:p-5 ${CARD}`}>
           {action === 'turnOn' && (
             <EnrollFlow
               beginUrl={ENDPOINTS.enrollBegin}
@@ -120,7 +147,7 @@ export default function MfaSection({
               fields={status.hasPassword ? ['currentPassword'] : []}
               doneLabel={t('done')}
               onDone={() => finish('turnedOn')}
-              onCancel={() => setAction(null)}
+              onCancel={close}
               onRefused={onRefused}
             />
           )}
@@ -132,7 +159,7 @@ export default function MfaSection({
               lead={t('replaceLead')}
               doneLabel={t('done')}
               onDone={() => finish('replaced')}
-              onCancel={() => setAction(null)}
+              onCancel={close}
               onRefused={onRefused}
             />
           )}
@@ -145,7 +172,7 @@ export default function MfaSection({
                 submitLabel={t('regenerate')}
                 workingLabel={t('working')}
                 onSuccess={(body) => setCodes(recoveryCodesOf(body))}
-                onCancel={() => setAction(null)}
+                onCancel={close}
                 onRefused={onRefused}
               />
             ) : (
@@ -160,7 +187,7 @@ export default function MfaSection({
               workingLabel={t('working')}
               danger
               onSuccess={() => finish('turnedOff')}
-              onCancel={() => setAction(null)}
+              onCancel={close}
               onRefused={onRefused}
             />
           )}

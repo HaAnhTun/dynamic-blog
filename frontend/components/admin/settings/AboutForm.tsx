@@ -2,12 +2,14 @@
 
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { ABOUT_BODY_MAX, type About } from '@/lib/site-content-types'
-import { STATUS_TEXT, button } from '../ui'
+import { CollapsibleItem } from '../CollapsibleItem'
+import { openDetailsAround } from '../open-details'
+import { FOCUS_RING, FORM_GRID, H2, META, STATUS_TEXT, TEXT_LINK, button } from '../ui'
 import {
+  RemoveButton,
   RepeatableSection,
-  RowFrame,
   SaveBar,
   TextField,
   clean,
@@ -15,6 +17,8 @@ import {
   newRow,
   splitParagraphs,
   toRows,
+  useInitialRows,
+  useOpenProblems,
   useSave,
   type Row,
   type SaveSection,
@@ -38,35 +42,41 @@ export default function AboutForm({ value, onSave }: { value: About; onSave: Sav
   const [rows, setRows] = useState<Row<SectionRow>[]>(() =>
     toRows(value.sections.map((section) => ({ id: section.id, title: section.title, body: joinParagraphs(section.body) }))),
   )
-  const save = useSave(onSave)
+  const initial = useInitialRows(rows)
+  const root = useRef<HTMLFormElement>(null)
+  const payload = {
+    intro: clean(intro),
+    // Not `clean()`: line breaks and tabs are the Markdown. Stored as given (NFC), and nothing at all when empty.
+    ...(body.trim() === '' ? {} : { body: body.replace(/\s+$/, '').normalize('NFC') }),
+    ...(photo === null ? {} : { photo }),
+    sections: rows.map(({ value: row }) => ({
+      id: clean(row.id),
+      title: clean(row.title),
+      body: splitParagraphs(row.body).map(clean),
+    })),
+  } satisfies About
+  const save = useSave(onSave, payload)
+  useOpenProblems(root, save.problems)
 
   const update = (uid: number, patch: Partial<SectionRow>) =>
     setRows((current) => current.map((row) => (row.uid === uid ? { ...row, value: { ...row.value, ...patch } } : row)))
 
   return (
     <form
-      className="space-y-6"
+      ref={root}
+      className="space-y-8"
+      onInvalidCapture={(event) => openDetailsAround(event.target)}
       onSubmit={(event) => {
         event.preventDefault()
-        void save.run({
-          intro: clean(intro),
-          // Not `clean()`: line breaks and tabs are the Markdown. Stored as given (NFC), and nothing at all when empty.
-          ...(body.trim() === '' ? {} : { body: body.replace(/\s+$/, '').normalize('NFC') }),
-          ...(photo === null ? {} : { photo }),
-          sections: rows.map(({ value: row }) => ({
-            id: clean(row.id),
-            title: clean(row.title),
-            body: splitParagraphs(row.body).map(clean),
-          })),
-        } satisfies About)
+        void save.run(payload)
       }}
     >
       <TextField label={t('intro')} value={intro} onChange={setIntro} rows={3} required maxLength={600} />
 
-      <section aria-labelledby={`${photoId}-heading`} className="space-y-3">
-        <h3 id={`${photoId}-heading`} className="text-base font-semibold text-neutral-900">
+      <section aria-labelledby={`${photoId}-heading`} tabIndex={-1} className={`space-y-3 rounded-sm ${FOCUS_RING}`}>
+        <h2 id={`${photoId}-heading`} className={H2}>
           {t('photoHeading')}
-        </h3>
+        </h2>
         {photo !== null ? (
           <div className="flex items-center gap-4">
             <Image
@@ -77,14 +87,22 @@ export default function AboutForm({ value, onSave }: { value: About; onSave: Sav
               unoptimized
               className="h-24 w-24 rounded-full border border-neutral-200 object-cover"
             />
-            <button type="button" onClick={() => setPhoto(null)} className={button('danger', 'sm')}>
+            <button
+              type="button"
+              onClick={(event) => {
+                // The button goes away with the photo: its section takes the focus.
+                event.currentTarget.closest('section')?.focus()
+                setPhoto(null)
+              }}
+              className={button('danger', 'sm')}
+            >
               {t('photoRemove')}
             </button>
           </div>
         ) : (
           <p className={STATUS_TEXT}>{t('photoNone')}</p>
         )}
-        <p className="text-xs text-neutral-500">{t('photoHint')}</p>
+        <p className={META}>{t('photoHint')}</p>
       </section>
 
       <div>
@@ -97,8 +115,12 @@ export default function AboutForm({ value, onSave }: { value: About; onSave: Sav
           maxLength={ABOUT_BODY_MAX}
           hint={t('bodyHint')}
         />
-        <p className="mt-1 flex flex-wrap items-center justify-between gap-x-4 text-xs text-neutral-500">
-          <a href="/admin/posts/import/authoring-prompt" download className="underline">
+        <p className={`mt-1.5 flex flex-wrap items-center justify-between gap-x-4 ${META}`}>
+          <a
+            href="/admin/posts/import/authoring-prompt"
+            download
+            className={`${TEXT_LINK} pointer-coarse:-my-3 pointer-coarse:inline-block pointer-coarse:py-3`}
+          >
             {t('bodyPrompt')}
           </a>
           <span aria-live="polite">{t('bodyCount', { count: body.length, max: ABOUT_BODY_MAX })}</span>
@@ -106,6 +128,7 @@ export default function AboutForm({ value, onSave }: { value: About; onSave: Sav
       </div>
 
       <RepeatableSection
+        variant="section"
         heading={t('sections')}
         count={rows.length}
         max={MAX_SECTIONS}
@@ -113,35 +136,49 @@ export default function AboutForm({ value, onSave }: { value: About; onSave: Sav
         onAdd={() => setRows((current) => [...current, newRow({ id: '', title: '', body: '' })])}
       >
         {rows.map((row, index) => (
-          <RowFrame
+          <CollapsibleItem
             key={row.uid}
-            title={t('sectionTitle', { n: index + 1 })}
-            onRemove={() => setRows((current) => current.filter((candidate) => candidate.uid !== row.uid))}
+            position={index + 1}
+            name={clean(row.value.title)}
+            detail={clean(row.value.id)}
+            defaultOpen={initial.size === 1}
+            isNew={!initial.has(row.uid)}
+            pointer={`/sections/${index}`}
+            tools={
+              <RemoveButton
+                title={t('sectionTitle', { n: index + 1 })}
+                onRemove={() => setRows((current) => current.filter((candidate) => candidate.uid !== row.uid))}
+              />
+            }
           >
-            <TextField
-              label={t('sectionId')}
-              value={row.value.id}
-              onChange={(id) => update(row.uid, { id })}
-              mono
-              required
-              maxLength={40}
-              hint={t('sectionIdHint')}
-            />
-            <TextField
-              label={t('sectionHeading')}
-              value={row.value.title}
-              onChange={(title) => update(row.uid, { title })}
-              required
-              maxLength={80}
-            />
-            <TextField
-              label={t('sectionBody')}
-              value={row.value.body}
-              onChange={(body) => update(row.uid, { body })}
-              rows={6}
-              hint={t('sectionBodyHint')}
-            />
-          </RowFrame>
+            <div className={FORM_GRID}>
+              <TextField
+                label={t('sectionHeading')}
+                span={3}
+                value={row.value.title}
+                onChange={(title) => update(row.uid, { title })}
+                required
+                maxLength={80}
+              />
+              <TextField
+                label={t('sectionId')}
+                span={3}
+                value={row.value.id}
+                onChange={(id) => update(row.uid, { id })}
+                mono
+                required
+                maxLength={40}
+                hint={t('sectionIdHint')}
+              />
+              <TextField
+                label={t('sectionBody')}
+                value={row.value.body}
+                onChange={(body) => update(row.uid, { body })}
+                rows={6}
+                hint={t('sectionBodyHint')}
+              />
+            </div>
+          </CollapsibleItem>
         ))}
       </RepeatableSection>
 

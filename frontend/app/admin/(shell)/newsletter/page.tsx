@@ -3,8 +3,19 @@ import { redirect } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import AdminOnly from '@/components/admin/AdminOnly'
-import { EmptyState, ErrorAlert, PageHeader } from '@/components/admin/primitives'
-import { CARD, FOCUS_RING, H2, META, PAGE, SECTION_DESC, STATUS_TEXT } from '@/components/admin/ui'
+import { EmptyState, ErrorAlert, PageHeader, ToneBadge } from '@/components/admin/primitives'
+import { StatList } from '@/components/admin/StatList'
+import {
+  FOCUS_RING,
+  H2,
+  META,
+  PAGE,
+  SECTION_DESC,
+  STATUS_TEXT,
+  TABLE_HEAD,
+  TABLE_HEAD_CELL,
+  TABLE_ROW,
+} from '@/components/admin/ui'
 import { adminErrorMessage } from '@/lib/admin-action'
 import { SessionExpiredError, getHeldNewsletterIssues, getNewsletterStats } from '@/lib/admin-api'
 import { adminRole } from '@/lib/admin-role'
@@ -38,7 +49,16 @@ const FAILURE_REASONS: readonly string[] = [
 /** The four delivery counters of a send; labels are `Admin.newsletter.delivery.<key>`. */
 const DELIVERY_COUNTS = ['sent', 'retrying', 'dead', 'pending'] as const
 
-const TH = 'py-2.5 text-[13px] font-medium text-neutral-500'
+/** The mark of a send: filled once it went out to the subscribers. */
+const ISSUE_MARK: Record<string, { tone: string; hollow: boolean }> = {
+  EXPANDED: { tone: 'text-emerald-700', hollow: false },
+  PENDING: { tone: 'text-amber-700', hollow: true },
+  HELD: { tone: 'text-amber-700', hollow: true },
+  DISCARDED: { tone: 'text-neutral-500', hollow: true },
+}
+
+/** A zero is nothing to look at: the numbers that are not stand out. */
+const dim = (count: number) => (count === 0 ? 'text-neutral-500' : 'text-neutral-900')
 
 /** How many held newsletters the backend lists (`GET /api/v1/admin/newsletter/held`): as many shown means there may be more. */
 const HELD_LIST_LIMIT = 100
@@ -52,16 +72,17 @@ function Subscribers({ stats }: { stats: NewsletterStats }) {
     { key: 'suppressed', value: stats.suppressed },
   ] as const
   return (
-    <dl className="mt-3 grid gap-3 sm:grid-cols-3">
-      {items.map(({ key, value }) => (
-        <div key={key} className={`${CARD} px-4 py-3`}>
-          <dt className="text-[13px] font-medium text-neutral-600">{t(`${key}.label`)}</dt>
-          <dd className="mt-1 text-2xl font-semibold text-neutral-900 tabular-nums">{numberFormat(locale).format(value)}</dd>
-          <dd className={`mt-1 ${META}`}>{t(`${key}.hint`)}</dd>
-        </div>
-      ))}
-    </dl>
+    <StatList
+      className="mt-3"
+      stats={items.map(({ key, value }) => ({ label: t(`${key}.label`), value: numberFormat(locale).format(value) }))}
+    />
   )
+}
+
+function IssueStatus({ status }: { status: string }) {
+  const t = useTranslations('Admin.newsletter.issues')
+  const mark = ISSUE_MARK[status] ?? { tone: 'text-neutral-600', hollow: false }
+  return <ToneBadge label={ISSUE_STATUSES.includes(status) ? t(`issueStatus.${status}`) : status} {...mark} />
 }
 
 function Issues({ issues }: { issues: NewsletterIssue[] }) {
@@ -70,50 +91,59 @@ function Issues({ issues }: { issues: NewsletterIssue[] }) {
   return (
     <table className="mt-3 w-full table-fixed border-collapse text-left text-sm">
       <caption className="sr-only">{t('caption')}</caption>
-      <thead className="border-b border-neutral-200">
+      <thead className={TABLE_HEAD}>
         <tr>
           {/* Below md only the post column remains; date, status and the four numbers wrap to a second line under the title. */}
-          <th scope="col" className={`${TH} pr-4`}>
+          <th scope="col" className={`${TABLE_HEAD_CELL} pr-4`}>
             {t('post')}
           </th>
-          <th scope="col" className={`${TH} hidden w-28 pr-4 md:table-cell`}>
+          <th scope="col" className={`${TABLE_HEAD_CELL} hidden w-31 pr-4 md:table-cell`}>
             {t('created')}
           </th>
-          <th scope="col" className={`${TH} hidden w-28 pr-4 md:table-cell`}>
+          <th scope="col" className={`${TABLE_HEAD_CELL} hidden w-36 pr-4 md:table-cell`}>
             {t('status')}
           </th>
           {DELIVERY_COUNTS.map((key) => (
-            <th key={key} scope="col" className={`${TH} hidden w-20 pl-2 text-right md:table-cell`}>
-              {t(`delivery.${key}`)}
+            <th key={key} scope="col" className={`${TABLE_HEAD_CELL} hidden w-24 pl-2 md:table-cell`}>
+              <span className="block text-right">{t(`delivery.${key}`)}</span>
             </th>
           ))}
         </tr>
       </thead>
-      <tbody className="divide-y divide-neutral-100">
+      <tbody>
         {issues.map((issue) => {
           const created = formatDate(issue.createdAt, 'medium', locale)
-          const status = ISSUE_STATUSES.includes(issue.status) ? t(`issueStatus.${issue.status}`) : issue.status
           return (
-            <tr key={issue.postId} className="align-top">
-              <td className="py-3 pr-4">
+            <tr key={issue.postId} className={TABLE_ROW}>
+              <td className="py-3 pr-4 md:py-2.5">
                 <Link
                   href={`/admin/posts/${encodeURIComponent(issue.postId)}/edit`}
-                  className={`rounded-sm font-medium text-neutral-900 break-words hover:underline hover:underline-offset-4 ${FOCUS_RING}`}
+                  className={`rounded-sm font-semibold text-neutral-900 break-words hover:underline hover:underline-offset-4 pointer-coarse:-my-3 pointer-coarse:inline-block pointer-coarse:py-3 ${FOCUS_RING}`}
                 >
                   {issue.title}
                 </Link>
-                <p className={`mt-0.5 ${META} md:hidden`}>
-                  {[created, status, ...DELIVERY_COUNTS.map((key) => t(`deliveryCount.${key}`, { count: issue[key] }))]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
+                <div className="md:hidden">
+                  <p className={`${META} flex flex-wrap gap-x-3.5`}>
+                    <IssueStatus status={issue.status} />
+                    {created !== null && <span>{created}</span>}
+                  </p>
+                  <p className={`${META} mt-1 grid max-w-xs grid-cols-2 gap-x-4 tabular-nums`}>
+                    {DELIVERY_COUNTS.map((key) => (
+                      <span key={key} className={dim(issue[key])}>
+                        {t(`deliveryCount.${key}`, { count: issue[key] })}
+                      </span>
+                    ))}
+                  </p>
+                </div>
               </td>
-              <td className="hidden py-3 pr-4 text-neutral-600 md:table-cell">
+              <td className="hidden py-2.5 pr-4 whitespace-nowrap text-neutral-700 md:table-cell">
                 {created !== null && <time dateTime={issue.createdAt}>{created}</time>}
               </td>
-              <td className="hidden py-3 pr-4 text-neutral-600 md:table-cell">{status}</td>
+              <td className="hidden py-2.5 pr-4 md:table-cell">
+                <IssueStatus status={issue.status} />
+              </td>
               {DELIVERY_COUNTS.map((key) => (
-                <td key={key} className="hidden py-3 pl-2 text-right text-neutral-700 tabular-nums md:table-cell">
+                <td key={key} className={`hidden py-2.5 pl-2 text-right tabular-nums md:table-cell ${dim(issue[key])}`}>
                   {numberFormat(locale).format(issue[key])}
                 </td>
               ))}
@@ -131,22 +161,22 @@ function Failures({ failures }: { failures: NewsletterStats['failures'] }) {
   return (
     <table className="mt-3 w-full max-w-xl table-fixed border-collapse text-left text-sm">
       <caption className="sr-only">{t('caption')}</caption>
-      <thead className="border-b border-neutral-200">
+      <thead className={TABLE_HEAD}>
         <tr>
-          <th scope="col" className={`${TH} pr-4`}>
+          <th scope="col" className={`${TABLE_HEAD_CELL} pr-4`}>
             {t('error')}
           </th>
-          <th scope="col" className={`${TH} w-24 text-right`}>
-            {t('emails')}
+          <th scope="col" className={`${TABLE_HEAD_CELL} w-24`}>
+            <span className="block text-right">{t('emails')}</span>
           </th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-neutral-100">
+      <tbody>
         {failures.map(({ reason, count }) => (
-          <tr key={reason} className="align-top">
+          <tr key={reason} className={TABLE_ROW}>
             <td className="py-2.5 pr-4">
               {FAILURE_REASONS.includes(reason) && <span className="block text-neutral-900">{t(`reason.${reason}`)}</span>}
-              <code className="font-mono text-[13px] break-all text-neutral-500">{reason}</code>
+              <code className="font-mono text-[13px] break-all text-neutral-600">{reason}</code>
             </td>
             <td className="py-2.5 text-right text-neutral-700 tabular-nums">{numberFormat(locale).format(count)}</td>
           </tr>
@@ -177,17 +207,32 @@ export default async function AdminNewsletterPage() {
 
   return (
     <div className={PAGE}>
-      <PageHeader title={t('title')} description={t('description')} />
-      <p className={`-mt-4 mb-8 ${STATUS_TEXT}`}>
-        {t.rich('transport', { code: (chunks) => <code className="font-mono text-[13px]">{chunks}</code> })}
-      </p>
+      <PageHeader
+        title={t('title')}
+        description={t('description')}
+        help={
+          <>
+            <p>{t('help')}</p>
+            <p>{t('held.help')}</p>
+            <p>{t.rich('transport', { code: (chunks) => <code className="font-mono text-[13px]">{chunks}</code> })}</p>
+            <dl className="space-y-1">
+              {(['confirmed', 'pending', 'suppressed'] as const).map((key) => (
+                <div key={key}>
+                  <dt className="inline font-medium text-neutral-900">{t(`subscribers.${key}.label`)}:</dt>{' '}
+                  <dd className="inline">{t(`subscribers.${key}.hint`)}</dd>
+                </div>
+              ))}
+            </dl>
+          </>
+        }
+      />
 
       {stats === null ? (
         <ErrorAlert>{loadError}</ErrorAlert>
       ) : (
         <>
           {held.length > 0 && (
-            <section aria-labelledby="cho-duyet" className="mb-10">
+            <section aria-labelledby="cho-duyet" className="mb-9">
               <h2 id="cho-duyet" className={H2}>
                 {t('held.title')}
               </h2>
@@ -206,13 +251,13 @@ export default async function AdminNewsletterPage() {
             <Subscribers stats={stats} />
           </section>
 
-          <section aria-labelledby="lan-gui" className="mt-10">
+          <section aria-labelledby="lan-gui" className="mt-9">
             <h2 id="lan-gui" className={H2}>
               {t('issues.title')}
             </h2>
             <p className={SECTION_DESC}>{t('issues.description')}</p>
             {stats.issues.length === 0 ? (
-              <div className="mt-3">
+              <div>
                 <EmptyState title={t('issues.emptyTitle')}>{t('issues.emptyBody')}</EmptyState>
               </div>
             ) : (
@@ -220,7 +265,7 @@ export default async function AdminNewsletterPage() {
             )}
           </section>
 
-          <section aria-labelledby="loi-gui" className="mt-10">
+          <section aria-labelledby="loi-gui" className="mt-9">
             <h2 id="loi-gui" className={H2}>
               {t('failures.title')}
             </h2>

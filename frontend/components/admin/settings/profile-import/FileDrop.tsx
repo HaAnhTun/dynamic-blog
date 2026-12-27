@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState } from 'react'
-import { FOCUS_RING, HINT, button } from '../../ui'
+import { HINT, button } from '../../ui'
 
 /**
  * Chooses one file by click, keyboard or drag and drop. The native input stays in the page (visually hidden, focusable) and its
@@ -81,20 +81,20 @@ export default function FileDrop({
             setDragging(false)
             take(event.dataTransfer.files)
           }}
-          className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-4 py-8 text-center transition-colors duration-150 motion-reduce:transition-none peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 outline-brand ${
+          className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-4 py-10 text-center transition-colors duration-150 motion-reduce:transition-none peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 outline-brand ${
             dragging
-              ? 'border-neutral-500 bg-neutral-100'
-              : 'border-neutral-300 bg-white hover:border-neutral-400 hover:bg-neutral-50'
+              ? 'border-neutral-700 bg-neutral-100'
+              : 'border-neutral-500 bg-white hover:border-neutral-700 hover:bg-neutral-50'
           } ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}
         >
           <span className="text-sm font-medium text-neutral-900">{t('dropTitle')}</span>
-          <span className="mt-1 text-[13px] text-neutral-500">{t('dropHint')}</span>
+          <span className="mt-1 text-[13px] text-neutral-600">{t('dropHint')}</span>
         </label>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white px-4 py-3">
           <p className="min-w-0 break-words text-sm text-neutral-900">
             <span className="font-medium break-all">{file.name}</span>{' '}
-            <span className="text-neutral-500">
+            <span className="text-neutral-600">
               {t('size', { kib: format.number(file.size / 1024, { maximumFractionDigits: 1 }) })}
             </span>
           </p>
@@ -108,7 +108,7 @@ export default function FileDrop({
             >
               {t('replace')}
             </button>
-            <button type="button" disabled={disabled} onClick={onRemove} className={`${button('ghost', 'sm')} ${FOCUS_RING}`}>
+            <button type="button" disabled={disabled} onClick={onRemove} className={button('ghost', 'sm')}>
               {t('remove')}
             </button>
           </div>

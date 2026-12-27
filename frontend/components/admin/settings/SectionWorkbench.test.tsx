@@ -34,6 +34,15 @@ describe('JsonEditor', () => {
     expect(onSave).not.toHaveBeenCalled()
   })
 
+  it('says that something is unsaved for a change of the content, not of the layout of the text', () => {
+    render(<JsonEditor value={{ entries: [] }} onSave={onSave} />)
+
+    change('{"entries":[]}')
+    expect(screen.queryByText(msg('Admin.common.unsaved'))).toBeNull()
+    change('{"entries":[')
+    expect(screen.getByText(msg('Admin.common.unsaved'))).toBeInTheDocument()
+  })
+
   it('refuses JSON that is not an object', async () => {
     render(<JsonEditor value={{}} onSave={onSave} />)
 

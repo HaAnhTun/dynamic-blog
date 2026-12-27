@@ -413,11 +413,17 @@ changed: every phone rule is an unprefixed utility that an `sm:` utility overrid
   An ordered list has `OrderTools` at the end of each row and saves its order from an `ActionBar` (`moved`, `unsavedText`, `hint`).
 - **State.** `ToneBadge`: a filled square when readers see it or it is saved, `hollow` when not, always with its word.
 - **Forms.** `FORM_GRID` with a `span` by content (`SPAN`). A long repeatable item is a `CollapsibleItem`; its form listens with
-  `onInvalidCapture` and `openDetailsAround`, or a required field in a closed item stops the submit without a word. The button is in an
+  `onInvalidCapture` and `openDetailsAround`, or a required field in a closed item stops the submit without a word. In a settings form `useOpenProblems` opens what the backend
+  refused, `useInitialRows` tells which rows were added here, and `useSave` gets the payload, or it never says that something is unsaved.
+  Two or three short fields per entry stay one line of fields, without a frame. The button is in an
   `ActionBar`; it is never disabled because nothing changed. With `dirty` it also asks before an in-app link drops what was typed.
 - **Editor.** Every section of the settings column is a `SettingsGroup`; code that sends the focus into one opens it first
   (`openDetailsAround`). E2E: `openSettingsGroup`.
+- **Focus.** A button that is `disabled` while it works calls `keepFocus()` of `useKeepFocus` first, or the browser drops the focus. A panel that
+  replaces its button gives the focus back to it on Cancel and Escape, and to the result once it is done. Escape never closes what is shown only once.
 - **Touch.** Controls are 44px high on a phone and, through `pointer-coarse:`, under a finger at any width; the sizes are in `ui.ts`.
+- **Groups.** A native `<details>` (the help of `PageHeader`, a message, an item) has the role `group` with no name: a test finds a question by
+  its name, `getByRole('group', { name })`.
 - **Tests** open a menu first; jsdom has no popover, so `vitest.setup.ts` installs the stand-in of `test/popover.ts` (E2E: `openRowMenu`).
 
 ## 9. CI supply chain (pins and scans)

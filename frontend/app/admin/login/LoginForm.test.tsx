@@ -87,6 +87,20 @@ describe('LoginForm', () => {
     expect(replace).not.toHaveBeenCalled()
   })
 
+  it('gives the focus back to the button after a refusal: a disabled button drops it in a browser', async () => {
+    respond({ error: 'Invalid email or password' }, 401)
+    renderWithIntl(<LoginForm />)
+    fill('admin@blog.local', 'wrong')
+    const button = screen.getByRole('button', { name: msg('Admin.login.submit') })
+    button.focus()
+    submit()
+    expect(button).toBeDisabled()
+    button.blur()
+
+    await screen.findByRole('alert')
+    expect(button).toHaveFocus()
+  })
+
   it('too many attempts (route 429): shows the message from the route, stays on the page, button is usable again', async () => {
     const message = msg('Admin.login.tooManyAttempts', { minutes: '10' })
     respond({ error: message }, 429)

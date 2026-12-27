@@ -1879,7 +1879,8 @@
     },
     "comments": {
       "title": "Bình luận",
-      "description": "Bình luận của độc giả trên mọi bài, mới nhất trước. Ẩn là gỡ khỏi trang bài mà vẫn hiện lại được; xoá là gỡ hẳn. Nội dung luôn còn ở đây để tra lại.",
+      "description": "Bình luận của độc giả trên mọi bài, mới nhất trước.",
+      "help": "Ẩn là gỡ khỏi trang bài mà vẫn hiện lại được; xoá là gỡ hẳn. Nội dung luôn còn ở đây để tra lại.",
       "statusNav": "Lọc theo trạng thái",
       "filters": {
         "all": "Tất cả",
@@ -1961,7 +1962,8 @@
     },
     "users": {
       "title": "Người dùng",
-      "description": "Mọi tài khoản của blog: độc giả đăng nhập bằng GitHub, tác giả và quản trị viên. Tạm khoá một độc giả là đăng xuất họ và chặn bình luận, thích bài; mở khoá thì họ đăng nhập lại được. Đổi vai trò phải gõ lại login GitHub (hoặc tên) của người đó để xác nhận, và họ sẽ phải đăng nhập lại.",
+      "description": "Mọi tài khoản trên blog: độc giả, tác giả và quản trị viên.",
+      "help": "Tạm khoá một độc giả là đăng xuất họ và chặn bình luận, thích bài; mở khoá thì họ đăng nhập lại được. Đổi vai trò phải gõ lại login GitHub (hoặc tên) của người đó để xác nhận, và họ sẽ phải đăng nhập lại.",
       "searchLabel": "Tìm theo tên hoặc login GitHub",
       "searchPlaceholder": "Tìm theo tên hoặc login GitHub…",
       "roleLabel": "Vai trò",
@@ -2047,7 +2049,8 @@
     },
     "applications": {
       "title": "Đơn tác giả",
-      "description": "Độc giả xin quyền viết bài. Duyệt là trao vai trò Tác giả: phải gõ lại login GitHub (hoặc tên) của người đó để xác nhận, và họ phải đăng nhập lại. Từ chối thì họ nộp lại được sau 30 ngày.",
+      "description": "Độc giả xin quyền viết bài.",
+      "help": "Duyệt là trao vai trò Tác giả: phải gõ lại login GitHub (hoặc tên) của người đó để xác nhận, và họ phải đăng nhập lại. Từ chối thì họ nộp lại được sau 30 ngày.",
       "statusNav": "Lọc theo trạng thái",
       "count": "{count, plural, other {# đơn}}",
       "empty": {
@@ -2076,6 +2079,8 @@
         "rejectedOn": "Từ chối <date></date>",
         "currentRole": "Đang là {role, select, ADMIN {quản trị viên} other {tác giả}}",
         "noReason": "Không ghi lý do.",
+        "expand": "Xem đầy đủ",
+        "collapse": "Thu gọn",
         "approve": "Duyệt",
         "reject": "Từ chối",
         "ofApplicant": "đơn của {handle}",
@@ -2097,11 +2102,13 @@
     },
     "newsletter": {
       "title": "Newsletter",
-      "description": "Người đọc đăng ký ở /newsletter và xác nhận qua email; mỗi bài, khi quản trị viên đăng lần đầu (hoặc được duyệt ở đây sau khi tác giả đăng), được gửi cho người đã xác nhận. Trang này chỉ có số đếm, không có địa chỉ nào.",
+      "description": "Người đăng ký và các lần gửi, chỉ là số đếm: không hiện địa chỉ nào.",
+      "help": "Người đọc đăng ký ở /newsletter và xác nhận qua email; mỗi bài, khi quản trị viên đăng lần đầu (hoặc được duyệt ở đây sau khi tác giả đăng), được gửi cho người đã xác nhận.",
       "transport": "Thư đi qua transport đã cấu hình (<code>NEWSLETTER_TRANSPORT</code>). Mặc định chỉ ghi log, không gửi email nào.",
       "held": {
         "title": "Chờ duyệt",
-        "description": "Bài của tác giả chưa được gửi cho người đăng ký cho đến khi bạn duyệt. Duyệt gửi để gửi bài cho những người đã xác nhận có cùng ngôn ngữ với bài, hoặc từ chối: lần gửi được giữ lại làm bản ghi và không bao giờ được gửi. Bài viết không bị thay đổi. Nội dung hiện ở đây là những gì người đăng ký sẽ đọc. Nếu tác giả sửa bài sau khi trang này tải, lần duyệt gửi sẽ bị từ chối và nội dung mới được hiện ra để bạn đọc lại. Sau khi duyệt, tiêu đề, đoạn trích và ngôn ngữ được lưu lại, nên sửa bài về sau không làm đổi thư hay người nhận.",
+        "description": "Bài của tác giả chưa được gửi cho người đăng ký cho đến khi bạn duyệt.",
+        "help": "Duyệt gửi để gửi bài cho những người đã xác nhận có cùng ngôn ngữ với bài, hoặc từ chối: lần gửi được giữ lại làm bản ghi và không bao giờ được gửi. Bài viết không bị thay đổi. Nội dung hiện ở đây là những gì người đăng ký sẽ đọc. Nếu tác giả sửa bài sau khi trang này tải, lần duyệt gửi sẽ bị từ chối và nội dung mới được hiện ra để bạn đọc lại. Sau khi duyệt, tiêu đề, đoạn trích và ngôn ngữ được lưu lại, nên sửa bài về sau không làm đổi thư hay người nhận.",
         "listLabel": "Các thư đang chờ duyệt",
         "more": "Danh sách này chỉ hiện {count} thư cũ nhất. Hãy duyệt hoặc từ chối bớt để xem các thư còn lại.",
         "by": "Tác giả {name}",
@@ -2186,7 +2193,8 @@
     },
     "contact": {
       "title": "Tin nhắn liên hệ",
-      "description": "Những gì khách gửi qua biểu mẫu liên hệ, mới nhất trước. Mọi tin nhắn đều được giữ ở đây. Khi đặt <code>CONTACT_RECIPIENT</code>, tin nhắn còn được gửi email tới địa chỉ đó.",
+      "description": "Những gì khách gửi qua biểu mẫu liên hệ, mới nhất trước.",
+      "help": "Mọi tin nhắn đều được giữ ở đây. Khi đặt <code>CONTACT_RECIPIENT</code>, tin nhắn còn được gửi email tới địa chỉ đó.",
       "listLabel": "Tin nhắn",
       "count": "{count, plural, other {# tin nhắn}}",
       "unreadCount": "{count, plural, =0 {không có tin chưa đọc} other {# chưa đọc}}",
@@ -2482,6 +2490,9 @@
       "listLabel": "Các mục nội dung",
       "deployment": "Ngôn ngữ mặc định: {defaultLocale}. Ngôn ngữ đang bật: {enabled}. Đây là cấu hình triển khai: đổi trong cấu hình máy chủ, không đổi ở đây.",
       "editAria": "Sửa {section} bằng {language}",
+      "edit": "Sửa",
+      "tableSection": "Mục",
+      "tools": "Công cụ",
       "allSettings": "Nội dung site",
       "languageSwitch": "Ngôn ngữ của nội dung",
       "notSaved": "Ngôn ngữ này chưa lưu gì. Biểu mẫu bắt đầu từ nội dung mặc định đi kèm; lưu sẽ tạo nội dung.",

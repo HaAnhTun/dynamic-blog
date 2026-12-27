@@ -163,6 +163,7 @@ describe('TimelineForm', () => {
 
     onSave.mockClear()
     await press(m('logoRemove'))
+    expect(screen.getByRole('region', { name: m('logoHeading') })).toHaveFocus()
     expect(container.querySelector('img')).toBeNull()
     expect(screen.getByText(m('logoNone'))).toBeInTheDocument()
     await save()
@@ -221,5 +222,29 @@ describe('TimelineForm', () => {
     await save()
 
     expect(sent().experienceSummary).toBe('Three years.')
+  })
+
+  it('shows several entries closed, with name, place and period on the line, and opens the one that is added', async () => {
+    render(<TimelineForm value={value(OLD, FULL)} onSave={onSave} />)
+
+    const items = () => screen.getAllByLabelText(m('title')).map((field) => field.closest('details')!)
+    expect(items().map((item) => item.open)).toEqual([false, false])
+    expect(items()[1]!.querySelector('summary')).toHaveTextContent('2 Software engineer Example Org, 09/2023 - Present')
+
+    await press(m('addEntry'))
+    expect(items().map((item) => item.open)).toEqual([false, false, true])
+    expect(screen.getAllByLabelText(m('title'))[2]).toHaveFocus()
+  })
+
+  it('opens a closed entry when a required field in it is empty and when the backend refused something in it', async () => {
+    onSave.mockResolvedValue({ error: 'refused', problems: [{ pointer: '/entries/1/url', reason: 'must be https' }] })
+    render(<TimelineForm value={value(OLD, FULL)} onSave={onSave} />)
+    const [first, second] = screen.getAllByLabelText(m('title')).map((field) => field.closest('details')!)
+
+    fireEvent.invalid(screen.getAllByLabelText(m('title'))[0]!)
+    expect([first!.open, second!.open]).toEqual([true, false])
+
+    await save()
+    expect(second!.open).toBe(true)
   })
 })

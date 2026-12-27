@@ -6,6 +6,7 @@ import AdminOnly from '@/components/admin/AdminOnly'
 import CommentModeration from '@/components/admin/CommentModeration'
 import { Pager } from '@/components/admin/Pager'
 import { EmptyState, ErrorAlert, PageHeader } from '@/components/admin/primitives'
+import { Tabs } from '@/components/admin/Tabs'
 import { button, FOCUS_RING, INPUT, PAGE, WARN_TEXT } from '@/components/admin/ui'
 import { SearchIcon, XIcon } from '@/components/icons'
 import { adminErrorMessage } from '@/lib/admin-action'
@@ -43,35 +44,20 @@ import {
  * The four status filters, as tabs (links, `aria-current` on the chosen entry). Changing the filter keeps the search box and
  * the post filter, back to the first page. No counts: each number is another backend call, for something only
  * occasionally needed.
- *
- * `px-2.5` below sm: four tabs fit one row at 320px (288px of text). `flex-wrap` is only a safety net, for a
- * font that draws wider than computed, so the page never overflows horizontally.
  */
 function StatusTabs({ state }: { state: CommentListState }) {
   const t = useTranslations('Admin.comments')
   return (
-    <nav aria-label={t('statusNav')} className="border-b border-neutral-200">
-      <ul className="-mb-px flex flex-wrap gap-x-1">
-        {COMMENT_FILTERS.map(({ key, labelKey }) => {
-          const current = state.status === key
-          return (
-            <li key={key}>
-              <Link
-                href={commentListHref({ status: key, query: state.query, post: state.post })}
-                aria-current={current ? 'page' : undefined}
-                className={`inline-flex h-10 items-center border-b-2 px-2.5 text-sm font-medium whitespace-nowrap transition-colors sm:px-3 duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 outline-brand ${
-                  current
-                    ? 'border-neutral-900 text-neutral-900'
-                    : 'border-transparent text-neutral-600 hover:border-neutral-300 hover:text-neutral-900'
-                }`}
-              >
-                {t(labelKey)}
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
-    </nav>
+    <Tabs
+      label={t('statusNav')}
+      className="min-w-0 lg:flex-1"
+      tabs={COMMENT_FILTERS.map(({ key, labelKey }) => ({
+        key,
+        href: commentListHref({ status: key, query: state.query, post: state.post }),
+        label: t(labelKey),
+        current: state.status === key,
+      }))}
+    />
   )
 }
 
@@ -88,11 +74,11 @@ function SearchForm({ state }: { state: CommentListState }) {
       role="search"
       action="/admin/comments"
       method="get"
-      className="flex w-full items-center gap-2 lg:w-auto"
+      className="mt-3 flex items-center gap-2 lg:mt-0 lg:w-96"
     >
       {state.status !== DEFAULT_COMMENT_FILTER && <input type="hidden" name="status" value={state.status} />}
       {state.post && <input type="hidden" name="post" value={state.post} />}
-      <div className="relative min-w-0 flex-1 lg:w-72 lg:flex-none">
+      <div className="relative min-w-0 flex-1">
         <label htmlFor="admin-comment-search" className="sr-only">
           {t('searchLabel')}
         </label>
@@ -103,7 +89,7 @@ function SearchForm({ state }: { state: CommentListState }) {
           name="q"
           defaultValue={state.query}
           placeholder={t('searchPlaceholder')}
-          className={`${INPUT} h-9 pl-9`}
+          className={`${INPUT} pl-9`}
         />
       </div>
       <button type="submit" className={button('secondary')}>
@@ -196,24 +182,24 @@ export default async function AdminCommentsPage({
 
   return (
     <div className={PAGE}>
-      <PageHeader title={t('title')} description={t('description')} />
+      <PageHeader title={t('title')} description={t('description')} help={t('help')} />
 
-      <StatusTabs state={state} />
-
-      <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <h2 className="shrink-0 text-sm font-medium text-neutral-900">
-          {/* A space between the two parts: the accessible name concatenates the children text, without it it is "All12 comments". */}
-          {narrowed ? t('results') : filterLabel}{' '}
-          {result !== null && (
-            <span className="ml-1 font-normal text-neutral-500">{t('count', { count: result.meta.totalElements })}</span>
-          )}
-        </h2>
+      <div className="lg:flex lg:items-center lg:gap-6">
+        <StatusTabs state={state} />
         <SearchForm state={state} />
       </div>
 
+      <h2 className="mt-4 text-sm font-semibold text-neutral-900">
+        {/* A space between the two parts: the accessible name concatenates the children text, without it it is "All12 comments". */}
+        {narrowed ? t('results') : filterLabel}{' '}
+        {result !== null && (
+          <span className="ml-1 font-normal text-neutral-600">{t('count', { count: result.meta.totalElements })}</span>
+        )}
+      </h2>
+
       {(narrowed || post !== null) && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
-          <span className="text-neutral-500">{t('chip.label')}</span>
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px]">
+          <span className="text-neutral-600">{t('chip.label')}</span>
           {post !== null && (
             <Link href={commentListHref({ ...state, post: null, page: undefined })} className={chipClass}>
               {/* A long title wraps inside the chip, not pushing the page into horizontal overflow at 320px. */}
@@ -236,7 +222,7 @@ export default async function AdminCommentsPage({
 
       {postFilterIgnored && <p className={`mt-2 ${WARN_TEXT}`}>{t('postFilterIgnored')}</p>}
 
-      <div className="mt-3">
+      <div className="mt-1">
         {result === null ? (
           <ErrorAlert>{loadError}</ErrorAlert>
         ) : result.items.length === 0 ? (

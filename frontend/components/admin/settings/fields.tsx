@@ -1,11 +1,12 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react'
 import type { SectionSaved, SettingsError } from '@/app/admin/(shell)/settings/actions'
 import { isRedirectError } from '../redirect-error'
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon, XIcon } from '@/components/icons'
 import { ActionBar, useUnsavedWarning } from '../ActionBar'
+import { openItemsAt } from '../open-details'
 import { ErrorAlert } from '../primitives'
 import {
   H2,
@@ -100,7 +101,16 @@ export function ProblemList({ problems }: { problems: Problem[] }) {
 }
 
 /** The save bar of a section: the error and the problem list, the submit button, what is unsaved and what was saved. */
-export function SaveBar({ state, disabled = false }: { state: SaveState; disabled?: boolean }) {
+export function SaveBar({
+  state,
+  disabled = false,
+  details,
+}: {
+  state: SaveState
+  disabled?: boolean
+  /** Shown under the error instead of the plain problem list. */
+  details?: ReactNode
+}) {
   const t = useTranslations('Admin.settings')
   return (
     <ActionBar
@@ -111,7 +121,7 @@ export function SaveBar({ state, disabled = false }: { state: SaveState; disable
         state.error === null ? null : (
           <>
             <ErrorAlert>{state.error}</ErrorAlert>
-            <ProblemList problems={state.problems} />
+            {details ?? <ProblemList problems={state.problems} />}
           </>
         )
       }
@@ -208,6 +218,7 @@ export function SelectField({
   onChange,
   options,
   span = 6,
+  className,
 }: {
   label: string
   value: string
@@ -215,10 +226,12 @@ export function SelectField({
   options: { value: string; label: string }[]
   /** Columns taken in a FORM_GRID. */
   span?: FieldSpan
+  /** The place in a grid of its own, instead of `span`. */
+  className?: string
 }) {
   const id = useId()
   return (
-    <div className={`min-w-0 ${SPAN[span]}`}>
+    <div className={`min-w-0 ${className ?? SPAN[span]}`}>
       <label htmlFor={id} className={LABEL}>
         {label}
       </label>
@@ -243,6 +256,22 @@ export type Row<T> = { uid: number; value: T }
 let nextUid = 1
 export const toRows = <T,>(values: T[]): Row<T>[] => values.map((value) => ({ uid: nextUid++, value }))
 export const newRow = <T,>(value: T): Row<T> => ({ uid: nextUid++, value })
+
+/** The keys of the rows that were there at first: any other row was added on this page and opens by itself (CollapsibleItem). */
+export function useInitialRows<T>(rows: Row<T>[]): ReadonlySet<number> {
+  const [initial] = useState(() => new Set(rows.map((row) => row.uid)))
+  return initial
+}
+
+/** Opens the items the backend refused something in, once the answer is there. */
+export function useOpenProblems(root: RefObject<HTMLElement | null>, problems: Problem[]): void {
+  useEffect(() => {
+    openItemsAt(
+      root.current,
+      problems.map((problem) => problem.pointer),
+    )
+  }, [problems, root])
+}
 
 /** A paragraph list in one box: one paragraph per line (a paragraph cannot contain a line break). */
 export const joinParagraphs = (paragraphs: string[]): string => paragraphs.join('\n')
@@ -320,33 +349,6 @@ export function RemoveButton({ title, onRemove, nested = false }: { title: strin
     <button type="button" onClick={onRemove} aria-label={t('removeAria', { title })} title={t('remove')} className={ICON_BUTTON}>
       {nested ? <XIcon /> : <Trash2Icon />}
     </button>
-  )
-}
-
-/** A row that is always open: a framed box with its title and its tools on the first line. Long items use CollapsibleItem instead. */
-export function RowFrame({
-  title,
-  onRemove,
-  tools,
-  children,
-}: {
-  title: string
-  onRemove: () => void
-  /** Icon buttons before the remove button, such as MoveButtons. */
-  tools?: ReactNode
-  children: ReactNode
-}) {
-  return (
-    <div className="space-y-4 rounded-lg border border-neutral-300 p-4 pt-2.5">
-      <div className="flex items-center justify-between gap-3">
-        <h4 className="text-sm font-semibold text-neutral-900">{title}</h4>
-        <div className="-mr-2 flex shrink-0">
-          {tools}
-          <RemoveButton title={title} onRemove={onRemove} />
-        </div>
-      </div>
-      {children}
-    </div>
   )
 }
 

@@ -42,12 +42,16 @@ describe('SampleContentPanel', () => {
     const onLoad = vi.fn(() => new Promise<SampleContentResult>((resolve) => (finish = resolve)))
     renderWithIntl(<SampleContentPanel onLoad={onLoad} />, { locale: 'en' })
 
+    button().focus()
     fireEvent.click(button())
 
     expect(button()).toBeDisabled()
+    // A browser drops the focus of a button that becomes disabled; jsdom does not.
+    button().blur()
     expect(screen.getByRole('status')).toHaveTextContent(msg('Admin.settings.sampleContent.loading', undefined, 'en'))
     finish(created)
     await waitFor(() => expect(button()).toBeEnabled())
+    expect(button()).toHaveFocus()
     expect(onLoad).toHaveBeenCalledTimes(1)
   })
 

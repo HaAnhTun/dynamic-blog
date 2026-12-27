@@ -1879,7 +1879,8 @@
     },
     "comments": {
       "title": "Comments",
-      "description": "Readers’ comments on every post, newest first. Hiding takes a comment off the post page but it can be shown again; deleting removes it for good. The text always stays here for reference.",
+      "description": "Readers’ comments on every post, newest first.",
+      "help": "Hiding takes a comment off the post page but it can be shown again; deleting removes it for good. The text always stays here for reference.",
       "statusNav": "Filter by status",
       "filters": {
         "all": "All",
@@ -1961,7 +1962,8 @@
     },
     "users": {
       "title": "Users",
-      "description": "Every account on the blog: readers who sign in with GitHub, authors and admins. Suspending a reader signs them out and blocks commenting and liking; unsuspending lets them sign in again. Changing a role means retyping that person’s GitHub login (or name) to confirm, and they will have to sign in again.",
+      "description": "Every account on the blog: readers, authors and admins.",
+      "help": "Suspending a reader signs them out and blocks commenting and liking; unsuspending lets them sign in again. Changing a role means retyping that person’s GitHub login (or name) to confirm, and they will have to sign in again.",
       "searchLabel": "Search by name or GitHub login",
       "searchPlaceholder": "Search by name or GitHub login…",
       "roleLabel": "Role",
@@ -2047,7 +2049,8 @@
     },
     "applications": {
       "title": "Author applications",
-      "description": "Readers asking for permission to write posts. Approving grants the Author role: retype that person’s GitHub login (or name) to confirm, and they must sign in again. If you reject, they can apply again after 30 days.",
+      "description": "Readers asking for permission to write posts.",
+      "help": "Approving grants the Author role: retype that person’s GitHub login (or name) to confirm, and they must sign in again. If you reject, they can apply again after 30 days.",
       "statusNav": "Filter by status",
       "count": "{count, plural, one {# application} other {# applications}}",
       "empty": {
@@ -2076,6 +2079,8 @@
         "rejectedOn": "Rejected <date></date>",
         "currentRole": "Is already {role, select, ADMIN {an admin} other {an author}}",
         "noReason": "No reason given.",
+        "expand": "Show full message",
+        "collapse": "Show less",
         "approve": "Approve",
         "reject": "Reject",
         "ofApplicant": "application of {handle}",
@@ -2097,11 +2102,13 @@
     },
     "newsletter": {
       "title": "Newsletter",
-      "description": "Readers subscribe at /newsletter and confirm by email; each post, when first published by an administrator (or released here after an author published it), is sent to the people who confirmed. This page only has counts, no addresses.",
+      "description": "Subscribers and what was sent to them, as counts: no address is shown.",
+      "help": "Readers subscribe at /newsletter and confirm by email; each post, when first published by an administrator (or released here after an author published it), is sent to the people who confirmed.",
       "transport": "Emails go through the configured transport (<code>NEWSLETTER_TRANSPORT</code>). By default it only writes to the log and sends no email.",
       "held": {
         "title": "Waiting for approval",
-        "description": "A post written by an author is not sent to subscribers until you release it. Release it to send the post to the confirmed subscribers of its language, or discard it: it is kept as a record and never sent. The post itself is not changed. What you see here is what subscribers would read. If the author changes the post after this page loaded, the release is refused and the new text is shown for you to read again. Once released, the title, excerpt and language are stored, so a later edit changes neither the email nor who gets it.",
+        "description": "A post written by an author is not sent to subscribers until you release it.",
+        "help": "Release it to send the post to the confirmed subscribers of its language, or discard it: it is kept as a record and never sent. The post itself is not changed. What you see here is what subscribers would read. If the author changes the post after this page loaded, the release is refused and the new text is shown for you to read again. Once released, the title, excerpt and language are stored, so a later edit changes neither the email nor who gets it.",
         "listLabel": "Newsletters waiting for approval",
         "more": "This list shows the oldest {count} newsletters. Release or discard some to see the others.",
         "by": "By {name}",
@@ -2186,7 +2193,8 @@
     },
     "contact": {
       "title": "Contact messages",
-      "description": "What visitors sent through the contact form, newest first. Every message is kept here. When <code>CONTACT_RECIPIENT</code> is set, it is also emailed to that address.",
+      "description": "What visitors sent through the contact form, newest first.",
+      "help": "Every message is kept here. When <code>CONTACT_RECIPIENT</code> is set, it is also emailed to that address.",
       "listLabel": "Messages",
       "count": "{count, plural, one {# message} other {# messages}}",
       "unreadCount": "{count, plural, =0 {none unread} other {# unread}}",
@@ -2482,6 +2490,9 @@
       "listLabel": "Content sections",
       "deployment": "Default language: {defaultLocale}. Enabled languages: {enabled}. These are deployment settings: they are changed in the server configuration, not here.",
       "editAria": "Edit {section} in {language}",
+      "edit": "Edit",
+      "tableSection": "Section",
+      "tools": "Tools",
       "allSettings": "Site content",
       "languageSwitch": "Language of the content",
       "notSaved": "Nothing is saved for this language yet. The form starts from the packaged defaults; saving creates the content.",

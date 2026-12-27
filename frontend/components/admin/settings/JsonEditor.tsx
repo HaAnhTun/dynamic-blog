@@ -2,12 +2,20 @@
 
 import { useTranslations } from 'next-intl'
 import { useId, useRef, useState } from 'react'
-import { ErrorAlert } from '../primitives'
 import { HINT, INPUT_MONO, LABEL, STATUS_TEXT, button } from '../ui'
 import { SaveBar, useSave, type SaveSection } from './fields'
 import { pointerToLine, syntaxErrorLocation } from './json-text'
 
 type Located = { line: number | null; reason: string }
+
+/** What Save would send, or the text itself while it is not JSON: either tells that something changed. */
+function contentOf(text: string): unknown {
+  try {
+    return JSON.parse(text)
+  } catch {
+    return text
+  }
+}
 
 const pretty = (value: unknown): string => JSON.stringify(value, null, 2)
 
@@ -35,7 +43,7 @@ export default function JsonEditor({ value, onSave }: { value: unknown; onSave: 
       )
     }
     return result
-  })
+  }, contentOf(text))
 
   /** The parsed object, or null after showing why not. */
   function parse(): Record<string, unknown> | null {
@@ -93,7 +101,7 @@ export default function JsonEditor({ value, onSave }: { value: unknown; onSave: 
           id={textId}
           value={text}
           onChange={(event) => setText(event.target.value)}
-          rows={24}
+          rows={22}
           spellCheck={false}
           aria-describedby={`${textId}-hint`}
           aria-invalid={syntax !== null}
@@ -104,34 +112,37 @@ export default function JsonEditor({ value, onSave }: { value: unknown; onSave: 
         </p>
       </div>
 
-      {syntax !== null && <ErrorAlert>{syntax}</ErrorAlert>}
-      {located.length > 0 && (
-        <ul className="space-y-1 text-sm text-red-800">
-          {located.map((problem, index) => (
-            <li key={index}>
-              {problem.line !== null ? (
-                <button
-                  type="button"
-                  onClick={() => goTo(problem.line!)}
-                  className="underline outline-brand focus-visible:outline-2"
-                >
-                  {t('line', { line: problem.line })}
-                </button>
-              ) : null}
-              {problem.line !== null && ' '}
-              {problem.reason}
-            </li>
-          ))}
-        </ul>
-      )}
-
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={format} className={button('secondary')}>
           {t('format')}
         </button>
         <p className={STATUS_TEXT}>{t('formatHint')}</p>
       </div>
-      <SaveBar state={{ ...save, problems: [] }} />
+      {/* A syntax error is told where the button is: the box is longer than the window. */}
+      <SaveBar
+        state={{ ...save, error: syntax ?? save.error, problems: [] }}
+        details={
+          located.length === 0 ? null : (
+            <ul className="mt-2 space-y-1 text-sm text-red-800">
+              {located.map((problem, index) => (
+                <li key={index}>
+                  {problem.line !== null ? (
+                    <button
+                      type="button"
+                      onClick={() => goTo(problem.line!)}
+                      className="cursor-pointer rounded-sm underline underline-offset-2 outline-brand focus-visible:outline-2"
+                    >
+                      {t('line', { line: problem.line })}
+                    </button>
+                  ) : null}
+                  {problem.line !== null && ' '}
+                  {problem.reason}
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      />
     </form>
   )
 }

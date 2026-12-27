@@ -6,7 +6,8 @@ import { useId, useState } from 'react'
 import { postMfa } from '@/lib/mfa-client'
 import type { MfaStatus } from '@/lib/types'
 import { ErrorAlert } from '../primitives'
-import { button, CARD, H2, HINT, INPUT, LABEL, SECTION_DESC, STATUS_TEXT } from '../ui'
+import { button, H2, HINT, INPUT, LABEL, SECTION_DESC, STATUS_TEXT } from '../ui'
+import { useKeepFocus } from '../useKeepFocus'
 import { ENDPOINTS } from './endpoints'
 import type { FailedReply } from './EnrollFlow'
 
@@ -35,12 +36,13 @@ export default function PasswordForm({ status, onRefused }: { status: MfaStatus;
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
   const [busy, setBusy] = useState(false)
+  const keepFocus = useKeepFocus(busy)
 
   if (!status.hasPassword) return null
 
   if (status.passwordManagedByEnvironment) {
     return (
-      <section aria-labelledby="security-password" className={`${CARD} p-5 sm:p-6`}>
+      <section aria-labelledby="security-password">
         <h2 id="security-password" className={H2}>
           {t('password.title')}
         </h2>
@@ -65,6 +67,7 @@ export default function PasswordForm({ status, onRefused }: { status: MfaStatus;
     const problem = check()
     setError(problem)
     if (problem !== null) return
+    keepFocus()
     setBusy(true)
     const reply = await postMfa(ENDPOINTS.password, {
       currentPassword: current,
@@ -87,11 +90,11 @@ export default function PasswordForm({ status, onRefused }: { status: MfaStatus;
   }
 
   return (
-    <section aria-labelledby="security-password" className={`${CARD} p-5 sm:p-6`}>
+    <section aria-labelledby="security-password">
       <h2 id="security-password" className={H2}>
         {t('password.title')}
       </h2>
-      <form method="post" action={ENDPOINTS.password} onSubmit={submit} noValidate className="mt-4 max-w-md space-y-4">
+      <form method="post" action={ENDPOINTS.password} onSubmit={submit} noValidate className="mt-3 sm:max-w-80 space-y-4">
         <div>
           <label htmlFor={ids.current} className={LABEL}>
             {t('password.current')}
@@ -156,10 +159,10 @@ export default function PasswordForm({ status, onRefused }: { status: MfaStatus;
           </div>
         )}
         {error !== null && <ErrorAlert>{error}</ErrorAlert>}
-        <button type="submit" disabled={busy} className={button('primary', 'md', 'min-h-10')}>
+        <button type="submit" disabled={busy} className={button('primary')}>
           {busy ? t('password.submitting') : t('password.submit')}
         </button>
-        <p role="status" className={`min-h-6 ${STATUS_TEXT}`}>
+        <p role="status" className={`empty:mt-0 ${STATUS_TEXT}`}>
           {done ? t('password.done') : ''}
         </p>
       </form>

@@ -68,9 +68,9 @@ export function SessionsPanel({
         event.preventDefault()
         onClose()
       }}
-      className="rounded-lg border border-neutral-200 bg-neutral-50/60 p-4"
+      className="rounded-lg border border-neutral-300 bg-white p-4"
     >
-      <p id={headingId} className="text-[13px] font-semibold text-neutral-900">
+      <p id={headingId} className="text-sm font-semibold text-neutral-900">
         {t.rich('sessionsHeading', { handle, bdi: (chunks) => <bdi>{chunks}</bdi> })}
       </p>
       <p className={META}>{t('sessionsLead')}</p>

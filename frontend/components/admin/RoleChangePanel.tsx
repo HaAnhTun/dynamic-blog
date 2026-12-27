@@ -8,7 +8,7 @@ import { confirmsAccount } from './confirm-account'
 import { ErrorAlert } from './primitives'
 import { roleLabel, USER_ROLE } from './statuses'
 import { StepUpCodeField } from './StepUpCodeField'
-import { button, CHECKBOX, INPUT, LABEL, CONFIRM_PANEL } from './ui'
+import { button, CHECKBOX, INPUT, LABEL, CONFIRM_PANEL, WAITING } from './ui'
 
 /** Order of the filter box: from fewest privileges to most. */
 const ROLES = Object.keys(USER_ROLE) as UserRole[]
@@ -181,9 +181,7 @@ export function RoleChangePanel({
             className={button(
               'dangerSolid',
               'sm',
-              pending
-                ? 'aria-disabled:cursor-wait aria-disabled:opacity-60'
-                : 'aria-disabled:cursor-not-allowed aria-disabled:opacity-60',
+              pending ? WAITING : 'aria-disabled:cursor-not-allowed aria-disabled:opacity-60',
             )}
           >
             {pending ? t('submitting') : changed ? t('changeTo', { role: roleLabel(chosen, tStatuses) }) : t('change')}
@@ -192,7 +190,7 @@ export function RoleChangePanel({
             type="button"
             aria-disabled={pending || undefined}
             onClick={onCancel}
-            className={button('secondary', 'sm', 'aria-disabled:cursor-wait aria-disabled:opacity-60')}
+            className={button('secondary', 'sm', WAITING)}
           >
             {t('cancel')}
           </button>

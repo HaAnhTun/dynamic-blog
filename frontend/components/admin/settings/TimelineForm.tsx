@@ -4,11 +4,13 @@ import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useState, type ReactNode } from 'react'
 import { TIMELINE_LIMITS, type Timeline, type TimelineEntry, type TimelineKind } from '@/lib/site-content-types'
-import { STATUS_TEXT, button } from '../ui'
+import { CollapsibleItem } from '../CollapsibleItem'
+import { openDetailsAround } from '../open-details'
+import { FOCUS_RING, FORM_GRID, META, STATUS_TEXT, button } from '../ui'
 import {
   MoveButtons,
+  RemoveButton,
   RepeatableSection,
-  RowFrame,
   SaveBar,
   SelectField,
   TextField,
@@ -19,7 +21,9 @@ import {
   newRow,
   orNull,
   toRows,
+  useInitialRows,
   useMovableRows,
+  useOpenProblems,
   useSave,
   type ListProblem,
   type SaveSection,
@@ -108,7 +112,13 @@ export default function TimelineForm({ value, onSave }: { value: Timeline; onSav
   const t = useTranslations('Admin.settings.timeline')
   const [summary, setSummary] = useState(value.experienceSummary)
   const { rows, setRows, move, root } = useMovableRows<EntryRow>(() => toRows(value.entries.map(toEntryRow)))
-  const save = useSave(onSave)
+  const initial = useInitialRows(rows)
+  const payload = {
+    experienceSummary: clean(summary),
+    entries: rows.map(({ value: row }) => toEntry(row)),
+  } satisfies Timeline
+  const save = useSave(onSave, payload)
+  useOpenProblems(root, save.problems)
 
   const patch = (uid: number, change: Partial<EntryRow>) =>
     setRows((current) => current.map((row) => (row.uid === uid ? { ...row, value: { ...row.value, ...change } } : row)))
@@ -124,14 +134,12 @@ export default function TimelineForm({ value, onSave }: { value: Timeline; onSav
   return (
     <form
       ref={root}
-      className="space-y-6"
+      className="space-y-8"
+      onInvalidCapture={(event) => openDetailsAround(event.target)}
       onSubmit={(event) => {
         event.preventDefault()
         if (blocked) return
-        void save.run({
-          experienceSummary: clean(summary),
-          entries: rows.map(({ value: row }) => toEntry(row)),
-        } satisfies Timeline)
+        void save.run(payload)
       }}
     >
       <TextField
@@ -144,6 +152,7 @@ export default function TimelineForm({ value, onSave }: { value: Timeline; onSav
       />
 
       <RepeatableSection
+        variant="section"
         heading={t('entries')}
         count={rows.length}
         max={MAX_ENTRIES}
@@ -155,117 +164,156 @@ export default function TimelineForm({ value, onSave }: { value: Timeline; onSav
           const problems = entryProblems(entry)
           const name = clean(entry.title) === '' ? t('untitled') : clean(entry.title)
           return (
-            <RowFrame
+            <CollapsibleItem
               key={row.uid}
-              title={t('entryTitle', { n: index + 1 })}
-              onRemove={() => setRows((current) => current.filter((candidate) => candidate.uid !== row.uid))}
+              position={index + 1}
+              name={clean(entry.title)}
+              detail={[clean(entry.org), clean(entry.period)].filter((part) => part !== '').join(', ')}
+              problem={Object.values(problems).some((problem) => problem !== null)}
+              defaultOpen={initial.size === 1}
+              isNew={!initial.has(row.uid)}
+              pointer={`/entries/${index}`}
               tools={
-                <MoveButtons
-                  uid={row.uid}
-                  index={index}
-                  count={rows.length}
-                  onMove={move}
-                  labels={{
-                    up: { text: t('moveUp'), aria: t('moveUpAria', { title: name }) },
-                    down: { text: t('moveDown'), aria: t('moveDownAria', { title: name }) },
-                  }}
-                />
+                <>
+                  <MoveButtons
+                    uid={row.uid}
+                    index={index}
+                    count={rows.length}
+                    onMove={move}
+                    labels={{
+                      up: { text: t('moveUp'), aria: t('moveUpAria', { title: name }) },
+                      down: { text: t('moveDown'), aria: t('moveDownAria', { title: name }) },
+                    }}
+                  />
+                  <RemoveButton
+                    title={t('entryTitle', { n: index + 1 })}
+                    onRemove={() => setRows((current) => current.filter((candidate) => candidate.uid !== row.uid))}
+                  />
+                </>
               }
             >
-              <SelectField
-                label={t('kind')}
-                value={entry.kind}
-                onChange={(kind) => patch(row.uid, { kind: kind as TimelineKind })}
-                options={kindOptions}
-              />
-              <TextField
-                label={t('title')}
-                value={entry.title}
-                onChange={(title) => patch(row.uid, { title })}
-                required
-                maxLength={120}
-              />
-              <TextField label={t('org')} value={entry.org} onChange={(org) => patch(row.uid, { org })} maxLength={120} />
-              <TextField
-                label={t('period')}
-                value={entry.period}
-                onChange={(period) => patch(row.uid, { period })}
-                maxLength={60}
-                hint={t('periodHint')}
-              />
-              <TextField
-                label={t('entrySummary')}
-                value={entry.summary}
-                onChange={(text) => patch(row.uid, { summary: text })}
-                rows={3}
-                maxLength={TIMELINE_LIMITS.summary}
-              />
-              <TextField
-                label={t('url')}
-                value={entry.url}
-                onChange={(url) => patch(row.uid, { url })}
-                type="url"
-                mono
-                maxLength={300}
-                hint={t('urlHint')}
-              />
-              <TextField
-                label={t('location')}
-                value={entry.location}
-                onChange={(location) => patch(row.uid, { location })}
-                maxLength={TIMELINE_LIMITS.location}
-              />
-              <TextField
-                label={t('department')}
-                value={entry.department}
-                onChange={(department) => patch(row.uid, { department })}
-                maxLength={TIMELINE_LIMITS.department}
-              />
-              <TextField
-                label={t('highlights')}
-                value={entry.highlights}
-                onChange={(highlights) => patch(row.uid, { highlights })}
-                rows={5}
-                hint={
-                  <>
-                    {t('highlightsHint', { max: TIMELINE_LIMITS.highlights, length: TIMELINE_LIMITS.highlight })}
-                    {problemText(problems.highlights, TIMELINE_LIMITS.highlight, TIMELINE_LIMITS.highlights)}
-                  </>
-                }
-              />
-              <TextField
-                label={t('tech')}
-                value={entry.tech}
-                onChange={(tech) => patch(row.uid, { tech })}
-                rows={4}
-                hint={
-                  <>
-                    {t('techHint', { max: TIMELINE_LIMITS.tech, length: TIMELINE_LIMITS.techItem })}
-                    {problemText(problems.tech, TIMELINE_LIMITS.techItem, TIMELINE_LIMITS.tech)}
-                  </>
-                }
-              />
-              <section className="space-y-2" aria-label={t('logoHeading')}>
-                {entry.logo !== null ? (
-                  <div className="flex items-center gap-4">
-                    <Image
-                      src={entry.logo}
-                      alt=""
-                      width={96}
-                      height={96}
-                      unoptimized
-                      className="h-16 w-16 rounded-md border border-neutral-200 bg-white object-contain p-1"
-                    />
-                    <button type="button" onClick={() => patch(row.uid, { logo: null })} className={button('danger', 'sm')}>
-                      {t('logoRemove')}
-                    </button>
-                  </div>
-                ) : (
-                  <p className={STATUS_TEXT}>{t('logoNone')}</p>
-                )}
-                <p className="text-xs text-neutral-500">{t('logoHint')}</p>
-              </section>
-            </RowFrame>
+              <div className={FORM_GRID}>
+                <TextField
+                  label={t('title')}
+                  span={3}
+                  value={entry.title}
+                  onChange={(title) => patch(row.uid, { title })}
+                  required
+                  maxLength={120}
+                />
+                <TextField
+                  label={t('org')}
+                  span={3}
+                  value={entry.org}
+                  onChange={(org) => patch(row.uid, { org })}
+                  maxLength={120}
+                />
+                <SelectField
+                  label={t('kind')}
+                  span={2}
+                  value={entry.kind}
+                  onChange={(kind) => patch(row.uid, { kind: kind as TimelineKind })}
+                  options={kindOptions}
+                />
+                <TextField
+                  label={t('period')}
+                  span={2}
+                  value={entry.period}
+                  onChange={(period) => patch(row.uid, { period })}
+                  maxLength={60}
+                  hint={t('periodHint')}
+                />
+                <TextField
+                  label={t('location')}
+                  span={2}
+                  value={entry.location}
+                  onChange={(location) => patch(row.uid, { location })}
+                  maxLength={TIMELINE_LIMITS.location}
+                />
+                <TextField
+                  label={t('department')}
+                  span={2}
+                  value={entry.department}
+                  onChange={(department) => patch(row.uid, { department })}
+                  maxLength={TIMELINE_LIMITS.department}
+                />
+                <TextField
+                  label={t('url')}
+                  span={4}
+                  value={entry.url}
+                  onChange={(url) => patch(row.uid, { url })}
+                  type="url"
+                  mono
+                  maxLength={300}
+                  hint={t('urlHint')}
+                />
+                <TextField
+                  label={t('entrySummary')}
+                  value={entry.summary}
+                  onChange={(text) => patch(row.uid, { summary: text })}
+                  rows={3}
+                  maxLength={TIMELINE_LIMITS.summary}
+                />
+                <TextField
+                  label={t('highlights')}
+                  span={4}
+                  value={entry.highlights}
+                  onChange={(highlights) => patch(row.uid, { highlights })}
+                  rows={5}
+                  hint={
+                    <>
+                      {t('highlightsHint', { max: TIMELINE_LIMITS.highlights, length: TIMELINE_LIMITS.highlight })}
+                      {problemText(problems.highlights, TIMELINE_LIMITS.highlight, TIMELINE_LIMITS.highlights)}
+                    </>
+                  }
+                />
+                <TextField
+                  label={t('tech')}
+                  span={2}
+                  value={entry.tech}
+                  onChange={(tech) => patch(row.uid, { tech })}
+                  rows={5}
+                  hint={
+                    <>
+                      {t('techHint', { max: TIMELINE_LIMITS.tech, length: TIMELINE_LIMITS.techItem })}
+                      {problemText(problems.tech, TIMELINE_LIMITS.techItem, TIMELINE_LIMITS.tech)}
+                    </>
+                  }
+                />
+                <section
+                  aria-label={t('logoHeading')}
+                  tabIndex={-1}
+                  className={`space-y-2 rounded-sm sm:col-span-6 ${FOCUS_RING}`}
+                >
+                  {entry.logo !== null ? (
+                    <div className="flex items-center gap-4">
+                      <Image
+                        src={entry.logo}
+                        alt=""
+                        width={96}
+                        height={96}
+                        unoptimized
+                        className="h-16 w-16 rounded-md border border-neutral-200 bg-white object-contain p-1"
+                      />
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          // The button goes away with the logo: its section takes the focus.
+                          event.currentTarget.closest('section')?.focus()
+                          patch(row.uid, { logo: null })
+                        }}
+                        className={button('danger', 'sm')}
+                      >
+                        {t('logoRemove')}
+                      </button>
+                    </div>
+                  ) : (
+                    <p className={STATUS_TEXT}>{t('logoNone')}</p>
+                  )}
+                  <p className={META}>{t('logoHint')}</p>
+                </section>
+              </div>
+            </CollapsibleItem>
           )
         })}
       </RepeatableSection>
