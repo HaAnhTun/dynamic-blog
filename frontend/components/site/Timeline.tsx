@@ -58,8 +58,8 @@ export function Timeline({ data, columns = 1 }: { data: TimelineContent; columns
                       ) : null}
                       {places.length > 0 ? (
                         <p className="mt-0.5 flex flex-wrap gap-x-4 text-sm text-neutral-600 dark:text-neutral-400">
-                          {places.map((place) => (
-                            <span key={place}>{place}</span>
+                          {places.map((place, at) => (
+                            <span key={at}>{place}</span>
                           ))}
                         </p>
                       ) : null}

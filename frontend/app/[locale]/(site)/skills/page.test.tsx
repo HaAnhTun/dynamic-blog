@@ -103,6 +103,18 @@ describe('/skills states', () => {
     expect(container.querySelector('ul')).toBeNull()
   })
 
+  it('a case written twice is shown twice, without a React key warning', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const twice = agentSkill('one', { useWhen: ['The same case', 'The same case'] })
+    const { unmount } = await showList([twice])
+    expect(screen.getAllByText('The same case')).toHaveLength(2)
+    unmount()
+    await showSkill([twice])
+    expect(screen.getAllByText('The same case')).toHaveLength(2)
+    expect(error).not.toHaveBeenCalled()
+    error.mockRestore()
+  })
+
   it('several skills: only the first case of the first one', async () => {
     await showList(agentSkills(2))
     expect(screen.getByText('First case of skill-1')).toBeInTheDocument()

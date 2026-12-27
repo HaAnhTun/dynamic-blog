@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { defaultSiteContent } from '@/content/defaults'
 import type { Timeline as TimelineContent, TimelineEntry } from '@/lib/site-content-types'
 import { TEST_LOCALE } from '@/test/intl'
@@ -135,6 +135,14 @@ describe('Timeline', () => {
 
       const line = screen.getByText('Example City').closest('p')!
       expect(Array.from(line.children).map((fact) => fact.textContent)).toEqual(['Example City', 'Platform team'])
+    })
+
+    it('shows a location and a department of the same name twice, without a React key warning', () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+      render(<Timeline data={wrap([entry({ location: 'Research', department: 'Research' })])} />)
+      expect(screen.getAllByText('Research')).toHaveLength(2)
+      expect(error).not.toHaveBeenCalled()
+      error.mockRestore()
     })
 
     it('draws the highlights as a list and the technologies as named pills', () => {

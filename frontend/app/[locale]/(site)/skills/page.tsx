@@ -99,8 +99,9 @@ function FirstSkill({ skill, tool, locale, only }: { skill: AgentSkill; tool: To
             {skill.name}
           </Link>
         </h2>
-        {(only ? skill.useWhen : skill.useWhen.slice(0, 1)).map((when) => (
-          <p key={when} className={`mt-3 max-w-[42rem] text-lg leading-snug font-medium [overflow-wrap:anywhere] ${INK}`}>
+        {(only ? skill.useWhen : skill.useWhen.slice(0, 1)).map((when, index) => (
+          // By place: the owner may write the same line twice.
+          <p key={index} className={`mt-3 max-w-[42rem] text-lg leading-snug font-medium [overflow-wrap:anywhere] ${INK}`}>
             {when}
           </p>
         ))}

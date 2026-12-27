@@ -122,9 +122,10 @@ export default async function SkillPage(props: PageProps<'/[locale]/skills/[slug
         {t('whenTitle')}
       </h2>
       <ul className="mt-4 space-y-3">
-        {skill.useWhen.map((item) => (
+        {/* Keys by place: the owner may write the same line twice. */}
+        {skill.useWhen.map((item, index) => (
           <li
-            key={item}
+            key={index}
             className={`relative ps-6.5 text-[1.0625rem] leading-[1.6] [overflow-wrap:anywhere] before:absolute before:start-0 before:top-[0.55em] before:h-[0.6rem] before:w-[0.6rem] before:bg-brand ${BODY_TEXT}`}
           >
             {item}
