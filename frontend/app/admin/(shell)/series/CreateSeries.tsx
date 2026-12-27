@@ -21,6 +21,8 @@ export default function CreateSeries({ defaultOpen, onSubmit }: { defaultOpen: b
     <section aria-labelledby="tao-series" className="mb-6">
       <details
         open={open}
+        // Opened by the person before React took over, it stays open.
+        suppressHydrationWarning
         onToggle={(event) => {
           // The browser also reports the open state of a page that just loaded.
           if (pressed.current && event.currentTarget.open) form.current?.querySelector('input')?.focus()

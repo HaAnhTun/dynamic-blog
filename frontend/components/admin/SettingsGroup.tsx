@@ -32,7 +32,8 @@ export default function SettingsGroup({
   const [open] = useState(defaultOpen)
   return (
     <section aria-labelledby={id} className="border-b border-neutral-200">
-      <details open={open} className="group/settings">
+      {/* suppressHydrationWarning: opened by the person before React took over, it stays open. */}
+      <details open={open} suppressHydrationWarning className="group/settings">
         <summary
           className={`-mx-2 flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md px-2 hover:bg-neutral-100 [&::-webkit-details-marker]:hidden ${FOCUS_RING} focus-visible:-outline-offset-2`}
         >

@@ -309,7 +309,7 @@ function PhotoRow({
             {/* Real text, not aria-hidden: the status must be read out together with the image. A near-white background
                 keeps it readable on any image; the hollow mark of every status, never color alone. */}
             {!photo.published && (
-              <span className="absolute bottom-2 left-2 flex rounded bg-white/95 px-1.5 py-0.5">
+              <span className="absolute bottom-1 left-1 flex rounded bg-white/95 px-1 py-0.5">
                 <ToneBadge label={t('hiddenBadge')} tone="text-amber-700" hollow />
               </span>
             )}
