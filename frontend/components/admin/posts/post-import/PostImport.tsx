@@ -355,7 +355,7 @@ export default function PostImport({
             <select
               id={`${id}-language`}
               value={language}
-              onChange={(event) => setLanguage(event.target.value)}
+              onChange={(event) => setLanguage(LOCALES.find((code) => code === event.target.value) ?? language)}
               className={SELECT}
             >
               {LOCALES.map((code) => (
