@@ -56,9 +56,9 @@ function ChangeRow({ label, change }: { label: string; change: PostChange }) {
     <li className="break-words">
       <span className="font-medium">{label}</span>
       <dl className="mt-1 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-[13px]">
-        <dt className="text-neutral-500">{t('before')}</dt>
+        <dt className="text-neutral-600">{t('before')}</dt>
         <dd className="break-words text-neutral-700">{change.before ?? t('none')}</dd>
-        <dt className="text-neutral-500">{t('after')}</dt>
+        <dt className="text-neutral-600">{t('after')}</dt>
         <dd className="break-words font-medium text-neutral-900">{change.after ?? t('none')}</dd>
       </dl>
     </li>
@@ -130,7 +130,7 @@ function ArticleRegion({ file, state }: { file: PostPreviewFile; state: ArticleS
     <section
       aria-labelledby={`${id}-heading`}
       aria-busy={status === 'loading'}
-      className="mt-4 overflow-hidden rounded-md border border-neutral-200"
+      className="mt-4 overflow-hidden rounded-lg border border-neutral-200"
     >
       <div className="border-b border-neutral-200 bg-neutral-50 px-4 py-2">
         <h3 id={`${id}-heading`} ref={heading} tabIndex={-1} className="text-sm font-semibold text-neutral-900 outline-none">
@@ -203,7 +203,7 @@ export default function PostFileCard({
   const language = file.language === null ? null : isLocale(file.language) ? tLocales(file.language) : file.language
 
   return (
-    <li className="px-4 py-4 sm:px-5">
+    <li className="py-3">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 items-start gap-3">
           <input
@@ -217,119 +217,124 @@ export default function PostFileCard({
             onChange={() => onToggle(file.position)}
           />
           <div className="min-w-0">
-            <p className="break-all text-[15px] font-medium text-neutral-900">{file.fileName}</p>
-            {file.slug !== null && <p className={`break-all ${META}`}>{t('slug', { slug: file.slug })}</p>}
-            {language !== null && <p className={META}>{t('language', { language })}</p>}
+            <p className="text-sm leading-5 font-semibold break-all text-neutral-900">{file.fileName}</p>
+            <div className={`flex flex-wrap gap-x-3.5 ${META}`}>
+              {file.slug !== null && <p className="break-all">{t('slug', { slug: file.slug })}</p>}
+              {language !== null && <p>{t('language', { language })}</p>}
+            </div>
           </div>
         </div>
         <span id={`${id}-state`}>
-          <ToneBadge label={t(`state.${file.state}`)} tone={TONE[file.state]} />
+          <ToneBadge label={t(`state.${file.state}`)} tone={TONE[file.state]} hollow={file.state === 'unchanged'} />
         </span>
       </div>
 
-      {published && <p className={`mt-2 ${WARN_TEXT}`}>{t('published')}</p>}
+      {/* What was found stands in the column of the name, not under the tick. */}
+      <div className="pl-7">
+        {published && <p className={`mt-2 ${WARN_TEXT}`}>{t('published')}</p>}
 
-      <PackageFacts file={file} />
-      <BlockSummary check={check} />
+        <PackageFacts file={file} />
+        <BlockSummary check={check} />
 
-      {file.problems.length > 0 && (
-        <div className="mt-3">
-          <p className="text-[13px] font-medium text-red-800">{t('problemsHeading')}</p>
-          <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-red-800">
-            {file.problems.map((problem, index) => (
-              <li key={index} className="break-words">
-                {problemText(problem, t)}
-              </li>
-            ))}
+        {file.problems.length > 0 && (
+          <div className="mt-3">
+            <p className="text-[13px] font-medium text-red-800">{t('problemsHeading')}</p>
+            <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-red-800">
+              {file.problems.map((problem, index) => (
+                <li key={index} className="break-words">
+                  {problemText(problem, t)}
+                </li>
+              ))}
+            </ul>
+            {file.problemsTotal > file.problems.length && (
+              <p className={`mt-1 ${META}`}>{t('problemsMore', { count: file.problemsTotal - file.problems.length })}</p>
+            )}
+          </div>
+        )}
+
+        {changes !== null && (
+          <ul className="mt-2 grid gap-x-8 gap-y-2 text-sm text-neutral-800 sm:grid-cols-2 xl:grid-cols-3">
+            <ChangeRow label={t('changes.title')} change={changes.title} />
+            <ChangeRow label={t('changes.description')} change={changes.description} />
+            <ChangeRow label={t('changes.category')} change={changes.category} />
+            {changes.series !== null && <ChangeRow label={t('changes.series')} change={changes.series} />}
+            {changes.seriesPart !== null && (
+              <ChangeRow
+                label={t('changes.seriesPart')}
+                change={{
+                  before: changes.seriesPart.before === null ? null : String(changes.seriesPart.before),
+                  after: changes.seriesPart.after === null ? null : String(changes.seriesPart.after),
+                }}
+              />
+            )}
+            <li>
+              {t('changes.tags', {
+                added: format.number(changes.tagsAdded),
+                removed: format.number(changes.tagsRemoved),
+                kept: format.number(changes.tagsKept),
+              })}
+            </li>
+            <li>{t('changes.content', { differs: changes.contentDiffers ? 'yes' : 'no' })}</li>
+            {changes.linkWillBeAdded && <li>{t('changes.link')}</li>}
           </ul>
-          {file.problemsTotal > file.problems.length && (
-            <p className={`mt-1 ${META}`}>{t('problemsMore', { count: file.problemsTotal - file.problems.length })}</p>
-          )}
-        </div>
-      )}
+        )}
 
-      {changes !== null && (
-        <ul className="mt-3 space-y-2 text-sm text-neutral-800">
-          <ChangeRow label={t('changes.title')} change={changes.title} />
-          <ChangeRow label={t('changes.description')} change={changes.description} />
-          <ChangeRow label={t('changes.category')} change={changes.category} />
-          {changes.series !== null && <ChangeRow label={t('changes.series')} change={changes.series} />}
-          {changes.seriesPart !== null && (
-            <ChangeRow
-              label={t('changes.seriesPart')}
-              change={{
-                before: changes.seriesPart.before === null ? null : String(changes.seriesPart.before),
-                after: changes.seriesPart.after === null ? null : String(changes.seriesPart.after),
-              }}
-            />
-          )}
-          <li>
-            {t('changes.tags', {
-              added: format.number(changes.tagsAdded),
-              removed: format.number(changes.tagsRemoved),
-              kept: format.number(changes.tagsKept),
-            })}
-          </li>
-          <li>{t('changes.content', { differs: changes.contentDiffers ? 'yes' : 'no' })}</li>
-          {changes.linkWillBeAdded && <li>{t('changes.link')}</li>}
-        </ul>
-      )}
+        {(file.newCategories.length > 0 || file.newTags.length > 0) && (
+          <div className="mt-3 space-y-1 text-sm text-neutral-700">
+            {file.newCategories.length > 0 && (
+              <p className="break-words">{t('newCategories', { names: format.list(file.newCategories) })}</p>
+            )}
+            {file.newTags.length > 0 && <p className="break-words">{t('newTags', { names: format.list(file.newTags) })}</p>}
+          </div>
+        )}
 
-      {(file.newCategories.length > 0 || file.newTags.length > 0) && (
-        <div className="mt-3 space-y-1 text-sm text-neutral-700">
-          {file.newCategories.length > 0 && (
-            <p className="break-words">{t('newCategories', { names: format.list(file.newCategories) })}</p>
-          )}
-          {file.newTags.length > 0 && <p className="break-words">{t('newTags', { names: format.list(file.newTags) })}</p>}
-        </div>
-      )}
-
-      {(notes.length > 0 || file.slugSource !== null) && (
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-neutral-700">
-          {file.slugSource !== null && (
-            <li>{file.slugSource === 'file_name' ? t('notes.slug_from_file_name') : t('notes.slug_from_title')}</li>
-          )}
-          {notes
-            .filter((note) => !note.code.startsWith('slug_from_'))
-            .map((note, index) => (
-              <li key={`${note.code}:${index}`} className="break-words">
-                {NOTE_CODES.includes(note.code) ? t(`notes.${note.code}`, { path: note.key ?? '' }) : t('notes.other')}
-              </li>
-            ))}
-        </ul>
-      )}
-
-      {file.ignoredTotal > 0 && (
-        <div className="mt-3">
-          <p className="text-[13px] font-medium text-neutral-700">{t('ignoredHeading', { count: file.ignoredTotal })}</p>
-          <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-neutral-700">
-            {file.ignored.map((key, index) => (
-              <li key={index} className="break-words">
-                {key.name === null
-                  ? t('ignoredUnnamed', { line: key.line })
-                  : t('ignoredNamed', { name: key.name, line: key.line })}
-              </li>
-            ))}
+        {(notes.length > 0 || file.slugSource !== null) && (
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-neutral-700">
+            {file.slugSource !== null && (
+              <li>{file.slugSource === 'file_name' ? t('notes.slug_from_file_name') : t('notes.slug_from_title')}</li>
+            )}
+            {notes
+              .filter((note) => !note.code.startsWith('slug_from_'))
+              .map((note, index) => (
+                <li key={`${note.code}:${index}`} className="break-words">
+                  {NOTE_CODES.includes(note.code) ? t(`notes.${note.code}`, { path: note.key ?? '' }) : t('notes.other')}
+                </li>
+              ))}
           </ul>
-          {file.ignoredTotal > file.ignored.length && (
-            <p className={`mt-1 ${META}`}>{t('ignoredMore', { count: file.ignoredTotal - file.ignored.length })}</p>
-          )}
-        </div>
-      )}
+        )}
 
-      {articleAvailable && (
-        <div className="mt-3">
-          <button
-            type="button"
-            aria-expanded={article !== null}
-            aria-controls={article === null ? undefined : `${id}-article`}
-            onClick={() => onToggleArticle(file.position)}
-            className={button('secondary', 'sm')}
-          >
-            {article === null ? t('article.show') : t('article.hide')}
-          </button>
-        </div>
-      )}
+        {file.ignoredTotal > 0 && (
+          <div className="mt-3">
+            <p className="text-[13px] font-medium text-neutral-700">{t('ignoredHeading', { count: file.ignoredTotal })}</p>
+            <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-neutral-700">
+              {file.ignored.map((key, index) => (
+                <li key={index} className="break-words">
+                  {key.name === null
+                    ? t('ignoredUnnamed', { line: key.line })
+                    : t('ignoredNamed', { name: key.name, line: key.line })}
+                </li>
+              ))}
+            </ul>
+            {file.ignoredTotal > file.ignored.length && (
+              <p className={`mt-1 ${META}`}>{t('ignoredMore', { count: file.ignoredTotal - file.ignored.length })}</p>
+            )}
+          </div>
+        )}
+
+        {articleAvailable && (
+          <div className="mt-3">
+            <button
+              type="button"
+              aria-expanded={article !== null}
+              aria-controls={article === null ? undefined : `${id}-article`}
+              onClick={() => onToggleArticle(file.position)}
+              className={button('secondary', 'sm')}
+            >
+              {article === null ? t('article.show') : t('article.hide')}
+            </button>
+          </div>
+        )}
+      </div>
       {article !== null && (
         <div id={`${id}-article`}>
           <ArticleRegion file={file} state={article} />

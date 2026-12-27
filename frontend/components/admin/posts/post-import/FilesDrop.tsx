@@ -82,14 +82,14 @@ export default function FilesDrop({
             setDragging(false)
             take(event.dataTransfer.files)
           }}
-          className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-4 py-8 text-center transition-colors duration-150 motion-reduce:transition-none peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 outline-brand ${
+          className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed min-h-24 px-4 py-4 text-center transition-colors duration-150 motion-reduce:transition-none peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 outline-brand ${
             dragging
               ? 'border-neutral-500 bg-neutral-100'
               : 'border-neutral-300 bg-white hover:border-neutral-400 hover:bg-neutral-50'
           } ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}
         >
           <span className="text-sm font-medium text-neutral-900">{t('dropTitle')}</span>
-          <span className="mt-1 text-[13px] text-neutral-500">{t('dropHint', POST_IMPORT_LIMIT_VALUES)}</span>
+          <span className="mt-1 text-[13px] text-neutral-600">{t('dropHint', POST_IMPORT_LIMIT_VALUES)}</span>
         </label>
       ) : (
         <div className="rounded-lg border border-neutral-200 bg-white px-4 py-3">

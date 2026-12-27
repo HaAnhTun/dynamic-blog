@@ -8,7 +8,7 @@ import { formatLocalDateTime } from '@/lib/local-time'
 import type { LastPostImport, PostImportStatus, PostUndoResult } from '@/lib/post-import'
 import { isRedirectError } from '../../redirect-error'
 import { ErrorAlert } from '../../primitives'
-import { CARD, H2, META, SECTION_DESC, button } from '../../ui'
+import { button, CONFIRM_PANEL, H2, SECTION_DESC } from '../../ui'
 import { useKeepFocus } from '../../useKeepFocus'
 
 /** `stale`: the import shown is not the one the backend would undo any more, so the status must be loaded again. */
@@ -171,7 +171,7 @@ export default function UndoImport({
         {phase === 'undoing' ? t('undoing') : ''}
       </p>
       {shown && (
-        <section aria-labelledby={`${id}-u`} className={`p-5 sm:p-6 ${CARD}`}>
+        <section aria-labelledby={`${id}-u`} className="mt-10">
           {/* The focus lands here after an undo: the description is how a screen reader hears what was put back. */}
           <h2
             id={`${id}-u`}
@@ -197,7 +197,7 @@ export default function UndoImport({
               <p className={SECTION_DESC}>
                 {t('last', { when: when(offered.createdAt), created: offered.created, updated: offered.updated })}
               </p>
-              <div className="mt-4">
+              <div className="mt-3">
                 <button
                   ref={undoButton}
                   type="button"
@@ -215,20 +215,20 @@ export default function UndoImport({
                 </button>
               </div>
               {confirming && (
-                <div id={`${id}-confirm`} className="mt-4 rounded-md border border-neutral-200 bg-neutral-50 p-4">
-                  <p className="text-sm text-neutral-800">{t('confirmText')}</p>
-                  <p className={`mt-2 ${META}`}>{t('keptHeading')}</p>
-                  <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-neutral-700">
+                <div id={`${id}-confirm`} className={`mt-3 max-w-3xl ${CONFIRM_PANEL}`}>
+                  <p className="text-[13px] leading-5 font-semibold text-red-900">{t('confirmText')}</p>
+                  <p className="mt-2 text-[13px] leading-5 text-red-900">{t('keptHeading')}</p>
+                  <ul className="mt-0.5 list-disc space-y-0.5 pl-5 text-[13px] leading-5 text-red-900">
                     {KEPT.map((key) => (
                       <li key={key}>{t(key)}</li>
                     ))}
                   </ul>
-                  <div className="mt-4 flex flex-wrap gap-2">
+                  <div className="mt-3 flex flex-wrap gap-2">
                     <button
                       type="button"
                       disabled={disabled || phase === 'undoing'}
                       onClick={() => void undo()}
-                      className={button('danger')}
+                      className={button('dangerSolid', 'sm')}
                     >
                       {t('confirm')}
                     </button>
@@ -237,7 +237,7 @@ export default function UndoImport({
                       type="button"
                       disabled={phase === 'undoing'}
                       onClick={cancel}
-                      className={button('secondary')}
+                      className={button('secondary', 'sm')}
                     >
                       {t('cancel')}
                     </button>

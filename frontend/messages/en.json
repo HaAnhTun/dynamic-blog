@@ -925,8 +925,9 @@
         },
         "page": {
           "title": "Import posts",
-          "description": "Upload Markdown files or ZIP packages (an article with its images, including a package downloaded from the post editor), review what would change, then confirm. Imported posts are always drafts, and nothing is written before you confirm.",
-          "back": "All posts"
+          "description": "Imported posts are always drafts, and nothing is written before you confirm.",
+          "back": "All posts",
+          "help": "Upload Markdown files or ZIP packages (an article with its images, including a package downloaded from the post editor), review what would change, then confirm."
         },
         "route": {
           "badLocale": "Unknown language.",

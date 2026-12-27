@@ -35,7 +35,12 @@ export default async function PostImportPage() {
 
   return (
     <div className={PAGE}>
-      <PageHeader title={t('title')} description={t('description')} back={{ href: '/admin', label: t('back') }} />
+      <PageHeader
+        title={t('title')}
+        description={t('description')}
+        help={<p>{t('help')}</p>}
+        back={{ href: '/admin', label: t('back') }}
+      />
       <PostImport
         lastImport={status.lastImport}
         onPreview={previewPosts}

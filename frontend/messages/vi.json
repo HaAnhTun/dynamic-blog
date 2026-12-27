@@ -925,8 +925,9 @@
         },
         "page": {
           "title": "Nhập bài viết",
-          "description": "Tải lên các tệp Markdown hoặc gói ZIP (một bài viết cùng ảnh của nó, gồm cả gói ZIP tải về từ trang sửa bài), xem trước những gì sẽ thay đổi rồi xác nhận. Bài nhập vào luôn là bản nháp và không có gì được ghi trước khi bạn xác nhận.",
-          "back": "Tất cả bài viết"
+          "description": "Bài nhập vào luôn là bản nháp và không có gì được ghi trước khi bạn xác nhận.",
+          "back": "Tất cả bài viết",
+          "help": "Tải lên các tệp Markdown hoặc gói ZIP (một bài viết cùng ảnh của nó, gồm cả gói ZIP tải về từ trang sửa bài), xem trước những gì sẽ thay đổi rồi xác nhận."
         },
         "route": {
           "badLocale": "Ngôn ngữ không xác định.",

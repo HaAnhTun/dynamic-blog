@@ -17,7 +17,7 @@ import {
 } from '@/lib/post-import'
 import { isRedirectError } from '../../redirect-error'
 import { ErrorAlert } from '../../primitives'
-import { CARD, H2, INPUT, LABEL, LIST, META, SECTION_DESC, STATUS_TEXT, TEXT_LINK, button } from '../../ui'
+import { H2, LABEL, LIST, META, SECTION_DESC, SELECT, STATUS_TEXT, TEXT_LINK, button } from '../../ui'
 import FilesDrop from './FilesDrop'
 import PostFileCard, { type ArticleState, type FileCheck } from './PostFileCard'
 import UndoImport, { type PostUndoActions } from './UndoImport'
@@ -340,71 +340,78 @@ export default function PostImport({
   const nameOf = (file: { position: number; fileName: string }) => file.fileName || (files[file.position - 1]?.name ?? '')
 
   return (
-    <div className="space-y-6">
-      <p role="status" aria-live="polite" className={STATUS_TEXT}>
-        {status}
-      </p>
-
-      <section aria-labelledby={`${id}-a`} className={`p-5 sm:p-6 ${CARD}`}>
-        <h2 id={`${id}-a`} className={H2}>
-          {t('template.heading')}
-        </h2>
-        <p className={SECTION_DESC}>{t('template.intro')}</p>
-        <div className="mt-4 max-w-xs">
-          <label htmlFor={`${id}-language`} className={LABEL}>
-            {t('template.language')}
-          </label>
-          <select id={`${id}-language`} value={language} onChange={(event) => setLanguage(event.target.value)} className={INPUT}>
-            {LOCALES.map((code) => (
-              <option key={code} value={code}>
-                {tLocales(code)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <a href={`/admin/posts/import/template?locale=${language}`} download className={button('secondary')}>
-            {t('template.download')}
-          </a>
-        </div>
-        <p className={`mt-5 ${SECTION_DESC}`}>{t('template.authoringIntro')}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <a href="/admin/posts/import/authoring-prompt" download className={button('secondary')}>
-            {t('template.authoringDownload')}
-          </a>
-        </div>
-      </section>
-
-      <section aria-labelledby={`${id}-b`} className={`p-5 sm:p-6 ${CARD}`}>
-        <h2 id={`${id}-b`} className={H2}>
-          {t('files.heading')}
-        </h2>
-        <p className={SECTION_DESC}>{t('files.intro', POST_IMPORT_LIMIT_VALUES)}</p>
-        <div className="mt-4">
-          <FilesDrop
-            errorId={error === null ? undefined : `${id}-error`}
-            files={files}
-            onFiles={choose}
-            onRemove={reset}
-            disabled={phase === 'applying' || undoing}
-          />
-        </div>
-        {error !== null && (
-          <div id={`${id}-error`} className="mt-3">
-            <ErrorAlert>{error}</ErrorAlert>
-          </div>
-        )}
-        {phase === 'idle' && files.length > 0 && (
+    <div>
+      {/* The two steps beside each other: the template is taken once, the files are the work. */}
+      <div className="grid grid-cols-1 items-start gap-x-14 gap-y-10 lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <section aria-labelledby={`${id}-a`}>
+          <h2 id={`${id}-a`} className={H2}>
+            {t('template.heading')}
+          </h2>
+          <p className={SECTION_DESC}>{t('template.intro')}</p>
           <div className="mt-3">
-            <button ref={previewAgain} type="button" onClick={() => void runPreview(files)} className={button('secondary')}>
-              {t('files.previewAgain')}
-            </button>
+            <label htmlFor={`${id}-language`} className={LABEL}>
+              {t('template.language')}
+            </label>
+            <select
+              id={`${id}-language`}
+              value={language}
+              onChange={(event) => setLanguage(event.target.value)}
+              className={SELECT}
+            >
+              {LOCALES.map((code) => (
+                <option key={code} value={code}>
+                  {tLocales(code)}
+                </option>
+              ))}
+            </select>
           </div>
-        )}
-      </section>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a href={`/admin/posts/import/template?locale=${language}`} download className={button('secondary')}>
+              {t('template.download')}
+            </a>
+          </div>
+          <p className={`mt-5 ${SECTION_DESC}`}>{t('template.authoringIntro')}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a href="/admin/posts/import/authoring-prompt" download className={button('secondary')}>
+              {t('template.authoringDownload')}
+            </a>
+          </div>
+        </section>
+
+        <section aria-labelledby={`${id}-b`} className="min-w-0">
+          <h2 id={`${id}-b`} className={H2}>
+            {t('files.heading')}
+          </h2>
+          <p className={SECTION_DESC}>{t('files.intro', POST_IMPORT_LIMIT_VALUES)}</p>
+          <div className="mt-3">
+            <FilesDrop
+              errorId={error === null ? undefined : `${id}-error`}
+              files={files}
+              onFiles={choose}
+              onRemove={reset}
+              disabled={phase === 'applying' || undoing}
+            />
+          </div>
+          <p role="status" aria-live="polite" className={`[&:not(:empty)]:mt-3 ${STATUS_TEXT}`}>
+            {status}
+          </p>
+          {error !== null && (
+            <div id={`${id}-error`} className="mt-3">
+              <ErrorAlert>{error}</ErrorAlert>
+            </div>
+          )}
+          {phase === 'idle' && files.length > 0 && (
+            <div className="mt-3">
+              <button ref={previewAgain} type="button" onClick={() => void runPreview(files)} className={button('secondary')}>
+                {t('files.previewAgain')}
+              </button>
+            </div>
+          )}
+        </section>
+      </div>
 
       {preview !== null && phase !== 'applied' && (
-        <section aria-labelledby={`${id}-c`} className={`p-5 sm:p-6 ${CARD}`}>
+        <section aria-labelledby={`${id}-c`} className="mt-10">
           <h2 id={`${id}-c`} ref={previewHeading} tabIndex={-1} className={`${H2} outline-none`}>
             {tPreview('heading')}
           </h2>
@@ -433,7 +440,7 @@ export default function PostImport({
             ))}
           </ul>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center gap-3">
             <button
               ref={applyButton}
               type="button"
@@ -449,7 +456,7 @@ export default function PostImport({
       )}
 
       {phase === 'applied' && applied !== null && (
-        <section aria-labelledby={`${id}-d`} className={`p-5 sm:p-6 ${CARD}`}>
+        <section aria-labelledby={`${id}-d`} className="mt-10">
           <h2 id={`${id}-d`} ref={resultHeading} tabIndex={-1} className={`${H2} outline-none`}>
             {tResult('heading')}
           </h2>
@@ -461,10 +468,12 @@ export default function PostImport({
               skipped: count('skipped'),
             })}
           </p>
-          <ul className="mt-3 space-y-2 text-sm text-neutral-700">
+          <ul className={`mt-3 text-sm text-neutral-900 ${LIST}`}>
             {applied.files.map((file) => (
-              <li key={file.position} className="flex flex-wrap items-baseline gap-x-3 break-words">
-                <span>{tResult('file', { name: nameOf(file), status: file.result })}</span>
+              <li key={file.position} className="flex min-h-11 flex-wrap items-center gap-x-3.5 py-2">
+                <span className="min-w-0 flex-1 basis-60 [overflow-wrap:anywhere]">
+                  {tResult('file', { name: nameOf(file), status: file.result })}
+                </span>
                 {file.postId !== null && (
                   <Link
                     href={`/admin/posts/${file.postId}/edit`}
