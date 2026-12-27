@@ -345,7 +345,7 @@ function CommentRow({
                   type="button"
                   aria-disabled={busy}
                   onClick={(event) => moderate('hide', event.currentTarget)}
-                  className={`${ROW_ACTION} px-2!`}
+                  className={`${ROW_ACTION} px-2! pointer-coarse:min-w-11`}
                 >
                   {/* Whitespace OUTSIDE the span, and the rest of the name in ONE sr-only span: Chrome
                       inserts whitespace around each sr-only span, so splitting the name into several spans breaks the name. */}
@@ -358,7 +358,7 @@ function CommentRow({
                   type="button"
                   aria-disabled={busy}
                   onClick={(event) => moderate('restore', event.currentTarget)}
-                  className={`${ROW_ACTION} px-2!`}
+                  className={`${ROW_ACTION} px-2! pointer-coarse:min-w-11`}
                 >
                   {t('restore')} <span className="sr-only">{target}</span>
                 </button>
@@ -368,7 +368,7 @@ function CommentRow({
                 type="button"
                 aria-disabled={busy}
                 onClick={openConfirm}
-                className={`${ROW_DANGER} px-2!`}
+                className={`${ROW_DANGER} px-2! pointer-coarse:min-w-11`}
               >
                 {t('delete')} <span className="sr-only">{target}</span>
               </button>

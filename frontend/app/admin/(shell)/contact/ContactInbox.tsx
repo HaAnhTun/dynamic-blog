@@ -210,7 +210,10 @@ function MessageCard({
 
         <div className="pb-5 pl-6.5 sm:pl-8">
           <p className={`${META} flex flex-wrap items-center gap-x-3.5`}>
-            <a href={mailtoHref(message.email)} className={`${TEXT_LINK} [overflow-wrap:anywhere]`}>
+            <a
+              href={mailtoHref(message.email)}
+              className={`${TEXT_LINK} [overflow-wrap:anywhere] pointer-coarse:-my-3 pointer-coarse:inline-block pointer-coarse:py-3`}
+            >
               {message.email}
             </a>
             {message.locale !== null && <span>{t('pageLanguage', { locale: message.locale.toUpperCase() })}</span>}

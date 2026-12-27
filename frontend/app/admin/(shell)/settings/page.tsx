@@ -61,11 +61,11 @@ export default async function SettingsPage() {
               </th>
               {LOCALES.map((locale) => (
                 <td key={locale} className="py-2 pr-2.5 align-top last:pr-0 sm:align-middle">
-                  <span className="flex flex-col items-start sm:flex-row sm:items-center sm:gap-x-2">
+                  <span className="flex flex-col items-start max-[23rem]:[&>span]:whitespace-normal sm:flex-row sm:items-center sm:gap-x-2">
                     <SectionStatus saved={saved.get(locale)?.[key] !== undefined} />
                     <Link
                       href={`/admin/settings/${key}?locale=${locale}`}
-                      className={`${ROW_ACTION} px-2! max-sm:-ml-2`}
+                      className={`${ROW_ACTION} px-2! pointer-coarse:min-w-11 pointer-coarse:justify-start max-sm:-ml-2`}
                       aria-label={t('editAria', { section: tSections(`${key}.title`), language: t(`locales.${locale}`) })}
                     >
                       {t('edit')}

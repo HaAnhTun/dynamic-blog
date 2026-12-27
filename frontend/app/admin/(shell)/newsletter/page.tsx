@@ -118,7 +118,7 @@ function Issues({ issues }: { issues: NewsletterIssue[] }) {
               <td className="py-3 pr-4 md:py-2.5">
                 <Link
                   href={`/admin/posts/${encodeURIComponent(issue.postId)}/edit`}
-                  className={`rounded-sm font-semibold text-neutral-900 break-words hover:underline hover:underline-offset-4 ${FOCUS_RING}`}
+                  className={`rounded-sm font-semibold text-neutral-900 break-words hover:underline hover:underline-offset-4 pointer-coarse:-my-3 pointer-coarse:inline-block pointer-coarse:py-3 ${FOCUS_RING}`}
                 >
                   {issue.title}
                 </Link>

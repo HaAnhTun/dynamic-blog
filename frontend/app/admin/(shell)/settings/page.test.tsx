@@ -57,6 +57,7 @@ describe('settings index', () => {
 
     const table = screen.getByRole('table', { name: msg('Admin.settings.listLabel') })
     expect(within(table).getAllByRole('link')).toHaveLength(20)
+    for (const link of within(table).getAllByRole('link')) expect(link).toHaveClass('pointer-coarse:min-w-11')
     const profile = within(table).getByText(msg('Admin.settings.sections.profile.title')).closest('tr') as HTMLElement
     // The state of a language is in the column of that language.
     const column = within(table)

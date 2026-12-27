@@ -114,7 +114,7 @@ function IssueCard({
         <h3 id={`${id}-title`} className="min-w-0 text-sm font-semibold text-neutral-900 [overflow-wrap:anywhere]">
           <Link
             href={`/admin/posts/${encodeURIComponent(issue.postId)}/edit`}
-            className={`rounded-sm hover:underline hover:underline-offset-4 ${FOCUS_RING}`}
+            className={`rounded-sm hover:underline hover:underline-offset-4 pointer-coarse:-my-3 pointer-coarse:inline-block pointer-coarse:py-3 ${FOCUS_RING}`}
           >
             <bdi>{issue.title}</bdi>
           </Link>

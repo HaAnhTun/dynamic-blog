@@ -275,7 +275,7 @@ function ApplicationRow({
               type="button"
               aria-disabled={busy}
               onClick={() => open('approve')}
-              className={`${ROW_ACTION} px-2!`}
+              className={`${ROW_ACTION} px-2! pointer-coarse:min-w-11`}
             >
               {/* Whitespace OUTSIDE the span, the rest of the name in ONE sr-only span (see UserTable). */}
               {t('approve')} <span className="sr-only">{t('ofApplicant', { handle })}</span>
@@ -285,7 +285,7 @@ function ApplicationRow({
               type="button"
               aria-disabled={busy}
               onClick={() => open('reject')}
-              className={`${ROW_DANGER} px-2!`}
+              className={`${ROW_DANGER} px-2! pointer-coarse:min-w-11`}
             >
               {t('reject')} <span className="sr-only">{t('ofApplicant', { handle })}</span>
             </button>
