@@ -2164,7 +2164,7 @@
     },
     "topics": {
       "title": "Chủ đề",
-      "description": "Chuyên mục và thẻ của các bài — đúng những gì người đọc thấy ở trang Chủ đề. Đổi tên không đổi đường dẫn công khai.",
+      "description": "Chuyên mục và thẻ mà người đọc thấy ở trang Chủ đề.",
       "nameRequired": "Hãy nhập tên.",
       "pickOtherCategory": "Hãy chọn một chuyên mục khác để chuyển bài sang.",
       "pickOtherTag": "Hãy chọn một thẻ khác để gộp vào.",
@@ -2196,7 +2196,7 @@
           "title": "Chuyên mục",
           "description": "Nhóm chính của bài: mỗi bài một chuyên mục, và bài phải có chuyên mục mới đăng được. Chuyên mục còn bài thì chưa xoá được.",
           "empty": "Chưa có chuyên mục nào.",
-          "emptyHint": "Tạo chuyên mục đầu tiên ở ô bên dưới, hoặc ngay trong trình soạn bài lúc chọn chuyên mục.",
+          "emptyHint": "Tạo chuyên mục đầu tiên ở ô bên trên, hoặc ngay trong trình soạn bài lúc chọn chuyên mục.",
           "listLabel": "Danh sách chuyên mục",
           "added": "Đã thêm chuyên mục “{name}”.",
           "saved": "Đã lưu chuyên mục “{name}”.",
@@ -2217,7 +2217,7 @@
           "title": "Thẻ",
           "description": "Nhãn phụ, mỗi bài gắn được nhiều thẻ. Xoá một thẻ chỉ gỡ nó khỏi các bài; bài còn nguyên.",
           "empty": "Chưa có thẻ nào.",
-          "emptyHint": "Tạo thẻ ở ô bên dưới, hoặc ngay trong trình soạn bài.",
+          "emptyHint": "Tạo thẻ ở ô bên trên, hoặc ngay trong trình soạn bài.",
           "listLabel": "Danh sách thẻ",
           "added": "Đã thêm thẻ “{name}”.",
           "saved": "Đã lưu thẻ “{name}”.",
@@ -2241,7 +2241,8 @@
         "translatedNameLabel": "Tên bằng {language}",
         "translatedNamePlaceholder": "Tên (để trống: dùng tên gốc)",
         "translatedDescriptionLabel": "Mô tả bằng {language}"
-      }
+      },
+      "pathNote": "Đổi tên không đổi đường dẫn công khai."
     },
     "series": {
       "title": "Series",

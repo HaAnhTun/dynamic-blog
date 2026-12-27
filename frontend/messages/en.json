@@ -2164,7 +2164,7 @@
     },
     "topics": {
       "title": "Topics",
-      "description": "Categories and tags of the posts, exactly what readers see on the Topics page. Renaming does not change the public path.",
+      "description": "The categories and tags readers see on the Topics page.",
       "nameRequired": "Enter a name.",
       "pickOtherCategory": "Choose another category to move the posts to.",
       "pickOtherTag": "Choose another tag to merge into.",
@@ -2196,7 +2196,7 @@
           "title": "Categories",
           "description": "The main grouping of posts: each post has one category, and a post needs a category before it can be published. A category that still has posts cannot be deleted.",
           "empty": "No categories yet.",
-          "emptyHint": "Create the first category below, or right in the post editor when choosing a category.",
+          "emptyHint": "Create the first category above, or right in the post editor when choosing a category.",
           "listLabel": "Category list",
           "added": "Added category “{name}”.",
           "saved": "Saved category “{name}”.",
@@ -2217,7 +2217,7 @@
           "title": "Tags",
           "description": "Secondary labels; a post can carry many tags. Deleting a tag only removes it from the posts; the posts stay.",
           "empty": "No tags yet.",
-          "emptyHint": "Create a tag below, or right in the post editor.",
+          "emptyHint": "Create a tag above, or right in the post editor.",
           "listLabel": "Tag list",
           "added": "Added tag “{name}”.",
           "saved": "Saved tag “{name}”.",
@@ -2241,7 +2241,8 @@
         "translatedNameLabel": "Name in {language}",
         "translatedNamePlaceholder": "Name (empty: the base name is used)",
         "translatedDescriptionLabel": "Description in {language}"
-      }
+      },
+      "pathNote": "Renaming does not change the public path."
     },
     "series": {
       "title": "Series",

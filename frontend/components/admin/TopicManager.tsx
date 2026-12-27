@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState } from 'react'
-import { PlusIcon, Trash2Icon } from '@/components/icons'
+import { NewspaperIcon, PlusIcon, TagsIcon, Trash2Icon } from '@/components/icons'
 import { LANGUAGE_NAMES } from '@/components/site/language-names'
 import { asLocale, collator } from '@/lib/format'
 import { TRANSLATED_LOCALES, draftOf, mergedTranslations } from '@/lib/taxonomy-translations'
@@ -11,7 +11,8 @@ import type { LocalizedText } from '@/lib/types'
 import { EmptyState, ErrorAlert } from './primitives'
 import { isRedirectError } from './PostEditor'
 import TranslationFields from './TranslationFields'
-import { button, H2, HINT, INPUT, LABEL, LIST, META, SECTION_DESC, STATUS_TEXT, CONFIRM_PANEL } from './ui'
+import { MENU_ITEM, MENU_ITEM_DANGER, MenuDivider, RowMenu } from './RowMenu'
+import { button, CONFIRM_PANEL, H2, HINT, INPUT, LABEL, LIST, META, ROW_ACTION, SELECT, STATUS_TEXT } from './ui'
 
 /** One category or tag on screen, with the number of posts using it (counted on the page, over every post). */
 export type TopicItem = {
@@ -75,9 +76,9 @@ async function settle<T>(action: () => Promise<T>, unreachable: string): Promise
 }
 
 /**
- * The category or tag list of the Topics page: name, public path, number of posts
- * using it; edit the name (and description for a category) in place; delete through an in-place confirmation step; add a new one
- * at the end. Every change takes effect immediately (one action per operation), so there is no shared save button.
+ * The category or tag list of the Topics page: a box to add one, then a row for each with its name, public path and number of posts
+ * using it. "Edit" is on the row (name, translations, and the description of a category, in place); the rest is in the row's menu.
+ * Every change takes effect immediately (one action per operation), so there is no shared save button.
  *
  * A category that still has posts has no direct delete button (409 CATEGORY_IN_USE in the backend: a published post must have
  * a category) — instead there is a link to the list of those posts, and the move-posts-then-delete button: choose
@@ -175,40 +176,37 @@ export default function TopicManager({ kind, items: initial, onCreate, onSave, o
         id={headingId}
         ref={heading}
         tabIndex={-1}
-        className={`${H2} rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand`}
+        className={`${H2} w-fit rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand`}
       >
         {/* Whitespace between the two parts: the accessible name (of the heading, and of the whole section) joins the text of the
             children, without it the label and number would be glued together. */}
         {t(`${kind}.title`)} <span className="ml-1 text-sm font-normal text-neutral-500">{items.length}</span>
       </h2>
-      <p className={SECTION_DESC}>{t(`${kind}.description`)}</p>
 
-      <div className="mt-5">
-        {items.length === 0 ? (
-          <EmptyState title={t(`${kind}.empty`)}>{t(`${kind}.emptyHint`)}</EmptyState>
-        ) : (
-          <ul aria-label={t(`${kind}.listLabel`)} className={LIST}>
-            {items.map((item) => (
-              <TopicRow
-                key={item.id}
-                kind={kind}
-                item={item}
-                targets={onMerge === undefined ? [] : items.filter((other) => other.id !== item.id)}
-                onSave={(name, description, translations) => save(item, name, description, translations)}
-                onDelete={() => remove(item)}
-                onMerge={(targetId) => merge(item, targetId)}
-              />
-            ))}
-          </ul>
-        )}
-      </div>
+      <CreateForm kind={kind} onCreate={create} />
 
       {/* Always present: a live region must exist before its content changes for the change to be announced. */}
-      <p role="status" className={`mt-3 ${STATUS_TEXT}`}>
+      <p role="status" className={`[&:not(:empty)]:mt-3 ${STATUS_TEXT}`}>
         {notice}
       </p>
 
-      <CreateForm kind={kind} onCreate={create} />
+      {items.length === 0 ? (
+        <EmptyState title={t(`${kind}.empty`)}>{t(`${kind}.emptyHint`)}</EmptyState>
+      ) : (
+        <ul aria-label={t(`${kind}.listLabel`)} className={`mt-5 ${LIST}`}>
+          {items.map((item) => (
+            <TopicRow
+              key={item.id}
+              kind={kind}
+              item={item}
+              targets={onMerge === undefined ? [] : items.filter((other) => other.id !== item.id)}
+              onSave={(name, description, translations) => save(item, name, description, translations)}
+              onDelete={() => remove(item)}
+              onMerge={(targetId) => merge(item, targetId)}
+            />
+          ))}
+        </ul>
+      )}
     </section>
   )
 }
@@ -240,23 +238,21 @@ function TopicRow({
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const editButton = useRef<HTMLButtonElement>(null)
-  const deleteButton = useRef<HTMLButtonElement>(null)
-  const mergeButton = useRef<HTMLButtonElement>(null)
+  const menuButton = useRef<HTMLButtonElement>(null)
   const nameInput = useRef<HTMLInputElement>(null)
   const cancelDelete = useRef<HTMLButtonElement>(null)
   const targetSelect = useRef<HTMLSelectElement>(null)
   // The button that must regain focus when returning to view mode; null when the page has just loaded (no focus jolt). Remember the KIND of
-  // button, not the element: in edit/confirm mode those two buttons are not drawn, their ref is null,
-  // and they only exist again after view mode has rendered — i.e. in the effect below.
-  const returnTo = useRef<'edit' | 'delete' | 'merge' | null>(null)
+  // button, not the element: in the other modes neither is drawn, and they only exist again after view mode has rendered, i.e. in the
+  // effect below. Delete and merge are in the menu, and a button in a closed menu cannot take the focus: they go back to its button.
+  const returnTo = useRef<'edit' | 'menu' | null>(null)
 
   useEffect(() => {
     if (mode === 'edit') nameInput.current?.focus()
     else if (mode === 'confirm') cancelDelete.current?.focus()
     else if (mode === 'merge') targetSelect.current?.focus()
     else if (returnTo.current !== null) {
-      const back = { edit: editButton, delete: deleteButton, merge: mergeButton }[returnTo.current]
-      back.current?.focus()
+      ;(returnTo.current === 'edit' ? editButton : menuButton).current?.focus()
       returnTo.current = null
     }
   }, [mode])
@@ -271,7 +267,7 @@ function TopicRow({
     else if (mode === 'merge') targetSelect.current?.focus()
   }, [pending, error, mode])
 
-  function close(back: 'edit' | 'delete' | 'merge') {
+  function close(back: 'edit' | 'menu') {
     setError(null)
     returnTo.current = back
     setMode('view')
@@ -304,35 +300,46 @@ function TopicRow({
   const mergeable = item.posts > 0 && targets.length > 0
   const target = targets.find((candidate) => candidate.id === targetId) ?? null
 
+  function startMerge() {
+    setTargetId('')
+    setMode('merge')
+  }
+
   return (
-    <li className="px-4 py-3.5 sm:px-5">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
+    <li className="py-2">
+      <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-medium break-words text-neutral-900">{item.name}</p>
-          <p className={`${META} flex flex-wrap gap-x-3`}>
-            <span className="font-mono break-all">
+          <p className="text-sm leading-5 font-semibold text-neutral-900 [overflow-wrap:anywhere]">{item.name}</p>
+          <div className={`${META} flex flex-wrap gap-x-3.5`}>
+            <span className="font-mono text-xs leading-[18px] break-all">
               {words.path}
               {item.slug}
             </span>
-            <span>{usage}</span>
-          </p>
-          {item.description !== null && <p className={`${META} mt-1 text-neutral-600`}>{item.description}</p>}
+            <span className="whitespace-nowrap">{usage}</span>
+            {TRANSLATED_LOCALES.map((locale) => {
+              const translatedName = item.translations?.[locale]?.name
+              if (!translatedName) return null
+              return (
+                <span key={locale} lang={locale} className="[overflow-wrap:anywhere]">
+                  {LANGUAGE_NAMES[locale]}: {translatedName}
+                </span>
+              )
+            })}
+          </div>
+          {/* One line of each description, to recognise it; "Edit" shows it whole. */}
+          {item.description !== null && <p className={`${META} truncate`}>{item.description}</p>}
           {TRANSLATED_LOCALES.map((locale) => {
-            const text = item.translations?.[locale]
-            if (!text?.name && !text?.description) return null
+            const translatedDescription = item.translations?.[locale]?.description
+            if (!translatedDescription) return null
             return (
-              <p key={locale} lang={locale} className={`${META} mt-1 text-neutral-600`}>
-                <span className="font-medium">{LANGUAGE_NAMES[locale]}:</span> {text.name}
-                {text.name && text.description ? ' \u00b7 ' : ''}
-                {text.description}
+              <p key={locale} lang={locale} className={`${META} truncate`}>
+                {translatedDescription}
               </p>
             )
           })}
         </div>
         {mode === 'view' && (
-          // At most 45% of the row from sm: a category that still has posts has three buttons (the move-posts-then-delete one), and in the two-column
-          // layout (xl) they used to squeeze the name to ~130px, with the path breaking mid-word. The third button wraps instead.
-          <div className="flex shrink-0 flex-wrap items-center gap-1 sm:max-w-[45%] sm:justify-end">
+          <div className="flex shrink-0 items-center">
             <button
               ref={editButton}
               type="button"
@@ -342,64 +349,60 @@ function TopicRow({
                 setTranslated(draftOf(item.translations))
                 setMode('edit')
               }}
-              className={button('ghost', 'sm')}
+              className={ROW_ACTION}
             >
               {/* Whitespace OUTSIDE the span, and the full name in ONE sr-only span: Chrome inserts whitespace
                   around each sr-only span (position:absolute), so splitting the name into several spans breaks the name. */}
               {t('edit')} <span className="sr-only">{t(`${kind}.subject`, { name: item.name })}</span>
             </button>
-            {kind === 'tag' && mergeable && (
-              <button
-                ref={mergeButton}
-                type="button"
-                onClick={() => {
-                  setTargetId('')
-                  setMode('merge')
-                }}
-                className={button('ghost', 'sm')}
-              >
-                {/* The "…" (more will be asked) is only for the eye; the full name is in ONE sr-only span. The merge word and "…" share
-                    one span: the button is inline-flex with a gap, and two separate text nodes would leave "…" far from the word. */}
-                <span>
-                  {t('merge')}
-                  <span aria-hidden="true">…</span>
-                </span>{' '}
-                <span className="sr-only">{t('tag.mergeSr', { name: item.name })}</span>
-              </button>
-            )}
-            {kind === 'category' && item.posts > 0 ? (
-              <>
+            <RowMenu subject={item.name} buttonRef={menuButton}>
+              {kind === 'category' && item.posts > 0 && (
                 <Link
                   href={`/admin?${words.filter}=${encodeURIComponent(item.slug)}`}
                   title={t('viewPostsTitle')}
-                  className={button('ghost', 'sm')}
+                  className={MENU_ITEM}
                 >
-                  {t('viewPosts', { count: item.posts })} <span className="sr-only">{t('viewPostsSr', { name: item.name })}</span>
+                  <NewspaperIcon />
+                  <span>
+                    {t('viewPosts', { count: item.posts })}{' '}
+                    <span className="sr-only">{t('viewPostsSr', { name: item.name })}</span>
+                  </span>
                 </Link>
-                {mergeable && (
-                  <button
-                    ref={mergeButton}
-                    type="button"
-                    onClick={() => {
-                      setTargetId('')
-                      setMode('merge')
-                    }}
-                    className={button('ghost', 'sm', 'text-red-700 hover:bg-red-50 hover:text-red-800')}
-                  >
-                    {t('moveAndDelete')} <span className="sr-only">{t('category.subject', { name: item.name })}</span>
+              )}
+              {kind === 'tag' && mergeable && (
+                <button type="button" onClick={startMerge} className={MENU_ITEM}>
+                  <TagsIcon />
+                  {/* The "…" (more will be asked) is only for the eye; the full name is in ONE sr-only span. */}
+                  <span>
+                    {t('merge')}
+                    <span aria-hidden="true">…</span> <span className="sr-only">{t('tag.mergeSr', { name: item.name })}</span>
+                  </span>
+                </button>
+              )}
+              {kind === 'category' && item.posts > 0 ? (
+                mergeable && (
+                  <>
+                    <MenuDivider />
+                    <button type="button" onClick={startMerge} className={MENU_ITEM_DANGER}>
+                      <Trash2Icon />
+                      <span>
+                        {t('moveAndDelete')} <span className="sr-only">{t('category.subject', { name: item.name })}</span>
+                      </span>
+                    </button>
+                  </>
+                )
+              ) : (
+                <>
+                  {kind === 'tag' && mergeable && <MenuDivider />}
+                  <button type="button" onClick={() => setMode('confirm')} className={MENU_ITEM_DANGER}>
+                    <Trash2Icon />
+                    <span>
+                      {t('delete')} <span className="sr-only">{t(`${kind}.subject`, { name: item.name })}</span>
+                    </span>
                   </button>
-                )}
-              </>
-            ) : (
-              <button
-                ref={deleteButton}
-                type="button"
-                onClick={() => setMode('confirm')}
-                className={button('ghost', 'sm', 'text-red-700 hover:bg-red-50 hover:text-red-800')}
-              >
-                {t('delete')} <span className="sr-only">{t(`${kind}.subject`, { name: item.name })}</span>
-              </button>
-            )}
+                </>
+              )}
+            </RowMenu>
           </div>
         )}
       </div>
@@ -407,11 +410,11 @@ function TopicRow({
       {mode === 'merge' && (
         <form
           aria-labelledby={`${id}-merge-title`}
-          className={`mt-3 space-y-3 ${CONFIRM_PANEL}`}
+          className={`mt-2 mb-1 space-y-3 ${CONFIRM_PANEL}`}
           onKeyDown={(event) => {
             if (event.key === 'Escape' && !pending) {
               event.preventDefault()
-              close('merge')
+              close('menu')
             }
           }}
           onSubmit={(event) => {
@@ -441,7 +444,7 @@ function TopicRow({
                 setError(null)
                 setTargetId(event.target.value)
               }}
-              className={`${INPUT} max-w-full`}
+              className={SELECT}
             >
               <option value="">{t(`${kind}.mergePlaceholder`)}</option>
               {targets.map((candidate) => (
@@ -481,7 +484,7 @@ function TopicRow({
                     : t('tag.mergeSubmitInto', { target: target.name })
                   : t('category.mergeSubmit', { name: item.name })}
             </button>
-            <button type="button" disabled={pending} onClick={() => close('merge')} className={button('secondary', 'sm')}>
+            <button type="button" disabled={pending} onClick={() => close('menu')} className={button('secondary', 'sm')}>
               {t('cancel')}
             </button>
           </div>
@@ -490,7 +493,7 @@ function TopicRow({
 
       {mode === 'edit' && (
         <form
-          className="mt-3 space-y-3 rounded-md border border-neutral-200 bg-neutral-50/60 p-3"
+          className="mt-2 mb-1 rounded-lg border border-neutral-300 p-4"
           onSubmit={(event) => {
             event.preventDefault()
             if (pending) return
@@ -505,54 +508,59 @@ function TopicRow({
             )
           }}
         >
-          <div>
-            <label htmlFor={nameId} className={LABEL}>
-              {t(`${kind}.nameLabel`)}
-            </label>
-            <input
-              ref={nameInput}
-              id={nameId}
-              value={name}
-              required
-              maxLength={words.maxName}
-              disabled={pending}
-              onChange={(event) => setName(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Escape') close('edit')
-              }}
-              aria-describedby={`${nameId}-hint`}
-              className={INPUT}
-            />
-            <p id={`${nameId}-hint`} className={HINT}>
-              {t('pathHint', { path: `${words.path}${item.slug}` })}
-            </p>
-          </div>
-          {kind === 'category' && (
-            <div>
-              <label htmlFor={descriptionId} className={LABEL}>
-                {t('descriptionLabel')}
-              </label>
-              <textarea
-                id={descriptionId}
-                rows={2}
-                value={description}
-                maxLength={1000}
-                disabled={pending}
-                onChange={(event) => setDescription(event.target.value)}
-                className={INPUT}
-              />
+          {/* The two languages beside each other: they are translated by looking across. */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-4">
+              <div>
+                <label htmlFor={nameId} className={LABEL}>
+                  {t(`${kind}.nameLabel`)}
+                </label>
+                <input
+                  ref={nameInput}
+                  id={nameId}
+                  value={name}
+                  required
+                  maxLength={words.maxName}
+                  disabled={pending}
+                  onChange={(event) => setName(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') close('edit')
+                  }}
+                  aria-describedby={`${nameId}-hint`}
+                  className={INPUT}
+                />
+                <p id={`${nameId}-hint`} className={HINT}>
+                  {t('pathHint', { path: `${words.path}${item.slug}` })}
+                </p>
+              </div>
+              {kind === 'category' && (
+                <div>
+                  <label htmlFor={descriptionId} className={LABEL}>
+                    {t('descriptionLabel')}
+                  </label>
+                  <textarea
+                    id={descriptionId}
+                    rows={2}
+                    value={description}
+                    maxLength={1000}
+                    disabled={pending}
+                    onChange={(event) => setDescription(event.target.value)}
+                    className={INPUT}
+                  />
+                </div>
+              )}
             </div>
-          )}
-          <TranslationFields
-            id={id}
-            draft={translated}
-            onChange={setTranslated}
-            maxName={words.maxName}
-            maxDescription={kind === 'category' ? 1000 : undefined}
-            disabled={pending}
-          />
-          {error !== null && <ErrorAlert>{error}</ErrorAlert>}
-          <div className="flex flex-wrap gap-2">
+            <TranslationFields
+              id={id}
+              draft={translated}
+              onChange={setTranslated}
+              maxName={words.maxName}
+              maxDescription={kind === 'category' ? 1000 : undefined}
+              disabled={pending}
+            />
+          </div>
+          {error !== null && <ErrorAlert className="mt-3">{error}</ErrorAlert>}
+          <div className="mt-4 flex flex-wrap gap-2">
             <button type="submit" disabled={pending} className={button('primary', 'sm')}>
               {pending ? t('saving') : t('save')}
             </button>
@@ -568,9 +576,9 @@ function TopicRow({
           role="group"
           aria-labelledby={promptId}
           onKeyDown={(event) => {
-            if (event.key === 'Escape' && !pending) close('delete')
+            if (event.key === 'Escape' && !pending) close('menu')
           }}
-          className={`mt-3 ${CONFIRM_PANEL}`}
+          className={`mt-2 mb-1 ${CONFIRM_PANEL}`}
         >
           <p id={promptId} className="text-[13px] leading-5 text-red-900">
             <strong className="font-semibold">{t(`${kind}.deleteQuestion`, { name: item.name })}</strong>{' '}
@@ -591,7 +599,7 @@ function TopicRow({
               ref={cancelDelete}
               type="button"
               disabled={pending}
-              onClick={() => close('delete')}
+              onClick={() => close('menu')}
               className={button('secondary', 'sm')}
             >
               {t('cancel')}
@@ -604,7 +612,10 @@ function TopicRow({
   )
 }
 
-/** Add new at the end of the list. A form of its own: Enter in the name box is add, and sends nothing else. */
+/**
+ * Add new, above the list. A form of its own: Enter in the name box is add, and sends nothing else. The description box appears once
+ * the name box is used and then stays: closing it on blur would move the list away from under the pointer.
+ */
 function CreateForm({
   kind,
   onCreate,
@@ -617,6 +628,7 @@ function CreateForm({
   const words = WORDS[kind]
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
+  const [started, setStarted] = useState(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const nameInput = useRef<HTMLInputElement>(null)
@@ -635,7 +647,7 @@ function CreateForm({
 
   return (
     <form
-      className="mt-4 space-y-3"
+      className="mt-3 space-y-3"
       onSubmit={async (event) => {
         event.preventDefault()
         if (pending || name.trim() === '') return
@@ -667,6 +679,7 @@ function CreateForm({
             value={name}
             maxLength={words.maxName}
             disabled={pending}
+            onFocus={() => setStarted(true)}
             onChange={(event) => setName(event.target.value)}
             className={INPUT}
           />
@@ -676,7 +689,7 @@ function CreateForm({
           {t(`${kind}.addButton`)}
         </button>
       </div>
-      {kind === 'category' && (
+      {kind === 'category' && (started || name !== '') && (
         <div>
           <label htmlFor={descriptionId} className={LABEL}>
             {t('descriptionLabel')} <span className="font-normal text-neutral-500">{t('optional')}</span>

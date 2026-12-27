@@ -33,10 +33,10 @@ export default function TranslationFields({
   }
 
   return TRANSLATED_LOCALES.map((locale) => (
-    <fieldset key={locale} className="space-y-3">
-      <legend className={LABEL}>{t('translationLegend', { language: LANGUAGE_NAMES[locale] })}</legend>
+    <fieldset key={locale} className="space-y-4">
+      <legend className="sr-only">{t('translationLegend', { language: LANGUAGE_NAMES[locale] })}</legend>
       <div>
-        <label htmlFor={`${id}-name-${locale}`} className="sr-only">
+        <label htmlFor={`${id}-name-${locale}`} className={LABEL}>
           {t('translatedNameLabel', { language: LANGUAGE_NAMES[locale] })}
         </label>
         <input
@@ -52,7 +52,7 @@ export default function TranslationFields({
       </div>
       {maxDescription !== undefined && (
         <div>
-          <label htmlFor={`${id}-description-${locale}`} className="sr-only">
+          <label htmlFor={`${id}-description-${locale}`} className={LABEL}>
             {t('translatedDescriptionLabel', { language: LANGUAGE_NAMES[locale] })}
           </label>
           <textarea

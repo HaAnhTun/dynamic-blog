@@ -92,7 +92,11 @@ describe('Topics page', () => {
     vi.mocked(mergeCategoryInto).mockResolvedValue({ target: { ...life }, moved: 1 })
     vi.mocked(mergeTagInto).mockResolvedValue({ target: { ...java, description: null }, moved: 1 })
     render(await TopicsPage())
+    // Both actions are in the menu of their row.
+    const openMenu = (title: string) =>
+      act(async () => fireEvent.click(screen.getByRole('button', { name: msg('Admin.common.moreActionsAria', { title }) })))
 
+    await openMenu('Engineering')
     await act(async () =>
       fireEvent.click(
         screen.getByRole('button', { name: msg('Admin.topics.manager.category.mergeTitle', { name: 'Engineering' }) }),
@@ -110,6 +114,7 @@ describe('Topics page', () => {
       ),
     )
 
+    await openMenu('AWS')
     await act(async () =>
       fireEvent.click(
         screen.getByRole('button', {
