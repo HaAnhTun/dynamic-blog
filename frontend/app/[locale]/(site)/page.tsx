@@ -330,11 +330,10 @@ export default async function Home(props: PageProps<'/[locale]'>) {
       <SkillBand skills={agentSkills} locale={locale} />
 
       {series.length > 0 ? (
-        <div className={PANEL}>
-          <Container width="reader" className={HOME_BAND}>
-            <SeriesStack series={series} />
-          </Container>
-        </div>
+        // No tint: the desk of the skill band above it has the panel grey, and two grey bands run into one block.
+        <Container width="reader" className={HOME_BAND}>
+          <SeriesStack series={series} />
+        </Container>
       ) : null}
 
       {besidePhotos ? (

@@ -332,7 +332,7 @@ describe('Home — section "Series"', () => {
     expect(block.queryByRole('link', { name: 'Series 2 part 1' })).not.toBeInTheDocument()
   })
 
-  it('is a tinted band of its own right after the shared skills', async () => {
+  it('is a band of its own right after the shared skills, on the plain page: their desk is grey, two grey bands read as one', async () => {
     mockApi({ featured: [post(1)], recent: [] })
     vi.mocked(getSeriesList).mockResolvedValue([seriesItem(1)])
 
@@ -340,11 +340,11 @@ describe('Home — section "Series"', () => {
 
     const band = bandOf(container, 'series')
     expect(bands(container).indexOf(band)).toBe(bands(container).indexOf(bandOf(container, 'skill')) + 1)
-    expect(band.className).toContain('bg-neutral-100')
-    expect(band.className).toContain('dark:bg-neutral-900')
+    expect(bandOf(container, 'skill').querySelector('.bg-neutral-100')).not.toBeNull()
+    expect(band.className).not.toMatch(/\bbg-/)
   })
 
-  it('no series: no section and no empty tinted band', async () => {
+  it('no series: no section and no empty band', async () => {
     mockApi({ featured: [post(1)], recent: [] })
 
     const { container } = render(await Home(pageProps()))
