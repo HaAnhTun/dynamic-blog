@@ -355,7 +355,7 @@ services:
     <<: *hardened
     # Pin the exact tested version, never `latest` or `v1` (the `v1` tag points at an older release), plus its digest. Upgrading = change the
     # tag and the digest, then reindex.
-    image: getmeili/meilisearch:v1.60.1@sha256:886ac790377daf1aa13a837c59591bd763c3d4917c22e098fa86d684dfdba9e3
+    image: getmeili/meilisearch:v1.60.2@sha256:b157ba34b1b66bd0a9bfe88a67b50bcd75048a33eea23d5b3a421b42de9fcc64
     profiles: ["search"]
     restart: unless-stopped
     logging: *logging
