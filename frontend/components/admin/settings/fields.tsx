@@ -233,9 +233,9 @@ export function RepeatableSection({
 export function RowFrame({ title, onRemove, children }: { title: string; onRemove: () => void; children: ReactNode }) {
   const t = useTranslations('Admin.settings')
   return (
-    <div className="space-y-4 rounded-md border border-slate-200 p-4">
+    <div className="space-y-4 rounded-md border border-neutral-200 p-4">
       <div className="flex items-center justify-between gap-3">
-        <h4 className="text-sm font-medium text-slate-900">{title}</h4>
+        <h4 className="text-sm font-medium text-neutral-900">{title}</h4>
         <button type="button" onClick={onRemove} aria-label={t('removeAria', { title })} className={button('danger', 'sm')}>
           {t('remove')}
         </button>

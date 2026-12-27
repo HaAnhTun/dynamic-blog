@@ -18,15 +18,15 @@ export default function AdminLoading() {
         {t('loading')}
       </p>
       <div aria-hidden="true" className="motion-safe:animate-pulse">
-        <div className="h-8 w-44 rounded-md bg-slate-200" />
-        <div className="mt-3 h-4 w-full max-w-md rounded bg-slate-100" />
-        <div className="mt-10 divide-y divide-slate-100 rounded-lg border border-slate-200">
+        <div className="h-8 w-44 rounded-md bg-neutral-200" />
+        <div className="mt-3 h-4 w-full max-w-md rounded bg-neutral-100" />
+        <div className="mt-10 divide-y divide-neutral-100 rounded-lg border border-neutral-200">
           {[0, 1, 2, 3, 4].map((row) => (
             <div key={row} className="flex items-center gap-4 px-4 py-4 sm:px-5">
-              <div className="hidden h-12 w-[4.5rem] shrink-0 rounded-md bg-slate-100 sm:block" />
+              <div className="hidden h-12 w-[4.5rem] shrink-0 rounded-md bg-neutral-100 sm:block" />
               <div className="min-w-0 flex-1">
-                <div className="h-4 w-3/4 rounded bg-slate-200" />
-                <div className="mt-2 h-3 w-1/2 rounded bg-slate-100" />
+                <div className="h-4 w-3/4 rounded bg-neutral-200" />
+                <div className="mt-2 h-3 w-1/2 rounded bg-neutral-100" />
               </div>
             </div>
           ))}

@@ -306,13 +306,13 @@ describe('SeriesPartsManager: focus after removing a part', () => {
     expect(down).toHaveFocus()
   })
 
-  it('the number has enough contrast on a white background: slate-500, not slate-400 (2.63:1)', () => {
+  it('the number has enough contrast on a white background: neutral-500, not neutral-400 (2.63:1)', () => {
     renderManager()
 
     const number = rows()[0].querySelector('[aria-hidden="true"]')
     expect(number).toHaveTextContent('1')
-    expect(number).toHaveClass('text-slate-500')
-    expect(number).not.toHaveClass('text-slate-400')
+    expect(number).toHaveClass('text-neutral-500')
+    expect(number).not.toHaveClass('text-neutral-400')
   })
 })
 

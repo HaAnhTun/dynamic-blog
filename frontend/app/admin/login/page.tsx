@@ -102,10 +102,10 @@ export default async function LoginPage(props: PageProps<'/admin/login'>) {
         <LoginForm next={next} />
         {githubSignIn ? (
           <>
-            <p className="my-6 flex items-center gap-3 text-[13px] text-slate-500">
-              <span className="h-px flex-1 bg-slate-200" />
+            <p className="my-6 flex items-center gap-3 text-[13px] text-neutral-500">
+              <span className="h-px flex-1 bg-neutral-200" />
               {t('or')}
-              <span className="h-px flex-1 bg-slate-200" />
+              <span className="h-px flex-1 bg-neutral-200" />
             </p>
             <GitHubLoginLink returnTo={next} className={button('secondary', 'md', 'w-full min-h-10')}>
               {t('github')}

@@ -200,11 +200,11 @@ export default function CuratedManager({
                   {/* The ordinal is for the eye; the <ol> already announces the position to screen readers. It must be the FIRST aria-hidden
                                         element of the row: the status dot and the button icons are also
                                         aria-hidden, and come after it. Fixed column, right-aligned number: 9 and 10 line up. */}
-                  <span aria-hidden="true" className="w-6 shrink-0 text-right text-sm tabular-nums text-slate-500">
+                  <span aria-hidden="true" className="w-6 shrink-0 text-right text-sm tabular-nums text-neutral-500">
                     {index + 1}
                   </span>
                   <div className="min-w-0">
-                    <span data-title className="block text-[15px] font-medium break-words text-slate-900">
+                    <span data-title className="block text-[15px] font-medium break-words text-neutral-900">
                       {post.title}
                     </span>
                     {/* In words, not only colour: how the first three posts differ from the rest. */}
@@ -309,7 +309,7 @@ export default function CuratedManager({
                 the list is empty, it says why the button is dimmed. */}
       <div
         className={`mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border px-4 py-3 transition-colors duration-150 motion-reduce:transition-none sm:px-5 ${
-          dirty ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white'
+          dirty ? 'border-amber-300 bg-amber-50' : 'border-neutral-200 bg-white'
         }`}
       >
         <button

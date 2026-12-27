@@ -56,14 +56,14 @@ export function SessionList({
           {t('none')}
         </p>
       ) : (
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-neutral-100">
           {rows.map((session) => (
             <li key={session.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
               <div className="min-w-0">
-                <p className="flex flex-wrap items-center gap-2 text-sm text-slate-900">
+                <p className="flex flex-wrap items-center gap-2 text-sm text-neutral-900">
                   <SessionTime message="started" iso={session.startedAt} />
                   {session.current && <ToneBadge label={t('current')} tone="text-emerald-700" />}
-                  {session.secondStepVerified && <ToneBadge label={t('secondStep')} tone="text-slate-600" />}
+                  {session.secondStepVerified && <ToneBadge label={t('secondStep')} tone="text-neutral-600" />}
                 </p>
                 <p className={META}>
                   <SessionTime message="lastUsed" iso={session.lastUsedAt} />

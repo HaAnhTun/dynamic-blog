@@ -38,7 +38,7 @@ export default function AdminSidebar({ siteName, role }: { siteName: string; rol
 
   return (
     <header
-      className="sticky top-0 z-30 border-b border-slate-200 bg-slate-50/95 backdrop-blur-sm lg:h-dvh lg:w-60 lg:shrink-0 lg:self-start lg:border-r lg:border-b-0 lg:bg-slate-50 lg:backdrop-blur-none"
+      className="sticky top-0 z-30 border-b border-neutral-200 bg-neutral-50/95 backdrop-blur-sm lg:h-dvh lg:w-60 lg:shrink-0 lg:self-start lg:border-r lg:border-b-0 lg:bg-neutral-50 lg:backdrop-blur-none"
       onKeyDown={(event) => {
         if (event.key === 'Escape' && open) {
           setOpen(false)
@@ -50,8 +50,8 @@ export default function AdminSidebar({ siteName, role }: { siteName: string; rol
         <div className="flex items-center justify-between gap-3 lg:px-2.5">
           {/* Not a link: "Posts" in the nav already is the way back to the admin home. */}
           <p className="min-w-0 leading-tight">
-            <span className="block truncate text-sm font-semibold text-slate-900">{siteName}</span>
-            <span className="block text-[13px] text-slate-500">{t('subtitle')}</span>
+            <span className="block truncate text-sm font-semibold text-neutral-900">{siteName}</span>
+            <span className="block text-[13px] text-neutral-500">{t('subtitle')}</span>
           </p>
           <button
             ref={toggle}
@@ -59,7 +59,7 @@ export default function AdminSidebar({ siteName, role }: { siteName: string; rol
             aria-expanded={open}
             aria-controls={navId}
             onClick={() => setOpen((current) => !current)}
-            className="-mr-1.5 inline-flex h-9 items-center gap-2 rounded-md px-2.5 text-sm font-medium text-slate-700 transition-colors duration-150 motion-reduce:transition-none hover:bg-slate-200/60 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand lg:hidden"
+            className="-mr-1.5 inline-flex h-9 items-center gap-2 rounded-md px-2.5 text-sm font-medium text-neutral-700 transition-colors duration-150 motion-reduce:transition-none hover:bg-neutral-200/60 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand lg:hidden"
           >
             {open ? <XIcon /> : <MenuIcon />}
             {t('menu')}

@@ -185,17 +185,17 @@ function MessageCard({
       tabIndex={-1}
       aria-labelledby={`${id}-name`}
       className={`${CARD} p-4 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand sm:p-5 ${
-        unread ? 'border-l-4 border-l-slate-900' : ''
+        unread ? 'border-l-4 border-l-neutral-900' : ''
       }`}
     >
       <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <div className="min-w-0">
-          <h3 id={`${id}-name`} className="text-sm font-semibold text-slate-900 [overflow-wrap:anywhere]">
+          <h3 id={`${id}-name`} className="text-sm font-semibold text-neutral-900 [overflow-wrap:anywhere]">
             <bdi>{message.name}</bdi>
           </h3>
           <a
             href={mailtoHref(message.email)}
-            className={`rounded-sm text-[13px] leading-5 text-slate-600 underline decoration-slate-300 underline-offset-4 [overflow-wrap:anywhere] hover:text-slate-900 hover:decoration-slate-900 ${FOCUS_RING}`}
+            className={`rounded-sm text-[13px] leading-5 text-neutral-600 underline decoration-neutral-300 underline-offset-4 [overflow-wrap:anywhere] hover:text-neutral-900 hover:decoration-neutral-900 ${FOCUS_RING}`}
           >
             {message.email}
           </a>
@@ -207,11 +207,11 @@ function MessageCard({
         </p>
       </header>
 
-      <p className="mt-3 text-sm font-medium text-slate-900 [overflow-wrap:anywhere]">
-        {subject ?? <span className="font-normal text-slate-500">{t('noSubject')}</span>}
+      <p className="mt-3 text-sm font-medium text-neutral-900 [overflow-wrap:anywhere]">
+        {subject ?? <span className="font-normal text-neutral-500">{t('noSubject')}</span>}
       </p>
       {/* Plain React text: never HTML or Markdown. `pre-wrap` keeps the visitor's line breaks. */}
-      <p className="mt-2 text-sm leading-6 whitespace-pre-wrap text-slate-800 [overflow-wrap:anywhere]">{message.message}</p>
+      <p className="mt-2 text-sm leading-6 whitespace-pre-wrap text-neutral-800 [overflow-wrap:anywhere]">{message.message}</p>
 
       {!confirming && (
         <div className="mt-4 flex flex-wrap gap-2">

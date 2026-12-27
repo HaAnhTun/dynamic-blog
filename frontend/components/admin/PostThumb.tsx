@@ -24,7 +24,7 @@ export function PostThumb({
   const cover = post.cover ?? null
   return (
     <span
-      className={`relative block aspect-[3/2] overflow-hidden rounded-md border border-slate-200 bg-slate-100 ${className ?? ''}`}
+      className={`relative block aspect-[3/2] overflow-hidden rounded-md border border-neutral-200 bg-neutral-100 ${className ?? ''}`}
     >
       {cover !== null ? (
         <Image src={mediaPath(cover)} alt="" fill sizes="6rem" className="object-cover" />

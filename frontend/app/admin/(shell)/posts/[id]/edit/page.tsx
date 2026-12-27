@@ -209,17 +209,17 @@ export default async function EditPostPage({
             // list), so here it is a path there, not an input field.
             <section aria-label={tPosts('seriesLabel')}>
               <h3 className={LABEL}>{tPosts('seriesLabel')}</h3>
-              <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] leading-5 text-slate-600">
-                <LayersIcon size={14} className="text-slate-500" />
+              <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] leading-5 text-neutral-600">
+                <LayersIcon size={14} className="text-neutral-500" />
                 {tPosts.rich('inSeries', {
                   title: series.title,
                   position: series.position,
-                  name: (chunks) => <span className="font-medium text-slate-900">{chunks}</span>,
+                  name: (chunks) => <span className="font-medium text-neutral-900">{chunks}</span>,
                 })}{' '}
                 ·{' '}
                 <Link
                   href={`/admin/series/${encodeURIComponent(series.id)}`}
-                  className={`rounded-sm font-medium text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-slate-900 ${FOCUS_RING}`}
+                  className={`rounded-sm font-medium text-neutral-700 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-900 ${FOCUS_RING}`}
                 >
                   {tPosts('manageSeries')}
                 </Link>

@@ -192,7 +192,7 @@ export function readingMinutes(words: number): number {
  * have a JS measuring piece for browsers that do not support it yet.
  */
 const CANVAS_FIELD =
-  '-ml-3.5 block w-[calc(100%+0.875rem)] resize-none border-0 border-l-2 border-transparent bg-transparent py-0 pr-0 pl-3 [field-sizing:content] placeholder:text-slate-500 focus:outline-none focus-visible:border-brand'
+  '-ml-3.5 block w-[calc(100%+0.875rem)] resize-none border-0 border-l-2 border-transparent bg-transparent py-0 pr-0 pl-3 [field-sizing:content] placeholder:text-neutral-500 focus:outline-none focus-visible:border-brand'
 
 function subscribeNever(): () => void {
   return () => {}
@@ -612,18 +612,18 @@ export default function PostEditor({
         }}
       />
 
-      <div className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
+      <div className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur-sm">
         <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:px-6">
           <Link href="/admin" className={BACK_LINK}>
             <ChevronLeftIcon />
             {t('backToPosts')}
           </Link>
-          <span aria-hidden="true" className="text-slate-400">
+          <span aria-hidden="true" className="text-neutral-400">
             /
           </span>
-          <h1 className="text-sm font-medium text-slate-900">{post === null ? t('titleNew') : t('titleEdit')}</h1>
+          <h1 className="text-sm font-medium text-neutral-900">{post === null ? t('titleNew') : t('titleEdit')}</h1>
           {post !== null && <StatusBadge status={post.status} />}
-          <p role="status" className="inline-flex items-center gap-1.5 text-[13px] text-slate-500">
+          <p role="status" className="inline-flex items-center gap-1.5 text-[13px] text-neutral-500">
             {!busy && !dirty && saveState !== '' && <CheckIcon size={14} className="text-emerald-600" />}
             {saveState}
           </p>
@@ -755,7 +755,7 @@ export default function PostEditor({
                 // A blank slug on save means "derive from the title", so the two agree.
                 if (!slugLocked) setSlug(slugifyOrEmpty(value))
               }}
-              className={`${CANVAS_FIELD} text-3xl leading-tight font-bold tracking-tight text-slate-900 sm:text-[2.5rem]`}
+              className={`${CANVAS_FIELD} text-3xl leading-tight font-bold tracking-tight text-neutral-900 sm:text-[2.5rem]`}
             />
 
             <label htmlFor={fieldId('excerpt')} className="sr-only">
@@ -777,7 +777,7 @@ export default function PostEditor({
               }}
               onChange={(event) => setExcerpt(event.target.value)}
               aria-describedby={fieldId('excerpt-hint')}
-              className={`${CANVAS_FIELD} mt-4 text-lg leading-7 text-slate-600`}
+              className={`${CANVAS_FIELD} mt-4 text-lg leading-7 text-neutral-600`}
             />
             <p id={fieldId('excerpt-hint')} className={`${META} mt-2`}>
               {t('excerptHint')}{' '}
@@ -788,8 +788,8 @@ export default function PostEditor({
                 })}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
-              <label htmlFor={fieldId('content')} className="text-[13px] font-medium text-slate-600">
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 pb-2">
+              <label htmlFor={fieldId('content')} className="text-[13px] font-medium text-neutral-600">
                 {t('contentLabel')}
               </label>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -825,7 +825,7 @@ export default function PostEditor({
                     type="button"
                     aria-pressed={previewing}
                     onClick={() => setPreviewing((now) => !now)}
-                    className={button('ghost', 'sm', previewing ? 'bg-slate-200/70 text-slate-900' : '')}
+                    className={button('ghost', 'sm', previewing ? 'bg-neutral-200/70 text-neutral-900' : '')}
                   >
                     <EyeIcon />
                     {t('previewToggle')}
@@ -891,7 +891,7 @@ export default function PostEditor({
                 event.preventDefault()
                 uploadImages(Array.from(event.dataTransfer.files ?? []))
               }}
-              className={`${CANVAS_FIELD} mt-5 min-h-[60vh] font-mono text-[15px] leading-7 text-slate-800`}
+              className={`${CANVAS_FIELD} mt-5 min-h-[60vh] font-mono text-[15px] leading-7 text-neutral-800`}
             />
 
             {previewing && canPreview && (
@@ -899,15 +899,15 @@ export default function PostEditor({
                 <h2 id={fieldId('preview')} className="sr-only">
                   {t('previewHeading')}
                 </h2>
-                <p className="mb-6 rounded-md bg-slate-50 px-3 py-2 text-[13px] leading-5 text-slate-600">
+                <p className="mb-6 rounded-md bg-neutral-50 px-3 py-2 text-[13px] leading-5 text-neutral-600">
                   {t('previewSavedNote')}
                   {dirty && <> {t('previewUnsavedNote')}</>}
                 </p>
                 {post !== null && (
                   <>
-                    <p className="text-3xl leading-tight font-bold tracking-tight text-slate-900">{post.title}</p>
+                    <p className="text-3xl leading-tight font-bold tracking-tight text-neutral-900">{post.title}</p>
                     {post.excerpt !== null && post.excerpt.trim() !== '' && (
-                      <p className="mt-4 text-lg leading-7 text-slate-600">{post.excerpt}</p>
+                      <p className="mt-4 text-lg leading-7 text-neutral-600">{post.excerpt}</p>
                     )}
                   </>
                 )}
@@ -920,11 +920,11 @@ export default function PostEditor({
         {/* Settings column: secondary, so small text and a pale background; sticky from lg so it is always within reach. */}
         <aside
           aria-labelledby={fieldId('settings')}
-          className="border-t border-slate-200 bg-slate-50/60 px-4 py-8 sm:px-8 lg:sticky lg:top-14 lg:h-[calc(100dvh-3.5rem)] lg:overflow-y-auto lg:border-t-0 lg:border-l lg:px-6"
+          className="border-t border-neutral-200 bg-neutral-50/60 px-4 py-8 sm:px-8 lg:sticky lg:top-14 lg:h-[calc(100dvh-3.5rem)] lg:overflow-y-auto lg:border-t-0 lg:border-l lg:px-6"
         >
           {/* The column heading is larger and has an underline: the section labels below (Publish, Path…) at the same
               font size looked level with it (QA screenshot). */}
-          <h2 id={fieldId('settings')} className="border-b border-slate-200 pb-3 text-base font-semibold text-slate-900">
+          <h2 id={fieldId('settings')} className="border-b border-neutral-200 pb-3 text-base font-semibold text-neutral-900">
             {t('settingsHeading')}
           </h2>
 
@@ -961,10 +961,10 @@ export default function PostEditor({
               <label htmlFor={fieldId('slug')} className={LABEL}>
                 {t('slugLabel')}
               </label>
-              <div className="flex overflow-hidden rounded-md border border-slate-300 bg-white transition-colors duration-150 motion-reduce:transition-none hover:border-slate-400 focus-within:outline-2 focus-within:-outline-offset-1 outline-brand">
+              <div className="flex overflow-hidden rounded-md border border-neutral-300 bg-white transition-colors duration-150 motion-reduce:transition-none hover:border-neutral-400 focus-within:outline-2 focus-within:-outline-offset-1 outline-brand">
                 <span
                   aria-hidden="true"
-                  className="flex items-center border-r border-slate-200 bg-slate-50 px-2.5 font-mono text-[13px] text-slate-500"
+                  className="flex items-center border-r border-neutral-200 bg-neutral-50 px-2.5 font-mono text-[13px] text-neutral-500"
                 >
                   /posts/
                 </span>
@@ -983,7 +983,7 @@ export default function PostEditor({
                     setSlug(event.target.value)
                   }}
                   aria-describedby={fieldId('slug-hint')}
-                  className="min-w-0 flex-1 bg-transparent px-2.5 py-2 font-mono text-[13px] text-slate-900 focus:outline-none"
+                  className="min-w-0 flex-1 bg-transparent px-2.5 py-2 font-mono text-[13px] text-neutral-900 focus:outline-none"
                 />
               </div>
               <p id={fieldId('slug-hint')} className={HINT}>
@@ -1037,7 +1037,7 @@ export default function PostEditor({
                     return (
                       <label
                         key={tag.id}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-[13px] text-slate-700 transition-colors duration-150 select-none motion-reduce:transition-none hover:border-slate-400 has-checked:border-slate-900 has-checked:bg-slate-900 has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 outline-brand"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-neutral-300 bg-white px-2.5 py-1 text-[13px] text-neutral-700 transition-colors duration-150 select-none motion-reduce:transition-none hover:border-neutral-400 has-checked:border-neutral-900 has-checked:bg-neutral-900 has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 outline-brand"
                       >
                         {/* The real checkbox, visually hidden: the pill is the visible part, and focus shows on the pill. */}
                         <input
@@ -1193,10 +1193,10 @@ function PublishingFacts({ post, adminTools }: { post: Post; adminTools: boolean
       <h3 id={headingId} className={LABEL}>
         {t('heading')}
       </h3>
-      <dl className="divide-y divide-slate-200/70 text-[13px]">
+      <dl className="divide-y divide-neutral-200/70 text-[13px]">
         <div className={row}>
-          <dt className="text-slate-500">{t('publishedOn')}</dt>
-          <dd className="text-right text-slate-800">
+          <dt className="text-neutral-500">{t('publishedOn')}</dt>
+          <dd className="text-right text-neutral-800">
             {post.publishedAt === null ? (
               t('notPublished')
             ) : (
@@ -1205,32 +1205,32 @@ function PublishingFacts({ post, adminTools }: { post: Post; adminTools: boolean
           </dd>
         </div>
         <div className={row}>
-          <dt className="text-slate-500">{t('readingTime')}</dt>
-          <dd className="text-slate-800">{t('minutes', { minutes: String(post.readingMinutes) })}</dd>
+          <dt className="text-neutral-500">{t('readingTime')}</dt>
+          <dd className="text-neutral-800">{t('minutes', { minutes: String(post.readingMinutes) })}</dd>
         </div>
         {post.status === 'PUBLISHED' && (
           <div className={row}>
-            <dt className="text-slate-500">{t('views')}</dt>
-            <dd className="tabular-nums text-slate-800">{numberFormat(locale).format(post.viewCount ?? 0)}</dd>
+            <dt className="text-neutral-500">{t('views')}</dt>
+            <dd className="tabular-nums text-neutral-800">{numberFormat(locale).format(post.viewCount ?? 0)}</dd>
           </div>
         )}
         <div className={row}>
-          <dt className="text-slate-500">{t('featured')}</dt>
+          <dt className="text-neutral-500">{t('featured')}</dt>
           <dd className="text-right">
             {post.featured ? (
-              <span className="inline-flex items-center gap-1 text-slate-800">
+              <span className="inline-flex items-center gap-1 text-neutral-800">
                 <StarIcon size={14} className="text-amber-600" />
                 {rank === null ? t('yes') : `#${rank}`}
               </span>
             ) : (
-              <span className="text-slate-800">{t('no')}</span>
+              <span className="text-neutral-800">{t('no')}</span>
             )}
             {adminTools && (
               <>
                 {' · '}
                 <Link
                   href="/admin/curated"
-                  className={`rounded-sm font-medium text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-slate-900 ${FOCUS_RING}`}
+                  className={`rounded-sm font-medium text-neutral-700 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-900 ${FOCUS_RING}`}
                 >
                   {t('manage')}
                 </Link>

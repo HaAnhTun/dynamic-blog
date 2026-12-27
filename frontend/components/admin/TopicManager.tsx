@@ -179,7 +179,7 @@ export default function TopicManager({ kind, items: initial, onCreate, onSave, o
       >
         {/* Whitespace between the two parts: the accessible name (of the heading, and of the whole section) joins the text of the
             children, without it the label and number would be glued together. */}
-        {t(`${kind}.title`)} <span className="ml-1 text-sm font-normal text-slate-500">{items.length}</span>
+        {t(`${kind}.title`)} <span className="ml-1 text-sm font-normal text-neutral-500">{items.length}</span>
       </h2>
       <p className={SECTION_DESC}>{t(`${kind}.description`)}</p>
 
@@ -308,7 +308,7 @@ function TopicRow({
     <li className="px-4 py-3.5 sm:px-5">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-medium break-words text-slate-900">{item.name}</p>
+          <p className="text-[15px] font-medium break-words text-neutral-900">{item.name}</p>
           <p className={`${META} flex flex-wrap gap-x-3`}>
             <span className="font-mono break-all">
               {words.path}
@@ -316,12 +316,12 @@ function TopicRow({
             </span>
             <span>{usage}</span>
           </p>
-          {item.description !== null && <p className={`${META} mt-1 text-slate-600`}>{item.description}</p>}
+          {item.description !== null && <p className={`${META} mt-1 text-neutral-600`}>{item.description}</p>}
           {TRANSLATED_LOCALES.map((locale) => {
             const text = item.translations?.[locale]
             if (!text?.name && !text?.description) return null
             return (
-              <p key={locale} lang={locale} className={`${META} mt-1 text-slate-600`}>
+              <p key={locale} lang={locale} className={`${META} mt-1 text-neutral-600`}>
                 <span className="font-medium">{LANGUAGE_NAMES[locale]}:</span> {text.name}
                 {text.name && text.description ? ' \u00b7 ' : ''}
                 {text.description}
@@ -490,7 +490,7 @@ function TopicRow({
 
       {mode === 'edit' && (
         <form
-          className="mt-3 space-y-3 rounded-md border border-slate-200 bg-slate-50/60 p-3"
+          className="mt-3 space-y-3 rounded-md border border-neutral-200 bg-neutral-50/60 p-3"
           onSubmit={(event) => {
             event.preventDefault()
             if (pending) return
@@ -679,7 +679,7 @@ function CreateForm({
       {kind === 'category' && (
         <div>
           <label htmlFor={descriptionId} className={LABEL}>
-            {t('descriptionLabel')} <span className="font-normal text-slate-500">{t('optional')}</span>
+            {t('descriptionLabel')} <span className="font-normal text-neutral-500">{t('optional')}</span>
           </label>
           <textarea
             id={descriptionId}

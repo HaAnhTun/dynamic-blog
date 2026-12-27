@@ -46,7 +46,7 @@ export default function SignOutEverywhere() {
       {error !== null && <ErrorAlert className="mt-4">{error}</ErrorAlert>}
       {asking ? (
         <div role="group" aria-label={t('signOutConfirm')} className="mt-4 flex flex-wrap items-center gap-2">
-          <p className="mr-2 text-sm font-medium text-slate-900">{t('signOutConfirm')}</p>
+          <p className="mr-2 text-sm font-medium text-neutral-900">{t('signOutConfirm')}</p>
           <button type="button" disabled={busy} onClick={confirm} className={button('dangerSolid', 'md')}>
             {busy ? t('working') : t('signOutEverywhere')}
           </button>

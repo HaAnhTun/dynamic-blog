@@ -252,7 +252,7 @@ export default function TimelineForm({ value, onSave }: { value: Timeline; onSav
                       width={96}
                       height={96}
                       unoptimized
-                      className="h-16 w-16 rounded-md border border-slate-200 bg-white object-contain p-1"
+                      className="h-16 w-16 rounded-md border border-neutral-200 bg-white object-contain p-1"
                     />
                     <button type="button" onClick={() => patch(row.uid, { logo: null })} className={button('danger', 'sm')}>
                       {t('logoRemove')}
@@ -261,7 +261,7 @@ export default function TimelineForm({ value, onSave }: { value: Timeline; onSav
                 ) : (
                   <p className={STATUS_TEXT}>{t('logoNone')}</p>
                 )}
-                <p className="text-xs text-slate-500">{t('logoHint')}</p>
+                <p className="text-xs text-neutral-500">{t('logoHint')}</p>
               </section>
             </RowFrame>
           )

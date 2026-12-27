@@ -95,15 +95,15 @@ export default function PostImagesPanel({ images, canUpload, hintId, busy, inUse
       </h3>
 
       {!canUpload ? (
-        <p id={hintId} className="text-[13px] leading-5 text-slate-600">
+        <p id={hintId} className="text-[13px] leading-5 text-neutral-600">
           {t('saveFirst')}
         </p>
       ) : images === null ? (
-        <p className="text-[13px] leading-5 text-slate-600">{t('loadFailed')}</p>
+        <p className="text-[13px] leading-5 text-neutral-600">{t('loadFailed')}</p>
       ) : images.length === 0 ? (
-        <p className="text-[13px] leading-5 text-slate-600">{t('empty')}</p>
+        <p className="text-[13px] leading-5 text-neutral-600">{t('empty')}</p>
       ) : (
-        <ul ref={list} className="divide-y divide-slate-200/70">
+        <ul ref={list} className="divide-y divide-neutral-200/70">
           {images.map((image) => {
             const label = labelOf(image, t('noDescription'))
             const used = inUse(image)
@@ -117,11 +117,11 @@ export default function PostImagesPanel({ images, canUpload, hintId, busy, inUse
                   width={image.width}
                   height={image.height}
                   sizes="48px"
-                  className="h-12 w-12 shrink-0 rounded border border-slate-200 bg-slate-100 object-cover"
+                  className="h-12 w-12 shrink-0 rounded border border-neutral-200 bg-neutral-100 object-cover"
                   style={image.dominantColor === null ? undefined : { backgroundColor: image.dominantColor }}
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] text-slate-800">{label}</p>
+                  <p className="truncate text-[13px] text-neutral-800">{label}</p>
                   <p className={META}>
                     {t(used ? 'sizeInUse' : 'size', { width: String(image.width), height: String(image.height) })}
                   </p>

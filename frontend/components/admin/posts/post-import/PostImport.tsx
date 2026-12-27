@@ -453,7 +453,7 @@ export default function PostImport({
           <h2 id={`${id}-d`} ref={resultHeading} tabIndex={-1} className={`${H2} outline-none`}>
             {tResult('heading')}
           </h2>
-          <p className="mt-1 text-sm text-slate-800">
+          <p className="mt-1 text-sm text-neutral-800">
             {tResult('summary', {
               created: count('created'),
               updated: count('updated'),
@@ -461,7 +461,7 @@ export default function PostImport({
               skipped: count('skipped'),
             })}
           </p>
-          <ul className="mt-3 space-y-2 text-sm text-slate-700">
+          <ul className="mt-3 space-y-2 text-sm text-neutral-700">
             {applied.files.map((file) => (
               <li key={file.position} className="flex flex-wrap items-baseline gap-x-3 break-words">
                 <span>{tResult('file', { name: nameOf(file), status: file.result })}</span>

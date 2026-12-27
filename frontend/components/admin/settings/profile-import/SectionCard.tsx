@@ -10,9 +10,9 @@ import { problemText } from './problem'
 const TONE: Record<SectionStatus, string> = {
   new: 'text-emerald-700',
   will_change: 'text-amber-700',
-  unchanged: 'text-slate-500',
+  unchanged: 'text-neutral-500',
   error: 'text-red-700',
-  missing: 'text-slate-500',
+  missing: 'text-neutral-500',
 }
 
 function Change({ change }: { change: PreviewChange }) {
@@ -29,10 +29,10 @@ function Change({ change }: { change: PreviewChange }) {
     <li className="break-words">
       <code className="font-mono text-[13px]">{change.field}</code>
       <dl className="mt-1 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-[13px]">
-        <dt className="text-slate-500">{t('before')}</dt>
-        <dd className="break-words text-slate-700">{change.before ?? t('none')}</dd>
-        <dt className="text-slate-500">{t('after')}</dt>
-        <dd className="break-words font-medium text-slate-900">{change.after ?? t('none')}</dd>
+        <dt className="text-neutral-500">{t('before')}</dt>
+        <dd className="break-words text-neutral-700">{change.before ?? t('none')}</dd>
+        <dt className="text-neutral-500">{t('after')}</dt>
+        <dd className="break-words font-medium text-neutral-900">{change.after ?? t('none')}</dd>
       </dl>
     </li>
   )
@@ -74,7 +74,7 @@ export default function SectionCard({
             <label
               id={`${id}-heading`}
               htmlFor={section.present ? `${id}-check` : undefined}
-              className="break-words text-[15px] font-medium text-slate-900"
+              className="break-words text-[15px] font-medium text-neutral-900"
             >
               {section.heading}
             </label>
@@ -98,8 +98,8 @@ export default function SectionCard({
 
       {section.changes.length > 0 && (
         <div className="mt-3">
-          <p className="text-[13px] font-medium text-slate-700">{t('changes')}</p>
-          <ul className="mt-1 space-y-2 text-sm text-slate-800">
+          <p className="text-[13px] font-medium text-neutral-700">{t('changes')}</p>
+          <ul className="mt-1 space-y-2 text-sm text-neutral-800">
             {section.changes.map((change) => (
               <Change key={`${change.kind}:${change.field}`} change={change} />
             ))}

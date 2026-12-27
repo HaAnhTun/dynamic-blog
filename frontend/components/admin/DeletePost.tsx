@@ -79,7 +79,7 @@ export default function DeletePost({ title, published, author, onDelete }: Delet
   const promptId = `${id}-prompt`
 
   return (
-    <section aria-labelledby={headingId} className="border-t border-slate-200 pt-6">
+    <section aria-labelledby={headingId} className="border-t border-neutral-200 pt-6">
       <h3 id={headingId} className={LABEL}>
         {t('heading')}
       </h3>
@@ -112,7 +112,7 @@ export default function DeletePost({ title, published, author, onDelete }: Delet
         </div>
       ) : (
         <>
-          <p className="mb-3 text-[13px] leading-5 text-slate-600">
+          <p className="mb-3 text-[13px] leading-5 text-neutral-600">
             {published ? t(author ? 'author.hintPublished' : 'hintPublished') : t(author ? 'author.hintDraft' : 'hintDraft')}
           </p>
           <button ref={trigger} type="button" onClick={() => setConfirming(true)} className={button('danger', 'sm')}>

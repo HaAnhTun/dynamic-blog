@@ -174,12 +174,12 @@ describe('AdminNav', () => {
     }
   })
 
-  it('the open item stands out by background and bold colour, the other items use slate-600 text (7:1 on slate-50)', () => {
+  it('the open item stands out by background and bold colour, the other items use neutral-600 text (7:1 on neutral-50)', () => {
     renderAt('/admin/series')
 
-    expect(screen.getByRole('link', { name: 'Series' })).toHaveClass('bg-slate-200/70', 'text-slate-900')
-    expect(screen.getByRole('link', { name: msg('Site.footer.links.gallery') })).toHaveClass('text-slate-600')
-    expect(screen.getByRole('link', { name: msg('Site.footer.links.gallery') })).not.toHaveClass('bg-slate-200/70')
+    expect(screen.getByRole('link', { name: 'Series' })).toHaveClass('bg-neutral-200/70', 'text-neutral-900')
+    expect(screen.getByRole('link', { name: msg('Site.footer.links.gallery') })).toHaveClass('text-neutral-600')
+    expect(screen.getByRole('link', { name: msg('Site.footer.links.gallery') })).not.toHaveClass('bg-neutral-200/70')
   })
 
   it('matches by path segment, not by string prefix', () => {

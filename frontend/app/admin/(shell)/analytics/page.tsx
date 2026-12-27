@@ -27,7 +27,7 @@ import { type DateRange, MAX_RANGE_DAYS, parseDateRange } from './range'
 /** The six fixed source groups, in display order (labels: `Admin.analytics.sources.<group>`). An unknown group (added by the backend later) shows verbatim, last. */
 const SOURCE_ORDER = ['direct', 'search', 'social', 'github', 'internal', 'other']
 
-const TH = 'py-2.5 text-[13px] font-medium text-slate-500'
+const TH = 'py-2.5 text-[13px] font-medium text-neutral-500'
 
 function dayText(day: string, locale: Locale): string {
   return formatDate(day, 'medium', locale) ?? day
@@ -109,15 +109,15 @@ function Totals({ totals }: { totals: Analytics['totals'] }) {
   const locale = asLocale(useLocale())
   const t = useTranslations('Admin.analytics.totals')
   const cell = 'flex flex-col-reverse justify-end gap-1 bg-white px-4 py-3.5 sm:px-5'
-  const value = 'text-2xl font-semibold tracking-tight text-slate-900'
+  const value = 'text-2xl font-semibold tracking-tight text-neutral-900'
   return (
-    <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200">
+    <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-neutral-200 bg-neutral-200">
       <div className={cell}>
-        <dt className="text-[13px] text-slate-600">{t('inRange')}</dt>
+        <dt className="text-[13px] text-neutral-600">{t('inRange')}</dt>
         <dd className={value}>{numberFormat(locale).format(totals.views)}</dd>
       </div>
       <div className={cell}>
-        <dt className="text-[13px] text-slate-600">{t('allTime')}</dt>
+        <dt className="text-[13px] text-neutral-600">{t('allTime')}</dt>
         <dd className={value}>{numberFormat(locale).format(totals.allTimeViews)}</dd>
       </div>
     </dl>
@@ -128,13 +128,13 @@ function Totals({ totals }: { totals: Analytics['totals'] }) {
 function DailyTable({ data }: { data: Analytics }) {
   const locale = asLocale(useLocale())
   const t = useTranslations('Admin.analytics.daily')
-  const head = `${TH} sticky top-0 bg-slate-50 px-4`
+  const head = `${TH} sticky top-0 bg-neutral-50 px-4`
   return (
     <div
       role="region"
       aria-label={t('tableLabel')}
       tabIndex={0}
-      className={`mt-4 max-h-80 overflow-auto rounded-lg border border-slate-200 ${FOCUS_RING}`}
+      className={`mt-4 max-h-80 overflow-auto rounded-lg border border-neutral-200 ${FOCUS_RING}`}
     >
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">{t('caption', { from: dayText(data.from, locale), to: dayText(data.to, locale) })}</caption>
@@ -148,13 +148,13 @@ function DailyTable({ data }: { data: Analytics }) {
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-neutral-100">
           {data.daily.map((row) => (
             <tr key={row.day}>
-              <th scope="row" className="px-4 py-2 font-normal text-slate-700">
+              <th scope="row" className="px-4 py-2 font-normal text-neutral-700">
                 <Day day={row.day} />
               </th>
-              <td className="px-4 py-2 text-right tabular-nums text-slate-900">
+              <td className="px-4 py-2 text-right tabular-nums text-neutral-900">
                 {/* Before `since` the backend returns 0, but that day was not measured yet: do not print a made-up 0. */}
                 {data.since !== null && row.day < data.since ? (
                   <>
@@ -181,7 +181,7 @@ function TopPosts({ posts }: { posts: AnalyticsTopPost[] }) {
     <div className="mt-3 overflow-x-auto">
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">{t('caption')}</caption>
-        <thead className="border-b border-slate-200">
+        <thead className="border-b border-neutral-200">
           <tr>
             <th scope="col" className={`${TH} pr-4`}>
               {t('post')}
@@ -194,13 +194,13 @@ function TopPosts({ posts }: { posts: AnalyticsTopPost[] }) {
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-neutral-100">
           {posts.map((post) => (
             <tr key={post.id} className="align-top">
               <td className="py-3 pr-4">
                 <Link
                   href={`/admin/posts/${encodeURIComponent(post.id)}/edit`}
-                  className={`rounded-sm font-medium text-slate-900 [overflow-wrap:anywhere] hover:underline hover:underline-offset-4 ${FOCUS_RING}`}
+                  className={`rounded-sm font-medium text-neutral-900 [overflow-wrap:anywhere] hover:underline hover:underline-offset-4 ${FOCUS_RING}`}
                 >
                   {post.title}
                 </Link>
@@ -212,7 +212,7 @@ function TopPosts({ posts }: { posts: AnalyticsTopPost[] }) {
               <td className="hidden py-3 pr-4 sm:table-cell">
                 <StatusBadge status={post.status} />
               </td>
-              <td className="py-3 text-right tabular-nums text-slate-900">{numberFormat(locale).format(post.views)}</td>
+              <td className="py-3 text-right tabular-nums text-neutral-900">{numberFormat(locale).format(post.views)}</td>
             </tr>
           ))}
         </tbody>
@@ -234,7 +234,7 @@ function Sources({ sources }: { sources: AnalyticsSource[] }) {
     <div className="mt-3 overflow-x-auto">
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">{t('caption')}</caption>
-        <thead className="border-b border-slate-200">
+        <thead className="border-b border-neutral-200">
           <tr>
             <th scope="col" className={`${TH} pr-4`}>
               {t('source')}
@@ -247,14 +247,14 @@ function Sources({ sources }: { sources: AnalyticsSource[] }) {
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-neutral-100">
           {rows.map((row) => (
             <tr key={row.source}>
-              <th scope="row" className="py-2.5 pr-4 font-normal text-slate-700">
+              <th scope="row" className="py-2.5 pr-4 font-normal text-neutral-700">
                 {SOURCE_ORDER.includes(row.source) ? t(`group.${row.source}`) : row.source}
               </th>
-              <td className="py-2.5 pr-4 text-right tabular-nums text-slate-900">{numberFormat(locale).format(row.views)}</td>
-              <td className="py-2.5 text-right tabular-nums text-slate-600">
+              <td className="py-2.5 pr-4 text-right tabular-nums text-neutral-900">{numberFormat(locale).format(row.views)}</td>
+              <td className="py-2.5 text-right tabular-nums text-neutral-600">
                 {total === 0
                   ? '—'
                   : numberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(row.views / total)}

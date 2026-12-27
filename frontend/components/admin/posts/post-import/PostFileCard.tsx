@@ -20,7 +20,7 @@ export type ArticleState =
 const TONE: Record<PostFileState, string> = {
   new: 'text-emerald-700',
   will_change: 'text-amber-700',
-  unchanged: 'text-slate-500',
+  unchanged: 'text-neutral-500',
   error: 'text-red-700',
 }
 
@@ -56,10 +56,10 @@ function ChangeRow({ label, change }: { label: string; change: PostChange }) {
     <li className="break-words">
       <span className="font-medium">{label}</span>
       <dl className="mt-1 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-[13px]">
-        <dt className="text-slate-500">{t('before')}</dt>
-        <dd className="break-words text-slate-700">{change.before ?? t('none')}</dd>
-        <dt className="text-slate-500">{t('after')}</dt>
-        <dd className="break-words font-medium text-slate-900">{change.after ?? t('none')}</dd>
+        <dt className="text-neutral-500">{t('before')}</dt>
+        <dd className="break-words text-neutral-700">{change.before ?? t('none')}</dd>
+        <dt className="text-neutral-500">{t('after')}</dt>
+        <dd className="break-words font-medium text-neutral-900">{change.after ?? t('none')}</dd>
       </dl>
     </li>
   )
@@ -79,7 +79,7 @@ function PackageFacts({ file }: { file: PostPreviewFile }) {
   const pkg = file.pkg
   if (pkg == null) return null
   return (
-    <div className="mt-3 space-y-1 text-sm text-slate-700">
+    <div className="mt-3 space-y-1 text-sm text-neutral-700">
       <p>
         {t('facts', {
           assets: pkg.assets,
@@ -104,7 +104,7 @@ function BlockSummary({ check }: { check: FileCheck | undefined }) {
   // A refused block is not counted, so "no blocks" next to the problem that names it would be wrong: say nothing then.
   if (blocks.length === 0 && problems.length > 0) return null
   return (
-    <p className="mt-3 text-sm text-slate-700">
+    <p className="mt-3 text-sm text-neutral-700">
       {blocks.length === 0
         ? t('none')
         : t('summary', { names: format.list(blocks.map((block) => `${block.type} (${block.count})`)) })}
@@ -130,10 +130,10 @@ function ArticleRegion({ file, state }: { file: PostPreviewFile; state: ArticleS
     <section
       aria-labelledby={`${id}-heading`}
       aria-busy={status === 'loading'}
-      className="mt-4 overflow-hidden rounded-md border border-slate-200"
+      className="mt-4 overflow-hidden rounded-md border border-neutral-200"
     >
-      <div className="border-b border-slate-200 bg-slate-50 px-4 py-2">
-        <h3 id={`${id}-heading`} ref={heading} tabIndex={-1} className="text-sm font-semibold text-slate-900 outline-none">
+      <div className="border-b border-neutral-200 bg-neutral-50 px-4 py-2">
+        <h3 id={`${id}-heading`} ref={heading} tabIndex={-1} className="text-sm font-semibold text-neutral-900 outline-none">
           {t('region', { name: file.fileName })}
         </h3>
         <p className={META}>{t('intro')}</p>
@@ -217,7 +217,7 @@ export default function PostFileCard({
             onChange={() => onToggle(file.position)}
           />
           <div className="min-w-0">
-            <p className="break-all text-[15px] font-medium text-slate-900">{file.fileName}</p>
+            <p className="break-all text-[15px] font-medium text-neutral-900">{file.fileName}</p>
             {file.slug !== null && <p className={`break-all ${META}`}>{t('slug', { slug: file.slug })}</p>}
             {language !== null && <p className={META}>{t('language', { language })}</p>}
           </div>
@@ -249,7 +249,7 @@ export default function PostFileCard({
       )}
 
       {changes !== null && (
-        <ul className="mt-3 space-y-2 text-sm text-slate-800">
+        <ul className="mt-3 space-y-2 text-sm text-neutral-800">
           <ChangeRow label={t('changes.title')} change={changes.title} />
           <ChangeRow label={t('changes.description')} change={changes.description} />
           <ChangeRow label={t('changes.category')} change={changes.category} />
@@ -276,7 +276,7 @@ export default function PostFileCard({
       )}
 
       {(file.newCategories.length > 0 || file.newTags.length > 0) && (
-        <div className="mt-3 space-y-1 text-sm text-slate-700">
+        <div className="mt-3 space-y-1 text-sm text-neutral-700">
           {file.newCategories.length > 0 && (
             <p className="break-words">{t('newCategories', { names: format.list(file.newCategories) })}</p>
           )}
@@ -285,7 +285,7 @@ export default function PostFileCard({
       )}
 
       {(notes.length > 0 || file.slugSource !== null) && (
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-700">
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-neutral-700">
           {file.slugSource !== null && (
             <li>{file.slugSource === 'file_name' ? t('notes.slug_from_file_name') : t('notes.slug_from_title')}</li>
           )}
@@ -301,8 +301,8 @@ export default function PostFileCard({
 
       {file.ignoredTotal > 0 && (
         <div className="mt-3">
-          <p className="text-[13px] font-medium text-slate-700">{t('ignoredHeading', { count: file.ignoredTotal })}</p>
-          <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-slate-700">
+          <p className="text-[13px] font-medium text-neutral-700">{t('ignoredHeading', { count: file.ignoredTotal })}</p>
+          <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-neutral-700">
             {file.ignored.map((key, index) => (
               <li key={index} className="break-words">
                 {key.name === null

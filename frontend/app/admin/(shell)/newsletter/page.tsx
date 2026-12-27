@@ -39,7 +39,7 @@ const FAILURE_REASONS: readonly string[] = [
 /** The four delivery counters of a send; labels are `Admin.newsletter.delivery.<key>`. */
 const DELIVERY_COUNTS = ['sent', 'retrying', 'dead', 'pending'] as const
 
-const TH = 'py-2.5 text-[13px] font-medium text-slate-500'
+const TH = 'py-2.5 text-[13px] font-medium text-neutral-500'
 
 /** How many held newsletters the backend lists (`GET /api/v1/admin/newsletter/held`): as many shown means there may be more. */
 const HELD_LIST_LIMIT = 100
@@ -56,8 +56,8 @@ function Subscribers({ stats }: { stats: NewsletterStats }) {
     <dl className="mt-3 grid gap-3 sm:grid-cols-3">
       {items.map(({ key, value }) => (
         <div key={key} className={`${CARD} px-4 py-3`}>
-          <dt className="text-[13px] font-medium text-slate-600">{t(`${key}.label`)}</dt>
-          <dd className="mt-1 text-2xl font-semibold text-slate-900 tabular-nums">{numberFormat(locale).format(value)}</dd>
+          <dt className="text-[13px] font-medium text-neutral-600">{t(`${key}.label`)}</dt>
+          <dd className="mt-1 text-2xl font-semibold text-neutral-900 tabular-nums">{numberFormat(locale).format(value)}</dd>
           <dd className={`mt-1 ${META}`}>{t(`${key}.hint`)}</dd>
         </div>
       ))}
@@ -71,7 +71,7 @@ function Issues({ issues }: { issues: NewsletterIssue[] }) {
   return (
     <table className="mt-3 w-full table-fixed border-collapse text-left text-sm">
       <caption className="sr-only">{t('caption')}</caption>
-      <thead className="border-b border-slate-200">
+      <thead className="border-b border-neutral-200">
         <tr>
           {/* Below md only the post column remains; date, status and the four numbers wrap to a second line under the title. */}
           <th scope="col" className={`${TH} pr-4`}>
@@ -90,7 +90,7 @@ function Issues({ issues }: { issues: NewsletterIssue[] }) {
           ))}
         </tr>
       </thead>
-      <tbody className="divide-y divide-slate-100">
+      <tbody className="divide-y divide-neutral-100">
         {issues.map((issue) => {
           const created = formatDate(issue.createdAt, 'medium', locale)
           const status = ISSUE_STATUSES.includes(issue.status) ? t(`issueStatus.${issue.status}`) : issue.status
@@ -99,7 +99,7 @@ function Issues({ issues }: { issues: NewsletterIssue[] }) {
               <td className="py-3 pr-4">
                 <Link
                   href={`/admin/posts/${encodeURIComponent(issue.postId)}/edit`}
-                  className={`rounded-sm font-medium text-slate-900 break-words hover:underline hover:underline-offset-4 ${FOCUS_RING}`}
+                  className={`rounded-sm font-medium text-neutral-900 break-words hover:underline hover:underline-offset-4 ${FOCUS_RING}`}
                 >
                   {issue.title}
                 </Link>
@@ -109,12 +109,12 @@ function Issues({ issues }: { issues: NewsletterIssue[] }) {
                     .join(' · ')}
                 </p>
               </td>
-              <td className="hidden py-3 pr-4 text-slate-600 md:table-cell">
+              <td className="hidden py-3 pr-4 text-neutral-600 md:table-cell">
                 {created !== null && <time dateTime={issue.createdAt}>{created}</time>}
               </td>
-              <td className="hidden py-3 pr-4 text-slate-600 md:table-cell">{status}</td>
+              <td className="hidden py-3 pr-4 text-neutral-600 md:table-cell">{status}</td>
               {DELIVERY_COUNTS.map((key) => (
-                <td key={key} className="hidden py-3 pl-2 text-right text-slate-700 tabular-nums md:table-cell">
+                <td key={key} className="hidden py-3 pl-2 text-right text-neutral-700 tabular-nums md:table-cell">
                   {numberFormat(locale).format(issue[key])}
                 </td>
               ))}
@@ -132,7 +132,7 @@ function Failures({ failures }: { failures: NewsletterStats['failures'] }) {
   return (
     <table className="mt-3 w-full max-w-xl table-fixed border-collapse text-left text-sm">
       <caption className="sr-only">{t('caption')}</caption>
-      <thead className="border-b border-slate-200">
+      <thead className="border-b border-neutral-200">
         <tr>
           <th scope="col" className={`${TH} pr-4`}>
             {t('error')}
@@ -142,14 +142,14 @@ function Failures({ failures }: { failures: NewsletterStats['failures'] }) {
           </th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-slate-100">
+      <tbody className="divide-y divide-neutral-100">
         {failures.map(({ reason, count }) => (
           <tr key={reason} className="align-top">
             <td className="py-2.5 pr-4">
-              {FAILURE_REASONS.includes(reason) && <span className="block text-slate-900">{t(`reason.${reason}`)}</span>}
-              <code className="font-mono text-[13px] break-all text-slate-500">{reason}</code>
+              {FAILURE_REASONS.includes(reason) && <span className="block text-neutral-900">{t(`reason.${reason}`)}</span>}
+              <code className="font-mono text-[13px] break-all text-neutral-500">{reason}</code>
             </td>
-            <td className="py-2.5 text-right text-slate-700 tabular-nums">{numberFormat(locale).format(count)}</td>
+            <td className="py-2.5 text-right text-neutral-700 tabular-nums">{numberFormat(locale).format(count)}</td>
           </tr>
         ))}
       </tbody>

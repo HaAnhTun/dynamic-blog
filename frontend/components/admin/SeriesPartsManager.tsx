@@ -188,14 +188,14 @@ export default function SeriesPartsManager({ parts, candidates: initialCandidate
                 {/* The ordinal number is for sighted users; <ol> already announces the position to screen readers. It must be the FIRST
                     aria-hidden element of the row: the status dot and the button icon are also aria-hidden,
                     and come after it. A fixed column, right-aligned numbers: 9 and 10 line up. */}
-                <span aria-hidden="true" className="w-6 shrink-0 text-right text-sm tabular-nums text-slate-500">
+                <span aria-hidden="true" className="w-6 shrink-0 text-right text-sm tabular-nums text-neutral-500">
                   {index + 1}
                 </span>
                 {/* Phone: the button group wraps below the title, aligned with it; from sm it goes to the end of the
                     row. Three 32px buttons next to the title at 320px leave only about 100px for text. */}
                 <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
                   <div className="min-w-0 flex-1">
-                    <span data-title className="block text-[15px] font-medium break-words text-slate-900">
+                    <span data-title className="block text-[15px] font-medium break-words text-neutral-900">
                       {part.title}
                     </span>
                     {status !== null && (
@@ -301,7 +301,7 @@ export default function SeriesPartsManager({ parts, candidates: initialCandidate
           adding a post is not yet putting the post into the series. */}
       <div
         className={`mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border px-4 py-3 transition-colors duration-150 motion-reduce:transition-none sm:px-5 ${
-          dirty ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white'
+          dirty ? 'border-amber-300 bg-amber-50' : 'border-neutral-200 bg-white'
         }`}
       >
         <button ref={saveButton} type="button" disabled={pending} onClick={() => void save()} className={button('primary')}>

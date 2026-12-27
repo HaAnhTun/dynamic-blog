@@ -59,7 +59,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     // Flex rather than a two-column grid: the editor and the preview have no sidebar (AdminSidebar returns
     // null), and the content area then takes the full width instead of falling into the 15rem column.
     <DraftOwner owner={draftOwner}>
-      <div data-admin className="min-h-dvh bg-white text-slate-900 [color-scheme:light] lg:flex">
+      <div data-admin className="min-h-dvh bg-white text-neutral-900 [color-scheme:light] lg:flex">
         {/*
           Skip link: the first focusable thing on every admin page, so keyboard and screen reader users do not have to go
                   through the site name, the "Menu" button and the eight nav items on every page. The same classes

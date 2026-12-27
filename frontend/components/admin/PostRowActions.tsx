@@ -14,7 +14,7 @@ import { focusStayedIn, useRowAction } from './useRowAction'
  * 28px tall — still above the 24px minimum for fingers (WCAG 2.5.8). Faded with a wait cursor while pending.
  */
 const ROW_ACTION =
-  'inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-[13px] font-medium text-slate-600 transition-colors duration-150 motion-reduce:transition-none hover:bg-slate-100 hover:text-slate-900 aria-disabled:cursor-wait aria-disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand'
+  'inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-[13px] font-medium text-neutral-600 transition-colors duration-150 motion-reduce:transition-none hover:bg-neutral-100 hover:text-neutral-900 aria-disabled:cursor-wait aria-disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand'
 
 const ROW_DANGER = `${ROW_ACTION} text-red-700 hover:bg-red-50 hover:text-red-800`
 
@@ -180,7 +180,7 @@ export default function PostRowActions({ post }: { post: ListPost }) {
               title={post.featured ? t('featuredTitleOn') : t('featuredTitleOff')}
               className={`${ROW_ACTION} ${post.featured ? 'text-amber-800' : ''}`}
             >
-              <StarIcon size={14} className={post.featured ? 'fill-current text-amber-600' : 'text-slate-400'} />
+              <StarIcon size={14} className={post.featured ? 'fill-current text-amber-600' : 'text-neutral-400'} />
               {t('featured')} <span className="sr-only">{quoted}</span>
             </button>
           )}

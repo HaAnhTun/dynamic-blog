@@ -222,9 +222,9 @@ function ApplicationRow({
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-x-2">
             {/* <bdi>: a right-to-left name does not reorder the text around it. */}
-            <bdi className="font-medium text-slate-900 [overflow-wrap:anywhere]">{applicant.displayName}</bdi>
+            <bdi className="font-medium text-neutral-900 [overflow-wrap:anywhere]">{applicant.displayName}</bdi>
             {self && (
-              <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 text-[12px] leading-5 font-medium text-slate-600">
+              <span className="inline-flex items-center rounded-full border border-neutral-200 bg-neutral-50 px-2 text-[12px] leading-5 font-medium text-neutral-600">
                 {t('you')}
               </span>
             )}
@@ -247,11 +247,11 @@ function ApplicationRow({
           </p>
           {/* Plain React text, never HTML or markdown: `<script>` in the reason is just text. */}
           {application.motivation !== null ? (
-            <p className="mt-2 text-sm leading-6 whitespace-pre-wrap text-slate-800 [overflow-wrap:anywhere]">
+            <p className="mt-2 text-sm leading-6 whitespace-pre-wrap text-neutral-800 [overflow-wrap:anywhere]">
               {application.motivation}
             </p>
           ) : (
-            <p className="mt-2 text-sm leading-6 text-slate-500">{t('noReason')}</p>
+            <p className="mt-2 text-sm leading-6 text-neutral-500">{t('noReason')}</p>
           )}
         </div>
         {pending && !self && panel === null && (

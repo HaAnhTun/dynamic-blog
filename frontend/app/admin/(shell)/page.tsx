@@ -97,7 +97,7 @@ const DELETED_FLAG = '1'
 function PublishedDate({ post }: { post: PostSummary }) {
   const locale = asLocale(useLocale())
   const t = useTranslations('Admin.dashboard')
-  if (post.publishedAt === null) return <span className="text-slate-500">{t('notPublished')}</span>
+  if (post.publishedAt === null) return <span className="text-neutral-500">{t('notPublished')}</span>
   // Explicit timeZone, the rule lib/date.ts states for every date on the site: without it
   // the rendered date depends on the server's zone, and the test that guards it cannot
   // fail on a UTC host.
@@ -109,7 +109,7 @@ function PublishedDate({ post }: { post: PostSummary }) {
  * tab); "Views" is a number, not clickable, so no hover. In the DOM the label comes before the number so the accessible
  * name reads "Draft 2"; on screen the big number sits on top thanks to flex-col-reverse.
  *
- * The dividers are the 1px gap of the grid over a slate-200 background (`gap-px`), so it is right both when the grid is 2×2 on
+ * The dividers are the 1px gap of the grid over a neutral-200 background (`gap-px`), so it is right both when the grid is 2×2 on
  * phones and 1×4 from sm, with no border to compute per cell.
  *
  * Changing status keeps every other filter (search box, category, tag, sort, "Needs attention"), back to the first page.
@@ -125,9 +125,9 @@ function Overview({ counts, state }: { counts: PostCounts; state: ListState }) {
     { key: 'draft', value: counts.draft },
   ]
   const cell = 'relative flex flex-col-reverse gap-1 px-4 py-3.5 sm:px-5'
-  const number = 'text-2xl font-semibold tabular-nums tracking-tight text-slate-900'
+  const number = 'text-2xl font-semibold tabular-nums tracking-tight text-neutral-900'
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 sm:grid-cols-4">
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-neutral-200 bg-neutral-200 sm:grid-cols-4">
       {filters.map(({ key, value }) => {
         const current = state.status === key
         return (
@@ -137,11 +137,11 @@ function Overview({ counts, state }: { counts: PostCounts; state: ListState }) {
             aria-current={current ? 'page' : undefined}
             className={`${cell} transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 outline-brand ${
               current
-                ? 'bg-slate-50 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-slate-900'
-                : 'bg-white hover:bg-slate-50'
+                ? 'bg-neutral-50 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-neutral-900'
+                : 'bg-white hover:bg-neutral-50'
             }`}
           >
-            <span className={`text-[13px] ${current ? 'font-medium text-slate-900' : 'text-slate-600'}`}>
+            <span className={`text-[13px] ${current ? 'font-medium text-neutral-900' : 'text-neutral-600'}`}>
               {t(`filters.${key}`)}
             </span>
             {/* A space between the two elements: the accessible name concatenates the children text without adding
@@ -151,7 +151,7 @@ function Overview({ counts, state }: { counts: PostCounts; state: ListState }) {
         )
       })}
       <p className={`${cell} bg-white`}>
-        <span className="text-[13px] text-slate-600">{t('views')}</span>{' '}
+        <span className="text-[13px] text-neutral-600">{t('views')}</span>{' '}
         <span className={number}>{numberFormat(locale).format(counts.views)}</span>
       </p>
     </div>
@@ -186,13 +186,13 @@ function Attention({
         {issues.map((check, index) => {
           const current = state.health === check.key
           return (
-            <li key={check.key} className="text-slate-600">
+            <li key={check.key} className="text-neutral-600">
               <Link
                 href={listHref({ ...state, status: 'all', health: current ? null : check.key, page: undefined })}
                 aria-current={current ? 'page' : undefined}
                 title={t(`health.${check.key}.hint`)}
-                className={`rounded-sm underline decoration-slate-300 underline-offset-4 transition-colors duration-150 motion-reduce:transition-none hover:text-slate-900 hover:decoration-slate-900 ${FOCUS_RING} ${
-                  current ? 'font-medium text-slate-900 decoration-slate-900' : ''
+                className={`rounded-sm underline decoration-neutral-300 underline-offset-4 transition-colors duration-150 motion-reduce:transition-none hover:text-neutral-900 hover:decoration-neutral-900 ${FOCUS_RING} ${
+                  current ? 'font-medium text-neutral-900 decoration-neutral-900' : ''
                 }`}
               >
                 {t(`health.${check.key}.item`, { count: counts[check.key] })}
@@ -236,7 +236,7 @@ function Toolbar({ state, categories, tags }: { state: ListState; categories: Op
         <label htmlFor="admin-post-search" className="sr-only">
           {t('searchLabel')}
         </label>
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-500" />
+        <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-neutral-500" />
         <input
           id="admin-post-search"
           type="search"
@@ -327,22 +327,22 @@ function ActiveFilters({ state, categories, tags }: { state: ListState; categori
   if (chips.length === 0) return null
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
-      <span className="text-slate-500">{t('label')}</span>
+      <span className="text-neutral-500">{t('label')}</span>
       {chips.map((chip) => (
         <Link
           key={chip.key}
           href={chip.href}
-          className={`inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white py-0.5 pr-1.5 pl-2.5 text-slate-700 transition-colors duration-150 motion-reduce:transition-none hover:border-slate-400 hover:bg-slate-50 ${FOCUS_RING}`}
+          className={`inline-flex items-center gap-1 rounded-full border border-neutral-300 bg-white py-0.5 pr-1.5 pl-2.5 text-neutral-700 transition-colors duration-150 motion-reduce:transition-none hover:border-neutral-400 hover:bg-neutral-50 ${FOCUS_RING}`}
         >
           {chip.label}
-          <XIcon size={14} className="text-slate-500" />
+          <XIcon size={14} className="text-neutral-500" />
           <span className="sr-only">{t('remove')}</span>
         </Link>
       ))}
       {chips.length > 1 && (
         <Link
           href={listHref({ status: state.status, query: '' })}
-          className={`rounded-sm text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-slate-900 ${FOCUS_RING}`}
+          className={`rounded-sm text-neutral-600 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-900 ${FOCUS_RING}`}
         >
           {t('clearAll')}
         </Link>
@@ -374,7 +374,7 @@ function PostMeta({ post, sort }: { post: PostSummary; sort: SortOrder }) {
       </span>
       {edited !== null && (
         <span className={item}>
-          <PenLineIcon size={14} className="text-slate-400" />
+          <PenLineIcon size={14} className="text-neutral-400" />
           {/* The word and <time> in one span: textContent reads "edited 2 Oct 2026" together. */}
           <span>
             {t.rich('edited', {
@@ -391,24 +391,24 @@ function PostMeta({ post, sort }: { post: PostSummary; sort: SortOrder }) {
       )}
       {post.category !== null && (
         <span className={item}>
-          <FolderIcon size={14} className="text-slate-400" />
+          <FolderIcon size={14} className="text-neutral-400" />
           {post.category.name}
         </span>
       )}
       {series !== null && (
         <span className={item}>
-          <LayersIcon size={14} className="text-slate-400" />
+          <LayersIcon size={14} className="text-neutral-400" />
           {t('seriesPart', { title: series.title, position: series.position })}
         </span>
       )}
       {post.featured && (
-        <span className={`${item} text-slate-700`}>
+        <span className={`${item} text-neutral-700`}>
           <StarIcon size={14} className="text-amber-600" />
           {typeof post.featuredRank === 'number' ? t('featuredRanked', { rank: post.featuredRank }) : t('featured')}
         </span>
       )}
       <span className={item}>
-        <ClockIcon size={14} className="text-slate-400" />
+        <ClockIcon size={14} className="text-neutral-400" />
         {t('readingMinutes', { minutes: post.readingMinutes })}
       </span>
       {post.status === 'PUBLISHED' && (
@@ -416,7 +416,7 @@ function PostMeta({ post, sort }: { post: PostSummary; sort: SortOrder }) {
           href={`/posts/${encodeURIComponent(post.slug)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className={`${item} rounded-sm font-medium text-slate-600 underline-offset-4 hover:text-slate-900 hover:underline ${FOCUS_RING}`}
+          className={`${item} rounded-sm font-medium text-neutral-600 underline-offset-4 hover:text-neutral-900 hover:underline ${FOCUS_RING}`}
         >
           {/* A space OUTSIDE the span: the accessible name trims leading/trailing whitespace of each child element. */}
           {t('view')} <span className="sr-only">{t('viewSr', { title: post.title })}</span>
@@ -435,11 +435,11 @@ function PostMeta({ post, sort }: { post: PostSummary; sort: SortOrder }) {
 function PostsTable({ posts, caption, sort }: { posts: PostSummary[]; caption: string; sort: SortOrder }) {
   const locale = asLocale(useLocale())
   const t = useTranslations('Admin.dashboard.table')
-  const th = 'py-2.5 text-[13px] font-medium text-slate-500'
+  const th = 'py-2.5 text-[13px] font-medium text-neutral-500'
   return (
     <table className="w-full table-fixed border-collapse text-left text-sm">
       <caption className="sr-only">{caption}</caption>
-      <thead className="border-b border-slate-200">
+      <thead className="border-b border-neutral-200">
         <tr>
           {/* Select column: the column head is the "select the whole page" box, so the name of the column is the name of that box. */}
           <th scope="col" className={`${th} w-9`}>
@@ -459,11 +459,11 @@ function PostsTable({ posts, caption, sort }: { posts: PostSummary[]; caption: s
           </th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-slate-100">
+      <tbody className="divide-y divide-neutral-100">
         {posts.map((post) => (
           <tr
             key={post.id}
-            className="align-top transition-colors duration-150 motion-reduce:transition-none hover:bg-slate-50/70"
+            className="align-top transition-colors duration-150 motion-reduce:transition-none hover:bg-neutral-50/70"
           >
             {/* py-3 + a 32px cell: the centre of the select box lines up with the centre of the title's first line (py-4 + a 24px line). */}
             <td className="py-3">
@@ -476,7 +476,7 @@ function PostsTable({ posts, caption, sort }: { posts: PostSummary[]; caption: s
                   {/* The title is the post edit link, like Ghost's post list: click the very thing you are looking for. */}
                   <Link
                     href={`/admin/posts/${post.id}/edit`}
-                    className={`rounded-sm text-[15px] font-semibold leading-6 text-slate-900 break-words hover:underline hover:underline-offset-4 ${FOCUS_RING}`}
+                    className={`rounded-sm text-[15px] font-semibold leading-6 text-neutral-900 break-words hover:underline hover:underline-offset-4 ${FOCUS_RING}`}
                   >
                     {post.title}
                   </Link>
@@ -488,14 +488,14 @@ function PostsTable({ posts, caption, sort }: { posts: PostSummary[]; caption: s
             <td className="hidden py-4 pr-4 sm:table-cell">
               <StatusBadge status={post.status} />
             </td>
-            <td className="hidden py-4 pr-4 text-slate-600 md:table-cell">
+            <td className="hidden py-4 pr-4 text-neutral-600 md:table-cell">
               <PublishedDate post={post} />
             </td>
-            <td className="hidden py-4 text-right tabular-nums text-slate-600 lg:table-cell">
+            <td className="hidden py-4 text-right tabular-nums text-neutral-600 lg:table-cell">
               {post.status === 'PUBLISHED' ? (
                 numberFormat(locale).format(post.viewCount ?? 0)
               ) : (
-                <span className="text-slate-500">—</span>
+                <span className="text-neutral-500">—</span>
               )}
             </td>
           </tr>
@@ -618,10 +618,10 @@ export default async function AdminPostsPage({
       <Attention counts={healthCount} state={state} checks={checks} />
 
       <div className="mt-8 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <h2 className="shrink-0 text-sm font-medium text-slate-900">
+        <h2 className="shrink-0 text-sm font-medium text-neutral-900">
           {/* A space between the two parts: the accessible name concatenates the children text, without it it is "Filter results12 posts". */}
           {narrowed ? t('results') : filterLabel}{' '}
-          <span className="ml-1 font-normal text-slate-500">{t('postCount', { count: filtered.length })}</span>
+          <span className="ml-1 font-normal text-neutral-500">{t('postCount', { count: filtered.length })}</span>
         </h2>
         <Toolbar state={state} categories={categories} tags={tags} />
       </div>

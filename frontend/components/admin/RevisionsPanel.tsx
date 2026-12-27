@@ -123,11 +123,11 @@ export default function RevisionsPanel({ revisions, dirty, busy, onLoad, onResto
       </h3>
 
       {revisions === null ? (
-        <p className="text-[13px] leading-5 text-slate-600">{t('loadFailed')}</p>
+        <p className="text-[13px] leading-5 text-neutral-600">{t('loadFailed')}</p>
       ) : revisions.length === 0 ? (
-        <p className="text-[13px] leading-5 text-slate-600">{t('empty')}</p>
+        <p className="text-[13px] leading-5 text-neutral-600">{t('empty')}</p>
       ) : (
-        <ol className="divide-y divide-slate-200/70">
+        <ol className="divide-y divide-neutral-200/70">
           {revisions.map((revision) => {
             const time = timeOf(revision)
             const open = openId === revision.id
@@ -137,7 +137,7 @@ export default function RevisionsPanel({ revisions, dirty, busy, onLoad, onResto
               <li key={revision.id} className="py-2">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="truncate text-[13px] text-slate-800">{revision.title}</p>
+                    <p className="truncate text-[13px] text-neutral-800">{revision.title}</p>
                     <p className={META}>
                       <time dateTime={revision.createdAt}>{time}</time>
                     </p>
@@ -148,28 +148,28 @@ export default function RevisionsPanel({ revisions, dirty, busy, onLoad, onResto
                     aria-controls={open ? detailId : undefined}
                     aria-label={t('viewAria', { time })}
                     onClick={() => void toggle(revision.id)}
-                    className={button('ghost', 'sm', open ? 'bg-slate-200/70 px-2 text-slate-900' : 'px-2')}
+                    className={button('ghost', 'sm', open ? 'bg-neutral-200/70 px-2 text-neutral-900' : 'px-2')}
                   >
                     {t('view')}
                   </button>
                 </div>
 
                 {open && (
-                  <div id={detailId} className="mt-2 rounded-md border border-slate-200 bg-white p-3">
+                  <div id={detailId} className="mt-2 rounded-md border border-neutral-200 bg-white p-3">
                     {loadingId === revision.id || full === undefined ? (
                       <p className={META}>{t('loading')}</p>
                     ) : (
                       <>
-                        <p className="text-sm font-semibold text-slate-900">{full.title}</p>
+                        <p className="text-sm font-semibold text-neutral-900">{full.title}</p>
                         {full.excerpt !== null && full.excerpt.trim() !== '' && (
-                          <p className="mt-1 text-[13px] leading-5 text-slate-600">{full.excerpt}</p>
+                          <p className="mt-1 text-[13px] leading-5 text-neutral-600">{full.excerpt}</p>
                         )}
                         {/* Raw text, read-only, scrollable by keyboard (a named region that receives focus). */}
                         <pre
                           role="region"
                           aria-label={t('textRegionAria', { time })}
                           tabIndex={0}
-                          className={`mt-2 max-h-64 overflow-auto rounded bg-slate-50 p-2 font-mono text-[12px] leading-5 break-words whitespace-pre-wrap text-slate-700 ${FOCUS_RING}`}
+                          className={`mt-2 max-h-64 overflow-auto rounded bg-neutral-50 p-2 font-mono text-[12px] leading-5 break-words whitespace-pre-wrap text-neutral-700 ${FOCUS_RING}`}
                         >
                           {full.content}
                         </pre>

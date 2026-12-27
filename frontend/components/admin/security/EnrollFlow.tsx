@@ -142,7 +142,7 @@ export default function EnrollFlow({
       <ErrorAlert>{error}</ErrorAlert>
       {expired && restartHref !== undefined && (
         <p>
-          <Link href={restartHref} className="text-sm font-medium text-slate-900 underline underline-offset-4">
+          <Link href={restartHref} className="text-sm font-medium text-neutral-900 underline underline-offset-4">
             {t('login.mfa.back')}
           </Link>
         </p>
@@ -193,7 +193,7 @@ export default function EnrollFlow({
 
   return (
     <form method="post" action={beginUrl} onSubmit={begin} noValidate className="space-y-4">
-      {lead !== undefined && <p className="text-sm leading-6 text-slate-600">{lead}</p>}
+      {lead !== undefined && <p className="text-sm leading-6 text-neutral-600">{lead}</p>}
       {active.includes('enrollmentCode') && (
         <div>
           <label htmlFor={ids.enrollmentCode} className={LABEL}>

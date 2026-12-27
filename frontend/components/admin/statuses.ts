@@ -8,19 +8,19 @@ import type { AuthorApplicationStatus, CommentStatus, UserRole, UserStatus } fro
  * take its translator as the last argument.
  *
  * The same rules as posts: color is never the only information (text always goes with it, see ToneBadge in
- * primitives.tsx), text is no paler than slate-500 (4.76:1 on white), and an unknown value — the backend
+ * primitives.tsx), text is no paler than neutral-500 (4.73:1 on white), and an unknown value — the backend
  * adding a status later — shows its name verbatim rather than becoming an empty cell.
  */
 
 export type StatusLook = { label: string; tone: string }
 type StatusEntry = { labelKey: string; tone: string }
 
-const UNKNOWN_TONE = 'text-slate-600'
+const UNKNOWN_TONE = 'text-neutral-600'
 
 export const COMMENT_STATUS: Record<CommentStatus, StatusEntry> = {
   VISIBLE: { labelKey: 'comment.VISIBLE', tone: 'text-emerald-700' },
   HIDDEN: { labelKey: 'comment.HIDDEN', tone: 'text-amber-700' },
-  DELETED: { labelKey: 'comment.DELETED', tone: 'text-slate-500' },
+  DELETED: { labelKey: 'comment.DELETED', tone: 'text-neutral-500' },
 }
 
 /**

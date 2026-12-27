@@ -39,7 +39,7 @@ export default function AdminLanguageSwitcher({ className }: { className?: strin
             value={locale}
             lang={locale}
             aria-pressed={locale === current}
-            className={button('ghost', 'sm', locale === current ? 'bg-slate-200/70 text-slate-900' : '')}
+            className={button('ghost', 'sm', locale === current ? 'bg-neutral-200/70 text-neutral-900' : '')}
           >
             {LANGUAGE_NAMES[locale]}
           </button>

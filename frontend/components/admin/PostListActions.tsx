@@ -292,9 +292,9 @@ function BulkBar({ status }: { status: RefObject<HTMLParagraphElement | null> })
         <div
           role="group"
           aria-labelledby={countId}
-          className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"
+          className="flex flex-wrap items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2"
         >
-          <p id={countId} className="mr-auto text-[13px] font-medium text-slate-800">
+          <p id={countId} className="mr-auto text-[13px] font-medium text-neutral-800">
             {t('selected', { count: chosen.length })}
           </p>
           {toPublish.length > 0 && (

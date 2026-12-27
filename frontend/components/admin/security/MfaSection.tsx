@@ -112,7 +112,7 @@ export default function MfaSection({
       )}
 
       {action !== null && (
-        <div className="mt-4 border-t border-slate-200 pt-5">
+        <div className="mt-4 border-t border-neutral-200 pt-5">
           {action === 'turnOn' && (
             <EnrollFlow
               beginUrl={ENDPOINTS.enrollBegin}

@@ -94,8 +94,8 @@ export function isCurrentAdminSection(pathname: string, item: AdminSection): boo
 /** One sidebar item. Taller on phones (36px) because it is a touch target in the dropdown menu. */
 const ITEM =
   'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors duration-150 motion-reduce:transition-none lg:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand'
-const ITEM_IDLE = 'text-slate-600 hover:bg-slate-200/60 hover:text-slate-900'
-const ITEM_CURRENT = 'bg-slate-200/70 text-slate-900'
+const ITEM_IDLE = 'text-neutral-600 hover:bg-neutral-200/60 hover:text-neutral-900'
+const ITEM_CURRENT = 'bg-neutral-200/70 text-neutral-900'
 
 export default function AdminNav({
   role,
@@ -134,7 +134,7 @@ export default function AdminNav({
                 onClick={onNavigate}
                 className={`${ITEM} ${current ? ITEM_CURRENT : ITEM_IDLE}`}
               >
-                <Icon className={current ? 'text-slate-900' : 'text-slate-500'} />
+                <Icon className={current ? 'text-neutral-900' : 'text-neutral-500'} />
                 {t(`nav.${item.labelKey}`)}
               </Link>
             </li>
@@ -154,17 +154,17 @@ export default function AdminNav({
           {t('newPost')}
         </Link>
         <Link href="/" onClick={onNavigate} className={`${ITEM} ${ITEM_IDLE}`}>
-          <ArrowUpRightIcon className="text-slate-500" />
+          <ArrowUpRightIcon className="text-neutral-500" />
           {t('viewBlog')}
         </Link>
       </div>
 
       <AdminLanguageSwitcher className="mt-auto lg:px-1" />
 
-      <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-4 lg:px-1">
+      <div className="flex items-center justify-between gap-3 border-t border-neutral-200 pt-4 lg:px-1">
         {role !== null ? (
-          <p className="min-w-0 text-[13px] text-slate-500">
-            {t.rich('role', { role, strong: (chunks) => <span className="font-medium text-slate-700">{chunks}</span> })}
+          <p className="min-w-0 text-[13px] text-neutral-500">
+            {t.rich('role', { role, strong: (chunks) => <span className="font-medium text-neutral-700">{chunks}</span> })}
           </p>
         ) : (
           <span />

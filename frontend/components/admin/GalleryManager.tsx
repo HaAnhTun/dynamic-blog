@@ -311,7 +311,7 @@ function PhotoRow({
             {/* The ordinal number is for sighted users; <ol> already announces the position to screen readers. */}
             <span
               aria-hidden="true"
-              className="absolute top-2 left-2 min-w-6 rounded bg-slate-900/80 px-1.5 text-center text-xs leading-5 font-semibold tabular-nums text-white"
+              className="absolute top-2 left-2 min-w-6 rounded bg-neutral-900/80 px-1.5 text-center text-xs leading-5 font-semibold tabular-nums text-white"
             >
               {position}
             </span>

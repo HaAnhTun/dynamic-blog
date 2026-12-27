@@ -126,13 +126,13 @@ export default function UserTable({
     (row) => (statusFilter !== null && row.status !== statusFilter) || (roleFilter !== null && row.role !== roleFilter),
   ).length
 
-  const th = 'py-2.5 text-[13px] font-medium text-slate-500'
+  const th = 'py-2.5 text-[13px] font-medium text-neutral-500'
 
   return (
     <>
       <table ref={table} tabIndex={-1} className={`w-full table-fixed border-collapse text-left text-sm ${FOCUS_RING}`}>
         <caption className="sr-only">{caption}</caption>
-        <thead className="border-b border-slate-200">
+        <thead className="border-b border-neutral-200">
           <tr>
             {/* Less important columns hide progressively as the screen narrows; what they say goes on a secondary line under the name. */}
             <th scope="col" className={`${th} pr-4`}>
@@ -361,8 +361,8 @@ function UserRow({
   return (
     <>
       <tr
-        className={`align-top transition-colors duration-150 motion-reduce:transition-none hover:bg-slate-50/70 ${
-          first ? '' : 'border-t border-slate-100'
+        className={`align-top transition-colors duration-150 motion-reduce:transition-none hover:bg-neutral-50/70 ${
+          first ? '' : 'border-t border-neutral-100'
         }`}
       >
         <td className="py-3.5 pr-4">
@@ -371,11 +371,11 @@ function UserRow({
             <div className="min-w-0">
               <p className="flex flex-wrap items-center gap-x-2">
                 {/* <bdi>: a right-to-left name does not reorder the text around it. */}
-                <bdi ref={nameText} tabIndex={-1} className="font-medium text-slate-900 [overflow-wrap:anywhere]">
+                <bdi ref={nameText} tabIndex={-1} className="font-medium text-neutral-900 [overflow-wrap:anywhere]">
                   {name}
                 </bdi>
                 {self && (
-                  <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 text-[12px] leading-5 font-medium text-slate-600">
+                  <span className="inline-flex items-center rounded-full border border-neutral-200 bg-neutral-50 px-2 text-[12px] leading-5 font-medium text-neutral-600">
                     {t('you')}
                   </span>
                 )}
@@ -386,14 +386,14 @@ function UserRow({
             </div>
           </div>
         </td>
-        <td className="hidden py-3.5 pr-4 text-slate-700 sm:table-cell">{roleLabel(user.role, tStatuses)}</td>
+        <td className="hidden py-3.5 pr-4 text-neutral-700 sm:table-cell">{roleLabel(user.role, tStatuses)}</td>
         <td className="hidden py-3.5 pr-4 sm:table-cell">
           <ToneBadge label={look.label} tone={look.tone} />
         </td>
-        <td className="hidden py-3.5 pr-4 text-slate-600 md:table-cell">
+        <td className="hidden py-3.5 pr-4 text-neutral-600 md:table-cell">
           <UserDate iso={user.createdAt} />
         </td>
-        <td className="hidden py-3.5 pr-4 text-slate-600 xl:table-cell">
+        <td className="hidden py-3.5 pr-4 text-neutral-600 xl:table-cell">
           <LastLogin iso={user.lastLoginAt} />
         </td>
         <td className="py-3 text-right">
@@ -608,5 +608,5 @@ function UserDate({ iso }: { iso: string }) {
 /** `lastLoginAt` only records GitHub logins: a password-only account is always null. */
 function LastLogin({ iso }: { iso: string | null }) {
   const t = useTranslations('Admin.users.table')
-  return iso === null ? <span className="text-slate-500">{t('neverLoggedIn')}</span> : <UserDate iso={iso} />
+  return iso === null ? <span className="text-neutral-500">{t('neverLoggedIn')}</span> : <UserDate iso={iso} />
 }

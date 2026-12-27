@@ -64,7 +64,7 @@ export default async function SettingsSectionPage({
         {LOCALES.map((candidate) => (
           <span key={candidate} className="flex items-center gap-2">
             {candidate === locale ? (
-              <span aria-current="page" className="text-sm font-semibold text-slate-900">
+              <span aria-current="page" className="text-sm font-semibold text-neutral-900">
                 {t(`locales.${candidate}`)}
               </span>
             ) : (
@@ -80,13 +80,13 @@ export default async function SettingsSectionPage({
       {row === null && <p className={`mb-4 ${STATUS_TEXT}`}>{t('notSaved')}</p>}
 
       <details className={`mb-8 p-4 ${CARD}`}>
-        <summary className="cursor-pointer text-sm font-medium text-slate-800">
+        <summary className="cursor-pointer text-sm font-medium text-neutral-800">
           {t('otherLanguage', { language: t(`locales.${other}`) })}
         </summary>
         {otherRow === null ? (
           <p className={`mt-3 ${META}`}>{t('otherMissing')}</p>
         ) : (
-          <pre className="mt-3 max-h-96 overflow-auto rounded-md bg-slate-50 p-3 font-mono text-xs leading-5 whitespace-pre-wrap text-slate-800">
+          <pre className="mt-3 max-h-96 overflow-auto rounded-md bg-neutral-50 p-3 font-mono text-xs leading-5 whitespace-pre-wrap text-neutral-800">
             {JSON.stringify(otherRow.payload, null, 2)}
           </pre>
         )}

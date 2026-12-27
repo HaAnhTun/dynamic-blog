@@ -28,7 +28,7 @@ function countLine(series: SeriesAdmin, t: Translator): string {
  * because LIST clips anything overflowing the rounded corner.
  */
 const ROW_LINK =
-  'block text-[15px] font-medium break-words text-slate-900 outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-brand'
+  'block text-[15px] font-medium break-words text-neutral-900 outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-brand'
 
 function SeriesRow({ series }: { series: SeriesAdmin }) {
   const t = useTranslations('Admin.series')
@@ -36,7 +36,7 @@ function SeriesRow({ series }: { series: SeriesAdmin }) {
   // looks for a just-created series on /series and thinks it is broken.
   const hidden = !series.posts.some((post) => post.status === 'PUBLISHED')
   return (
-    <li className="group relative flex items-center gap-3 px-4 py-3 transition-colors duration-150 motion-reduce:transition-none hover:bg-slate-50 sm:gap-4 sm:px-5">
+    <li className="group relative flex items-center gap-3 px-4 py-3 transition-colors duration-150 motion-reduce:transition-none hover:bg-neutral-50 sm:gap-4 sm:px-5">
       <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
         <div className="min-w-0 flex-1">
           <Link href={`/admin/series/${encodeURIComponent(series.id)}`} className={ROW_LINK}>
@@ -60,7 +60,7 @@ function SeriesRow({ series }: { series: SeriesAdmin }) {
           </p>
         )}
       </div>
-      <ChevronRightIcon className="text-slate-500 transition-colors duration-150 motion-reduce:transition-none group-hover:text-slate-900" />
+      <ChevronRightIcon className="text-neutral-500 transition-colors duration-150 motion-reduce:transition-none group-hover:text-neutral-900" />
     </li>
   )
 }

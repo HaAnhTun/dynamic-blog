@@ -92,12 +92,12 @@ export default function TranslationsPanel({
       ) : (
         <ul aria-label={t('listLabel')} className="mt-2 space-y-2">
           {members.map((member) => (
-            <li key={member.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-5 text-slate-700">
-              <span className="font-medium text-slate-900">{languageName(member.language)}</span>
+            <li key={member.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-5 text-neutral-700">
+              <span className="font-medium text-neutral-900">{languageName(member.language)}</span>
               <StatusBadge status={member.status} />
               <Link
                 href={`/admin/posts/${encodeURIComponent(member.id)}/edit`}
-                className={`min-w-0 rounded-sm break-words underline decoration-slate-300 underline-offset-4 hover:text-slate-900 ${FOCUS_RING}`}
+                className={`min-w-0 rounded-sm break-words underline decoration-neutral-300 underline-offset-4 hover:text-neutral-900 ${FOCUS_RING}`}
               >
                 {member.title}
                 <span className="sr-only"> ({t('edit')})</span>
@@ -133,7 +133,7 @@ export default function TranslationsPanel({
             ))}
           </select>
           <label htmlFor={`${id}-create-slug`} className={LABEL}>
-            {t('createSlug')} <span className="font-normal text-slate-500">{t('optional')}</span>
+            {t('createSlug')} <span className="font-normal text-neutral-500">{t('optional')}</span>
           </label>
           <input
             id={`${id}-create-slug`}

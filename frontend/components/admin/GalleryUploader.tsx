@@ -42,7 +42,8 @@ export function isOutcomeError(value: unknown): value is { error: string } {
  */
 export const PHOTO_ROW_LAYOUT = 'flex flex-col gap-4 @xl:flex-row @xl:gap-6'
 export const PHOTO_ROW_ASIDE = 'flex shrink-0 flex-col gap-3 @xl:w-44'
-export const PHOTO_FRAME = 'relative block aspect-[4/3] w-full overflow-hidden rounded-md border border-slate-200 bg-slate-100'
+export const PHOTO_FRAME =
+  'relative block aspect-[4/3] w-full overflow-hidden rounded-md border border-neutral-200 bg-neutral-100'
 
 /**
  * `sizes` of the image in PHOTO_FRAME. Because the layout switch is a container query, `sizes` (which only knows the
@@ -144,7 +145,7 @@ export function PhotoFieldInputs({
               aria-describedby={id('published-hint')}
               className={CHECKBOX}
             />
-            <label htmlFor={id('published')} className="text-sm font-medium text-slate-800">
+            <label htmlFor={id('published')} className="text-sm font-medium text-neutral-800">
               {t('publishedLabel')}
             </label>
           </div>
@@ -380,13 +381,13 @@ export default function GalleryUploader({ onUpload, onUploaded, onBusyChange }: 
           onDragOver={dragOver}
           onDragLeave={dragLeave}
           onDrop={dropFiles}
-          className="group relative flex flex-col items-center rounded-lg border-2 border-dashed border-slate-300 bg-white px-4 py-8 text-center transition-colors duration-150 motion-reduce:transition-none data-dragging:border-slate-500 data-dragging:bg-slate-50 sm:px-6 sm:py-10"
+          className="group relative flex flex-col items-center rounded-lg border-2 border-dashed border-neutral-300 bg-white px-4 py-8 text-center transition-colors duration-150 motion-reduce:transition-none data-dragging:border-neutral-500 data-dragging:bg-neutral-50 sm:px-6 sm:py-10"
         >
-          <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors duration-150 motion-reduce:transition-none group-data-dragging:bg-white group-data-dragging:text-slate-900">
+          <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 text-neutral-500 transition-colors duration-150 motion-reduce:transition-none group-data-dragging:bg-white group-data-dragging:text-neutral-900">
             <ImagePlusIcon size={20} />
           </span>
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="text-sm text-slate-700">{t('dropPrompt')}</span>
+            <span className="text-sm text-neutral-700">{t('dropPrompt')}</span>
             {/* No `name`: see the component comment. `peer`: the label right after it carries the focus ring
                 and the locked look of the input, because nobody sees the input itself. */}
             <input
@@ -440,7 +441,7 @@ export default function GalleryUploader({ onUpload, onUploaded, onBusyChange }: 
                   </div>
                   <div className="min-w-0 flex-1 space-y-5">
                     <div className="flex items-start justify-between gap-3">
-                      <p className="min-w-0 pt-1.5 text-sm font-medium break-all text-slate-900">{item.file.name}</p>
+                      <p className="min-w-0 pt-1.5 text-sm font-medium break-all text-neutral-900">{item.file.name}</p>
                       <button
                         type="button"
                         disabled={busy}

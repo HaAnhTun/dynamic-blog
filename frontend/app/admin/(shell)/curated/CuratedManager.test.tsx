@@ -318,15 +318,15 @@ describe('CuratedManager: focus after removing a post', () => {
     expect(up).toHaveFocus()
   })
 
-  it('the ordinal has enough contrast on white: slate-500, not slate-400 (2.63:1)', () => {
+  it('the ordinal has enough contrast on white: neutral-500, not neutral-400 (2.63:1)', () => {
     renderManager()
 
     const number = within(screen.getByRole('list', { name: msg('Admin.curated.orderLabel') }))
       .getAllByRole('listitem')[0]
       .querySelector('[aria-hidden="true"]')
     expect(number).toHaveTextContent('1')
-    expect(number).toHaveClass('text-slate-500')
-    expect(number).not.toHaveClass('text-slate-400')
+    expect(number).toHaveClass('text-neutral-500')
+    expect(number).not.toHaveClass('text-neutral-400')
   })
 })
 
@@ -350,7 +350,7 @@ describe('CuratedManager: list structure is readable', () => {
     expect(homeTitles()).toEqual(['Post A', 'Post B', 'Post D'])
   })
 
-  it('every row, including one with a status dot: the first aria-hidden element is the slate-500 ordinal', () => {
+  it('every row, including one with a status dot: the first aria-hidden element is the neutral-500 ordinal', () => {
     // The contrast test above only looks at the first row, a published one. The dot of "Draft" and the icons of the
     // buttons are also aria-hidden: they must come after the number, otherwise that test measures the wrong element.
     renderManager([A, item('n', { status: 'DRAFT', publishedAt: null }), B])
@@ -359,7 +359,7 @@ describe('CuratedManager: list structure is readable', () => {
     rows.forEach((row, index) => {
       const number = row.querySelector('[aria-hidden="true"]')
       expect(number).toHaveTextContent(String(index + 1))
-      expect(number).toHaveClass('text-slate-500')
+      expect(number).toHaveClass('text-neutral-500')
     })
   })
 

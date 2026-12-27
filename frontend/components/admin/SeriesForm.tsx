@@ -137,7 +137,7 @@ export default function SeriesForm({ series, onSubmit }: SeriesFormProps) {
         <p id={`${slugId}-hint`} className={HINT}>
           {/* break-words: the details column is only 20rem wide; the slug breaks at hyphens, and a continuous run
               longer than the line gets broken midway instead of overflowing sideways. */}
-          <span className="font-mono break-words text-slate-600">/series/{slug.trim() || '…'}</span>
+          <span className="font-mono break-words text-neutral-600">/series/{slug.trim() || '…'}</span>
           {' · '}
           {creating
             ? t('slugHintCreate')

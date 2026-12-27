@@ -65,7 +65,7 @@ export default function StepUpForm({
 
   return (
     <form method="post" action={url} onSubmit={submit} noValidate className="space-y-4">
-      {lead !== undefined && <p className="text-sm leading-6 text-slate-600">{lead}</p>}
+      {lead !== undefined && <p className="text-sm leading-6 text-neutral-600">{lead}</p>}
       <div>
         <label htmlFor={codeId} className={LABEL}>
           {t('currentCode')}

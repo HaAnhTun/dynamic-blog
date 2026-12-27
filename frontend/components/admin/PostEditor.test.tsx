@@ -873,7 +873,7 @@ describe('PostEditor — writing desk (redesigned Ghost-style)', () => {
     render(<PostEditor {...baseProps} />)
 
     expect(screen.queryByRole('button', { name: PUBLISH })).toBeNull()
-    expect(screen.getByRole('button', { name: msg('Site.comments.item.editSave') })).toHaveClass('bg-slate-900')
+    expect(screen.getByRole('button', { name: msg('Site.comments.item.editSave') })).toHaveClass('bg-neutral-900')
     expect(status()).toHaveTextContent('')
     expect(screen.getByRole('heading', { level: 1, name: msg('Admin.editor.titleNew') })).toBeInTheDocument()
   })

@@ -42,7 +42,7 @@ export function quotaLevel(ratio: number): QuotaLevel {
 }
 
 const LOOK: Record<QuotaLevel, { bar: string; text: string }> = {
-  ok: { bar: 'bg-slate-700', text: 'text-slate-600' },
+  ok: { bar: 'bg-neutral-700', text: 'text-neutral-600' },
   warn: { bar: 'bg-amber-500', text: 'text-amber-800' },
   danger: { bar: 'bg-red-600', text: 'text-red-700' },
 }
@@ -69,7 +69,7 @@ export function MediaQuotaMeter({ usage }: { usage: MediaUsage }) {
 
   return (
     <section aria-labelledby="dung-luong-anh" className="mb-8 max-w-md">
-      <h2 id="dung-luong-anh" className="text-sm font-medium text-slate-900">
+      <h2 id="dung-luong-anh" className="text-sm font-medium text-neutral-900">
         {t('title')}
       </h2>
       <div
@@ -79,7 +79,7 @@ export function MediaQuotaMeter({ usage }: { usage: MediaUsage }) {
         aria-valuemax={100}
         aria-valuenow={Math.min(percent, 100)}
         aria-valuetext={t('valueText', { used, max, percent: percentText })}
-        className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200"
+        className="mt-2 h-2 overflow-hidden rounded-full bg-neutral-200"
       >
         <div
           data-testid="quota-bar"

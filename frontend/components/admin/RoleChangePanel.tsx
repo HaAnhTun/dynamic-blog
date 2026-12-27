@@ -118,7 +118,7 @@ export function RoleChangePanel({
           <legend className={LABEL}>{t('newRole')}</legend>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             {ROLES.map((role) => (
-              <label key={role} className="inline-flex items-center gap-2 text-sm text-slate-800">
+              <label key={role} className="inline-flex items-center gap-2 text-sm text-neutral-800">
                 <input
                   ref={role === user.role ? currentRole : undefined}
                   type="radio"
@@ -135,7 +135,7 @@ export function RoleChangePanel({
                 {role === user.role && (
                   <>
                     {' '}
-                    <span className="text-slate-600">{t('current')}</span>
+                    <span className="text-neutral-600">{t('current')}</span>
                   </>
                 )}
               </label>

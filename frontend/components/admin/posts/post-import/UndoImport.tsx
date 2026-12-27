@@ -183,7 +183,7 @@ export default function UndoImport({
             {t('heading')}
           </h2>
           {done !== null && (
-            <p id={`${id}-done`} className="mt-2 text-sm text-slate-800">
+            <p id={`${id}-done`} className="mt-2 text-sm text-neutral-800">
               {t('done', { deleted: done.deleted, restored: done.restored })}
             </p>
           )}
@@ -215,10 +215,10 @@ export default function UndoImport({
                 </button>
               </div>
               {confirming && (
-                <div id={`${id}-confirm`} className="mt-4 rounded-md border border-slate-200 bg-slate-50 p-4">
-                  <p className="text-sm text-slate-800">{t('confirmText')}</p>
+                <div id={`${id}-confirm`} className="mt-4 rounded-md border border-neutral-200 bg-neutral-50 p-4">
+                  <p className="text-sm text-neutral-800">{t('confirmText')}</p>
                   <p className={`mt-2 ${META}`}>{t('keptHeading')}</p>
-                  <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-slate-700">
+                  <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-neutral-700">
                     {KEPT.map((key) => (
                       <li key={key}>{t(key)}</li>
                     ))}

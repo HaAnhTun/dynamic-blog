@@ -23,13 +23,13 @@ export default function LintPanel({ warnings, headingRef }: { warnings: LintWarn
         {t('heading')}
       </h3>
       {warnings.length === 0 ? (
-        <p className="flex items-center gap-1.5 text-[13px] leading-5 text-slate-600">
+        <p className="flex items-center gap-1.5 text-[13px] leading-5 text-neutral-600">
           <CheckIcon size={14} className="shrink-0 text-emerald-600" />
           {t('allClear')}
         </p>
       ) : (
         <>
-          <p className="mb-2 text-[13px] leading-5 text-slate-600">{t('summary', { count: warnings.length })}</p>
+          <p className="mb-2 text-[13px] leading-5 text-neutral-600">{t('summary', { count: warnings.length })}</p>
           <ul className="space-y-1.5">
             {warnings.map((warning, index) => (
               // The order is the order within the post, and the same rule can repeat on many lines: the index is the right key.

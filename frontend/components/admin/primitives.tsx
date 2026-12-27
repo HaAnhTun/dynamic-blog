@@ -63,17 +63,19 @@ export function EmptyState({
   focusTarget?: boolean
 }) {
   return (
-    <div className="flex flex-col items-center rounded-lg border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
+    <div className="flex flex-col items-center rounded-lg border border-dashed border-neutral-300 bg-white px-6 py-10 text-center">
       {icon !== undefined && (
-        <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500">{icon}</span>
+        <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 text-neutral-500">
+          {icon}
+        </span>
       )}
       <p
-        className="rounded-sm text-sm font-semibold text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand"
+        className="rounded-sm text-sm font-semibold text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand"
         {...(focusTarget ? { 'data-empty-list': true, tabIndex: -1 } : {})}
       >
         {title}
       </p>
-      {children !== undefined && <p className="mt-1 max-w-md text-sm leading-6 text-slate-600">{children}</p>}
+      {children !== undefined && <p className="mt-1 max-w-md text-sm leading-6 text-neutral-600">{children}</p>}
       {action !== undefined && <div className="mt-5">{action}</div>}
     </div>
   )

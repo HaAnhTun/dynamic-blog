@@ -139,7 +139,7 @@ function Panel({ post, onUpload, onSaveAlt, onRemove }: CoverPanelProps & { post
 
       <div className="space-y-4">
         {cover !== null ? (
-          <span className="relative block aspect-[1200/630] w-full overflow-hidden rounded-md border border-slate-200 bg-slate-100">
+          <span className="relative block aspect-[1200/630] w-full overflow-hidden rounded-md border border-neutral-200 bg-neutral-100">
             {/* Same aspect ratio as the post header frame (PostCover hero): the author sees exactly which part of the image gets cropped. */}
             <Image src={mediaPath(cover)} alt={t('currentAlt')} fill sizes={PREVIEW_SIZES} className="object-cover" />
           </span>
@@ -147,11 +147,11 @@ function Panel({ post, onUpload, onSaveAlt, onRemove }: CoverPanelProps & { post
           <div>
             {post.slug !== undefined && (
               // The automatic art the public page draws for the post: decorative, the sentence below says what it is.
-              <span className="mb-2 block aspect-[2/1] w-full overflow-hidden rounded-md border border-slate-200 bg-slate-100">
+              <span className="mb-2 block aspect-[2/1] w-full overflow-hidden rounded-md border border-neutral-200 bg-neutral-100">
                 <CoverArt input={coverInputOf({ slug: post.slug, category: post.category, series: post.series })} />
               </span>
             )}
-            <p className="text-[13px] leading-5 text-slate-600">{t('none')}</p>
+            <p className="text-[13px] leading-5 text-neutral-600">{t('none')}</p>
           </div>
         )}
 
@@ -169,7 +169,7 @@ function Panel({ post, onUpload, onSaveAlt, onRemove }: CoverPanelProps & { post
         {post.status !== 'PUBLISHED' && (
           // Images are served publicly by a hard-to-guess UUID: a draft shows its image nowhere
           // on the site, but the image is not private. Say so, so nobody uploads something that must stay hidden.
-          <p className="text-[13px] leading-5 text-slate-500">{t('draftNote')}</p>
+          <p className="text-[13px] leading-5 text-neutral-500">{t('draftNote')}</p>
         )}
 
         <div>

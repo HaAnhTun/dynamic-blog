@@ -41,12 +41,12 @@ export default function SecretKey({ secret }: { secret: EnrollmentSecret }) {
 
   return (
     <div>
-      <p className="text-sm leading-6 text-slate-600">{t('step2')}</p>
-      <div role="group" aria-labelledby={nameId} className="mt-3 rounded-md border border-slate-200 bg-slate-50 px-4 py-3">
+      <p className="text-sm leading-6 text-neutral-600">{t('step2')}</p>
+      <div role="group" aria-labelledby={nameId} className="mt-3 rounded-md border border-neutral-200 bg-neutral-50 px-4 py-3">
         <p id={nameId} className={`${LABEL} !mb-1`}>
           {t('secret')}
         </p>
-        <code ref={key} translate="no" className="block font-mono text-base tracking-wider break-all text-slate-900 select-all">
+        <code ref={key} translate="no" className="block font-mono text-base tracking-wider break-all text-neutral-900 select-all">
           {groupsOfFour(secret.secretBase32)}
         </code>
       </div>

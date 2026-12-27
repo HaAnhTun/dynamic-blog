@@ -258,7 +258,7 @@ export default function AgentSkillsForm({ value, onSave }: { value: AgentSkill[]
                   maxLength={LIMITS.body}
                   hint={t('bodyHint')}
                 />
-                <p className="mt-1 flex flex-wrap items-center justify-between gap-x-4 text-xs text-slate-500">
+                <p className="mt-1 flex flex-wrap items-center justify-between gap-x-4 text-xs text-neutral-500">
                   <a href="/admin/posts/import/authoring-prompt" download className="underline">
                     {t('bodyPrompt')}
                   </a>
