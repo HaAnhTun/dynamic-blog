@@ -307,7 +307,8 @@ included, so readers see it the same way until you split it (a long code sample 
 Code is coloured within limits: a line of 300 characters or more, a code block of about 375 lines or more and the code beyond 120,000
 characters or 2,000 lines in one article are shown without colour (the text is all there). A post you unpublish or delete here disappears from
 the site at once; one changed outside the admin (a script, the API) can show for up to an hour, and a CDN in front keeps what it
-has until you purge it ([Install](INSTALL.md#a-cdn-in-front)). Deleting a post is at the bottom of the settings column. **An
+has until you purge it ([Install](INSTALL.md#a-cdn-in-front)). Deleting a post is at the bottom of the settings column.
+The sections of that column open when you press them; a closed one says what is inside, such as "2 images". **An
 administrator deletes for good**: the cover, body images, revisions, old slugs, the readers' comments, likes and saved copies and the
 newsletter record go with the post. **An author's delete only hides the post**: it leaves the site, the search and the author's list,
 and everything that belongs to other people is kept (comments, likes, saved posts, the newsletter record, the images). The address stays
@@ -507,7 +508,7 @@ back as the same post. There is nothing new to learn. The button is under **Down
 
 - **Topics** (`/admin/topics`): add, rename and delete categories and tags, give each a translated name per language, and give
   categories a description, translated too (tags have none). Renaming never changes the slug, so old links keep working. A category that still has posts, drafts
-  included, cannot be deleted; instead of the delete button there is a link to exactly those posts, and you can move the posts to
+  included, cannot be deleted; instead of delete, its **More actions** menu has a link to exactly those posts, and you can move the posts to
   another category and then delete, or merge two topics. Deleting a tag removes it from every post. Public category and tag pages exist
   only while they have a published post.
 - **Series** (`/admin/series`): a series gathers posts in reading order ("Part n of m"). Create it, assign posts and order the parts.
@@ -515,7 +516,7 @@ back as the same post. There is nothing new to learn. The button is under **Down
   series. An import can also create a series and join its posts at their declared parts; saving the order here keeps the declared
   part of every post that stays in the series.
 - **Best posts** (`/admin/curated`): the ordered list behind `/start-here`; the first three published posts also appear on the home
-  page. Adding or removing takes effect at once; a new order needs "Save order".
+  page. Adding or removing takes effect at once; a new order needs "Save order", and leaving before that asks first.
 - **Gallery** (`/admin/gallery`): upload many photos, edit the caption, alt text and date taken (read from EXIF when you leave it
   empty), hide or show, reorder, delete. Hidden photos are listed nowhere.
 - **Images** are stored in the database and limited by `MEDIA_MAX_TOTAL_SIZE`; only JPEG, PNG and WebP are accepted; large ones are

@@ -303,7 +303,8 @@ cho đến khi bạn tách bài (đoạn mã dài thì tách thành nhiều kh�
 Việc tô màu mã có giới hạn: dòng từ 300 ký tự trở lên, khối mã từ khoảng 375 dòng trở lên và phần mã vượt quá 120.000 ký tự hoặc 2.000 dòng
 trong một bài được hiện không tô màu (nội dung vẫn đầy đủ). Bài bạn gỡ xuất bản hoặc xoá ở đây biến mất khỏi site ngay; bài bị đổi ngoài trang
 quản trị (một script, API) có thể còn hiện tối đa một giờ, và CDN đặt phía trước giữ nguyên cho đến khi bạn purge
-([Cài đặt](INSTALL.md#cdn-đặt-phía-trước)). Xoá bài nằm ở cuối cột cài đặt. **Quản trị viên xoá hẳn**: ảnh bìa, ảnh trong
+([Cài đặt](INSTALL.md#cdn-đặt-phía-trước)). Xoá bài nằm ở cuối cột cài đặt.
+Các mục của cột này mở ra khi bấm vào; mục đang đóng cho biết bên trong có gì, chẳng hạn “2 ảnh”. **Quản trị viên xoá hẳn**: ảnh bìa, ảnh trong
 bài, các phiên bản cũ, slug cũ, bình luận, lượt thích và bài đã lưu của độc giả cùng bản ghi newsletter đi theo bài. **Tác giả xoá thì
 bài chỉ bị ẩn**: bài rời khỏi site, tìm kiếm và danh sách của tác giả, còn mọi thứ thuộc về người khác được giữ nguyên (bình luận,
 lượt thích, bài đã lưu, bản ghi newsletter, ảnh). Địa chỉ của bài vẫn bị giữ chỗ, và bài rời khỏi nhóm bản dịch, nên bản dịch còn lại có thể được liên kết với bài khác. Quản trị viên thấy bài bị ẩn trong danh sách với nhãn
@@ -499,14 +500,14 @@ có một liên kết **Tải gói ZIP** trong nút **Thao tác khác**.
 
 - **Chủ đề** (`/admin/topics`): thêm, đổi tên và xoá chuyên mục và thẻ, đặt cho mỗi mục một tên đã dịch theo từng ngôn ngữ, và viết
   mô tả (cũng dịch được) cho chuyên mục (thẻ không có mô tả). Đổi tên không bao giờ đổi slug, nên liên kết cũ vẫn dùng được. Một chuyên mục còn bài viết, kể cả bản nháp, thì
-  không xoá được; thay cho nút xoá có một liên kết tới đúng những bài đó, và bạn có thể chuyển các bài sang chuyên mục khác rồi
+  không xoá được; thay cho nút xoá, menu **Thao tác khác** có một liên kết tới đúng những bài đó, và bạn có thể chuyển các bài sang chuyên mục khác rồi
   xoá, hoặc gộp hai chủ đề. Xoá một thẻ gỡ nó khỏi mọi bài. Các trang chuyên mục và thẻ công khai chỉ tồn tại khi còn một bài đã
   đăng.
 - **Series** (`/admin/series`): một series gom các bài theo thứ tự đọc ("Phần n trên m"). Tạo nó, gán bài và sắp thứ tự các phần.
   Tên và mô tả có thể dịch, ngay trên trang của series sau khi tạo. Bài của mọi ngôn ngữ có thể nằm trong một series. Một lần nhập
   cũng có thể tạo series và đưa bài vào đúng phần nó khai; khi bạn lưu thứ tự ở đây, mọi bài còn lại trong series vẫn giữ phần đã khai.
 - **Bài viết hay** (`/admin/curated`): danh sách có thứ tự đứng sau `/start-here`; ba bài đã đăng đầu tiên cũng hiện ở trang chủ.
-  Thêm hoặc bỏ có hiệu lực ngay; thứ tự mới cần "Lưu thứ tự".
+  Thêm hoặc bỏ có hiệu lực ngay; thứ tự mới cần "Lưu thứ tự", và rời trang trước đó thì được hỏi lại.
 - **Ảnh** (`/admin/gallery`): tải lên nhiều ảnh, sửa chú thích, văn bản thay thế và ngày chụp (đọc từ EXIF khi bạn để trống), ẩn
   hoặc hiện, sắp xếp lại, xoá. Ảnh bị ẩn không được liệt kê ở đâu cả.
 - **Hình ảnh** được lưu trong cơ sở dữ liệu và bị giới hạn bởi `MEDIA_MAX_TOTAL_SIZE`; chỉ nhận JPEG, PNG và WebP; ảnh lớn được

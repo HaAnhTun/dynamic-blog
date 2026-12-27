@@ -401,10 +401,13 @@ changed: every phone rule is an unprefixed utility that an `sm:` utility overrid
   after an action puts it on the menu button. Nothing appears on hover only. A question or an error of a row is a second table row
   (`CONFIRM_PANEL`); a table that hides cells on a phone gives every place of its `<colgroup>` a width, or that second row takes space from the title.
   Counts that filter are `Tabs`, numbers on their own `StatList`, filters the `FILTER_*` classes.
+  An ordered list has `OrderTools` at the end of each row and saves its order from an `ActionBar` (`moved`, `unsavedText`, `hint`).
 - **State.** `ToneBadge`: a filled square when readers see it or it is saved, `hollow` when not, always with its word.
 - **Forms.** `FORM_GRID` with a `span` by content (`SPAN`). A long repeatable item is a `CollapsibleItem`; its form listens with
   `onInvalidCapture` and `openDetailsAround`, or a required field in a closed item stops the submit without a word. The button is in an
   `ActionBar`; it is never disabled because nothing changed. With `dirty` it also asks before an in-app link drops what was typed.
+- **Editor.** Every section of the settings column is a `SettingsGroup`; code that sends the focus into one opens it first
+  (`openDetailsAround`). E2E: `openSettingsGroup`.
 - **Touch.** Controls are 44px high on a phone and, through `pointer-coarse:`, under a finger at any width; the sizes are in `ui.ts`.
 - **Tests** open a menu first; jsdom has no popover, so `vitest.setup.ts` installs the stand-in of `test/popover.ts` (E2E: `openRowMenu`).
 
