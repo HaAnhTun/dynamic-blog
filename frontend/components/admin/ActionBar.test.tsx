@@ -37,6 +37,29 @@ describe('ActionBar', () => {
     expect(screen.getByRole('status')).toBe(status)
   })
 
+  it('a list: names its unsaved change, says a move aloud meanwhile, and gives way to the result of the save', () => {
+    const { rerender } = render(<ActionBar hint="Moving needs saving.">{null}</ActionBar>)
+    expect(screen.getByText('Moving needs saving.')).toBeInTheDocument()
+
+    rerender(
+      <ActionBar dirty moved="A is at 2." notice="Saved." unsavedText="Unsaved order." hint="Moving needs saving.">
+        {null}
+      </ActionBar>,
+    )
+    expect(screen.getByText('Unsaved order.')).toBeInTheDocument()
+    expect(unsaved()).toBeNull()
+    expect(screen.getByRole('status')).toHaveTextContent(/^A is at 2\.$/)
+    expect(screen.queryByText('Moving needs saving.')).toBeNull()
+
+    rerender(
+      <ActionBar moved="A is at 2." notice="Saved." hint="Moving needs saving.">
+        {null}
+      </ActionBar>,
+    )
+    expect(screen.getByRole('status')).toHaveTextContent(/^Saved\.$/)
+    expect(screen.queryByText('Moving needs saving.')).toBeNull()
+  })
+
   it('shows the error in the bar, above its button', () => {
     render(
       <ActionBar error={<p role="alert">Refused.</p>}>

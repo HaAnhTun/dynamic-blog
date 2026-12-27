@@ -22,6 +22,9 @@ export function ActionBar({
   dirty = false,
   pending = false,
   notice = '',
+  moved = '',
+  unsavedText,
+  hint,
   error,
 }: {
   /** The buttons. */
@@ -31,6 +34,12 @@ export function ActionBar({
   pending?: boolean
   /** What the last save did. */
   notice?: string
+  /** What just happened to a list that is not saved yet ("… is now at position 2"): said although there are unsaved changes. */
+  moved?: string
+  /** Names the unsaved change; without it "Unsaved changes". */
+  unsavedText?: string
+  /** Shown while there is nothing else to say, such as why the button is disabled. */
+  hint?: string
   /** What went wrong, above the buttons so that it is seen where the button was pressed. */
   error?: ReactNode
 }) {
@@ -46,10 +55,11 @@ export function ActionBar({
       <div className="flex flex-row-reverse items-center justify-between gap-x-4 sm:flex-row sm:justify-start">
         <div className="flex shrink-0 items-center gap-2">{children}</div>
         <div className="min-w-0">
-          {dirty && !pending && <ToneBadge label={t('unsaved')} tone="text-amber-700" hollow />}
+          {dirty && !pending && <ToneBadge label={unsavedText ?? t('unsaved')} tone="text-amber-700" hollow />}
           <p role="status" className={STATUS_TEXT}>
-            {pending ? t('saving') : dirty ? '' : notice}
+            {pending ? t('saving') : dirty ? moved : notice}
           </p>
+          {hint !== undefined && !dirty && !pending && notice === '' && <p className={STATUS_TEXT}>{hint}</p>}
         </div>
       </div>
     </div>
