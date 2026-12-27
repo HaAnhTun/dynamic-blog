@@ -9,7 +9,7 @@ import { ACCEPTED_UPLOAD_TYPES, UploadRejectedError, prepareUpload } from '@/lib
 import type { GalleryPhotoAdmin } from '@/lib/types'
 import { isRedirectError } from './PostEditor'
 import { ErrorAlert } from './primitives'
-import { CHECKBOX, H2, HINT, ICON_BUTTON, INPUT, LABEL, LIST, STATUS_TEXT, WARN_TEXT, button } from './ui'
+import { CHECKBOX, H2, HINT, ICON_BUTTON, INPUT, LABEL, LIST, META, STATUS_TEXT, WARN_TEXT, button } from './ui'
 import { useKeepFocus } from './useKeepFocus'
 
 /**
@@ -134,7 +134,7 @@ export function PhotoFieldInputs({
         </div>
         {/* From two columns the checkbox is level with the date box beside it, not with its label. */}
         <div className="@md:pt-6">
-          <div className="flex min-h-7 items-center gap-2 @md:min-h-9">
+          <label className="flex min-h-7 w-fit items-center gap-2 text-sm font-medium text-neutral-900 @md:min-h-9 pointer-coarse:min-h-11">
             <input
               id={id('published')}
               type="checkbox"
@@ -144,14 +144,12 @@ export function PhotoFieldInputs({
               aria-describedby={id('published-hint')}
               className={CHECKBOX}
             />
-            <label htmlFor={id('published')} className="text-sm font-medium text-neutral-900">
-              {t('publishedLabel')}
-            </label>
-          </div>
+            {t('publishedLabel')}
+          </label>
           {/* Images are served publicly by a hard-to-guess UUID: hidden means not listed,
               not private. Say so right next to the toggle, so nobody uploads something that must stay hidden.
               `pl-6` lines up with the label text, not with the checkbox. */}
-          <p id={id('published-hint')} className={`${HINT} mt-0 pl-6`}>
+          <p id={id('published-hint')} className={`${META} pl-6`}>
             {t('publishedHint')}
           </p>
         </div>

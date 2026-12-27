@@ -109,7 +109,7 @@ export const CHECKBOX =
 
 /** The browser's native file input, its choose-file button redrawn to match the secondary button. */
 export const FILE_INPUT =
-  'block w-full text-sm text-neutral-600 file:mr-3 file:h-8 file:cursor-pointer file:rounded-md file:border file:border-neutral-300 file:bg-white file:px-3 file:text-[13px] file:font-medium file:text-neutral-900 hover:file:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand'
+  'block w-full text-sm text-neutral-600 file:mr-3 file:h-8 file:cursor-pointer file:rounded-md file:border file:border-neutral-300 file:bg-white file:px-3 file:text-[13px] file:font-medium file:text-neutral-900 hover:file:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 outline-brand pointer-coarse:file:h-11'
 
 /* --- Filter bar --------------------------------------------------------------------------- */
 

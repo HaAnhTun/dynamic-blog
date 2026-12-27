@@ -107,7 +107,7 @@ export default function TranslationsPanel({
               <StatusBadge status={member.status} />
               <Link
                 href={`/admin/posts/${encodeURIComponent(member.id)}/edit`}
-                className={`min-w-0 rounded-sm break-words underline decoration-neutral-300 underline-offset-4 hover:text-neutral-900 ${FOCUS_RING}`}
+                className={`min-w-0 rounded-sm break-words pointer-coarse:inline-block pointer-coarse:py-3 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-900 ${FOCUS_RING}`}
               >
                 {member.title}
                 <span className="sr-only"> ({t('edit')})</span>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { button, FILTER_SELECT, ICON_BUTTON, INPUT, INPUT_MONO, SELECT } from './ui'
+import { button, FILE_INPUT, FILTER_SELECT, ICON_BUTTON, INPUT, INPUT_MONO, SELECT } from './ui'
 
 const classes = (value: string) => value.split(' ')
 
@@ -8,6 +8,7 @@ describe('admin control sizes', () => {
     expect(classes(button('primary'))).toContain('pointer-coarse:h-11')
     expect(classes(button('ghost', 'sm'))).toContain('pointer-coarse:h-11')
     expect(classes(ICON_BUTTON)).toContain('pointer-coarse:size-11')
+    expect(classes(FILE_INPUT)).toContain('pointer-coarse:file:h-11')
     for (const field of [INPUT, INPUT_MONO, SELECT]) {
       expect(classes(field)).toEqual(expect.arrayContaining(['pointer-coarse:min-h-11', 'pointer-coarse:text-base']))
     }

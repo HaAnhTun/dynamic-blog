@@ -219,7 +219,7 @@ export default async function EditPostPage({
                 ·{' '}
                 <Link
                   href={`/admin/series/${encodeURIComponent(series.id)}`}
-                  className={`rounded-sm font-medium text-neutral-700 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-900 ${FOCUS_RING}`}
+                  className={`rounded-sm font-medium text-neutral-700 underline pointer-coarse:-my-3 pointer-coarse:inline-block pointer-coarse:py-3 decoration-neutral-300 underline-offset-4 hover:text-neutral-900 ${FOCUS_RING}`}
                 >
                   {tPosts('manageSeries')}
                 </Link>

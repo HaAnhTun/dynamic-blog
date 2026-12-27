@@ -218,7 +218,7 @@ function TopPosts({ posts }: { posts: AnalyticsTopPost[] }) {
               <td className="py-2 pr-4">
                 <Link
                   href={`/admin/posts/${encodeURIComponent(post.id)}/edit`}
-                  className={`rounded-sm font-semibold text-neutral-900 [overflow-wrap:anywhere] hover:underline hover:underline-offset-4 ${FOCUS_RING}`}
+                  className={`rounded-sm font-semibold text-neutral-900 pointer-coarse:-my-2 pointer-coarse:inline-block pointer-coarse:py-3 [overflow-wrap:anywhere] hover:underline hover:underline-offset-4 ${FOCUS_RING}`}
                 >
                   {post.title}
                 </Link>

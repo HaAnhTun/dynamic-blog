@@ -633,7 +633,8 @@ export default function PostEditor({
             {saveState}
           </p>
 
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          {/* On a phone the icons stand close: with "Unpublish" the row must still fit, or Save wraps to a line of its own. */}
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-1 sm:gap-2">
             {post !== null && (
               // The admin preview page (the SAVED version, built like the public page, drafts included).
               // A name entirely different from the preview toggle button on the content box: a single sr-only text is the name, and the
@@ -685,7 +686,7 @@ export default function PostEditor({
                   lintHeading.current?.focus()
                 }}
                 title={t('lintTitle')}
-                className={button('ghost', 'sm', 'px-2 text-amber-700! hover:bg-amber-50 hover:text-amber-800!')}
+                className={button('ghost', 'sm', 'max-sm:px-2 text-amber-700! hover:bg-amber-50 hover:text-amber-800!')}
               >
                 <CircleAlertIcon />
                 <span className="sr-only">{t('lintCountSr', { count: warnings.length })}</span>
@@ -1068,7 +1069,7 @@ export default function PostEditor({
                         return (
                           <label
                             key={tag.id}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-neutral-300 bg-white px-2.5 py-1 text-[13px] text-neutral-700 transition-colors duration-150 select-none motion-reduce:transition-none hover:border-neutral-400 has-checked:border-neutral-900 has-checked:bg-neutral-900 has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 outline-brand"
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-neutral-300 bg-white px-2.5 py-1 text-[13px] text-neutral-700 transition-colors duration-150 select-none pointer-coarse:min-h-11 pointer-coarse:px-3.5 motion-reduce:transition-none hover:border-neutral-400 has-checked:border-neutral-900 has-checked:bg-neutral-900 has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 outline-brand"
                           >
                             {/* The real checkbox, visually hidden: the pill is the visible part, and focus shows on the pill. */}
                             <input
@@ -1194,7 +1195,8 @@ function DraftRecoveryPrompt({ at, onRestore, onDiscard }: { at: string; onResto
   )
 }
 
-const FACT_LINK = `rounded-sm font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 hover:decoration-neutral-900 ${FOCUS_RING}`
+/** Under a finger the link is as high as its 44px row. */
+const FACT_LINK = `pointer-coarse:-my-1.5 pointer-coarse:inline-block pointer-coarse:py-3 rounded-sm font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 hover:decoration-neutral-900 ${FOCUS_RING}`
 
 /**
  * The read-only facts about the publishing of an existing post: publish date, reading time, views, and whether it is in

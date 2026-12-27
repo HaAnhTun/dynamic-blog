@@ -48,7 +48,9 @@ export function PageHeader({
       </div>
       {help !== undefined && (
         <details className="mt-1 max-w-2xl text-[13px] leading-5 text-neutral-600">
-          <summary className={`w-fit cursor-pointer rounded-sm py-1 font-medium hover:text-neutral-900 ${FOCUS_RING}`}>
+          <summary
+            className={`w-fit cursor-pointer rounded-sm py-1 font-medium hover:text-neutral-900 pointer-coarse:-my-2 pointer-coarse:py-3 ${FOCUS_RING}`}
+          >
             {t('aboutPage')}
           </summary>
           <div className="space-y-2 pt-1">{help}</div>
