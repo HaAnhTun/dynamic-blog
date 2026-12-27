@@ -378,6 +378,17 @@ changed: every phone rule is an unprefixed utility that an `sm:` utility overrid
   imports it (a count compared with it is always false). Keep shared constants in a module without the directive.
 - **Tests** pin the class that carries the rule (`max-sm:min-h-11`, `sm:text-sm`) at the lowest layer that proves it; jsdom has no layout.
 
+### Home page bands
+
+- **Display type.** `font-display` (Lexend) is for headings of the pages that put `displayFont.variable` (`components/site/display-font.ts`)
+  on a wrapper inside the page; never on `<html>`, or every page downloads it. No heading there has a line height under 1.2: stacked
+  Vietnamese marks collide.
+- **Columns.** A band takes its template from `reader-layout.ts` (`HOME_*`, `CONTACT_*`). A choice that depends on how much the owner wrote is
+  made on the server in `lib/home-layout.ts`, never by measuring in the browser. A column that ends early gets a picture or a taller card,
+  never stretched text.
+- **Bands** are separated by space and tint. `BandHeading` has no rule above it, and there is no hairline between items; `SectionHeading` is
+  for the other pages.
+
 ## 9. CI supply chain (pins and scans)
 
 - Every `uses:` in `.github/workflows/*.yml` is pinned to the full 40-character commit SHA with the version in a comment

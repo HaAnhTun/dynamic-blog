@@ -5,6 +5,7 @@ import { BrandIcon } from '@/components/BrandIcon'
 import { defaultSiteContent } from '@/content/defaults'
 import { TEST_LOCALE } from '@/test/intl'
 import { Hero } from './Hero'
+import { HOME_HERO } from './reader/reader-layout'
 import { msg } from '@/test/render-intl'
 
 const { profile } = defaultSiteContent(TEST_LOCALE)
@@ -84,13 +85,11 @@ describe('Hero', () => {
     expect(screen.getAllByRole('link')).toHaveLength(2)
   })
 
-  it('names the calls to action by their label alone, with the arrow hidden', () => {
+  it('names the calls to action by their label alone, with no arrow', () => {
     renderHero()
 
-    const link = screen.getByRole('link', { name: msg('Site.hero.readPosts') })
-    // Exact name: without aria-hidden on the arrow this announces as
-    // "<link text> right arrow" and the query above fails.
-    expect(link.querySelector('[aria-hidden="true"]')?.textContent).toBe('→')
+    expect(screen.getByRole('link', { name: msg('Site.hero.readPosts') }).textContent).toBe(msg('Site.hero.readPosts'))
+    for (const link of screen.getAllByRole('link')) expect(link.textContent).not.toContain('→')
   })
 
   it('adds a GitHub link when the field is filled in, normalising a bare username', () => {
@@ -150,7 +149,9 @@ describe('Hero — the job direction being sought', () => {
   it('prints the location with the job direction once there is a value', () => {
     renderHero({ seeking: 'focus on backend and automation' })
 
-    expect(screen.getByText(`${profile.location} · focus on backend and automation`)).toBeInTheDocument()
+    // Two facts side by side, no separator to read out.
+    const line = screen.getByText('focus on backend and automation').parentElement!
+    expect(line.textContent).toBe(`${profile.location} focus on backend and automation`)
   })
 
   it('treats an empty string as not filled in', () => {
@@ -159,27 +160,34 @@ describe('Hero — the job direction being sought', () => {
 
     expect(screen.queryByText(new RegExp(profile.location))).not.toBeInTheDocument()
   })
+})
 
-  describe('bare', () => {
-    it('renders the header without a Container and without vertical padding', () => {
-      const { container } = render(
-        <Hero bare hero={profile.hero} github={null} seeking={profile.seeking} location={profile.location} />,
-      )
-      const root = container.firstElementChild as HTMLElement
+describe('Hero: layout', () => {
+  it('puts the text and the mural in two cells of the template of reader-layout, the text first', () => {
+    const { container } = renderHero()
+    const root = container.firstElementChild as HTMLElement
 
-      expect(root.tagName).toBe('HEADER')
-      expect(root.className).toBe('')
-      expect(container.querySelectorAll('h1')).toHaveLength(1)
-      // The headline keeps its own measure: the cell decides the width, the h1 never goes wider than max-w-3xl.
-      expect(container.querySelector('h1')!.className).toContain('max-w-3xl')
-    })
+    expect(root.tagName).toBe('HEADER')
+    for (const cls of HOME_HERO.split(' ')) expect(root.className).toContain(cls)
+    expect(root.children).toHaveLength(2)
+    expect(root.children[0]!.querySelector('h1')).not.toBeNull()
+    // The gutter of the header, so the text starts under the logo.
+    expect(root.children[0]!.className).toMatch(/(^| )px-4 .*sm:px-6/)
+    // The drawing has a cell of its own and never adds to the height of the row.
+    expect(root.children[1]!.querySelector('svg')!.getAttribute('class')).toContain('absolute')
+  })
 
-    it('keeps the Container and its padding by default', () => {
-      const { container } = renderHero()
-      const root = container.firstElementChild as HTMLElement
-
-      expect(root.className).toContain('mx-auto')
-      expect(root.className).toContain('pt-12')
-    })
+  it.each([
+    [60, '4.5rem'],
+    [61, '2.75rem'],
+    [111, '2rem'],
+  ])('a headline of %i characters is at most %s large', (length, max) => {
+    const { container } = render(
+      <Hero hero={{ ...profile.hero, headline: 'a'.repeat(length) }} github={null} seeking={null} location="" />,
+    )
+    const h1 = container.querySelector('h1')!
+    expect(h1.className).toContain(`,${max})]`)
+    // Stacked Vietnamese marks collide under 1.2.
+    expect(h1.className).toContain('leading-[1.2]')
   })
 })

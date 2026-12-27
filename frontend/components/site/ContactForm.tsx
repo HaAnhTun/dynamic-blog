@@ -7,9 +7,10 @@ import { callBff } from '@/lib/bff-client'
 import { CONTACT_EMAIL_SHAPE, CONTACT_LIMITS } from '@/lib/contact-limits'
 import { FOCUS_RING, TRANSITION } from './SectionHeading'
 
-/** `text-base`: below 16px Safari on iPhone zooms the page by itself when a field gets focus (like the newsletter form). */
+/** The border is neutral-500 in both themes: at least 3:1 against the card, so the field can be seen (WCAG 1.4.11).
+ *  `text-base`: below 16px Safari on iPhone zooms the page by itself when a field gets focus (like the newsletter form). */
 const FIELD =
-  'block w-full min-w-0 rounded-md border max-sm:min-h-11 border-neutral-300 bg-white px-3 py-2 text-base text-neutral-900 placeholder:text-neutral-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-[invalid=true]:border-red-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:placeholder:text-neutral-400 dark:aria-[invalid=true]:border-red-400'
+  'block w-full min-w-0 rounded-md border max-sm:min-h-11 border-neutral-500 bg-white px-3 py-2 text-base text-neutral-900 placeholder:text-neutral-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-[invalid=true]:border-red-600 dark:bg-neutral-900 dark:text-neutral-100 dark:placeholder:text-neutral-400 dark:aria-[invalid=true]:border-red-400'
 
 /** Same primary button as the newsletter form, with room for the icon. */
 const PRIMARY = `inline-flex h-11 w-full items-center sm:w-auto justify-center gap-2 rounded-md border border-neutral-900 bg-neutral-900 px-5 text-sm font-medium text-white hover:border-brand hover:bg-brand disabled:cursor-wait disabled:opacity-70 dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:border-brand dark:hover:bg-brand dark:hover:text-white ${TRANSITION} ${FOCUS_RING}`

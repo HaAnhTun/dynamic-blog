@@ -13,7 +13,7 @@ A self-hostable, bilingual (English and Vietnamese) blog engine for one person o
 
 ## 1. Public pages
 
-- Home (post feed, photo feed), About (an introduction, an optional Markdown body with the same article blocks as a post, and sections).
+- Home: a hero with a fixed decorative drawing in the inks of the cover art, the featured (or newest) posts beside a short introduction and "now", the series, the journey with the photos, contact. The layout follows the content: one or two posts, one series, a long journey, a few photos or none each have a form without an empty column. About (an introduction, an optional Markdown body with the same article blocks as a post, and sections).
 - Writing (`/writing`): post list, statistics, an Explore block.
 - Topics (`/topics`) and the archive by year (`/archive`).
 - Best posts (`/start-here`): a pinned, ordered list.
