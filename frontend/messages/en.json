@@ -2246,7 +2246,7 @@
     },
     "series": {
       "title": "Series",
-      "description": "A series groups posts in reading order. The <link>Series</link> page only shows series with at least one published post, and only its published posts.",
+      "description": "A series groups posts in reading order.",
       "countNone": "No posts yet",
       "countAll": "{total, plural, one {# post} other {# posts}}",
       "countPartlyPublished": "{total, plural, one {# post} other {# posts}} · {published} published",
@@ -2254,7 +2254,7 @@
       "hiddenOnSite": "Not shown on the site yet",
       "create": "Create series",
       "emptyTitle": "No series yet.",
-      "emptyBody": "A series arranges related posts into an ordered reading path. Name it in the form below, then add posts on the next page.",
+      "emptyBody": "A series arranges related posts into an ordered reading path. Name it above, then add posts on the next page.",
       "listLabel": "Series list",
       "createHeading": "Create a new series",
       "createHint": "After creating, you go to the series edit page, where you add posts and set the order.",
@@ -2262,11 +2262,10 @@
       "edit": {
         "title": "Edit series",
         "allSeries": "All series",
-        "description": "Arrange the parts and edit the details of the series “{title}”.",
         "viewOnBlogTitle": "Open the series on the blog in a new tab",
         "viewOnBlog": "View on blog",
         "partsHeading": "Parts",
-        "partsHint": "The order here is the reading order. Adding, removing or moving only takes effect when you press “Save order”. The public page only shows published parts and renumbers them; a post that is in another series will be moved here.",
+        "partsHint": "The order here is the reading order. The public page only shows published parts and renumbers them; a post that is in another series will be moved here.",
         "infoHeading": "Details"
       },
       "delete": {
@@ -2300,7 +2299,7 @@
         "orderSaved": "Order saved.",
         "unreachable": "Could not reach the server, try again later.",
         "emptyTitle": "The series has no parts yet.",
-        "emptyBodyAdd": "Add posts from the box below, arrange them in reading order, then press “Save order”.",
+        "emptyBodyAdd": "Add posts from the box above, arrange them in reading order, then press “Save order”.",
         "emptyBodyWriteFirst": "There are no posts to add yet: write a post first, then come back here.",
         "orderLabel": "Order of the parts",
         "notShown": "{status} · not shown on the site yet",
@@ -2321,7 +2320,8 @@
         "save": "Save order",
         "unsaved": "Unsaved changes.",
         "saveReminder": "Adding, removing or moving only takes effect when you save."
-      }
+      },
+      "publicNote": "The <link>Series</link> page only shows series with at least one published post, and only its published posts."
     },
     "gallery": {
       "title": "Gallery",
@@ -2392,7 +2392,7 @@
     },
     "curated": {
       "title": "Best posts",
-      "description": "The order here is the order on the <link>Best posts</link> page; the first three published posts appear on the home page. Adding or removing a post takes effect at once, while changing the order needs “Save order”.",
+      "description": "In the order of the <link>Best posts</link> page. The first three published posts also appear on the home page.",
       "missingPost": "A post in the list no longer exists, reload the page.",
       "unreachable": "Could not reach the server, try again later.",
       "movedTo": "“{title}” is now at position {position}.",
@@ -2400,7 +2400,7 @@
       "added": "Added “{title}”.",
       "removed": "Removed “{title}” from Best posts.",
       "emptyTitle": "No posts picked yet.",
-      "emptyBodyAdd": "The /start-here page and the home page take their posts from this list. Add a published post from the box below.",
+      "emptyBodyAdd": "The /start-here page and the home page take their posts from this list. Add a published post from the box above.",
       "emptyBodyPublishFirst": "The /start-here page and the home page take their posts from this list. Publish a post first, then come back here to pick it.",
       "orderLabel": "Best posts order",
       "onHome": "Shown on the home page",

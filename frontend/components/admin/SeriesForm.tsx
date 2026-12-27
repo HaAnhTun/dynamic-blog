@@ -7,7 +7,7 @@ import type { LocalizedText } from '@/lib/types'
 import { isRedirectError } from './PostEditor'
 import { ErrorAlert } from './primitives'
 import TranslationFields from './TranslationFields'
-import { HINT, INPUT, INPUT_MONO, LABEL, STATUS_TEXT, button } from './ui'
+import { FORM_GRID, HINT, INPUT, INPUT_MONO, LABEL, SPAN, STATUS_TEXT, button } from './ui'
 
 /** The fields of a series that the form edits (`SeriesRequest` in the backend). */
 export type SeriesFields = {
@@ -43,7 +43,8 @@ export type SeriesFormProps = {
  * action>`: React 19 wipes a form action after it finishes, and a failed create (duplicate name)
  * must not lose the typed text.
  *
- * It draws no frame itself: the page puts the form into its card (the create-new-series area, the details column).
+ * It draws no frame itself: the page puts the form into the create area or the side column. Creating, the name and the path sit beside
+ * each other; editing, the form stands in a narrow column under a list with the main button, so its own button is a quiet one.
  */
 export default function SeriesForm({ series, onSubmit }: SeriesFormProps) {
   const t = useTranslations('Admin.series.form')
@@ -95,7 +96,7 @@ export default function SeriesForm({ series, onSubmit }: SeriesFormProps) {
 
   return (
     <form
-      className="space-y-5"
+      className={creating ? FORM_GRID : 'space-y-4'}
       onSubmit={(event) => {
         event.preventDefault()
         // Block here and not only with disabled: Enter in a box still submits the form.
@@ -103,7 +104,7 @@ export default function SeriesForm({ series, onSubmit }: SeriesFormProps) {
         void submit(new FormData(event.currentTarget))
       }}
     >
-      <div>
+      <div className={SPAN[3]}>
         <label htmlFor={titleId} className={LABEL}>
           {t('titleLabel')}
         </label>
@@ -118,7 +119,7 @@ export default function SeriesForm({ series, onSubmit }: SeriesFormProps) {
         />
       </div>
 
-      <div>
+      <div className={SPAN[3]}>
         <label htmlFor={slugId} className={LABEL}>
           {t('slugLabel')}
         </label>
@@ -137,8 +138,7 @@ export default function SeriesForm({ series, onSubmit }: SeriesFormProps) {
         <p id={`${slugId}-hint`} className={HINT}>
           {/* break-words: the details column is only 20rem wide; the slug breaks at hyphens, and a continuous run
               longer than the line gets broken midway instead of overflowing sideways. */}
-          <span className="font-mono break-words text-neutral-600">/series/{slug.trim() || '…'}</span>
-          {' · '}
+          <span className="block font-mono text-xs leading-[18px] break-words">/series/{slug.trim() || '…'}</span>{' '}
           {creating
             ? t('slugHintCreate')
             : // The backend keeps the old slug when the box is empty (SeriesService.update), it does not regenerate from the name.
@@ -146,7 +146,7 @@ export default function SeriesForm({ series, onSubmit }: SeriesFormProps) {
         </p>
       </div>
 
-      <div>
+      <div className={SPAN[6]}>
         <label htmlFor={descriptionId} className={LABEL}>
           {t('descriptionLabel')}
         </label>
@@ -167,10 +167,10 @@ export default function SeriesForm({ series, onSubmit }: SeriesFormProps) {
 
       {!creating && <TranslationFields id={id} draft={translated} onChange={setTranslated} maxName={255} maxDescription={2000} />}
 
-      {error !== null && <ErrorAlert>{error}</ErrorAlert>}
+      {error !== null && <ErrorAlert className={SPAN[6]}>{error}</ErrorAlert>}
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <button type="submit" disabled={pending} className={button('primary')}>
+      <div className={`flex flex-wrap items-center gap-x-4 gap-y-2 ${SPAN[6]}`}>
+        <button type="submit" disabled={pending} className={button(creating ? 'primary' : 'secondary')}>
           {creating ? t('create') : t('saveInfo')}
         </button>
         {/* Always present: a live region must exist before its content changes for the change to be announced. Placed

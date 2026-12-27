@@ -2,23 +2,14 @@
 
 import { useTranslations } from 'next-intl'
 import { useId, useRef, useState } from 'react'
+import { ActionBar, useUnsavedWarning } from '@/components/admin/ActionBar'
+import OrderTools from '@/components/admin/OrderTools'
 import { isRedirectError } from '@/components/admin/PostEditor'
-import { EmptyState, ErrorAlert } from '@/components/admin/primitives'
-import {
-  button,
-  HINT,
-  ICON_BUTTON,
-  INPUT,
-  LABEL,
-  LIST,
-  META,
-  postStatusLabel,
-  STATUS_TEXT,
-  WARN_TEXT,
-} from '@/components/admin/ui'
+import { EmptyState, ErrorAlert, ToneBadge } from '@/components/admin/primitives'
+import { button, HINT, LABEL, LIST, META, postStatusLabel, postStatusMark, SELECT } from '@/components/admin/ui'
 import { useFocusAfterRemoval } from '@/components/admin/useFocusAfterRemoval'
 import { useKeepFocus } from '@/components/admin/useKeepFocus'
-import { ArrowDownIcon, ArrowUpIcon, PlusIcon, XIcon } from '@/components/icons'
+import { PlusIcon } from '@/components/icons'
 import { type CuratedPost, newestFirst } from './curated'
 
 type Outcome<T> = T | { error: string }
@@ -64,9 +55,8 @@ function homeIds(items: CuratedPost[]): Set<string> {
  * "Save order" is pressed (one command that replaces the whole rank list). The line "Unsaved order." names the
  * gap between the two.
  *
- * The layout follows the path of the task: the list, the add box right below it (adding makes the
- * list longer), then the save bar that fixes the order. Feedback (errors, status line) sits below the save bar: appearing
- * there does not push the "Save order" button away from where the pointer is.
+ * The add box, the list, then the save bar, which stays in view: it names the unsaved order, says what the last action did, and
+ * asks before a link drops the order.
  */
 export default function CuratedManager({
   featured,
@@ -91,6 +81,7 @@ export default function CuratedManager({
   const keepFocus = useKeepFocus(pending)
   const addBox = useRef<HTMLSelectElement>(null)
   const saveButton = useRef<HTMLButtonElement>(null)
+  useUnsavedWarning(dirty)
 
   /**
    * Locks every button until the action finishes, then shows the result in place. Also catches a rejected promise:
@@ -181,90 +172,8 @@ export default function CuratedManager({
 
   return (
     <div ref={containerRef}>
-      {items.length === 0 ? (
-        // Focus target when the last row has just been removed (focusTarget: data-empty-list, tabIndex -1).
-        <EmptyState focusTarget title={t('emptyTitle')}>
-          {/* No candidate means no published post exists: "add from the box below" while that box
-                        only says "no posts left" is a dead end. */}
-          {candidates.length > 0 ? t('emptyBodyAdd') : t('emptyBodyPublishFirst')}
-        </EmptyState>
-      ) : (
-        <ol aria-label={t('orderLabel')} className={LIST}>
-          {items.map((post, index) => {
-            const first = index === 0
-            const last = index === items.length - 1
-            const published = post.status === 'PUBLISHED'
-            return (
-              <li key={post.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-5">
-                <div className="flex min-w-0 flex-1 items-baseline gap-3">
-                  {/* The ordinal is for the eye; the <ol> already announces the position to screen readers. It must be the FIRST aria-hidden
-                                        element of the row: the status dot and the button icons are also
-                                        aria-hidden, and come after it. Fixed column, right-aligned number: 9 and 10 line up. */}
-                  <span aria-hidden="true" className="w-6 shrink-0 text-right text-sm tabular-nums text-neutral-500">
-                    {index + 1}
-                  </span>
-                  <div className="min-w-0">
-                    <span data-title className="block text-[15px] font-medium break-words text-neutral-900">
-                      {post.title}
-                    </span>
-                    {/* In words, not only colour: how the first three posts differ from the rest. */}
-                    {onHome.has(post.id) && <span className={`block ${META}`}>{t('onHome')}</span>}
-                    {!published && (
-                      <span className={`flex items-center gap-1.5 ${WARN_TEXT}`}>
-                        <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
-                        {t('notShown', { status: postStatusLabel(post.status, tStatus) })}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                {/* On phones the buttons wrap to their own line, indented by the number column (w-6 + gap-3) to
-                                    line up with the title; from sm they sit at the end of the row. */}
-                <div className="flex shrink-0 items-center gap-1 pl-9 sm:pl-0">
-                  {/* aria-disabled at the first/last position instead of disabled: the button that just moved a post to the top
-                                        keeps focus, which does not fall back to <body> midway through a keyboard reorder. */}
-                  <button
-                    type="button"
-                    disabled={pending}
-                    aria-disabled={first ? true : undefined}
-                    onClick={() => move(index, -1)}
-                    title={t('moveUp')}
-                    className={ICON_BUTTON}
-                  >
-                    <ArrowUpIcon />
-                    <span className="sr-only">{t('moveUpLabel', { title: post.title })}</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={pending}
-                    aria-disabled={last ? true : undefined}
-                    onClick={() => move(index, 1)}
-                    title={t('moveDown')}
-                    className={ICON_BUTTON}
-                  >
-                    <ArrowDownIcon />
-                    <span className="sr-only">{t('moveDownLabel', { title: post.title })}</span>
-                  </button>
-                  {/* Set apart from the ↑↓ pair: ↑↓ wait for "Save order", while remove takes effect at once. */}
-                  <button
-                    data-remove-for={post.id}
-                    type="button"
-                    disabled={pending}
-                    onClick={() => remove(post)}
-                    title={t('remove')}
-                    className={`${ICON_BUTTON} ml-2`}
-                  >
-                    <XIcon />
-                    <span className="sr-only">{t('removeLabel', { title: post.title })}</span>
-                  </button>
-                </div>
-              </li>
-            )
-          })}
-        </ol>
-      )}
-
       {/* The picker does not need the full page width: a long title is cut in the closed box, full when open. */}
-      <div className="mt-6 max-w-xl">
+      <div className="mb-5 max-w-xl">
         {candidates.length === 0 ? (
           <p className={META}>{t('noCandidates')}</p>
         ) : (
@@ -272,9 +181,7 @@ export default function CuratedManager({
             <label htmlFor={selectId} className={LABEL}>
               {t('addLabel')}
             </label>
-            {/* flex-wrap with a fixed basis: from about 375px the box and the button share a row, narrower and
-                            the button wraps instead of squeezing the picker. */}
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2">
               <select
                 ref={addBox}
                 id={selectId}
@@ -282,7 +189,7 @@ export default function CuratedManager({
                 disabled={pending}
                 aria-describedby={hintId}
                 onChange={(event) => setSelected(event.target.value)}
-                className={`${INPUT} min-w-0 grow basis-60`}
+                className={`${SELECT} min-w-0`}
               >
                 <option value="">{t('pickPlaceholder')}</option>
                 {candidates.map((post) => (
@@ -303,36 +210,76 @@ export default function CuratedManager({
         )}
       </div>
 
-      {/* The save bar is always the same frame, only the colour changes: a frame appearing when the order changes would push the whole
-                bar below the pointer. The amber colour does not stand alone, the line "Unsaved order." says it.
-                When nothing changed, that spot reminds of the screen's easiest mistake, right beside the button it is about; when
-                the list is empty, it says why the button is dimmed. */}
-      <div
-        className={`mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border px-4 py-3 transition-colors duration-150 motion-reduce:transition-none sm:px-5 ${
-          dirty ? 'border-amber-300 bg-amber-50' : 'border-neutral-200 bg-white'
-        }`}
-      >
-        <button
-          ref={saveButton}
-          type="button"
-          disabled={pending || items.length === 0}
-          onClick={save}
-          className={button('primary')}
-        >
-          {t('save')}
-        </button>
-        {dirty ? (
-          <p className={WARN_TEXT}>{t('unsaved')}</p>
-        ) : (
-          <p className={META}>{items.length === 0 ? t('nothingToSort') : t('saveReminder')}</p>
-        )}
-      </div>
+      {items.length === 0 ? (
+        // Focus target when the last row has just been removed (focusTarget: data-empty-list, tabIndex -1).
+        <EmptyState focusTarget title={t('emptyTitle')}>
+          {/* No candidate means no published post exists: "add from the box above" while that box
+              only says "no posts left" is a dead end. */}
+          {candidates.length > 0 ? t('emptyBodyAdd') : t('emptyBodyPublishFirst')}
+        </EmptyState>
+      ) : (
+        <ol aria-label={t('orderLabel')} className={LIST}>
+          {items.map((post, index) => (
+            <li key={post.id} className="flex min-h-12 items-center gap-3 py-1.5">
+              {/* The ordinal is for the eye; the <ol> already announces the position to screen readers. It must be the FIRST aria-hidden
+                  element of the row: the status mark and the button icons are also aria-hidden, and come after it. Fixed column,
+                  right-aligned number: 9 and 10 line up. */}
+              <span aria-hidden="true" className="w-5 shrink-0 text-right text-sm tabular-nums text-neutral-500">
+                {index + 1}
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-x-3.5 sm:flex-row sm:flex-wrap sm:items-center">
+                <span data-title className="text-sm leading-5 font-semibold text-neutral-900 [overflow-wrap:anywhere]">
+                  {post.title}
+                </span>
+                {/* In words, not only colour: how the first three posts differ from the rest. */}
+                {onHome.has(post.id) && <span className={META}>{t('onHome')}</span>}
+                {post.status !== 'PUBLISHED' && (
+                  <ToneBadge
+                    label={t('notShown', { status: postStatusLabel(post.status, tStatus) })}
+                    {...postStatusMark(post.status)}
+                  />
+                )}
+              </div>
+              {/* ↑↓ wait for "Save order", while remove takes effect at once. */}
+              <OrderTools
+                id={post.id}
+                index={index}
+                count={items.length}
+                pending={pending}
+                onMove={(delta) => move(index, delta)}
+                onRemove={() => remove(post)}
+                labels={{
+                  up: { text: t('moveUp'), aria: t('moveUpLabel', { title: post.title }) },
+                  down: { text: t('moveDown'), aria: t('moveDownLabel', { title: post.title }) },
+                  remove: { text: t('remove'), aria: t('removeLabel', { title: post.title }) },
+                }}
+              />
+            </li>
+          ))}
+        </ol>
+      )}
 
-      {error !== null && <ErrorAlert className="mt-3">{error}</ErrorAlert>}
-      {/* Always present: a live region must exist before its content changes for it to be read aloud. */}
-      <p role="status" className={`mt-3 ${STATUS_TEXT}`}>
-        {notice}
-      </p>
+      <div className="mt-5">
+        <ActionBar
+          dirty={dirty}
+          pending={pending}
+          notice={notice}
+          moved={notice}
+          unsavedText={t('unsaved')}
+          hint={items.length === 0 ? t('nothingToSort') : t('saveReminder')}
+          error={error === null ? undefined : <ErrorAlert>{error}</ErrorAlert>}
+        >
+          <button
+            ref={saveButton}
+            type="button"
+            disabled={pending || items.length === 0}
+            onClick={save}
+            className={button('primary')}
+          >
+            {t('save')}
+          </button>
+        </ActionBar>
+      </div>
     </div>
   )
 }

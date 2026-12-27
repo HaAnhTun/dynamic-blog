@@ -83,7 +83,7 @@ describe('/admin/series/[id]', () => {
     await renderPage()
 
     expect(getAdminSeries).toHaveBeenCalledWith(ID)
-    expect(screen.getByRole('heading', { level: 1, name: msg('Admin.series.edit.title') })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'A test series' })).toBeInTheDocument()
     expect(screen.getByLabelText(msg('Admin.series.form.titleLabel'))).toHaveValue('A test series')
     expect(screen.getByLabelText(msg('Site.breadcrumb.label'))).toHaveValue('a-test-series')
     expect(screen.getByLabelText(msg('Admin.topics.manager.descriptionLabel'))).toHaveValue('A few introduction lines.')
@@ -115,10 +115,10 @@ describe('/admin/series/[id]', () => {
     expect(saveSeries).toHaveBeenCalledWith(ID, expect.any(FormData), translations)
   })
 
-  it('the top of the page says which series is being edited: the h1 is the same for every series', async () => {
-    await renderPage()
+  it('the title of the page is the name of the series being edited', async () => {
+    await renderPage(series({ title: 'Another series' }))
 
-    expect(screen.getByText(msg('Admin.series.edit.description', { title: 'A test series' }))).toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { level: 1 }).map((heading) => heading.textContent)).toEqual(['Another series'])
   })
 
   it('order of the regions: "Parts", "Info", "Delete" — also the stacking order on phones', async () => {

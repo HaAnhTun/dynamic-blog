@@ -2246,7 +2246,7 @@
     },
     "series": {
       "title": "Series",
-      "description": "Series gom các bài theo thứ tự đọc. Trang <link>Series</link> chỉ hiện series có ít nhất một bài đã đăng, và chỉ các bài đã đăng của nó.",
+      "description": "Series gom các bài theo thứ tự đọc.",
       "countNone": "Chưa có bài",
       "countAll": "{total} bài",
       "countPartlyPublished": "{total} bài · {published} đã đăng",
@@ -2254,7 +2254,7 @@
       "hiddenOnSite": "Chưa hiện trên trang",
       "create": "Tạo series",
       "emptyTitle": "Chưa có series nào.",
-      "emptyBody": "Một series xếp các bài liên quan thành một mạch đọc có thứ tự. Đặt tên ở form bên dưới, rồi thêm bài ở trang tiếp theo.",
+      "emptyBody": "Một series xếp các bài liên quan thành một mạch đọc có thứ tự. Đặt tên ở trên, rồi thêm bài ở trang tiếp theo.",
       "listLabel": "Danh sách series",
       "createHeading": "Tạo series mới",
       "createHint": "Tạo xong sẽ tới trang sửa của series, nơi thêm bài và xếp thứ tự.",
@@ -2262,11 +2262,10 @@
       "edit": {
         "title": "Sửa series",
         "allSeries": "Tất cả series",
-        "description": "Xếp các phần và sửa thông tin của series “{title}”.",
         "viewOnBlogTitle": "Mở series trên blog ở tab mới",
         "viewOnBlog": "Xem trên blog",
         "partsHeading": "Các phần",
-        "partsHint": "Thứ tự ở đây là thứ tự đọc. Thêm, bỏ hay đổi chỗ đều chỉ có hiệu lực khi bấm “Lưu thứ tự”. Trang công khai chỉ hiện các phần đã đăng và tự đánh số lại; một bài đang ở series khác sẽ được chuyển sang đây.",
+        "partsHint": "Thứ tự ở đây là thứ tự đọc. Trang công khai chỉ hiện các phần đã đăng và tự đánh số lại; một bài đang ở series khác sẽ được chuyển sang đây.",
         "infoHeading": "Thông tin"
       },
       "delete": {
@@ -2300,7 +2299,7 @@
         "orderSaved": "Đã lưu thứ tự.",
         "unreachable": "Không kết nối được máy chủ, thử lại sau.",
         "emptyTitle": "Series chưa có phần nào.",
-        "emptyBodyAdd": "Thêm bài từ ô bên dưới, xếp theo thứ tự đọc, rồi bấm “Lưu thứ tự”.",
+        "emptyBodyAdd": "Thêm bài từ ô bên trên, xếp theo thứ tự đọc, rồi bấm “Lưu thứ tự”.",
         "emptyBodyWriteFirst": "Chưa có bài nào để thêm: viết một bài trước, rồi quay lại đây.",
         "orderLabel": "Thứ tự các phần",
         "notShown": "{status} · chưa hiện trên trang",
@@ -2321,7 +2320,8 @@
         "save": "Lưu thứ tự",
         "unsaved": "Thay đổi chưa lưu.",
         "saveReminder": "Thêm, bỏ hay đổi chỗ đều chỉ có hiệu lực khi lưu."
-      }
+      },
+      "publicNote": "Trang <link>Series</link> chỉ hiện series có ít nhất một bài đã đăng, và chỉ các bài đã đăng của nó."
     },
     "gallery": {
       "title": "Ảnh",
@@ -2392,7 +2392,7 @@
     },
     "curated": {
       "title": "Bài viết hay",
-      "description": "Thứ tự ở đây là thứ tự trên trang <link>Bài viết hay</link>; ba bài đã đăng đầu tiên hiện trên trang chủ. Thêm hay bỏ một bài có hiệu lực ngay, còn đổi thứ tự cần bấm “Lưu thứ tự”.",
+      "description": "Theo đúng thứ tự trên trang <link>Bài viết hay</link>. Ba bài đã đăng đầu tiên cũng hiện trên trang chủ.",
       "missingPost": "Một bài trong danh sách không còn tồn tại, hãy tải lại trang.",
       "unreachable": "Không kết nối được máy chủ, thử lại sau.",
       "movedTo": "“{title}” giờ ở vị trí {position}.",
@@ -2400,7 +2400,7 @@
       "added": "Đã thêm “{title}”.",
       "removed": "Đã bỏ “{title}” khỏi Bài viết hay.",
       "emptyTitle": "Chưa có bài nào được chọn.",
-      "emptyBodyAdd": "Trang /start-here và trang chủ lấy bài từ danh sách này. Thêm một bài đã đăng từ ô bên dưới.",
+      "emptyBodyAdd": "Trang /start-here và trang chủ lấy bài từ danh sách này. Thêm một bài đã đăng từ ô bên trên.",
       "emptyBodyPublishFirst": "Trang /start-here và trang chủ lấy bài từ danh sách này. Đăng một bài trước, rồi quay lại đây để chọn nó.",
       "orderLabel": "Thứ tự Bài viết hay",
       "onHome": "Hiện trên trang chủ",

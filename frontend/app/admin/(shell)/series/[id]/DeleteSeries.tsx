@@ -73,13 +73,13 @@ export default function DeleteSeries({ title, postCount, onDelete }: DeleteSerie
         <div role="group" aria-labelledby={promptId} className={`mt-3 ${CONFIRM_PANEL}`}>
           {/* The bold question sits in <strong> (inline), not in its own block: the group's name is this whole
                         paragraph, and it must begin exactly with "Delete series “…”?" (E2E matches the start of the string). */}
-          <p id={promptId} className="text-sm leading-6 text-red-900">
+          <p id={promptId} className="text-[13px] leading-5 text-red-900">
             <strong className="font-semibold">{t('confirmQuestion', { title })}</strong>{' '}
             {postCount > 0 && `${t('postsKept', { count: postCount })} `}
             {t('irreversible')}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button type="button" disabled={pending} onClick={() => void confirm()} className={button('dangerSolid')}>
+            <button type="button" disabled={pending} onClick={() => void confirm()} className={button('dangerSolid', 'sm')}>
               <Trash2Icon />
               {t('confirmButton')}
             </button>
@@ -91,7 +91,7 @@ export default function DeleteSeries({ title, postCount, onDelete }: DeleteSerie
                 setError(null)
                 setConfirming(false)
               }}
-              className={button('secondary')}
+              className={button('secondary', 'sm')}
             >
               {t('cancel')}
             </button>
@@ -103,7 +103,7 @@ export default function DeleteSeries({ title, postCount, onDelete }: DeleteSerie
       ) : (
         <>
           <p className={SECTION_DESC}>{postCount > 0 ? t('restKept') : t('restEmpty')}</p>
-          <button ref={trigger} type="button" onClick={() => setConfirming(true)} className={button('danger', 'md', 'mt-4')}>
+          <button ref={trigger} type="button" onClick={() => setConfirming(true)} className={button('danger', 'md', 'mt-3')}>
             <Trash2Icon />
             {t('trigger')}
           </button>
