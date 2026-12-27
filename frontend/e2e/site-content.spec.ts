@@ -52,7 +52,7 @@ test('editing the profile in the admin changes the public page in both languages
 test('the settings page lists every content section', async ({ adminPage: page }) => {
   await page.goto('/admin/settings')
   await expect(page.getByRole('heading', { level: 1, name: msg('Admin.settings.title') })).toBeVisible()
-  await expect(page.getByRole('list', { name: msg('Admin.settings.listLabel') })).toBeVisible()
+  await expect(page.getByRole('table', { name: msg('Admin.settings.listLabel') })).toBeVisible()
 })
 
 test('a required field in a closed skill opens it and has the focus; nothing is sent', async ({ adminPage: page }) => {

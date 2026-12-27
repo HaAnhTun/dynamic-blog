@@ -1,12 +1,13 @@
 import { getTranslations } from 'next-intl/server'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import type { ReactNode } from 'react'
 import AdminOnly from '@/components/admin/AdminOnly'
 import ImportForm from '@/components/admin/settings/ImportForm'
 import SampleContentPanel from '@/components/admin/settings/sample-content/SampleContentPanel'
 import SectionStatus from '@/components/admin/settings/SectionStatus'
 import { PageHeader } from '@/components/admin/primitives'
-import { CARD, H2, LIST, META, PAGE, SECTION_DESC, TEXT_LINK, button } from '@/components/admin/ui'
+import { H2, META, PAGE, ROW_ACTION, TABLE_HEAD, TABLE_HEAD_CELL, TABLE_ROW, button } from '@/components/admin/ui'
 import { LOCALES, type Locale } from '@/i18n/config'
 import { SessionExpiredError } from '@/lib/admin-api'
 import { adminRole } from '@/lib/admin-role'
@@ -36,83 +37,95 @@ export default async function SettingsPage() {
     <div className={PAGE}>
       <PageHeader title={t('title')} description={t('description')} />
 
-      <p className={`mb-6 ${META}`}>
+      {/* A real table: the state of a section in one language is where its row and its column meet. */}
+      <table className="w-full border-collapse text-left text-sm">
+        <caption className="sr-only">{t('listLabel')}</caption>
+        <thead className={TABLE_HEAD}>
+          <tr>
+            <th scope="col" className={TABLE_HEAD_CELL}>
+              {t('tableSection')}
+            </th>
+            {LOCALES.map((locale) => (
+              <th key={locale} scope="col" className={`${TABLE_HEAD_CELL} w-21 sm:w-44`}>
+                {t(`locales.${locale}`)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {SITE_CONTENT_KEYS.map((key) => (
+            <tr key={key} className={TABLE_ROW}>
+              <th scope="row" className="py-2 pr-4 align-top font-normal sm:align-middle">
+                <span className="block font-semibold text-neutral-900">{tSections(`${key}.title`)}</span>
+                <span className={`block ${META}`}>{tSections(`${key}.description`)}</span>
+              </th>
+              {LOCALES.map((locale) => (
+                <td key={locale} className="py-2 align-top sm:align-middle">
+                  <span className="flex flex-col items-start sm:flex-row sm:items-center sm:gap-x-2">
+                    <SectionStatus saved={saved.get(locale)?.[key] !== undefined} />
+                    <Link
+                      href={`/admin/settings/${key}?locale=${locale}`}
+                      className={`${ROW_ACTION} px-2! max-sm:-ml-2`}
+                      aria-label={t('editAria', { section: tSections(`${key}.title`), language: t(`locales.${locale}`) })}
+                    >
+                      {t('edit')}
+                    </Link>
+                  </span>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className={`mt-3 max-w-2xl ${META}`}>
         {t('deployment', {
           defaultLocale: t(`locales.${defaultLocale}`),
           enabled: locales.map((l) => t(`locales.${l}`)).join(', '),
         })}
       </p>
 
-      <ul aria-label={t('listLabel')} className={LIST}>
-        {SITE_CONTENT_KEYS.map((key) => (
-          <li key={key} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-            <div className="min-w-0">
-              <p className="text-[15px] font-medium text-neutral-900">{tSections(`${key}.title`)}</p>
-              <p className={`mt-0.5 ${META}`}>{tSections(`${key}.description`)}</p>
-            </div>
-            <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
+      <section aria-labelledby="settings-tools" className="mt-10">
+        <h2 id="settings-tools" className={`mb-3 ${H2}`}>
+          {t('tools')}
+        </h2>
+        <div className="divide-y divide-neutral-200 border-y border-neutral-200 border-t-neutral-300">
+          <Tool id="settings-export" title={t('export.heading')} text={t('export.hint')}>
+            <div className="flex flex-wrap gap-2">
               {LOCALES.map((locale) => (
-                <li key={locale} className="flex items-center gap-2">
-                  <Link
-                    href={`/admin/settings/${key}?locale=${locale}`}
-                    className={TEXT_LINK}
-                    aria-label={t('editAria', { section: tSections(`${key}.title`), language: t(`locales.${locale}`) })}
-                  >
-                    {t(`locales.${locale}`)}
-                  </Link>
-                  <SectionStatus saved={saved.get(locale)?.[key] !== undefined} />
-                </li>
+                <a key={locale} href={`/admin/settings/export?locale=${locale}`} download className={button('secondary')}>
+                  {t('export.download', { language: t(`locales.${locale}`) })}
+                </a>
               ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
-
-      <section aria-labelledby="settings-export" className={`mt-10 p-5 sm:p-6 ${CARD}`}>
-        <h2 id="settings-export" className={H2}>
-          {t('export.heading')}
-        </h2>
-        <p className={SECTION_DESC}>{t('export.hint')}</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {LOCALES.map((locale) => (
-            <a key={locale} href={`/admin/settings/export?locale=${locale}`} download className={button('secondary')}>
-              {t('export.download', { language: t(`locales.${locale}`) })}
-            </a>
-          ))}
-        </div>
-      </section>
-
-      <section aria-labelledby="settings-profile-import" className={`mt-6 p-5 sm:p-6 ${CARD}`}>
-        <h2 id="settings-profile-import" className={H2}>
-          {t('profileImport.card.heading')}
-        </h2>
-        <p className={SECTION_DESC}>{t('profileImport.card.intro')}</p>
-        <div className="mt-4">
-          <Link href="/admin/settings/import" className={button('secondary')}>
-            {t('profileImport.card.open')}
-          </Link>
-        </div>
-      </section>
-
-      <section aria-labelledby="settings-import" className={`mt-6 p-5 sm:p-6 ${CARD}`}>
-        <h2 id="settings-import" className={H2}>
-          {t('import.heading')}
-        </h2>
-        <p className={SECTION_DESC}>{t('import.intro')}</p>
-        <div className="mt-4 max-w-xl">
-          <ImportForm onImport={importDocument} />
-        </div>
-      </section>
-
-      <section aria-labelledby="settings-sample-content" className={`mt-6 p-5 sm:p-6 ${CARD}`}>
-        <h2 id="settings-sample-content" className={H2}>
-          {t('sampleContent.heading')}
-        </h2>
-        <p className={SECTION_DESC}>{t('sampleContent.intro')}</p>
-        <div className="mt-4 max-w-xl">
-          <SampleContentPanel onLoad={loadSampleContent} />
+            </div>
+          </Tool>
+          <Tool id="settings-profile-import" title={t('profileImport.card.heading')} text={t('profileImport.card.intro')}>
+            <Link href="/admin/settings/import" className={button('secondary')}>
+              {t('profileImport.card.open')}
+            </Link>
+          </Tool>
+          <Tool id="settings-import" title={t('import.heading')} text={t('import.intro')}>
+            <ImportForm onImport={importDocument} />
+          </Tool>
+          <Tool id="settings-sample-content" title={t('sampleContent.heading')} text={t('sampleContent.intro')}>
+            <SampleContentPanel onLoad={loadSampleContent} />
+          </Tool>
         </div>
       </section>
     </div>
+  )
+}
+
+/** One thing that works on the whole site content: what it does on the left, its control on the right. */
+function Tool({ id, title, text, children }: { id: string; title: string; text: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="grid gap-x-14 gap-y-3 py-4 lg:grid-cols-[minmax(0,1fr)_26rem]">
+      <div>
+        <h3 id={id} className="text-sm font-semibold text-neutral-900">
+          {title}
+        </h3>
+        <p className={`mt-0.5 max-w-2xl ${META}`}>{text}</p>
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
   )
 }

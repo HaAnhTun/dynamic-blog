@@ -478,7 +478,9 @@ describe('ProfileImport apply', () => {
 
     await click(p('apply', { count: 2 }))
 
-    expect(screen.getByRole('alert')).toHaveTextContent(p('errors.codes.SITE_IMPORT_HASH_MISMATCH'))
+    // Beside the button that was pressed, not in the step with the file.
+    const region = screen.getByRole('region', { name: p('preview.heading') })
+    expect(within(region).getByRole('alert')).toHaveTextContent(p('errors.codes.SITE_IMPORT_HASH_MISMATCH'))
     expect(screen.getByRole('button', { name: p('apply', { count: 2 }) })).toBeEnabled()
     expect(screen.queryByText(p('result.heading'))).not.toBeInTheDocument()
   })
