@@ -72,8 +72,8 @@ Những quy tắc đáng biết:
 ## Khu vực quản trị
 
 Đăng nhập ở `/admin/login`: email và mật khẩu (hoặc GitHub), rồi mã 6 chữ số của ứng dụng xác thực. Lần đầu một quản trị viên đăng nhập,
-trang sẽ đăng ký ứng dụng đó ([Bảo mật](#bảo-mật-xác-minh-hai-bước-và-mật-khẩu)). Thanh bên trái (nút "Menu" trên điện thoại) hiện, với một ADMIN: Bài viết, Thống kê, Chủ đề, Series,
-Bài viết hay, Ảnh, Bình luận, Người dùng, Đơn tác giả, Newsletter, Liên hệ, Bảo mật và Cài đặt. Một AUTHOR thấy "Bài viết của tôi", Thống kê và Bảo mật. Một
+trang sẽ đăng ký ứng dụng đó ([Bảo mật](#bảo-mật-xác-minh-hai-bước-và-mật-khẩu)). Thanh bên trái (nút "Menu" trên điện thoại) hiện, với một ADMIN, ba nhóm: Nội dung (Bài viết, Chủ đề, Series,
+Bài viết hay, Ảnh), Độc giả (Thống kê, Bình luận, Liên hệ, Newsletter, Người dùng, Đơn tác giả) và Site (Cài đặt, Bảo mật). Một AUTHOR thấy "Bài viết của tôi", Thống kê và Bảo mật. Một
 trang cần vai trò khác sẽ hiện "Trang này chỉ dành cho quản trị viên". Trang quản trị có bộ chuyển ngôn ngữ riêng (lưu bằng
 cookie), độc lập với các ngôn ngữ của site.
 
@@ -81,6 +81,10 @@ Trang đầu tiên là danh sách bài viết, có phần tổng quan, ô tìm k
 ngôn ngữ, và thao tác hàng loạt trên các bài đã chọn (đăng, gỡ, xoá; từ 1 tới 20 bài mỗi lần). Khối "Cần chú ý" đếm các bản nháp
 chưa có chuyên mục, các Bài viết hay chưa được đăng, các bài chưa có mô tả ngắn và các bài chưa có thẻ; mỗi dòng là một bộ lọc, và
 không dòng nào chặn việc đăng.
+
+Mỗi dòng có tiêu đề (mở trình soạn bài), một biểu tượng mở bài trên blog, hoặc bản xem trước khi bài còn là bản nháp, và nút **Thao tác
+khác**: xem trước, xem trên blog, tải gói ZIP, đăng hoặc gỡ, Bài viết hay, xoá. Trong cả trang quản trị, ô vuông nhỏ tô đặc nghĩa là độc giả
+thấy được hoặc đã lưu; ô rỗng nghĩa là chưa.
 
 ## Bảo mật: xác minh hai bước và mật khẩu
 
@@ -146,13 +150,13 @@ của ngôn ngữ kia để tham khảo.
 (mỗi dòng một agent, tối đa 6), khi nào nên dùng (mỗi dòng một trường hợp, từ 1 đến 8), tối đa 5 lệnh cài đặt (một nhãn và một
 lệnh, lệnh có thể gồm nhiều dòng; nó được hiện dưới dạng văn bản và không bao giờ được chạy), phần mô tả Markdown tùy chọn với cùng
 các khối như bài viết (tối đa 20000 ký tự), liên kết mã nguồn `https://` tùy chọn, slug của một bài viết liên quan và ngày cập nhật
-lần cuối. Tối đa 30 skill, ít hơn nếu mô tả dài (một mục chứa tối đa 200.000 byte); **Thêm một skill cho AI agent**, **Xoá**,
-**Lên** và **Xuống** đổi danh sách. Danh sách trống vẫn hợp lệ.
+lần cuối. Tối đa 30 skill, ít hơn nếu mô tả dài (một mục chứa tối đa 200.000 byte); **Thêm một skill cho AI agent** và
+các biểu tượng trên dòng của skill (chuyển lên, chuyển xuống, xoá) đổi danh sách. Mỗi skill là một dòng, mở ra để thấy các ô. Danh sách trống vẫn hợp lệ.
 
 **Biểu mẫu dòng thời gian.** Mục Dòng thời gian là một biểu mẫu, không phải ô JSON. Mỗi mục có loại (kinh nghiệm hoặc học vấn), vị trí
 hoặc bằng cấp, công ty hoặc trường, một liên kết (`https://`) mà tên dẫn tới, thời gian (văn bản tự do như `09/2023 - Hiện tại`), địa
 điểm, bộ phận, mô tả ngắn, các điểm nổi bật (mỗi dòng một gạch đầu dòng, tối đa 12) và công nghệ (mỗi dòng một công nghệ, hiển thị
-dạng nhãn, tối đa 30). **Thêm một mục**, **Xoá**, **Lên** và **Xuống** đổi danh sách và thứ tự các trang công khai hiển thị. Logo chỉ
+dạng nhãn, tối đa 30). **Thêm một mục** và các biểu tượng của mục (chuyển lên, chuyển xuống, xoá) đổi danh sách và thứ tự các trang công khai hiển thị. Logo chỉ
 đến từ việc nhập gói ZIP ([bên dưới](#xuất-và-nhập-cả-hồ-sơ-bằng-một-gói-zip)): biểu mẫu hiện logo, giữ nguyên khi bạn lưu và có
 **Gỡ logo**, nhưng không tải logo lên được. Biểu mẫu báo danh sách quá dài trước khi cho lưu. Một mục cũ chỉ có tiêu đề, công ty hoặc
 trường, thời gian và mô tả vẫn hợp lệ.
@@ -468,7 +472,7 @@ Gói được kiểm tra về an toàn trước hết: mục nén có đường 
 **Tải gói ZIP** lưu một bài viết thành gói ZIP theo đúng [định dạng mà phần nhập bài viết đọc](../post-file-format.md#zip-packages), nên
 chuyển đổi được hai chiều: gói bạn nhập sẽ thành bài viết, và bài viết bạn tải về là một gói mà phần nhập đọc lại thành đúng bài
 viết đó. Không có gì mới phải học. Nút nằm ở mục **Tải về và nhân bản** trong trình soạn bài, và mỗi dòng của danh sách bài viết
-có một liên kết **Tải gói ZIP**.
+có một liên kết **Tải gói ZIP** trong nút **Thao tác khác**.
 
 - **Trong gói có gì.** `article.md` ở gốc: phần đầu tệp (`title`, `slug`, `language`, `excerpt`, `category`, `tags`, `featured`,
   `status`, `translation_of` khi bài có bản dịch đã đăng, và `series`, `series_part`, `series_description` khi bài thuộc một series
