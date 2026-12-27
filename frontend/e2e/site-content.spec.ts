@@ -55,6 +55,23 @@ test('the settings page lists every content section', async ({ adminPage: page }
   await expect(page.getByRole('list', { name: msg('Admin.settings.listLabel') })).toBeVisible()
 })
 
+test('a required field in a closed skill opens it and has the focus; nothing is sent', async ({ adminPage: page }) => {
+  await page.goto('/admin/settings/agent_skills?locale=vi')
+  await page.getByRole('button', { name: msg('Admin.settings.agentSkills.addSkill'), exact: true }).click()
+  const added = page.locator('details', { has: page.locator('summary', { hasText: msg('Admin.common.untitled') }) })
+  const name = added.getByLabel(msg('Admin.settings.agentSkills.name'), { exact: true })
+  await expect(name).toBeFocused()
+  await added.locator('summary').click()
+  await expect(name).toBeHidden()
+
+  // The browser refuses the submit by itself, and says nothing about a field it does not draw.
+  await page.getByRole('button', { name: msg('Admin.settings.save'), exact: true }).click()
+
+  await expect(name).toBeVisible()
+  await expect(name).toBeFocused()
+  await expect(page.getByText(msg('Admin.settings.saved'), { exact: true })).toHaveCount(0)
+})
+
 test('the first-run setup page is closed on an instance that is already set up', async ({ request }) => {
   const page = await request.get('/setup', { maxRedirects: 0 })
   expect(page.status()).toBe(404)

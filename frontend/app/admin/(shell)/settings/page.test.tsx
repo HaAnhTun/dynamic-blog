@@ -28,6 +28,7 @@ vi.mock('./actions', () => ({
 }))
 
 import { ApiError } from '@/lib/api'
+import { SITE_CONTENT_KEYS } from '@/lib/site-content-types'
 import { msg } from '@/test/render-intl'
 import SettingsSectionPage from './[key]/page'
 import SettingsPage from './page'
@@ -128,12 +129,31 @@ describe('settings editor page', () => {
     expect(screen.getByText(msg('Admin.settings.notSaved'))).toBeInTheDocument()
     expect(screen.getByLabelText(msg('Admin.settings.site.name'))).toBeInTheDocument()
     expect(screen.getByText(/"Other name"/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: msg('Admin.settings.locales.vi') })).toHaveAttribute(
-      'href',
-      '/admin/settings/site?locale=vi',
-    )
-    expect(screen.getByText(msg('Admin.settings.locales.en'))).toHaveAttribute('aria-current', 'page')
+    // A tab per language with its state in the name.
+    const languages = within(screen.getByRole('navigation', { name: msg('Admin.settings.languageSwitch') }))
+    expect(
+      languages.getByRole('link', { name: `${msg('Admin.settings.locales.vi')} ${msg('Admin.settings.status.saved')}` }),
+    ).toHaveAttribute('href', '/admin/settings/site?locale=vi')
+    expect(
+      languages.getByRole('link', { name: `${msg('Admin.settings.locales.en')} ${msg('Admin.settings.status.missing')}` }),
+    ).toHaveAttribute('aria-current', 'page')
     expect(listRevisions).not.toHaveBeenCalled()
+  })
+
+  it('links to every other section in the same language, the open one marked', async () => {
+    getSectionRow.mockResolvedValue(null)
+    render(await page('site', 'en'))
+
+    const sections = within(screen.getByRole('navigation', { name: msg('Admin.settings.otherSections') }))
+    expect(sections.getAllByRole('link')).toHaveLength(SITE_CONTENT_KEYS.length)
+    expect(sections.getByRole('link', { name: msg('Admin.settings.sections.about.title') })).toHaveAttribute(
+      'href',
+      '/admin/settings/about?locale=en',
+    )
+    expect(sections.getByRole('link', { name: msg('Admin.settings.sections.site.title') })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
   })
 
   it('an unknown key is a 404 and a stranger language falls back to the default', async () => {

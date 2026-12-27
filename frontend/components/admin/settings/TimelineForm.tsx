@@ -159,17 +159,19 @@ export default function TimelineForm({ value, onSave }: { value: Timeline; onSav
               key={row.uid}
               title={t('entryTitle', { n: index + 1 })}
               onRemove={() => setRows((current) => current.filter((candidate) => candidate.uid !== row.uid))}
+              tools={
+                <MoveButtons
+                  uid={row.uid}
+                  index={index}
+                  count={rows.length}
+                  onMove={move}
+                  labels={{
+                    up: { text: t('moveUp'), aria: t('moveUpAria', { title: name }) },
+                    down: { text: t('moveDown'), aria: t('moveDownAria', { title: name }) },
+                  }}
+                />
+              }
             >
-              <MoveButtons
-                uid={row.uid}
-                index={index}
-                count={rows.length}
-                onMove={move}
-                labels={{
-                  up: { text: t('moveUp'), aria: t('moveUpAria', { title: name }) },
-                  down: { text: t('moveDown'), aria: t('moveDownAria', { title: name }) },
-                }}
-              />
               <SelectField
                 label={t('kind')}
                 value={entry.kind}

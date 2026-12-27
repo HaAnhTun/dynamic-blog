@@ -125,13 +125,18 @@ describe('AgentSkillsForm', () => {
     expect(sent()).toEqual({ items: [{ ...BARE, install: [{ label: 'Shell', command: 'echo example' }] }] })
   })
 
-  it('moves a skill, keeps the focus on it, and disables the moves past the ends', async () => {
+  it('moves a skill, keeps the focus on it, and the moves past the ends do nothing but keep the focus', async () => {
     onSave.mockResolvedValue(SAVED)
     render(<AgentSkillsForm value={[FULL, BARE]} onSave={onSave} />)
     const up = m('moveUpAria', { title: BARE.name })
 
-    expect(screen.getByRole('button', { name: m('moveUpAria', { title: FULL.name }) })).toBeDisabled()
-    expect(screen.getByRole('button', { name: m('moveDownAria', { title: BARE.name }) })).toBeDisabled()
+    const firstUp = screen.getByRole('button', { name: m('moveUpAria', { title: FULL.name }) })
+    expect(firstUp).toHaveAttribute('aria-disabled', 'true')
+    expect(firstUp).toBeEnabled()
+    firstUp.focus()
+    await press(m('moveUpAria', { title: FULL.name }))
+    expect(firstUp).toHaveFocus()
+    expect(screen.getByRole('button', { name: m('moveDownAria', { title: BARE.name }) })).toHaveAttribute('aria-disabled', 'true')
     await press(up)
 
     expect(screen.getByRole('button', { name: m('moveDownAria', { title: BARE.name }) })).toHaveFocus()
@@ -173,5 +178,105 @@ describe('AgentSkillsForm', () => {
     render(<AgentSkillsForm value={many} onSave={onSave} />)
 
     expect(screen.getByRole('button', { name: m('addSkill') })).toBeDisabled()
+  })
+
+  const itemOf = (index: number) => screen.getAllByLabelText(m('name'))[index]!.closest('details')!
+
+  it('one skill is open at first; several are closed, each with its name and identifier on its line', () => {
+    const { unmount } = render(<AgentSkillsForm value={[FULL]} onSave={onSave} />)
+    expect(itemOf(0).open).toBe(true)
+    unmount()
+
+    render(<AgentSkillsForm value={[FULL, BARE]} onSave={onSave} />)
+    expect([itemOf(0).open, itemOf(1).open]).toEqual([false, false])
+    expect(itemOf(1).querySelector('summary')).toHaveTextContent(`${BARE.name} ${BARE.slug}`)
+  })
+
+  it('an added skill opens with the focus on its first field, the others stay closed', async () => {
+    render(<AgentSkillsForm value={[FULL, BARE]} onSave={onSave} />)
+
+    await press(m('addSkill'))
+
+    expect([itemOf(0).open, itemOf(1).open, itemOf(2).open]).toEqual([false, false, true])
+    expect(screen.getAllByLabelText(m('name'))[2]).toHaveFocus()
+  })
+
+  it('a required field left empty in a closed skill opens it: the browser cannot focus a field it does not draw', async () => {
+    render(<AgentSkillsForm value={[FULL, BARE]} onSave={onSave} />)
+    type(m('name'), '', 1)
+    expect(itemOf(1).open).toBe(false)
+
+    await save()
+
+    expect(itemOf(1).open).toBe(true)
+    expect(itemOf(0).open).toBe(false)
+    expect(onSave).not.toHaveBeenCalled()
+  })
+
+  it('a problem the backend points at opens the skill it is in', async () => {
+    onSave.mockResolvedValue({ error: 'Refused.', problems: [{ pointer: '/items/1/slug', reason: 'already used' }] })
+    render(<AgentSkillsForm value={[FULL, BARE]} onSave={onSave} />)
+
+    await save()
+
+    expect([itemOf(0).open, itemOf(1).open]).toEqual([false, true])
+    expect(screen.getByRole('alert')).toHaveTextContent('Refused.')
+  })
+
+  it('a refused line list is marked on the line of its skill: it blocks the save, and the skill may be closed', () => {
+    render(<AgentSkillsForm value={[FULL, BARE]} onSave={onSave} />)
+
+    type(m('agents'), 'a\n'.repeat(AGENT_SKILL_LIMITS.agents + 1), 1)
+
+    const mark = msg('Admin.common.itemProblem')
+    expect(itemOf(1).querySelector('summary')).toHaveTextContent(mark)
+    expect(itemOf(0).querySelector('summary')).not.toHaveTextContent(mark)
+  })
+
+  it('says when something is unsaved: changed, saved, changed again, put back; Save works with no change', async () => {
+    onSave.mockResolvedValue(SAVED)
+    render(<AgentSkillsForm value={[FULL]} onSave={onSave} />)
+    const unsaved = () => screen.queryByText(msg('Admin.common.unsaved'))
+    expect(unsaved()).toBeNull()
+
+    type(m('name'), 'New name')
+    expect(unsaved()).toBeInTheDocument()
+    await save()
+    expect(unsaved()).toBeNull()
+    expect(screen.getByRole('status')).toHaveTextContent(msg('Admin.settings.saved'))
+
+    type(m('name'), 'Another name')
+    expect(unsaved()).toBeInTheDocument()
+    type(m('name'), 'New name')
+    expect(unsaved()).toBeNull()
+    // For a language with no saved row, saving the untouched defaults is what creates it.
+    await save()
+    expect(onSave).toHaveBeenCalledTimes(2)
+  })
+
+  it('a refused save stays unsaved, and Save keeps the focus while it runs', async () => {
+    let answer!: (result: Awaited<ReturnType<SaveSection>>) => void
+    onSave.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    render(<AgentSkillsForm value={[FULL]} onSave={onSave} />)
+    type(m('name'), 'New name')
+    const button = screen.getByRole('button', { name: msg('Admin.settings.save') })
+    button.focus()
+
+    await save()
+    expect(button).toHaveFocus()
+    expect(button).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('status')).toHaveTextContent(msg('Admin.common.saving'))
+    await act(async () => answer({ error: 'Refused.' }))
+
+    expect(screen.getByText(msg('Admin.common.unsaved'))).toBeInTheDocument()
+    expect(button).not.toHaveAttribute('aria-disabled')
+  })
+
+  it('an optional field says so beside its label, which stays its name', () => {
+    render(<AgentSkillsForm value={[FULL]} onSave={onSave} />)
+
+    expect(screen.getByRole('textbox', { name: m('sourceUrl') })).toHaveAccessibleDescription(
+      `${msg('Admin.common.optional')} ${m('sourceUrlHint')}`,
+    )
   })
 })

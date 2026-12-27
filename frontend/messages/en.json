@@ -1614,6 +1614,7 @@
       "unsaved": "Unsaved changes",
       "saving": "Saving…",
       "untitled": "No name yet",
+      "optional": "optional",
       "itemProblem": "Needs a fix"
     },
     "statuses": {
@@ -2442,7 +2443,7 @@
       },
       "status": {
         "saved": "Saved",
-        "missing": "Missing translation"
+        "missing": "Not saved yet"
       },
       "sections": {
         "site": {
@@ -2799,7 +2800,7 @@
         "moveDownAria": "Move {title} down",
         "name": "Name",
         "slug": "Identifier",
-        "slugHint": "Lowercase letters, digits and hyphens; unique. Used in the address of its page.",
+        "slugHint": "Lowercase letters, digits, hyphens; unique. Part of the page address.",
         "summary": "Summary",
         "summaryHint": "One or two sentences.",
         "agents": "Works with",
@@ -2816,15 +2817,17 @@
         "command": "Command",
         "commandHint": "Readers see it as text and copy it as it is. It may take several lines and is never run here.",
         "body": "Description (Markdown)",
-        "bodyHint": "Optional. Takes the same Markdown and blocks as an article. Leave it empty for none.",
+        "bodyHint": "Takes the same Markdown and blocks as an article.",
         "bodyPrompt": "Download the authoring prompt",
         "bodyCount": "{count} / {max} characters",
         "sourceUrl": "Source link",
-        "sourceUrlHint": "An https:// address. Leave it empty for none.",
+        "sourceUrlHint": "An https:// address.",
         "postSlug": "Related article",
-        "postSlugHint": "The slug of an article of this blog. Leave it empty for none.",
+        "postSlugHint": "The slug of an article of this blog.",
         "updated": "Last updated"
-      }
+      },
+      "otherSections": "Other sections",
+      "listCount": "{count} of up to {max}"
     },
     "sessions": {
       "started": "Signed in {date}",

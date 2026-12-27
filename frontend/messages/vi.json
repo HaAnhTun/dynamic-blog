@@ -1614,6 +1614,7 @@
       "unsaved": "Có thay đổi chưa lưu",
       "saving": "Đang lưu…",
       "untitled": "Chưa đặt tên",
+      "optional": "không bắt buộc",
       "itemProblem": "Cần sửa"
     },
     "statuses": {
@@ -2442,7 +2443,7 @@
       },
       "status": {
         "saved": "Đã lưu",
-        "missing": "Thiếu bản dịch"
+        "missing": "Chưa lưu"
       },
       "sections": {
         "site": {
@@ -2799,13 +2800,13 @@
         "moveDownAria": "Chuyển {title} xuống",
         "name": "Tên",
         "slug": "Mã định danh",
-        "slugHint": "Chữ thường không dấu, chữ số và dấu gạch ngang; không trùng. Dùng trong địa chỉ trang của skill.",
+        "slugHint": "Chữ thường không dấu, số, gạch ngang; không trùng.",
         "summary": "Tóm tắt",
         "summaryHint": "Một hoặc hai câu.",
         "agents": "Dùng được với",
-        "agentsHint": "Mỗi dòng là một agent. Tối đa {max} dòng, mỗi dòng {length} ký tự.",
+        "agentsHint": "Mỗi dòng một agent. Tối đa {max} dòng, {length} ký tự/dòng.",
         "useWhen": "Khi nào nên dùng",
-        "useWhenHint": "Mỗi dòng là một trường hợp, ít nhất một dòng. Tối đa {max} dòng, mỗi dòng {length} ký tự.",
+        "useWhenHint": "Mỗi dòng một trường hợp, ít nhất một. Tối đa {max} dòng, {length} ký tự/dòng.",
         "tooMany": "Quá nhiều dòng: tối đa {max}.",
         "tooLong": "Có dòng dài hơn {length} ký tự.",
         "install": "Lệnh cài đặt của skill {n}",
@@ -2816,15 +2817,17 @@
         "command": "Lệnh",
         "commandHint": "Người đọc thấy lệnh ở dạng văn bản và sao chép nguyên văn. Có thể nhiều dòng và không bao giờ được chạy ở đây.",
         "body": "Mô tả chi tiết (Markdown)",
-        "bodyHint": "Không bắt buộc. Dùng cùng Markdown và các khối như bài viết. Để trống nếu không cần.",
+        "bodyHint": "Dùng cùng Markdown và các khối như bài viết.",
         "bodyPrompt": "Tải lời nhắc soạn bài",
         "bodyCount": "{count} / {max} ký tự",
         "sourceUrl": "Liên kết mã nguồn",
-        "sourceUrlHint": "Địa chỉ bắt đầu bằng https://. Để trống nếu không có.",
+        "sourceUrlHint": "Địa chỉ bắt đầu bằng https://.",
         "postSlug": "Bài viết liên quan",
-        "postSlugHint": "Slug của một bài viết trên blog này. Để trống nếu không có.",
+        "postSlugHint": "Slug của một bài viết trên blog này.",
         "updated": "Cập nhật lần cuối"
-      }
+      },
+      "otherSections": "Mục khác",
+      "listCount": "{count} trong tối đa {max}"
     },
     "sessions": {
       "started": "Đăng nhập lúc {date}",
