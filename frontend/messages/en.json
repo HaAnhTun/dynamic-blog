@@ -1909,7 +1909,8 @@
     },
     "users": {
       "title": "Users",
-      "description": "Every account on the blog: readers who sign in with GitHub, authors and admins. Suspending a reader signs them out and blocks commenting and liking; unsuspending lets them sign in again. Changing a role means retyping that person’s GitHub login (or name) to confirm, and they will have to sign in again.",
+      "description": "Every account on the blog: readers, authors and admins.",
+      "help": "Suspending a reader signs them out and blocks commenting and liking; unsuspending lets them sign in again. Changing a role means retyping that person’s GitHub login (or name) to confirm, and they will have to sign in again.",
       "searchLabel": "Search by name or GitHub login",
       "searchPlaceholder": "Search by name or GitHub login…",
       "roleLabel": "Role",

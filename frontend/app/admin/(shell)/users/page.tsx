@@ -6,7 +6,7 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import AdminOnly from '@/components/admin/AdminOnly'
 import { Pager } from '@/components/admin/Pager'
 import { EmptyState, ErrorAlert, PageHeader } from '@/components/admin/primitives'
-import { button, INPUT, PAGE } from '@/components/admin/ui'
+import { button, FILTER_BAR, FILTER_SEARCH, FILTER_SELECT, FILTER_SUBMIT, INPUT, PAGE, SELECT } from '@/components/admin/ui'
 import UserTable from '@/components/admin/UserTable'
 import { SearchIcon } from '@/components/icons'
 import { adminErrorMessage } from '@/lib/admin-action'
@@ -46,19 +46,15 @@ import {
 function Toolbar({ state }: { state: UserListState }) {
   const t = useTranslations('Admin.users')
   const tStatuses = useTranslations('Admin.statuses')
-  // `sm:w-auto`, not `w-auto`: INPUT carries `w-full`, and Tailwind 4 emits `.w-full` AFTER `.w-auto`, so
-  // `w-auto` never wins (the same bug fixed in the post list, app/admin/(shell)/page.tsx). Below sm the select
-  // fills the row, fitting phones.
-  const select = `${INPUT} h-9 min-w-0 max-w-full py-0 pr-8 sm:w-auto`
   return (
     <form
       key={userListHref({ ...state, page: undefined })}
       role="search"
       action="/admin/users"
       method="get"
-      className="flex flex-wrap items-center gap-2"
+      className={FILTER_BAR}
     >
-      <div className="relative w-full sm:w-64">
+      <div className={FILTER_SEARCH}>
         <label htmlFor="admin-user-search" className="sr-only">
           {t('searchLabel')}
         </label>
@@ -69,31 +65,35 @@ function Toolbar({ state }: { state: UserListState }) {
           name="q"
           defaultValue={state.query}
           placeholder={t('searchPlaceholder')}
-          className={`${INPUT} h-9 pl-9`}
+          className={`${INPUT} pl-9`}
         />
       </div>
-      <label htmlFor="admin-user-role" className="sr-only">
-        {t('roleLabel')}
-      </label>
-      {/* "All…" is an empty value like the post list filters: sends `role=`, read back as "all". */}
-      <select id="admin-user-role" name="role" defaultValue={state.role === 'all' ? '' : state.role} className={select}>
-        {ROLE_FILTERS.map(({ key, labelKey }) => (
-          <option key={key} value={key === 'all' ? '' : key}>
-            {tStatuses(labelKey)}
-          </option>
-        ))}
-      </select>
-      <label htmlFor="admin-user-status" className="sr-only">
-        {t('statusLabel')}
-      </label>
-      <select id="admin-user-status" name="status" defaultValue={state.status === 'all' ? '' : state.status} className={select}>
-        {USER_STATUS_FILTERS.map(({ key, labelKey }) => (
-          <option key={key} value={key === 'all' ? '' : key}>
-            {tStatuses(labelKey)}
-          </option>
-        ))}
-      </select>
-      <button type="submit" className={button('secondary')}>
+      <div className={FILTER_SELECT}>
+        <label htmlFor="admin-user-role" className="sr-only">
+          {t('roleLabel')}
+        </label>
+        {/* "All…" is an empty value like the post list filters: sends `role=`, read back as "all". */}
+        <select id="admin-user-role" name="role" defaultValue={state.role === 'all' ? '' : state.role} className={SELECT}>
+          {ROLE_FILTERS.map(({ key, labelKey }) => (
+            <option key={key} value={key === 'all' ? '' : key}>
+              {tStatuses(labelKey)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className={FILTER_SELECT}>
+        <label htmlFor="admin-user-status" className="sr-only">
+          {t('statusLabel')}
+        </label>
+        <select id="admin-user-status" name="status" defaultValue={state.status === 'all' ? '' : state.status} className={SELECT}>
+          {USER_STATUS_FILTERS.map(({ key, labelKey }) => (
+            <option key={key} value={key === 'all' ? '' : key}>
+              {tStatuses(labelKey)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <button type="submit" className={button('secondary', 'md', FILTER_SUBMIT)}>
         {t('filter')}
       </button>
     </form>
@@ -152,20 +152,18 @@ export default async function AdminUsersPage({
 
   return (
     <div className={PAGE}>
-      <PageHeader title={t('title')} description={t('description')} />
+      <PageHeader title={t('title')} description={t('description')} help={t('help')} />
 
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <h2 className="shrink-0 text-sm font-medium text-neutral-900">
-          {/* A space between the two parts: the accessible name concatenates the children text. */}
-          {narrowed ? t('results') : t('all')}{' '}
-          {result !== null && (
-            <span className="ml-1 font-normal text-neutral-500">{t('count', { count: result.meta.totalElements })}</span>
-          )}
-        </h2>
-        <Toolbar state={state} />
-      </div>
+      <Toolbar state={state} />
+      <h2 className="mt-4 text-sm font-semibold text-neutral-900">
+        {/* A space between the two parts: the accessible name concatenates the children text. */}
+        {narrowed ? t('results') : t('all')}{' '}
+        {result !== null && (
+          <span className="ml-1 font-normal text-neutral-600">{t('count', { count: result.meta.totalElements })}</span>
+        )}
+      </h2>
 
-      <div className="mt-3">
+      <div className="mt-1">
         {result === null ? (
           <ErrorAlert>{loadError}</ErrorAlert>
         ) : result.items.length === 0 ? (

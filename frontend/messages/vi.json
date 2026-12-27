@@ -1909,7 +1909,8 @@
     },
     "users": {
       "title": "Người dùng",
-      "description": "Mọi tài khoản của blog: độc giả đăng nhập bằng GitHub, tác giả và quản trị viên. Tạm khoá một độc giả là đăng xuất họ và chặn bình luận, thích bài; mở khoá thì họ đăng nhập lại được. Đổi vai trò phải gõ lại login GitHub (hoặc tên) của người đó để xác nhận, và họ sẽ phải đăng nhập lại.",
+      "description": "Mọi tài khoản trên blog: độc giả, tác giả và quản trị viên.",
+      "help": "Tạm khoá một độc giả là đăng xuất họ và chặn bình luận, thích bài; mở khoá thì họ đăng nhập lại được. Đổi vai trò phải gõ lại login GitHub (hoặc tên) của người đó để xác nhận, và họ sẽ phải đăng nhập lại.",
       "searchLabel": "Tìm theo tên hoặc login GitHub",
       "searchPlaceholder": "Tìm theo tên hoặc login GitHub…",
       "roleLabel": "Vai trò",
