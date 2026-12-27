@@ -47,7 +47,7 @@ afterEach(() => {
 })
 
 describe('settings index', () => {
-  it('lists the nine sections with a saved or missing badge per language, links to the editor and the deployment line', async () => {
+  it('lists the ten sections with a saved or missing badge per language, links to the editor and the deployment line', async () => {
     getSiteContentOverview.mockImplementation(async (locale: string) =>
       overview(locale, locale === 'vi' ? { site: row, profile: row } : { site: row }),
     )
@@ -55,7 +55,7 @@ describe('settings index', () => {
     render(await SettingsPage())
 
     const list = screen.getByRole('list', { name: msg('Admin.settings.listLabel') })
-    expect(within(list).getAllByRole('link')).toHaveLength(18)
+    expect(within(list).getAllByRole('link')).toHaveLength(20)
     const profile = within(list).getByText(msg('Admin.settings.sections.profile.title')).closest('li') as HTMLElement
     expect(within(profile).getAllByText(msg('Admin.settings.status.saved'))).toHaveLength(1)
     expect(within(profile).getAllByText(msg('Admin.settings.status.missing'))).toHaveLength(1)

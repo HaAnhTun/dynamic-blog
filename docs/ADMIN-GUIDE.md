@@ -141,6 +141,13 @@ section shows the other language's version as a reference.
 | Contact | Email, GitHub link, a short note and other links. |
 | Blogroll | Sites worth reading. |
 | Case studies | Write-ups with problem, solution and measured results (a measurement needs a source). |
+| Skills for AI agents | Skills you wrote for AI agents and share on the blog. Not the professional skills of the Skills row. |
+
+**The AI agent skills form.** Each skill has a name, an identifier (used in its address), a summary, the agents it works with
+(one per line, up to 6), when to use it (one case per line, 1 to 8), up to 5 install commands (a label and a command, which may
+take several lines; it is shown as text and never run), an optional Markdown description with the same blocks as an article (up
+to 20000 characters), an optional `https://` source link, the slug of a related article and the date of the last update. Up to
+30 skills; **Add**, **Remove** and **Move up** / **Move down** change the list. An empty list is allowed.
 
 **The timeline form.** The Timeline section is a form, not a JSON box. Each entry has a type (experience or education), the role or
 degree, the company or school, a link (`https://`) that the name links to, the period (free text such as `09/2023 - Present`), a

@@ -23,7 +23,7 @@ function shape(value: unknown): unknown {
 }
 
 describe('packaged site content defaults', () => {
-  it.each(LOCALES)('%s has all nine keys', (locale) => {
+  it.each(LOCALES)('%s has all ten keys', (locale) => {
     expect(Object.keys(defaultPayloads(locale)).sort()).toEqual([...SITE_CONTENT_KEYS].sort())
   })
 
@@ -61,6 +61,16 @@ describe('packaged site content defaults', () => {
       expect(study.results.length).toBeGreaterThan(0)
       for (const r of study.results) expect(r.source.trim()).not.toBe('')
     }
+  })
+
+  it.each(LOCALES)('%s ships one invented agent skill with example.com addresses only', (locale) => {
+    const { items } = defaultPayloads(locale).agent_skills
+    expect(items.map((item) => item.slug)).toEqual(['example-skill'])
+    const text = JSON.stringify(items)
+    const urls = text.match(/https?:\/\/[^"\s]+/g) ?? []
+    expect(urls.length).toBeGreaterThan(0)
+    for (const url of urls) expect(url).toMatch(/^https:\/\/example\.com\//)
+    expect(defaultSiteContent(locale).agentSkills).toEqual(items)
   })
 
   it.each(LOCALES)('%s loads through defaultSiteContent', (locale) => {

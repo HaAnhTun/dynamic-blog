@@ -10,6 +10,7 @@ import { isRedirectError } from '../redirect-error'
 import { ErrorAlert } from '../primitives'
 import { CARD, H2, LIST, META, SECTION_DESC, STATUS_TEXT, button } from '../ui'
 import AboutForm from './AboutForm'
+import AgentSkillsForm from './AgentSkillsForm'
 import ContactForm from './ContactForm'
 import JsonEditor from './JsonEditor'
 import ProfileForm, { type UploadAvatar } from './ProfileForm'
@@ -48,6 +49,8 @@ function Editor({
       return <SkillsForm value={(payload as SiteContentPayloads['skills']).groups} onSave={onSave} />
     case 'timeline':
       return <TimelineForm value={payload as SiteContentPayloads['timeline']} onSave={onSave} />
+    case 'agent_skills':
+      return <AgentSkillsForm value={(payload as SiteContentPayloads['agent_skills']).items} onSave={onSave} />
     default:
       return <JsonEditor value={payload} onSave={onSave} />
   }

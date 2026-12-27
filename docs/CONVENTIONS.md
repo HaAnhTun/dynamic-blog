@@ -159,9 +159,9 @@ Javadoc rules.
 
 ## 6. Site content and first-run setup (per-owner data)
 
-- **What it is.** The owner's profile, about, skills, now, timeline, contact (and social links), blogroll and case studies, plus the
+- **What it is.** The owner's profile, about, skills, now, timeline, contact (and social links), blogroll, case studies and shared AI agent skills, plus the
   site name, tagline and positioning, are rows of `site_content(key, locale, schema_version, data)` (`site`, `profile`, `about`,
-  `skills`, `now`, `timeline`, `contact`, `blogroll`, `case_studies`), not code. Each key has typed records with Bean Validation in
+  `skills`, `now`, `timeline`, `contact`, `blogroll`, `case_studies`, `agent_skills`), not code. Each key has typed records with Bean Validation in
   `com.blog.sitecontent.schema`; unknown properties, control characters, over-long text and any URL that is not `https://` or
   `mailto:` are rejected. Text is plain text and rendered as escaped React text; nothing in this data is HTML. The one exception is
   `about.body`, the body of the About page: Markdown kept as written (`@MarkdownBody`) and rendered by `renderMarkdown` like a post

@@ -106,7 +106,7 @@ type FieldProps = {
   mono?: boolean
   /** Rows of a multi-line box; a single-line input when absent. */
   rows?: number
-  type?: 'text' | 'email' | 'url'
+  type?: 'text' | 'email' | 'url' | 'date'
 }
 
 export function TextField({ label, value, onChange, hint, maxLength, required, mono, rows, type = 'text' }: FieldProps) {
@@ -241,6 +241,86 @@ export function RowFrame({ title, onRemove, children }: { title: string; onRemov
         </button>
       </div>
       {children}
+    </div>
+  )
+}
+
+/** A list of single-line values edited in one box: one per line, trimmed, blank lines dropped. */
+export const lineList = (text: string): string[] => splitParagraphs(text).map(clean)
+
+export type ListProblem = 'tooMany' | 'tooLong' | null
+
+/** What the backend would refuse in a line list, found before sending. */
+export function listProblem(text: string, maxLines: number, maxLength: number): ListProblem {
+  const items = lineList(text)
+  if (items.length > maxLines) return 'tooMany'
+  if (items.some((item) => item.length > maxLength)) return 'tooLong'
+  return null
+}
+
+export type MoveDirection = 'up' | 'down'
+
+/**
+ * Rows that can be moved. After a move the focus goes back to a move button of the row (the one in the same direction, or the
+ * other when the row reached the end of the list): the button that held it moved with its row. `root` is the element around them.
+ */
+export function useMovableRows<T>(initial: () => Row<T>[]) {
+  const [rows, setRows] = useState<Row<T>[]>(initial)
+  const moved = useRef<{ uid: number; direction: MoveDirection } | null>(null)
+  const root = useRef<HTMLFormElement>(null)
+
+  useEffect(() => {
+    const target = moved.current
+    if (target === null) return
+    moved.current = null
+    const buttons = Array.from(root.current?.querySelectorAll<HTMLButtonElement>(`[data-move-uid="${target.uid}"]`) ?? [])
+    const wanted = buttons.find((candidate) => candidate.dataset.moveDirection === target.direction && !candidate.disabled)
+    ;(wanted ?? buttons.find((candidate) => !candidate.disabled))?.focus()
+  }, [rows])
+
+  const move = (uid: number, direction: MoveDirection) => {
+    setRows((current) => {
+      const index = current.findIndex((row) => row.uid === uid)
+      const target = direction === 'up' ? index - 1 : index + 1
+      if (index === -1 || target < 0 || target >= current.length) return current
+      const next = [...current]
+      ;[next[index], next[target]] = [next[target]!, next[index]!]
+      return next
+    })
+    moved.current = { uid, direction }
+  }
+  return { rows, setRows, move, root }
+}
+
+export function MoveButtons({
+  uid,
+  index,
+  count,
+  onMove,
+  labels,
+}: {
+  uid: number
+  index: number
+  count: number
+  onMove: (uid: number, direction: MoveDirection) => void
+  labels: Record<MoveDirection, { text: string; aria: string }>
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {(['up', 'down'] as const).map((direction) => (
+        <button
+          key={direction}
+          type="button"
+          data-move-uid={uid}
+          data-move-direction={direction}
+          disabled={direction === 'up' ? index === 0 : index === count - 1}
+          onClick={() => onMove(uid, direction)}
+          aria-label={labels[direction].aria}
+          className={button('secondary', 'sm')}
+        >
+          {labels[direction].text}
+        </button>
+      ))}
     </div>
   )
 }
