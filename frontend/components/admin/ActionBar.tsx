@@ -66,6 +66,9 @@ export function ActionBar({
   )
 }
 
+/** Around the bar right under a LIST: its top line lies on the last line of the list, or the page shows two lines with nothing between them. */
+export const UNDER_LIST = '-mt-px'
+
 /** Asks before the tab is closed or reloaded with unsaved changes. */
 export function useUnsavedWarning(dirty: boolean): void {
   useEffect(() => {

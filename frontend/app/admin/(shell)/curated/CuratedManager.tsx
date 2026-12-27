@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { useId, useRef, useState } from 'react'
-import { ActionBar, useUnsavedWarning } from '@/components/admin/ActionBar'
+import { ActionBar, UNDER_LIST, useUnsavedWarning } from '@/components/admin/ActionBar'
 import OrderTools from '@/components/admin/OrderTools'
 import { isRedirectError } from '@/components/admin/PostEditor'
 import { EmptyState, ErrorAlert, ToneBadge } from '@/components/admin/primitives'
@@ -259,7 +259,7 @@ export default function CuratedManager({
         </ol>
       )}
 
-      <div className="mt-5">
+      <div className={items.length > 0 ? UNDER_LIST : 'mt-5'}>
         <ActionBar
           dirty={dirty}
           pending={pending}

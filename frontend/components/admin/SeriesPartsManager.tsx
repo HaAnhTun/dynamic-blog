@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useId, useRef, useState } from 'react'
 import type { Translator } from '@/i18n/translator'
 import { PlusIcon } from '@/components/icons'
-import { ActionBar, useUnsavedWarning } from './ActionBar'
+import { ActionBar, UNDER_LIST, useUnsavedWarning } from './ActionBar'
 import OrderTools from './OrderTools'
 import { isRedirectError } from './PostEditor'
 import { EmptyState, ErrorAlert, ToneBadge } from './primitives'
@@ -259,7 +259,7 @@ export default function SeriesPartsManager({ parts, candidates: initialCandidate
       )}
 
       {/* While nothing changed the bar reminds of the screen's easiest mistake: adding a post is not yet putting it into the series. */}
-      <div className="mt-5">
+      <div className={items.length > 0 ? UNDER_LIST : 'mt-5'}>
         <ActionBar
           dirty={dirty}
           pending={pending}

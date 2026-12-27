@@ -7,7 +7,7 @@ import { Trash2Icon } from '@/components/icons'
 import type { Translator } from '@/i18n/translator'
 import { mediaPath } from '@/lib/media'
 import type { GalleryPhotoAdmin } from '@/lib/types'
-import { ActionBar, useUnsavedWarning } from './ActionBar'
+import { ActionBar, UNDER_LIST, useUnsavedWarning } from './ActionBar'
 import GalleryUploader, {
   PHOTO_FRAME,
   PHOTO_FRAME_SIZES,
@@ -198,7 +198,7 @@ export default function GalleryManager({ photos, onUpload, onSave, onDelete, onR
         )}
 
         {/* Always present, also with no image: the live region in it says that the last one was deleted. */}
-        <div className={items.length === 0 && notice === '' ? 'sr-only' : 'mt-5'}>
+        <div className={items.length > 0 ? UNDER_LIST : notice === '' ? 'sr-only' : 'mt-5'}>
           <ActionBar
             dirty={dirty && items.length > 0}
             pending={pending}
